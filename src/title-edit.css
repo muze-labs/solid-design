@@ -1,0 +1,63 @@
+@layer component {
+  /* An editable title: a text field inside the heading, in the heading's own
+   * type. It looks like the title until pointed at or focused; while it is
+   * focused an accent line marks it as editable. The heading reads as the
+   * title and the field as a text field named by its label.
+   *
+   *   <h1 class="solid-title">
+   *     <input class="solid-title-input" value="Opening plan" aria-label="Title" required>
+   *   </h1>
+   *
+   * The change event saves it. With the optional script, Enter saves and
+   * Escape puts back the title from before editing; a required title cannot
+   * be saved empty. */
+  .solid-title-input {
+    box-sizing: content-box;
+    display: inline-block;
+    field-sizing: content;
+    inline-size: auto;
+    min-inline-size: 3ch;
+    max-inline-size: calc(100% - 0.5rem);
+    block-size: auto;
+    margin: 0 -0.25rem;
+    padding: 0 0.25rem;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+    text-overflow: ellipsis;
+    vertical-align: baseline;
+    transition: background-color var(--solid-duration) var(--solid-ease);
+  }
+  /* Without field-sizing, the field takes the heading's width. */
+  @supports not (field-sizing: content) {
+    .solid-title-input {
+      inline-size: calc(100% - 0.5rem);
+    }
+  }
+  .solid-title-input::placeholder {
+    color: var(--solid-muted);
+    opacity: 1;
+  }
+  .solid-title-input:hover {
+    background: var(--solid-selected);
+  }
+  /* A text field always counts as keyboard focused, so the background and
+   * the accent line mark focus here, without an outline as well. */
+  .solid-title-input:focus {
+    background: var(--solid-selected);
+    box-shadow: inset 0 -3px var(--solid-accent-text);
+  }
+  .solid-title-input:read-only {
+    background: transparent;
+    box-shadow: none;
+    cursor: default;
+  }
+  @media (forced-colors: active) {
+    .solid-title-input:focus { outline: 2px solid Highlight; }
+  }
+}

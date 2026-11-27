@@ -755,6 +755,34 @@ var SolidWorkbenchDesign = (() => {
     update();
   }
 
+  // js/title-edit.mjs
+  function enhanceTitle(input) {
+    let saved = input.value;
+    input.addEventListener("focus", () => {
+      saved = input.value;
+    });
+    input.addEventListener("keydown", (event) => {
+      if (event.isComposing) return;
+      if (event.key === "Enter") {
+        event.preventDefault();
+        input.blur();
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        input.value = saved;
+        input.blur();
+      }
+    });
+    input.ownerDocument.defaultView.addEventListener("change", (event) => {
+      if (event.target !== input) return;
+      if (input.required && !input.value.trim()) {
+        input.value = saved;
+        event.stopPropagation();
+        return;
+      }
+      saved = input.value;
+    }, true);
+  }
+
   // js/selection-bar.mjs
   function enhanceSelectionBar(editable) {
     const doc = editable.ownerDocument;
@@ -765,28 +793,39 @@ var SolidWorkbenchDesign = (() => {
     const hide = () => {
       if (open()) bar.hidePopover();
     };
-    function selectionRect() {
+    function selectionPlace() {
       const selection = doc.getSelection();
       if (!selection?.rangeCount || selection.isCollapsed) return null;
       const range = selection.getRangeAt(0);
       if (!editable.contains(range.commonAncestorContainer)) return null;
       const rect = range.getBoundingClientRect();
-      return rect.width || rect.height ? rect : null;
+      if (!rect.width && !rect.height) return null;
+      const lines = [...range.getClientRects()].filter((line) => line.width || line.height);
+      if (!lines.length || rect.height < lines[0].height * 1.5) return { rect };
+      const rtl = getComputedStyle(editable).direction === "rtl";
+      const edge = (atEnd, line) => {
+        const caret = range.cloneRange();
+        caret.collapse(!atEnd);
+        const box = caret.getBoundingClientRect();
+        if (box.height) return box.left;
+        return atEnd !== rtl ? line.right : line.left;
+      };
+      return { rect, below: edge(true, lines.at(-1)), above: edge(false, lines[0]) };
     }
     function update() {
       const active = doc.activeElement;
-      const rect = (editable.contains(active) || bar.contains(active)) && selectionRect();
-      if (!rect) {
+      const place = (editable.contains(active) || bar.contains(active)) && selectionPlace();
+      if (!place) {
         if (!bar.contains(doc.activeElement)) hide();
         return;
       }
       if (!open()) bar.showPopover();
-      placeFloatingBar(bar, rect);
+      placeFloatingBar(bar, place.rect, place);
       bar.dispatchEvent(new CustomEvent("solid-selection", { bubbles: true }));
     }
     const reposition = () => {
-      const rect = open() && selectionRect();
-      if (rect) placeFloatingBar(bar, rect);
+      const place = open() && selectionPlace();
+      if (place) placeFloatingBar(bar, place.rect, place);
     };
     doc.addEventListener("selectionchange", update);
     win.addEventListener("scroll", reposition, { capture: true, passive: true });
@@ -813,20 +852,30 @@ var SolidWorkbenchDesign = (() => {
       }
     });
   }
-  function placeFloatingBar(bar, rect) {
+  function placeFloatingBar(bar, rect, { below, above } = {}) {
     const win = bar.ownerDocument.defaultView;
     const viewport = win.visualViewport;
     const view = viewport ? { left: viewport.offsetLeft, top: viewport.offsetTop, width: viewport.width, height: viewport.height } : { left: 0, top: 0, width: win.innerWidth, height: win.innerHeight };
-    const gap = 8;
+    const edge = 8;
+    const gap = 12;
     const width = bar.offsetWidth;
     const height = bar.offsetHeight;
-    let top = rect.top - height - gap;
-    if (top < view.top + gap) top = rect.bottom + gap;
-    top = Math.max(view.top + gap, Math.min(top, view.top + view.height - height - gap));
-    let left = rect.left + rect.width / 2 - width / 2;
-    left = Math.max(view.left + gap, Math.min(left, view.left + view.width - width - gap));
+    let side = "below";
+    let top = rect.bottom + gap;
+    if (top + height > view.top + view.height - edge && rect.top - gap - height >= view.top + edge) {
+      side = "above";
+      top = rect.top - gap - height;
+    }
+    top = Math.max(view.top + edge, Math.min(top, view.top + view.height - height - edge));
+    const middle = rect.left + rect.width / 2;
+    const target = (side === "below" ? below : above) ?? middle;
+    let left = target - width / 2;
+    left = Math.max(view.left + edge, Math.min(left, view.left + view.width - width - edge));
+    const arrow = Math.max(12, Math.min(target - left, width - 12));
+    bar.dataset.solidSide = side;
     bar.style.top = `${Math.round(top)}px`;
     bar.style.left = `${Math.round(left)}px`;
+    bar.style.setProperty("--solid-arrow-x", `${Math.round(arrow)}px`);
   }
 
   // js/validate.mjs
@@ -1002,7 +1051,7 @@ var SolidWorkbenchDesign = (() => {
   var enhanced = /* @__PURE__ */ new WeakSet();
   function init(root = document) {
     enhanceRowMenus(root.ownerDocument || root);
-    for (const element of root.querySelectorAll("[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot, [data-solid-reorder], nav.solid-breadcrumbs, .solid-view")) {
+    for (const element of root.querySelectorAll("[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot, [data-solid-reorder], nav.solid-breadcrumbs, .solid-view, input.solid-title-input")) {
       if (enhanced.has(element)) continue;
       if (element.matches("[data-solid-filter]")) enhanceFilter(element);
       if (element.matches(".solid-letter-list")) enhanceLetterList(element);
@@ -1018,6 +1067,7 @@ var SolidWorkbenchDesign = (() => {
       if (element.matches("[data-solid-reorder]")) enhanceReorder(element);
       if (element.matches("nav.solid-breadcrumbs")) enhanceBreadcrumbs(element);
       if (element.matches(".solid-view")) enhanceView(element);
+      if (element.matches("input.solid-title-input")) enhanceTitle(element);
       enhanced.add(element);
     }
   }
@@ -1154,7 +1204,70 @@ var SolidWorkbenchDesign = (() => {
     white-space: nowrap;
   }
 }
-`, "solid-accents": "@layer theme {\n  /* Accent colours: a palette of twenty, plus the default blue. Each sets the\n   * colour as a fill and the black or white text that reads best on it. The\n   * accent as text on the page (--solid-accent-text) follows from the theme:\n   * darker on a light page, lighter on a dark one. Apply solid-accent-<name> to\n   * the themed element or an ancestor such as <html> to change the whole\n   * theme, or to one item, such as a home screen tile, to colour only that.\n   * The class is doubled so an element's own colour outranks one chosen on\n   * an ancestor, such as a swatch with its own colour on a themed page. */\n  .solid-accent-blue.solid-accent-blue,\n  :where(.solid-accent-blue) .solid-theme {\n    --solid-accent: light-dark(#0050ef, #1ba1e2);\n    --solid-on-accent: light-dark(#ffffff, #000000);\n  }\n  .solid-accent-lime.solid-accent-lime,\n  :where(.solid-accent-lime) .solid-theme {\n    --solid-accent: #a4c400;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-green.solid-accent-green,\n  :where(.solid-accent-green) .solid-theme {\n    --solid-accent: #60a917;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-emerald.solid-accent-emerald,\n  :where(.solid-accent-emerald) .solid-theme {\n    --solid-accent: #008a00;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-teal.solid-accent-teal,\n  :where(.solid-accent-teal) .solid-theme {\n    --solid-accent: #00aba9;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-cyan.solid-accent-cyan,\n  :where(.solid-accent-cyan) .solid-theme {\n    --solid-accent: #1ba1e2;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-cobalt.solid-accent-cobalt,\n  :where(.solid-accent-cobalt) .solid-theme {\n    --solid-accent: #0050ef;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-indigo.solid-accent-indigo,\n  :where(.solid-accent-indigo) .solid-theme {\n    --solid-accent: #6a00ff;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-violet.solid-accent-violet,\n  :where(.solid-accent-violet) .solid-theme {\n    --solid-accent: #aa00ff;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-pink.solid-accent-pink,\n  :where(.solid-accent-pink) .solid-theme {\n    --solid-accent: #f472d0;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-magenta.solid-accent-magenta,\n  :where(.solid-accent-magenta) .solid-theme {\n    --solid-accent: #d80073;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-crimson.solid-accent-crimson,\n  :where(.solid-accent-crimson) .solid-theme {\n    --solid-accent: #a20025;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-red.solid-accent-red,\n  :where(.solid-accent-red) .solid-theme {\n    --solid-accent: #e51400;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-orange.solid-accent-orange,\n  :where(.solid-accent-orange) .solid-theme {\n    --solid-accent: #fa6800;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-amber.solid-accent-amber,\n  :where(.solid-accent-amber) .solid-theme {\n    --solid-accent: #f0a30a;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-yellow.solid-accent-yellow,\n  :where(.solid-accent-yellow) .solid-theme {\n    --solid-accent: #e3c800;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-brown.solid-accent-brown,\n  :where(.solid-accent-brown) .solid-theme {\n    --solid-accent: #825a2c;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-olive.solid-accent-olive,\n  :where(.solid-accent-olive) .solid-theme {\n    --solid-accent: #6d8764;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-steel.solid-accent-steel,\n  :where(.solid-accent-steel) .solid-theme {\n    --solid-accent: #647687;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-mauve.solid-accent-mauve,\n  :where(.solid-accent-mauve) .solid-theme {\n    --solid-accent: #76608a;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-taupe.solid-accent-taupe,\n  :where(.solid-accent-taupe) .solid-theme {\n    --solid-accent: #87794e;\n    --solid-on-accent: #000000;\n  }\n}\n", "solid-heading": "@layer component {\n  /* An uppercase application title above a large, light page title. */\n  .solid-context, .solid-title, .solid-section-title, .solid-caption {\n    margin: 0;\n    font-family: var(--solid-font);\n    overflow-wrap: anywhere;\n  }\n  .solid-context {\n    font-size: 0.875rem;\n    font-weight: var(--solid-semibold);\n    line-height: 1.5;\n    letter-spacing: 0.04em;\n    text-transform: uppercase;\n    color: var(--solid-text);\n  }\n  .solid-title {\n    margin-inline-start: -0.04em;\n    font-size: var(--solid-title-size);\n    font-weight: var(--solid-light);\n    line-height: 1.05;\n    letter-spacing: -0.02em;\n  }\n  .solid-section-title {\n    font-size: clamp(1.75rem, 3.5vw, 2.5rem);\n    font-weight: var(--solid-light);\n    line-height: 1.15;\n    letter-spacing: -0.01em;\n  }\n  .solid-caption { color: var(--solid-muted); font-size: 0.9375rem; }\n}\n", "solid-breadcrumbs": `@layer component {
+`, "solid-accents": "@layer theme {\n  /* Accent colours: a palette of twenty, plus the default blue. Each sets the\n   * colour as a fill and the black or white text that reads best on it. The\n   * accent as text on the page (--solid-accent-text) follows from the theme:\n   * darker on a light page, lighter on a dark one. Apply solid-accent-<name> to\n   * the themed element or an ancestor such as <html> to change the whole\n   * theme, or to one item, such as a home screen tile, to colour only that.\n   * The class is doubled so an element's own colour outranks one chosen on\n   * an ancestor, such as a swatch with its own colour on a themed page. */\n  .solid-accent-blue.solid-accent-blue,\n  :where(.solid-accent-blue) .solid-theme {\n    --solid-accent: light-dark(#0050ef, #1ba1e2);\n    --solid-on-accent: light-dark(#ffffff, #000000);\n  }\n  .solid-accent-lime.solid-accent-lime,\n  :where(.solid-accent-lime) .solid-theme {\n    --solid-accent: #a4c400;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-green.solid-accent-green,\n  :where(.solid-accent-green) .solid-theme {\n    --solid-accent: #60a917;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-emerald.solid-accent-emerald,\n  :where(.solid-accent-emerald) .solid-theme {\n    --solid-accent: #008a00;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-teal.solid-accent-teal,\n  :where(.solid-accent-teal) .solid-theme {\n    --solid-accent: #00aba9;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-cyan.solid-accent-cyan,\n  :where(.solid-accent-cyan) .solid-theme {\n    --solid-accent: #1ba1e2;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-cobalt.solid-accent-cobalt,\n  :where(.solid-accent-cobalt) .solid-theme {\n    --solid-accent: #0050ef;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-indigo.solid-accent-indigo,\n  :where(.solid-accent-indigo) .solid-theme {\n    --solid-accent: #6a00ff;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-violet.solid-accent-violet,\n  :where(.solid-accent-violet) .solid-theme {\n    --solid-accent: #aa00ff;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-pink.solid-accent-pink,\n  :where(.solid-accent-pink) .solid-theme {\n    --solid-accent: #f472d0;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-magenta.solid-accent-magenta,\n  :where(.solid-accent-magenta) .solid-theme {\n    --solid-accent: #d80073;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-crimson.solid-accent-crimson,\n  :where(.solid-accent-crimson) .solid-theme {\n    --solid-accent: #a20025;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-red.solid-accent-red,\n  :where(.solid-accent-red) .solid-theme {\n    --solid-accent: #e51400;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-orange.solid-accent-orange,\n  :where(.solid-accent-orange) .solid-theme {\n    --solid-accent: #fa6800;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-amber.solid-accent-amber,\n  :where(.solid-accent-amber) .solid-theme {\n    --solid-accent: #f0a30a;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-yellow.solid-accent-yellow,\n  :where(.solid-accent-yellow) .solid-theme {\n    --solid-accent: #e3c800;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-brown.solid-accent-brown,\n  :where(.solid-accent-brown) .solid-theme {\n    --solid-accent: #825a2c;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-olive.solid-accent-olive,\n  :where(.solid-accent-olive) .solid-theme {\n    --solid-accent: #6d8764;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-steel.solid-accent-steel,\n  :where(.solid-accent-steel) .solid-theme {\n    --solid-accent: #647687;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-mauve.solid-accent-mauve,\n  :where(.solid-accent-mauve) .solid-theme {\n    --solid-accent: #76608a;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-taupe.solid-accent-taupe,\n  :where(.solid-accent-taupe) .solid-theme {\n    --solid-accent: #87794e;\n    --solid-on-accent: #000000;\n  }\n}\n", "solid-heading": "@layer component {\n  /* An uppercase application title above a large, light page title. */\n  .solid-context, .solid-title, .solid-section-title, .solid-caption {\n    margin: 0;\n    font-family: var(--solid-font);\n    overflow-wrap: anywhere;\n  }\n  .solid-context {\n    font-size: 0.875rem;\n    font-weight: var(--solid-semibold);\n    line-height: 1.5;\n    letter-spacing: 0.04em;\n    text-transform: uppercase;\n    color: var(--solid-text);\n  }\n  .solid-title {\n    margin-inline-start: -0.04em;\n    font-size: var(--solid-title-size);\n    font-weight: var(--solid-light);\n    line-height: 1.05;\n    letter-spacing: -0.02em;\n  }\n  .solid-section-title {\n    font-size: clamp(1.75rem, 3.5vw, 2.5rem);\n    font-weight: var(--solid-light);\n    line-height: 1.15;\n    letter-spacing: -0.01em;\n  }\n  .solid-caption { color: var(--solid-muted); font-size: 0.9375rem; }\n}\n", "solid-prose": '@layer component {\n  /* Long-form text: notes, documents and help pages, written as plain HTML.\n   * Lines stay at a comfortable length, headings are light like the page\n   * title, and the spacing follows the text size.\n   *\n   *   <article class="solid-prose">\n   *     <h2>Opening</h2>\n   *     <p>\u2026</p>\n   *   </article>\n   *\n   * A wide table goes in <div class="solid-prose-scroll" tabindex="0"\n   * role="region" aria-label="\u2026">, so it scrolls on its own on a phone and\n   * keyboard users can scroll it too. */\n  .solid-prose {\n    max-inline-size: 68ch;\n    font-size: 1.0625rem;\n    line-height: 1.6;\n    overflow-wrap: break-word;\n  }\n  .solid-prose :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, figure, table, hr, .solid-prose-scroll) {\n    margin-block: 0;\n  }\n  .solid-prose > * + *,\n  .solid-prose :where(li, dd) > * + * {\n    margin-block-start: 1em;\n  }\n\n  /* Headings: light and large at the top, semibold from the third level down,\n   * with more space above than below. */\n  .solid-prose :is(h1, h2, h3, h4, h5, h6) {\n    font-family: var(--solid-font);\n    line-height: 1.2;\n    text-wrap: balance;\n  }\n  .solid-prose > :is(h1, h2, h3, h4, h5, h6):not(:first-child) {\n    margin-block-start: 1.75em;\n  }\n  .solid-prose > :is(h1, h2, h3, h4, h5, h6) + * {\n    margin-block-start: 0.5em;\n  }\n  .solid-prose h1 {\n    font-size: 2.25rem;\n    font-weight: var(--solid-light);\n    letter-spacing: -0.01em;\n  }\n  .solid-prose h2 {\n    font-size: 1.75rem;\n    font-weight: var(--solid-light);\n  }\n  .solid-prose h3 {\n    font-size: 1.25rem;\n    font-weight: var(--solid-semibold);\n  }\n  .solid-prose :is(h4, h5, h6) {\n    font-size: 1rem;\n    font-weight: var(--solid-semibold);\n  }\n\n  .solid-prose a:is(:link, :visited) {\n    text-decoration: underline;\n    text-decoration-thickness: 1px;\n    text-underline-offset: 0.15em;\n  }\n  .solid-prose a:is(:link, :visited):hover {\n    text-decoration-thickness: 2px;\n  }\n\n  .solid-prose :is(ul, ol) {\n    padding-inline-start: 1.5em;\n  }\n  .solid-prose li {\n    margin: 0;\n    padding-inline-start: 0.25em;\n  }\n  .solid-prose li + li,\n  .solid-prose li > :is(ul, ol) {\n    margin-block-start: 0.25em;\n  }\n  .solid-prose ul > li::marker {\n    color: var(--solid-accent-text);\n  }\n  .solid-prose dt {\n    font-weight: var(--solid-semibold);\n  }\n  .solid-prose dd {\n    margin-inline-start: 1.5em;\n  }\n  .solid-prose dd + dt {\n    margin-block-start: 0.75em;\n  }\n\n  /* A quotation: larger light type beside an accent line. */\n  .solid-prose blockquote {\n    margin-inline: 0;\n    padding-inline-start: 1em;\n    border-inline-start: 4px solid var(--solid-accent);\n    font-size: 1.25rem;\n    font-weight: var(--solid-light);\n    line-height: 1.45;\n  }\n\n  .solid-prose :is(code, kbd, samp) {\n    padding: 0.1em 0.3em;\n    background: var(--solid-chrome);\n    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;\n    font-size: 0.875em;\n  }\n  .solid-prose kbd {\n    box-shadow: inset 0 -2px var(--solid-divider);\n  }\n  .solid-prose pre {\n    padding: 0.75rem 1rem;\n    overflow-x: auto;\n    background: var(--solid-chrome);\n    font-size: 0.875rem;\n    line-height: 1.5;\n    tab-size: 2;\n  }\n  .solid-prose pre code {\n    padding: 0;\n    background: none;\n    font-size: inherit;\n  }\n\n  .solid-prose table {\n    border-collapse: collapse;\n    font-size: 0.9375rem;\n    font-variant-numeric: tabular-nums;\n  }\n  .solid-prose :is(th, td) {\n    padding: 0.5em 1em 0.5em 0;\n    border-block-end: 1px solid var(--solid-divider);\n    text-align: start;\n    vertical-align: top;\n  }\n  .solid-prose th {\n    border-block-end: 2px solid var(--solid-text);\n    font-weight: var(--solid-semibold);\n  }\n  .solid-prose caption {\n    padding-block-end: 0.5em;\n    color: var(--solid-muted);\n    font-size: 0.875rem;\n    text-align: start;\n  }\n  .solid-prose-scroll {\n    max-inline-size: 100%;\n    overflow-x: auto;\n  }\n  .solid-prose-scroll:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n\n  .solid-prose :is(img, video, svg, canvas) {\n    max-inline-size: 100%;\n    block-size: auto;\n  }\n  .solid-prose figure {\n    margin-inline: 0;\n  }\n  .solid-prose figcaption {\n    margin-block-start: 0.5em;\n    color: var(--solid-muted);\n    font-size: 0.875rem;\n  }\n  .solid-prose hr {\n    block-size: 0;\n    margin-block: 2em;\n    border: 0;\n    border-block-start: 1px solid var(--solid-divider);\n  }\n  .solid-prose mark {\n    background: color-mix(in srgb, var(--solid-accent) 35%, transparent);\n    color: inherit;\n  }\n  .solid-prose small {\n    font-size: 0.875em;\n  }\n}\n', "solid-title-edit": `@layer component {
+  /* An editable title: a text field inside the heading, in the heading's own
+   * type. It looks like the title until pointed at or focused; while it is
+   * focused an accent line marks it as editable. The heading reads as the
+   * title and the field as a text field named by its label.
+   *
+   *   <h1 class="solid-title">
+   *     <input class="solid-title-input" value="Opening plan" aria-label="Title" required>
+   *   </h1>
+   *
+   * The change event saves it. With the optional script, Enter saves and
+   * Escape puts back the title from before editing; a required title cannot
+   * be saved empty. */
+  .solid-title-input {
+    box-sizing: content-box;
+    display: inline-block;
+    field-sizing: content;
+    inline-size: auto;
+    min-inline-size: 3ch;
+    max-inline-size: calc(100% - 0.5rem);
+    block-size: auto;
+    margin: 0 -0.25rem;
+    padding: 0 0.25rem;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+    text-overflow: ellipsis;
+    vertical-align: baseline;
+    transition: background-color var(--solid-duration) var(--solid-ease);
+  }
+  /* Without field-sizing, the field takes the heading's width. */
+  @supports not (field-sizing: content) {
+    .solid-title-input {
+      inline-size: calc(100% - 0.5rem);
+    }
+  }
+  .solid-title-input::placeholder {
+    color: var(--solid-muted);
+    opacity: 1;
+  }
+  .solid-title-input:hover {
+    background: var(--solid-selected);
+  }
+  /* A text field always counts as keyboard focused, so the background and
+   * the accent line mark focus here, without an outline as well. */
+  .solid-title-input:focus {
+    background: var(--solid-selected);
+    box-shadow: inset 0 -3px var(--solid-accent-text);
+  }
+  .solid-title-input:read-only {
+    background: transparent;
+    box-shadow: none;
+    cursor: default;
+  }
+  @media (forced-colors: active) {
+    .solid-title-input:focus { outline: 2px solid Highlight; }
+  }
+}
+`, "solid-breadcrumbs": `@layer component {
   /* Breadcrumbs: the way back up, from the top to the parent of the current
    * place. In a header it takes the place of the context line above the
    * title, which names the current place. Names keep their own case.
@@ -1402,22 +1515,32 @@ var SolidWorkbenchDesign = (() => {
 `, "solid-toolbar": `@layer component {
   /* A floating toolbar for commands on a selection, such as text formatting. It
    * is a popover (popover="manual") in the application bar's chrome, holding
-   * solid-command buttons. The optional script shows it above the selection, or
-   * below when there is no room, inside the visible part of the screen and above
-   * a phone keyboard. Place it right after the content it acts on, so Tab
+   * solid-command buttons. The optional script shows it below the selection, or
+   * above when there is no room, inside the visible part of the screen and above
+   * a phone keyboard; below, because phones show their own selection tools
+   * above a selection. An accent edge and a small arrow on the side facing the
+   * selection point at it: at its middle, or for a selection over several
+   * lines at its end. Place it right after the content it acts on, so Tab
    * reaches it from there.
    *
    *   <div contenteditable data-solid-selection-bar="format-bar">\u2026</div>
    *   <div class="solid-floating-bar" id="format-bar" popover="manual"
-   *        role="toolbar" aria-label="Format text">\u2026commands\u2026</div> */
+   *        role="toolbar" aria-label="Format text">
+   *     <button class="solid-command" aria-pressed="false">\u2026icon\u2026bold</button>
+   *   </div> */
   .solid-floating-bar {
+    --solid-bar-edge: 4px;
+    /* Commands stack a short label below their icon, as in the application bar. */
+    --solid-command-flow: column;
+    --solid-command-size: 0.75rem;
     position: fixed;
     inset: auto;
     inline-size: max-content;
     max-inline-size: calc(100vw - 1rem);
     margin: 0;
     padding: 0 0.25rem;
-    border: 1px solid var(--solid-divider);
+    border: 0;
+    border-block-start: var(--solid-bar-edge) solid var(--solid-accent);
     background: var(--solid-chrome);
     color: var(--solid-text);
     box-shadow: var(--solid-popup-elevation);
@@ -1426,6 +1549,27 @@ var SolidWorkbenchDesign = (() => {
     transition-duration: var(--solid-duration-exit);
     transition-timing-function: var(--solid-ease-exit);
     opacity: 0;
+  }
+  .solid-floating-bar[data-solid-side='above'] {
+    border-block-start: 0;
+    border-block-end: var(--solid-bar-edge) solid var(--solid-accent);
+  }
+  /* The arrow, in the accent colour, on the edge facing the selection. */
+  .solid-floating-bar::before {
+    content: "";
+    position: absolute;
+    inset-block-end: 100%;
+    left: calc(var(--solid-arrow-x, 50%) - 7px);
+    inline-size: 14px;
+    block-size: 7px;
+    margin-block-end: var(--solid-bar-edge);
+    background: var(--solid-accent);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  .solid-floating-bar[data-solid-side='above']::before {
+    inset-block: 100% auto;
+    margin-block: var(--solid-bar-edge) 0;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
   }
   .solid-floating-bar:popover-open {
     display: flex;
@@ -1438,6 +1582,10 @@ var SolidWorkbenchDesign = (() => {
     .solid-floating-bar:popover-open {
       opacity: 0;
     }
+  }
+  @media (forced-colors: active) {
+    .solid-floating-bar { border: 1px solid CanvasText; }
+    .solid-floating-bar::before { background: CanvasText; }
   }
 }
 `, "solid-field": `@layer component {

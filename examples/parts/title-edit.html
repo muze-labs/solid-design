@@ -1,0 +1,11 @@
+<header>
+  <p class="solid-context">Notebook</p>
+  <h3 class="solid-title"><input class="solid-title-input" id="note-title" value="Opening plan" aria-label="Title" placeholder="untitled" required></h3>
+</header>
+<p class="solid-caption">Saved title: <output id="note-title-saved">Opening plan</output></p>
+<script>
+  // Guide only: show the title that was saved.
+  document.getElementById('note-title').addEventListener('change', event => {
+    document.getElementById('note-title-saved').value = event.target.value;
+  });
+</script>

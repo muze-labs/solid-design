@@ -278,6 +278,251 @@
 }
 
 @layer component {
+  /* Long-form text: notes, documents and help pages, written as plain HTML.
+   * Lines stay at a comfortable length, headings are light like the page
+   * title, and the spacing follows the text size.
+   *
+   *   <article class="solid-prose">
+   *     <h2>Opening</h2>
+   *     <p>…</p>
+   *   </article>
+   *
+   * A wide table goes in <div class="solid-prose-scroll" tabindex="0"
+   * role="region" aria-label="…">, so it scrolls on its own on a phone and
+   * keyboard users can scroll it too. */
+  .solid-prose {
+    max-inline-size: 68ch;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+  .solid-prose :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, figure, table, hr, .solid-prose-scroll) {
+    margin-block: 0;
+  }
+  .solid-prose > * + *,
+  .solid-prose :where(li, dd) > * + * {
+    margin-block-start: 1em;
+  }
+
+  /* Headings: light and large at the top, semibold from the third level down,
+   * with more space above than below. */
+  .solid-prose :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--solid-font);
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .solid-prose > :is(h1, h2, h3, h4, h5, h6):not(:first-child) {
+    margin-block-start: 1.75em;
+  }
+  .solid-prose > :is(h1, h2, h3, h4, h5, h6) + * {
+    margin-block-start: 0.5em;
+  }
+  .solid-prose h1 {
+    font-size: 2.25rem;
+    font-weight: var(--solid-light);
+    letter-spacing: -0.01em;
+  }
+  .solid-prose h2 {
+    font-size: 1.75rem;
+    font-weight: var(--solid-light);
+  }
+  .solid-prose h3 {
+    font-size: 1.25rem;
+    font-weight: var(--solid-semibold);
+  }
+  .solid-prose :is(h4, h5, h6) {
+    font-size: 1rem;
+    font-weight: var(--solid-semibold);
+  }
+
+  .solid-prose a:is(:link, :visited) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+  }
+  .solid-prose a:is(:link, :visited):hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .solid-prose :is(ul, ol) {
+    padding-inline-start: 1.5em;
+  }
+  .solid-prose li {
+    margin: 0;
+    padding-inline-start: 0.25em;
+  }
+  .solid-prose li + li,
+  .solid-prose li > :is(ul, ol) {
+    margin-block-start: 0.25em;
+  }
+  .solid-prose ul > li::marker {
+    color: var(--solid-accent-text);
+  }
+  .solid-prose dt {
+    font-weight: var(--solid-semibold);
+  }
+  .solid-prose dd {
+    margin-inline-start: 1.5em;
+  }
+  .solid-prose dd + dt {
+    margin-block-start: 0.75em;
+  }
+
+  /* A quotation: larger light type beside an accent line. */
+  .solid-prose blockquote {
+    margin-inline: 0;
+    padding-inline-start: 1em;
+    border-inline-start: 4px solid var(--solid-accent);
+    font-size: 1.25rem;
+    font-weight: var(--solid-light);
+    line-height: 1.45;
+  }
+
+  .solid-prose :is(code, kbd, samp) {
+    padding: 0.1em 0.3em;
+    background: var(--solid-chrome);
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 0.875em;
+  }
+  .solid-prose kbd {
+    box-shadow: inset 0 -2px var(--solid-divider);
+  }
+  .solid-prose pre {
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    background: var(--solid-chrome);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    tab-size: 2;
+  }
+  .solid-prose pre code {
+    padding: 0;
+    background: none;
+    font-size: inherit;
+  }
+
+  .solid-prose table {
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .solid-prose :is(th, td) {
+    padding: 0.5em 1em 0.5em 0;
+    border-block-end: 1px solid var(--solid-divider);
+    text-align: start;
+    vertical-align: top;
+  }
+  .solid-prose th {
+    border-block-end: 2px solid var(--solid-text);
+    font-weight: var(--solid-semibold);
+  }
+  .solid-prose caption {
+    padding-block-end: 0.5em;
+    color: var(--solid-muted);
+    font-size: 0.875rem;
+    text-align: start;
+  }
+  .solid-prose-scroll {
+    max-inline-size: 100%;
+    overflow-x: auto;
+  }
+  .solid-prose-scroll:focus-visible {
+    outline: 2px solid var(--solid-focus);
+    outline-offset: 2px;
+  }
+
+  .solid-prose :is(img, video, svg, canvas) {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+  .solid-prose figure {
+    margin-inline: 0;
+  }
+  .solid-prose figcaption {
+    margin-block-start: 0.5em;
+    color: var(--solid-muted);
+    font-size: 0.875rem;
+  }
+  .solid-prose hr {
+    block-size: 0;
+    margin-block: 2em;
+    border: 0;
+    border-block-start: 1px solid var(--solid-divider);
+  }
+  .solid-prose mark {
+    background: color-mix(in srgb, var(--solid-accent) 35%, transparent);
+    color: inherit;
+  }
+  .solid-prose small {
+    font-size: 0.875em;
+  }
+}
+
+@layer component {
+  /* An editable title: a text field inside the heading, in the heading's own
+   * type. It looks like the title until pointed at or focused; while it is
+   * focused an accent line marks it as editable. The heading reads as the
+   * title and the field as a text field named by its label.
+   *
+   *   <h1 class="solid-title">
+   *     <input class="solid-title-input" value="Opening plan" aria-label="Title" required>
+   *   </h1>
+   *
+   * The change event saves it. With the optional script, Enter saves and
+   * Escape puts back the title from before editing; a required title cannot
+   * be saved empty. */
+  .solid-title-input {
+    box-sizing: content-box;
+    display: inline-block;
+    field-sizing: content;
+    inline-size: auto;
+    min-inline-size: 3ch;
+    max-inline-size: calc(100% - 0.5rem);
+    block-size: auto;
+    margin: 0 -0.25rem;
+    padding: 0 0.25rem;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    line-height: inherit;
+    text-overflow: ellipsis;
+    vertical-align: baseline;
+    transition: background-color var(--solid-duration) var(--solid-ease);
+  }
+  /* Without field-sizing, the field takes the heading's width. */
+  @supports not (field-sizing: content) {
+    .solid-title-input {
+      inline-size: calc(100% - 0.5rem);
+    }
+  }
+  .solid-title-input::placeholder {
+    color: var(--solid-muted);
+    opacity: 1;
+  }
+  .solid-title-input:hover {
+    background: var(--solid-selected);
+  }
+  /* A text field always counts as keyboard focused, so the background and
+   * the accent line mark focus here, without an outline as well. */
+  .solid-title-input:focus {
+    background: var(--solid-selected);
+    box-shadow: inset 0 -3px var(--solid-accent-text);
+  }
+  .solid-title-input:read-only {
+    background: transparent;
+    box-shadow: none;
+    cursor: default;
+  }
+  @media (forced-colors: active) {
+    .solid-title-input:focus { outline: 2px solid Highlight; }
+  }
+}
+
+@layer component {
   /* Breadcrumbs: the way back up, from the top to the parent of the current
    * place. In a header it takes the place of the context line above the
    * title, which names the current place. Names keep their own case.
@@ -647,22 +892,32 @@
 @layer component {
   /* A floating toolbar for commands on a selection, such as text formatting. It
    * is a popover (popover="manual") in the application bar's chrome, holding
-   * solid-command buttons. The optional script shows it above the selection, or
-   * below when there is no room, inside the visible part of the screen and above
-   * a phone keyboard. Place it right after the content it acts on, so Tab
+   * solid-command buttons. The optional script shows it below the selection, or
+   * above when there is no room, inside the visible part of the screen and above
+   * a phone keyboard; below, because phones show their own selection tools
+   * above a selection. An accent edge and a small arrow on the side facing the
+   * selection point at it: at its middle, or for a selection over several
+   * lines at its end. Place it right after the content it acts on, so Tab
    * reaches it from there.
    *
    *   <div contenteditable data-solid-selection-bar="format-bar">…</div>
    *   <div class="solid-floating-bar" id="format-bar" popover="manual"
-   *        role="toolbar" aria-label="Format text">…commands…</div> */
+   *        role="toolbar" aria-label="Format text">
+   *     <button class="solid-command" aria-pressed="false">…icon…bold</button>
+   *   </div> */
   .solid-floating-bar {
+    --solid-bar-edge: 4px;
+    /* Commands stack a short label below their icon, as in the application bar. */
+    --solid-command-flow: column;
+    --solid-command-size: 0.75rem;
     position: fixed;
     inset: auto;
     inline-size: max-content;
     max-inline-size: calc(100vw - 1rem);
     margin: 0;
     padding: 0 0.25rem;
-    border: 1px solid var(--solid-divider);
+    border: 0;
+    border-block-start: var(--solid-bar-edge) solid var(--solid-accent);
     background: var(--solid-chrome);
     color: var(--solid-text);
     box-shadow: var(--solid-popup-elevation);
@@ -671,6 +926,27 @@
     transition-duration: var(--solid-duration-exit);
     transition-timing-function: var(--solid-ease-exit);
     opacity: 0;
+  }
+  .solid-floating-bar[data-solid-side='above'] {
+    border-block-start: 0;
+    border-block-end: var(--solid-bar-edge) solid var(--solid-accent);
+  }
+  /* The arrow, in the accent colour, on the edge facing the selection. */
+  .solid-floating-bar::before {
+    content: "";
+    position: absolute;
+    inset-block-end: 100%;
+    left: calc(var(--solid-arrow-x, 50%) - 7px);
+    inline-size: 14px;
+    block-size: 7px;
+    margin-block-end: var(--solid-bar-edge);
+    background: var(--solid-accent);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  .solid-floating-bar[data-solid-side='above']::before {
+    inset-block: 100% auto;
+    margin-block: var(--solid-bar-edge) 0;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
   }
   .solid-floating-bar:popover-open {
     display: flex;
@@ -683,6 +959,10 @@
     .solid-floating-bar:popover-open {
       opacity: 0;
     }
+  }
+  @media (forced-colors: active) {
+    .solid-floating-bar { border: 1px solid CanvasText; }
+    .solid-floating-bar::before { background: CanvasText; }
   }
 }
 

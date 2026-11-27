@@ -50,6 +50,10 @@
 <a class="guide-index-link" href="#list-detail">List and detail</a>
 <a class="guide-index-link" href="#jump-index">Alphabet index</a>
 </details>
+<details class="guide-group" name="guide-group"><summary class="guide-group-title">Documents</summary>
+<a class="guide-index-link" href="#prose">Long-form text</a>
+<a class="guide-index-link" href="#title-edit">Editable title</a>
+</details>
 <details class="guide-group" name="guide-group"><summary class="guide-group-title">Lists and collections</summary>
 <a class="guide-index-link" href="#grouped-list">Grouped list</a>
 <a class="guide-index-link" href="#row-actions">Row actions</a>
@@ -601,6 +605,114 @@
     &lt;/ul&gt;
   &lt;/section&gt;
 &lt;/div&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="prose">
+  <h2 class="solid-section-title">Long-form text</h2>
+  <p class="guide-description">Set notes, documents and help pages as plain HTML inside solid-prose. Lines stay at a comfortable length for reading; headings are light like the page title; quotations stand beside an accent line; code, tables and figures follow the same quiet surfaces as the rest of the app. Put a wide table in a scrolling region so the page itself does not scroll sideways.</p>
+  <div class="guide-specimen">
+<article class="solid-prose">
+  <h2>Opening of Werkplaats West</h2>
+  <p>The workshop opens on <strong>14 March</strong>. Neighbours, partners and the people who helped build it are invited to see the space, try the machines and meet the <a href="#prose">studio team</a>.</p>
+  <h3>Programme</h3>
+  <ol>
+    <li>Welcome in the main hall</li>
+    <li>Tours of the wood and print workshops
+      <ul>
+        <li>Groups of eight, every half hour</li>
+        <li>Safety glasses provided</li>
+      </ul>
+    </li>
+    <li>Drinks on the roof</li>
+  </ol>
+  <blockquote>
+    <p>A place to make things together, close to home.</p>
+  </blockquote>
+  <h3>Bookings</h3>
+  <p>Book a machine with <kbd>Ctrl</kbd> + <kbd>B</kbd> in the planner, or add a booking to the shared <code>machines.ttl</code> file:</p>
+  <pre><code>&lt;#laser-cutter&gt; :bookedBy &lt;/profile/card#me&gt; ;
+  :from "2025-03-14T10:00" ; :until "2025-03-14T11:00" .</code></pre>
+  <div class="solid-prose-scroll" tabindex="0" role="region" aria-label="Machines">
+    <table>
+      <caption>Machines and opening hours</caption>
+      <thead><tr><th scope="col">Machine</th><th scope="col">Room</th><th scope="col">Hours</th></tr></thead>
+      <tbody>
+        <tr><td>Laser cutter</td><td>Print workshop</td><td>10:00–17:00</td></tr>
+        <tr><td>Table saw</td><td>Wood workshop</td><td>09:00–16:00</td></tr>
+        <tr><td>3D printers</td><td>Print workshop</td><td>Always</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figure>
+    <img src="images/photo.svg" alt="The workshop from the street" width="320" height="320">
+    <figcaption>The workshop seen from Havenstraat. <mark>Entrance on the side.</mark></figcaption>
+  </figure>
+</article>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;article class="solid-prose"&gt;
+  &lt;h2&gt;Opening of Werkplaats West&lt;/h2&gt;
+  &lt;p&gt;The workshop opens on &lt;strong&gt;14 March&lt;/strong&gt;. Neighbours, partners and the people who helped build it are invited to see the space, try the machines and meet the &lt;a href="#prose"&gt;studio team&lt;/a&gt;.&lt;/p&gt;
+  &lt;h3&gt;Programme&lt;/h3&gt;
+  &lt;ol&gt;
+    &lt;li&gt;Welcome in the main hall&lt;/li&gt;
+    &lt;li&gt;Tours of the wood and print workshops
+      &lt;ul&gt;
+        &lt;li&gt;Groups of eight, every half hour&lt;/li&gt;
+        &lt;li&gt;Safety glasses provided&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/li&gt;
+    &lt;li&gt;Drinks on the roof&lt;/li&gt;
+  &lt;/ol&gt;
+  &lt;blockquote&gt;
+    &lt;p&gt;A place to make things together, close to home.&lt;/p&gt;
+  &lt;/blockquote&gt;
+  &lt;h3&gt;Bookings&lt;/h3&gt;
+  &lt;p&gt;Book a machine with &lt;kbd&gt;Ctrl&lt;/kbd&gt; + &lt;kbd&gt;B&lt;/kbd&gt; in the planner, or add a booking to the shared &lt;code&gt;machines.ttl&lt;/code&gt; file:&lt;/p&gt;
+  &lt;pre&gt;&lt;code&gt;&amp;lt;#laser-cutter&amp;gt; :bookedBy &amp;lt;/profile/card#me&amp;gt; ;
+  :from "2025-03-14T10:00" ; :until "2025-03-14T11:00" .&lt;/code&gt;&lt;/pre&gt;
+  &lt;div class="solid-prose-scroll" tabindex="0" role="region" aria-label="Machines"&gt;
+    &lt;table&gt;
+      &lt;caption&gt;Machines and opening hours&lt;/caption&gt;
+      &lt;thead&gt;&lt;tr&gt;&lt;th scope="col"&gt;Machine&lt;/th&gt;&lt;th scope="col"&gt;Room&lt;/th&gt;&lt;th scope="col"&gt;Hours&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+      &lt;tbody&gt;
+        &lt;tr&gt;&lt;td&gt;Laser cutter&lt;/td&gt;&lt;td&gt;Print workshop&lt;/td&gt;&lt;td&gt;10:00–17:00&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;Table saw&lt;/td&gt;&lt;td&gt;Wood workshop&lt;/td&gt;&lt;td&gt;09:00–16:00&lt;/td&gt;&lt;/tr&gt;
+        &lt;tr&gt;&lt;td&gt;3D printers&lt;/td&gt;&lt;td&gt;Print workshop&lt;/td&gt;&lt;td&gt;Always&lt;/td&gt;&lt;/tr&gt;
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+  &lt;figure&gt;
+    &lt;img src="images/photo.svg" alt="The workshop from the street" width="320" height="320"&gt;
+    &lt;figcaption&gt;The workshop seen from Havenstraat. &lt;mark&gt;Entrance on the side.&lt;/mark&gt;&lt;/figcaption&gt;
+  &lt;/figure&gt;
+&lt;/article&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="title-edit">
+  <h2 class="solid-section-title">Editable title</h2>
+  <p class="guide-description">Let people rename a note or document where its title is: a text field inside the heading, in the heading's own type, that looks like the title until pointed at or focused. Save the new title on change. Enter saves and Escape puts back the old title; a title cannot be saved empty. Use it where the title is the document's name, and a form field where renaming is part of a larger edit.</p>
+  <div class="guide-specimen">
+<header>
+  <p class="solid-context">Notebook</p>
+  <h3 class="solid-title"><input class="solid-title-input" id="note-title" value="Opening plan" aria-label="Title" placeholder="untitled" required></h3>
+</header>
+<p class="solid-caption">Saved title: <output id="note-title-saved">Opening plan</output></p>
+<script>
+  // Guide only: show the title that was saved.
+  document.getElementById('note-title').addEventListener('change', event => {
+    document.getElementById('note-title-saved').value = event.target.value;
+  });
+</script>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;header&gt;
+  &lt;p class="solid-context"&gt;Notebook&lt;/p&gt;
+  &lt;h3 class="solid-title"&gt;&lt;input class="solid-title-input" id="note-title" value="Opening plan" aria-label="Title" placeholder="untitled" required&gt;&lt;/h3&gt;
+&lt;/header&gt;
+&lt;p class="solid-caption"&gt;Saved title: &lt;output id="note-title-saved"&gt;Opening plan&lt;/output&gt;&lt;/p&gt;
+&lt;script&gt;
+  // Guide only: show the title that was saved.
+  document.getElementById('note-title').addEventListener('change', event =&gt; {
+    document.getElementById('note-title-saved').value = event.target.value;
+  });
+&lt;/script&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="grouped-list">
   <h2 class="solid-section-title">Grouped list</h2>
@@ -1234,15 +1346,16 @@
 </section>
 <section class="guide-pattern" id="toolbar">
   <h2 class="solid-section-title">Floating toolbar</h2>
-  <p class="guide-description">Offer commands for a selection, such as formatting, in a small bar that appears above it and stays on screen, also above a phone keyboard. Keep to a few icon commands with accessible names; a pressed command shows the accent. Tab reaches the bar after the text, arrow keys move within it and Escape returns to the text.</p>
+  <p class="guide-description">Offer commands for a selection, such as formatting, in a small bar that appears below it, where phones leave room, and stays on screen, also above a phone keyboard. An accent edge and a small arrow point at the selection. Keep to a few commands, each an icon with a short label below it; a pressed command shows the accent. Tab reaches the bar after the text, arrow keys move within it and Escape returns to the text.</p>
   <div class="guide-specimen">
 <div class="solid-control solid-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-solid-selection-bar="format-bar">
-  <p>Select some of this text to format it. The toolbar appears above the selection, or below it near the top of the screen.</p>
+  <p>Select some of this text to format it. The toolbar appears below the selection, with an arrow pointing at it, or above it near the bottom of the screen.</p>
+  <p>Select across several lines and the arrow points at the end of the selection, where the cursor is.</p>
 </div>
 <div class="solid-floating-bar" id="format-bar" popover="manual" role="toolbar" aria-label="Format text">
-  <button type="button" class="solid-command" data-format="bold" aria-pressed="false" aria-label="Bold"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#bold"></use></svg></button>
-  <button type="button" class="solid-command" data-format="italic" aria-pressed="false" aria-label="Italic"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#italic"></use></svg></button>
-  <button type="button" class="solid-command" data-format="underline" aria-pressed="false" aria-label="Underline"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#underline"></use></svg></button>
+  <button type="button" class="solid-command" data-format="bold" aria-pressed="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#bold"></use></svg>bold</button>
+  <button type="button" class="solid-command" data-format="italic" aria-pressed="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#italic"></use></svg>italic</button>
+  <button type="button" class="solid-command" data-format="underline" aria-pressed="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#underline"></use></svg>underline</button>
 </div>
 <script>
   // The app owns what each command does; this example uses the browser's editing commands.
@@ -1262,12 +1375,13 @@
 </script>
   </div>
   <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-control solid-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-solid-selection-bar="format-bar"&gt;
-  &lt;p&gt;Select some of this text to format it. The toolbar appears above the selection, or below it near the top of the screen.&lt;/p&gt;
+  &lt;p&gt;Select some of this text to format it. The toolbar appears below the selection, with an arrow pointing at it, or above it near the bottom of the screen.&lt;/p&gt;
+  &lt;p&gt;Select across several lines and the arrow points at the end of the selection, where the cursor is.&lt;/p&gt;
 &lt;/div&gt;
 &lt;div class="solid-floating-bar" id="format-bar" popover="manual" role="toolbar" aria-label="Format text"&gt;
-  &lt;button type="button" class="solid-command" data-format="bold" aria-pressed="false" aria-label="Bold"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#bold"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-  &lt;button type="button" class="solid-command" data-format="italic" aria-pressed="false" aria-label="Italic"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#italic"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-  &lt;button type="button" class="solid-command" data-format="underline" aria-pressed="false" aria-label="Underline"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#underline"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" class="solid-command" data-format="bold" aria-pressed="false"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#bold"&gt;&lt;/use&gt;&lt;/svg&gt;bold&lt;/button&gt;
+  &lt;button type="button" class="solid-command" data-format="italic" aria-pressed="false"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#italic"&gt;&lt;/use&gt;&lt;/svg&gt;italic&lt;/button&gt;
+  &lt;button type="button" class="solid-command" data-format="underline" aria-pressed="false"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#underline"&gt;&lt;/use&gt;&lt;/svg&gt;underline&lt;/button&gt;
 &lt;/div&gt;
 &lt;script&gt;
   // The app owns what each command does; this example uses the browser's editing commands.
