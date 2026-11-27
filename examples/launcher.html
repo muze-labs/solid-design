@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Studio · Solid Workbench</title>
+  <link rel="stylesheet" href="theds.css">
+  <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="launcher.css">
+  <script>
+    // Apply saved light/dark and accent choices before the first paint; otherwise follow the system.
+    const savedMode = localStorage.getItem('solid-guide-mode');
+    if (savedMode && /^(light|dark)$/.test(savedMode)) document.documentElement.classList.add(`ds-${savedMode}mode`);
+    const savedAccent = localStorage.getItem('solid-guide-accent');
+    if (savedAccent && /^[a-z]+$/.test(savedAccent)) document.documentElement.classList.add(`solid-accent-${savedAccent}`);
+  </script>
+</head>
+<body class="solid-theme solid-app launcher-page launcher-image">
+  <div class="solid-app-corner">
+    <button type="button" class="solid-corner-name" commandfor="account-dialog" command="show-modal" title="View your profile">Sam Jansen</button>
+    <button type="button" class="solid-corner-button" data-connection-status commandfor="account-dialog" command="show-modal" aria-label="Signed in. Open connection" title="Signed in">
+      <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud"></use></svg>
+    </button>
+    <div class="solid-menu-scope">
+      <button type="button" class="solid-corner-button solid-corner-marker solid-menu-trigger" popovertarget="account-menu" aria-label="Account and preferences" title="Account and preferences">
+        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#user"></use></svg>
+      </button>
+      <div class="solid-menu" id="account-menu" popover>
+        <button type="button" class="solid-menu-item" commandfor="account-dialog" command="show-modal">connection</button>
+        <button type="button" class="solid-menu-item" commandfor="preferences-dialog" command="show-modal">preferences</button>
+      </div>
+    </div>
+  </div>
+  <main class="solid-app-scroll">
+    <header class="solid-app-header">
+      <p class="solid-context">Solid Workbench</p>
+      <h1 class="solid-title">studio</h1>
+    </header>
+    <div class="launcher-frame">
+    <button type="button" class="launcher-step" data-launcher-step="-1" aria-controls="screens" aria-label="Previous screen" hidden><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#chevron-left"></use></svg></button>
+    <button type="button" class="launcher-step" data-launcher-step="1" aria-controls="screens" aria-label="Next screen" hidden><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#chevron-right"></use></svg></button>
+    <div class="launcher" id="screens" aria-label="Home screens">
+      <section class="launcher-screen" aria-label="Screen 1">
+        <ul class="launcher-grid">
+          <li><a class="launcher-shortcut" href="contacts.html"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#users"></use></svg></span><span class="launcher-shortcut-label">Contacts</span></a></li>
+          <li><a class="launcher-shortcut" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#folder"></use></svg></span><span class="launcher-shortcut-label">Files</span></a></li>
+          <li><a class="launcher-shortcut launcher-shortcut-tile" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#book-open"></use></svg></span><span class="launcher-shortcut-label">Notebook</span></a></li>
+          <li><a class="launcher-shortcut launcher-shortcut-tile solid-accent-lime" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#airplay"></use></svg></span><span class="launcher-shortcut-label">Presenter</span></a></li>
+          <li class="launcher-widget launcher-widget-4">
+            <section class="launcher-widget-body" aria-label="Agenda">
+              <p class="launcher-widget-value">Studio kick-off</p>
+              <p class="launcher-widget-title">10:00 · Werkplaats West</p>
+              <p class="launcher-widget-title">agenda</p>
+            </section>
+            <div class="launcher-widget-controls">
+              <button type="button" class="solid-row-action" aria-label="Options for agenda"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
+              <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#move"></use></svg></span>
+            </div>
+          </li>
+          <li><a class="launcher-shortcut" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#image"></use></svg></span><span class="launcher-shortcut-label">Photos</span></a></li>
+          <li><a class="launcher-shortcut launcher-shortcut-tile solid-accent-steel" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#settings"></use></svg></span><span class="launcher-shortcut-label">Preferences</span></a></li>
+          <li class="launcher-widget launcher-widget-2 launcher-widget-plain">
+            <section class="launcher-widget-body" aria-label="Clock">
+              <p class="launcher-widget-value">14:30</p>
+              <p class="launcher-widget-title">Thursday</p>
+            </section>
+            <div class="launcher-widget-controls">
+              <button type="button" class="solid-row-action" aria-label="Options for clock"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
+              <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#move"></use></svg></span>
+            </div>
+          </li>
+        </ul>
+      </section>
+      <section class="launcher-screen" aria-label="Screen 2">
+        <ul class="launcher-grid">
+          <li class="launcher-widget launcher-widget-2 solid-accent-crimson">
+            <section class="launcher-widget-body" aria-label="Weather">
+              <p class="launcher-widget-value">18°</p>
+              <p class="launcher-widget-title">Utrecht, sunny</p>
+            </section>
+            <div class="launcher-widget-controls">
+              <button type="button" class="solid-row-action" aria-label="Options for weather"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
+              <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#move"></use></svg></span>
+            </div>
+          </li>
+          <li><a class="launcher-shortcut launcher-shortcut-tile solid-accent-teal" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#calendar"></use></svg></span><span class="launcher-shortcut-label">Calendar</span></a></li>
+          <li><a class="launcher-shortcut" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#clock"></use></svg></span><span class="launcher-shortcut-label">Timer</span></a></li>
+          <li><a class="launcher-shortcut" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#book-open"></use></svg></span><span class="launcher-shortcut-label">Notes</span></a></li>
+          <li><a class="launcher-shortcut launcher-shortcut-tile solid-accent-amber" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg></span><span class="launcher-shortcut-label">Apps</span></a></li>
+        </ul>
+      </section>
+    </div>
+    </div>
+  </main>
+  <dialog id="account-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="account-title">
+    <form method="dialog" class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <button class="solid-corner-button" aria-label="Close account">
+          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+      </div>
+      <div class="solid-app-scroll">
+        <header class="solid-app-header">
+          <p class="solid-context">Account</p>
+          <h2 class="solid-title" id="account-title">Sam Jansen</h2>
+        </header>
+        <div class="solid-app-content">
+          <p>WebID<br><span class="solid-caption">https://sam.example/profile/card#me</span></p>
+          <p>Connection<br><output class="solid-caption" data-connection-state>Signed in</output></p>
+        </div>
+      </div>
+      <nav class="solid-command-bar solid-app-bar" aria-label="Account">
+        <button type="button" class="solid-command" data-connection-toggle><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud-off"></use></svg><span>disconnect</span></button>
+      </nav>
+    </form>
+  </dialog>
+
+  <dialog id="preferences-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="preferences-title">
+    <form method="dialog" class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <button class="solid-corner-button" aria-label="Close preferences">
+          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+      </div>
+      <div class="solid-app-scroll">
+        <header class="solid-app-header">
+          <p class="solid-context">Studio</p>
+          <h2 class="solid-title" id="preferences-title">preferences</h2>
+        </header>
+        <div class="solid-app-content solid-fields">
+          <label class="solid-switch-field">
+            <span class="solid-switch-label">Dark mode</span>
+            <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
+            <input class="solid-switch" data-mode-switch type="checkbox" role="switch">
+          </label>
+          <fieldset class="solid-choices">
+            <legend class="solid-legend">Background</legend>
+            <label class="solid-choice"><input class="solid-choice-input" type="radio" name="background" value="waves" checked> Waves</label>
+            <label class="solid-choice"><input class="solid-choice-input" type="radio" name="background" value="none"> None</label>
+          </fieldset>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../dist/workbench.js"></script>
+  <script>SolidWorkbenchDesign.init();</script>
+  <script src="preferences.js"></script>
+  <script src="account.js"></script>
+  <script src="launcher.js"></script>
+</body>
+</html>

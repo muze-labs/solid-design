@@ -1,4 +1,5 @@
-// Example pages only: the light/dark switch and the accent colour choice. Both
+// Example pages only: the light/dark switch (a corner button or a switch in
+// preferences) and the accent colour choice. Both
 // set a class on <html> (The DS mode class, solid-accent-<name>), which
 // .solid-theme follows, and are remembered across the example pages. A short
 // script in each page's <head> applies saved choices before the first paint.
@@ -6,6 +7,7 @@
   const root = document.documentElement.classList;
   const systemDark = matchMedia('(prefers-color-scheme: dark)');
   const toggle = document.querySelector('[data-mode-toggle]');
+  const modeSwitch = document.querySelector('input[data-mode-switch]');
   const swatches = document.querySelectorAll('[data-accent]');
 
   const isDark = () => root.contains('ds-darkmode') || (!root.contains('ds-lightmode') && systemDark.matches);
@@ -15,8 +17,9 @@
     showMode();
   }
   function showMode() {
-    if (!toggle) return;
     const dark = isDark();
+    if (modeSwitch) modeSwitch.checked = dark;
+    if (!toggle) return;
     toggle.setAttribute('aria-pressed', String(dark));
     toggle.querySelector('use').setAttribute('href', `/assets/feather-icons.svg#${dark ? 'sun' : 'moon'}`);
   }
@@ -33,6 +36,11 @@
 
   toggle?.addEventListener('click', () => {
     const mode = isDark() ? 'light' : 'dark';
+    localStorage.setItem('solid-guide-mode', mode);
+    setMode(mode);
+  });
+  modeSwitch?.addEventListener('change', () => {
+    const mode = modeSwitch.checked ? 'dark' : 'light';
     localStorage.setItem('solid-guide-mode', mode);
     setMode(mode);
   });

@@ -135,108 +135,109 @@
    * colour as a fill and the black or white text that reads best on it. The
    * accent as text on the page (--solid-accent-text) follows from the theme:
    * darker on a light page, lighter on a dark one. Apply solid-accent-<name> to
-   * the themed element or to an ancestor such as <html>. */
-  .solid-theme.solid-accent-blue,
+   * the themed element or an ancestor such as <html> to change the whole
+   * theme, or to one item, such as a home screen tile, to colour only that. */
+  .solid-accent-blue,
   :where(.solid-accent-blue) .solid-theme {
     --solid-accent: light-dark(#0050ef, #1ba1e2);
     --solid-on-accent: light-dark(#ffffff, #000000);
   }
-  .solid-theme.solid-accent-lime,
+  .solid-accent-lime,
   :where(.solid-accent-lime) .solid-theme {
     --solid-accent: #a4c400;
     --solid-on-accent: #000000;
   }
-  .solid-theme.solid-accent-green,
+  .solid-accent-green,
   :where(.solid-accent-green) .solid-theme {
     --solid-accent: #60a917;
     --solid-on-accent: #000000;
   }
-  .solid-theme.solid-accent-emerald,
+  .solid-accent-emerald,
   :where(.solid-accent-emerald) .solid-theme {
     --solid-accent: #008a00;
     --solid-on-accent: #000000;
   }
-  .solid-theme.solid-accent-teal,
+  .solid-accent-teal,
   :where(.solid-accent-teal) .solid-theme {
     --solid-accent: #00aba9;
     --solid-on-accent: #000000;
   }
-  .solid-theme.solid-accent-cyan,
+  .solid-accent-cyan,
   :where(.solid-accent-cyan) .solid-theme {
     --solid-accent: #1ba1e2;
     --solid-on-accent: #000000;
   }
-  .solid-theme.solid-accent-cobalt,
+  .solid-accent-cobalt,
   :where(.solid-accent-cobalt) .solid-theme {
     --solid-accent: #0050ef;
     --solid-on-accent: #ffffff;
   }
-  .solid-theme.solid-accent-indigo,
+  .solid-accent-indigo,
   :where(.solid-accent-indigo) .solid-theme {
     --solid-accent: #6a00ff;
     --solid-on-accent: #ffffff;
   }
-  .solid-theme.solid-accent-violet,
+  .solid-accent-violet,
   :where(.solid-accent-violet) .solid-theme {
     --solid-accent: #aa00ff;
     --solid-on-accent: #ffffff;
   }
-  .solid-theme.solid-accent-pink,
+  .solid-accent-pink,
   :where(.solid-accent-pink) .solid-theme {
     --solid-accent: #f472d0;
     --solid-on-accent: #000000;
   }
-  .solid-theme.solid-accent-magenta,
+  .solid-accent-magenta,
   :where(.solid-accent-magenta) .solid-theme {
     --solid-accent: #d80073;
     --solid-on-accent: #ffffff;
   }
-  .solid-theme.solid-accent-crimson,
+  .solid-accent-crimson,
   :where(.solid-accent-crimson) .solid-theme {
     --solid-accent: #a20025;
     --solid-on-accent: #ffffff;
   }
-  .solid-theme.solid-accent-red,
+  .solid-accent-red,
   :where(.solid-accent-red) .solid-theme {
     --solid-accent: #e51400;
     --solid-on-accent: #ffffff;
   }
-  .solid-theme.solid-accent-orange,
+  .solid-accent-orange,
   :where(.solid-accent-orange) .solid-theme {
     --solid-accent: #fa6800;
     --solid-on-accent: #000000;
   }
-  .solid-theme.solid-accent-amber,
+  .solid-accent-amber,
   :where(.solid-accent-amber) .solid-theme {
     --solid-accent: #f0a30a;
     --solid-on-accent: #000000;
   }
-  .solid-theme.solid-accent-yellow,
+  .solid-accent-yellow,
   :where(.solid-accent-yellow) .solid-theme {
     --solid-accent: #e3c800;
     --solid-on-accent: #000000;
   }
-  .solid-theme.solid-accent-brown,
+  .solid-accent-brown,
   :where(.solid-accent-brown) .solid-theme {
     --solid-accent: #825a2c;
     --solid-on-accent: #ffffff;
   }
-  .solid-theme.solid-accent-olive,
+  .solid-accent-olive,
   :where(.solid-accent-olive) .solid-theme {
     --solid-accent: #6d8764;
     --solid-on-accent: #000000;
   }
-  .solid-theme.solid-accent-steel,
+  .solid-accent-steel,
   :where(.solid-accent-steel) .solid-theme {
     --solid-accent: #647687;
     --solid-on-accent: #ffffff;
   }
-  .solid-theme.solid-accent-mauve,
+  .solid-accent-mauve,
   :where(.solid-accent-mauve) .solid-theme {
     --solid-accent: #76608a;
     --solid-on-accent: #ffffff;
   }
-  .solid-theme.solid-accent-taupe,
+  .solid-accent-taupe,
   :where(.solid-accent-taupe) .solid-theme {
     --solid-accent: #87794e;
     --solid-on-accent: #000000;
@@ -1843,7 +1844,18 @@
   }
 
   /* Global controls in the top-right corner, on the slanted surface of the
-   * dialog close button. */
+   * dialog close button: for example the account name (solid-corner-name),
+   * the connection status and an account menu (solid-corner-button).
+   *
+   *   <div class="solid-app-corner">
+   *     <button class="solid-corner-name">Sam Jansen</button>
+   *     <button class="solid-corner-button" aria-label="Signed in">…cloud…</button>
+   *     <div class="solid-menu-scope">
+   *       <button class="solid-corner-button solid-corner-marker solid-menu-trigger"
+   *         popovertarget="account-menu" aria-label="Account and preferences">…user…</button>
+   *       <div class="solid-menu" id="account-menu" popover>…</div>
+   *     </div>
+   *   </div> */
   .solid-app-corner {
     position: fixed;
     inset-block-start: 0;
@@ -1864,6 +1876,14 @@
   .solid-app-corner:dir(rtl) {
     clip-path: polygon(0 0, 0 100%, calc(100% - 15px) 100%, 100% 0);
   }
+  /* With a marker button (solid-corner-marker), usually the account menu, only
+   * that button sits on the slanted surface; the name and status stand beside
+   * it on the page. */
+  .solid-app-corner:has(.solid-corner-marker) {
+    padding: 0;
+    background: transparent;
+    clip-path: none;
+  }
   .solid-corner-button {
     display: inline-grid;
     place-items: center;
@@ -1877,11 +1897,60 @@
     font: inherit;
     cursor: pointer;
   }
-  .solid-corner-button:focus-visible {
+  .solid-corner-button:hover {
+    background: var(--solid-selected);
+  }
+  /* The account name, as a button that opens the profile. Long names end in
+   * an ellipsis. */
+  .solid-corner-name {
+    display: block;
+    box-sizing: border-box;
+    max-inline-size: min(12rem, 30vw);
+    min-block-size: var(--solid-target);
+    margin: 0;
+    padding: 0 0.5rem;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    color: var(--solid-text);
+    font: inherit;
+    font-size: 0.9375rem;
+    line-height: var(--solid-target);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .solid-corner-name:hover {
+    background: var(--solid-selected);
+  }
+  /* After the corner button rules, which it overrides. */
+  .solid-corner-marker {
+    box-sizing: border-box;
+    min-block-size: 3.5rem;
+    margin-inline-start: 0.5rem;
+    padding-inline: 1.75rem 1rem;
+    background: var(--solid-close-surface);
+    clip-path: polygon(0 0, 15px 100%, 100% 100%, 100% 0);
+  }
+  .solid-corner-marker:dir(rtl) {
+    clip-path: polygon(0 0, 0 100%, calc(100% - 15px) 100%, 100% 0);
+  }
+  .solid-corner-marker:is(:hover, [aria-expanded='true']) {
+    background: color-mix(in srgb, var(--solid-close-surface) 80%, var(--solid-text));
+  }
+  .solid-corner-button:focus-visible,
+  .solid-corner-name:focus-visible {
     outline-offset: -3px;
   }
   @media (forced-colors: active) {
     .solid-app-corner { border: 1px solid CanvasText; }
+  }
+  /* On a phone, a corner with the account name is too wide to sit beside the
+   * header's context line, so the header starts below it. */
+  @media (max-width: 30rem) {
+    .solid-app:has(> .solid-app-corner > .solid-corner-name) {
+      --solid-app-header-start: 3.75rem;
+    }
   }
 
   /* Low screens: a phone on its side, or a page zoomed in. The application

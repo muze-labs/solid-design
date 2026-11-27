@@ -110,7 +110,18 @@
   }
 
   /* Global controls in the top-right corner, on the slanted surface of the
-   * dialog close button. */
+   * dialog close button: for example the account name (solid-corner-name),
+   * the connection status and an account menu (solid-corner-button).
+   *
+   *   <div class="solid-app-corner">
+   *     <button class="solid-corner-name">Sam Jansen</button>
+   *     <button class="solid-corner-button" aria-label="Signed in">…cloud…</button>
+   *     <div class="solid-menu-scope">
+   *       <button class="solid-corner-button solid-corner-marker solid-menu-trigger"
+   *         popovertarget="account-menu" aria-label="Account and preferences">…user…</button>
+   *       <div class="solid-menu" id="account-menu" popover>…</div>
+   *     </div>
+   *   </div> */
   .solid-app-corner {
     position: fixed;
     inset-block-start: 0;
@@ -131,6 +142,14 @@
   .solid-app-corner:dir(rtl) {
     clip-path: polygon(0 0, 0 100%, calc(100% - 15px) 100%, 100% 0);
   }
+  /* With a marker button (solid-corner-marker), usually the account menu, only
+   * that button sits on the slanted surface; the name and status stand beside
+   * it on the page. */
+  .solid-app-corner:has(.solid-corner-marker) {
+    padding: 0;
+    background: transparent;
+    clip-path: none;
+  }
   .solid-corner-button {
     display: inline-grid;
     place-items: center;
@@ -144,11 +163,60 @@
     font: inherit;
     cursor: pointer;
   }
-  .solid-corner-button:focus-visible {
+  .solid-corner-button:hover {
+    background: var(--solid-selected);
+  }
+  /* The account name, as a button that opens the profile. Long names end in
+   * an ellipsis. */
+  .solid-corner-name {
+    display: block;
+    box-sizing: border-box;
+    max-inline-size: min(12rem, 30vw);
+    min-block-size: var(--solid-target);
+    margin: 0;
+    padding: 0 0.5rem;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    color: var(--solid-text);
+    font: inherit;
+    font-size: 0.9375rem;
+    line-height: var(--solid-target);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .solid-corner-name:hover {
+    background: var(--solid-selected);
+  }
+  /* After the corner button rules, which it overrides. */
+  .solid-corner-marker {
+    box-sizing: border-box;
+    min-block-size: 3.5rem;
+    margin-inline-start: 0.5rem;
+    padding-inline: 1.75rem 1rem;
+    background: var(--solid-close-surface);
+    clip-path: polygon(0 0, 15px 100%, 100% 100%, 100% 0);
+  }
+  .solid-corner-marker:dir(rtl) {
+    clip-path: polygon(0 0, 0 100%, calc(100% - 15px) 100%, 100% 0);
+  }
+  .solid-corner-marker:is(:hover, [aria-expanded='true']) {
+    background: color-mix(in srgb, var(--solid-close-surface) 80%, var(--solid-text));
+  }
+  .solid-corner-button:focus-visible,
+  .solid-corner-name:focus-visible {
     outline-offset: -3px;
   }
   @media (forced-colors: active) {
     .solid-app-corner { border: 1px solid CanvasText; }
+  }
+  /* On a phone, a corner with the account name is too wide to sit beside the
+   * header's context line, so the header starts below it. */
+  @media (max-width: 30rem) {
+    .solid-app:has(> .solid-app-corner > .solid-corner-name) {
+      --solid-app-header-start: 3.75rem;
+    }
   }
 
   /* Low screens: a phone on its side, or a page zoomed in. The application

@@ -1,6 +1,6 @@
 # Solid Workbench Design
 
-An HTML and CSS extension for The DS. Open **[the component guide](examples/index.html)** for live examples, their markup and guidance on when to use each pattern. The [Contacts example](examples/contacts.html) puts the components together. Run `npm run dev` and open <http://127.0.0.1:8000/> to view them. The pages use root-relative paths such as `/assets/feather-icons.svg`, so they need the server rather than `file://`.
+An HTML and CSS extension for The DS. Open **[the component guide](examples/index.html)** for live examples, their markup and guidance on when to use each pattern. The [Contacts](examples/contacts.html) and [Launcher](examples/launcher.html) examples put the components together. Run `npm run dev` and open <http://127.0.0.1:8000/> to view them. The pages use root-relative paths such as `/assets/feather-icons.svg`, so they need the server rather than `file://`.
 
 ## Using the extension
 
@@ -40,7 +40,7 @@ The look is flat and led by type:
 
 The accent has two roles. `--solid-accent` is the colour as a fill, for primary buttons and index tiles, with `--solid-on-accent` (black or white, whichever reads best) as the text on it. `--solid-accent-text` is the colour as text and thin lines on the page: links, group headings, the current item, focus borders and progress. By default it follows the fill, darkened on a light page and lightened on a dark one, so it reaches at least 4.5:1; set it yourself to choose another shade. The default accent is cobalt blue in light mode and cyan in dark mode. Use `--solid-space` for density and `--solid-target` for control targets. If the app has a sticky header, set `--solid-sticky-top` to its height so the sticky group initials stop below it. Keep a generous hit area even when the glyph is small.
 
-**Accent colours.** Add `solid-accent-<name>` to the themed element or to an ancestor such as `<html>` to pick one of the accent colours: blue (the default), lime, green, emerald, teal, cyan, cobalt, indigo, violet, pink, magenta, crimson, red, orange, amber, yellow, brown, olive, steel, mauve or taupe. Each keeps its own colour as a fill, with black or white text on it, whichever reads best. As text on the page it takes a darker shade on a light page and a lighter one on a dark page, reaching at least 4.5:1 on the page and on chrome. Offer the choice as a preference, like light and dark mode; the guide's Colors section shows how.
+**Accent colours.** Add `solid-accent-<name>` to the themed element or to an ancestor such as `<html>` to pick one of the accent colours: blue (the default), lime, green, emerald, teal, cyan, cobalt, indigo, violet, pink, magenta, crimson, red, orange, amber, yellow, brown, olive, steel, mauve or taupe. Each keeps its own colour as a fill, with black or white text on it, whichever reads best. As text on the page it takes a darker shade on a light page and a lighter one on a dark page, reaching at least 4.5:1 on the page and on chrome. Offer the choice as a preference, like light and dark mode; the guide's Colors section shows how. The same class on a single element, such as a tile, colours only that element: it sets `--solid-accent` and `--solid-on-accent` there.
 
 **Fonts.** The theme uses Segoe UI where it is installed. On other platforms, load [Selawik](https://github.com/microsoft/Selawik) (Microsoft's open-source substitute) or Open Sans with your app's fonts, or set `--solid-font`. The light weight needs a 300 face.
 
@@ -76,6 +76,7 @@ An app keeps its title at the top. The commands for the current view go in an ap
 </body>
 ```
 
+- **Corner.** Put icon buttons in the corner as `solid-corner-button`, each with an `aria-label`, and the account name as a `solid-corner-name` button, which ends long names in an ellipsis. A typical corner holds the name (opening the profile), a connection status button whose icon and label follow the state, and a menu button for account and preferences: a `solid-menu-scope` around the button and its `solid-menu`. Give that menu button `solid-corner-marker` too: it alone then takes the slanted surface, and the name and status stand beside it on the page. On a phone the header starts below a corner with a name. The [Contacts](examples/contacts.html) and [Launcher](examples/launcher.html) examples show one.
 - **Scrolling.** The content scrolls as one page across the full width. The header sticks to the top, and its context line scrolls away so only the title remains.
 - **Sticky content.** Content that should stay below the header uses `--solid-sticky-top`, which the shell sets to the stuck header's height. Group initials and a `solid-list-detail-page` detail already use it.
 - **List and detail.** In `solid-list-detail-page` mode, the detail sticks below the header and scrolls on its own when it is long. A `solid-search-bar` after the scrolling area stays at the bottom, however short the filtered list. Point its input's `aria-controls` at the list it filters. Its `solid-search` box shows a search icon instead of a visible label, so give the input an accessible name such as `title="Find a contact"`.
@@ -201,7 +202,9 @@ The dev server serves the repository root and redirects `/` to the guide. Set `P
 | `examples/parts/*.html` | Authored HTML fragments used for both the live examples and their displayed source |
 | `examples/guide.template.html`, `examples/guide.css` | Reference page and its own layout |
 | `examples/contacts.html` | The Contacts example: an app shell with list and detail |
-| `examples/preferences.js`, `examples/images/` | Example-only light/dark and colour choices, and card previews |
+| `examples/launcher.html`, `.css`, `.js` | The Launcher example: a workspace's home screen of shortcuts and widgets with an account corner, with its own styles and script |
+| `examples/images/backgrounds/` | The Launcher's background (bg6.jpg, from Solid Workbench's Launcher presets; see its README) |
+| `examples/preferences.js`, `examples/images/` | Example-only light/dark and colour choices, and images |
 | `assets/feather-icons.svg` | Feather icon sprite (MIT), copied from Solid Workbench |
 | `scripts/serve.mjs` | Development server with rebuild on change |
 | `scripts/build.mjs` | Ordered component inventory, usage descriptions and bundle generation |
