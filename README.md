@@ -103,6 +103,16 @@ The [Contacts example](examples/contacts.html) uses the shell.
 
 An edit form is a `solid-frame-dialog`: its `<form method="dialog">` is the scrolling area, and save and cancel are commands in its application bar, linked with `form="…"`; give cancel and the corner's close button `formnovalidate` and an empty value. Settings take effect as soon as they change and need no save.
 
+## Thumbnail strips and reordering
+
+A `solid-strip` is an ordered list of numbered previews, such as slides or pages: each item holds a `solid-thumb` button or link with a `solid-thumb-preview` image and a `solid-thumb-title`, and `aria-current="true"` marks the current one. The numbers come from the order. Set the preview format with the card classes (`solid-card-landscape` and so on) or `--solid-card-ratio`. The strip is vertical; `solid-strip-horizontal` makes a scrolling row of `--solid-thumb-size` wide items.
+
+Reordering works on any list, strip or grid in a separate reorder mode: `data-solid-reordering` on the list shows each item's `solid-reorder-controls`, with move buttons named after the item ("Move Contacts up") and a `solid-drag-handle`. The app can set that attribute itself, or any button can switch it with `data-solid-reorder-toggle` and `aria-controls` naming the list, wherever it is, for example in an application bar.
+
+In a SimplyFlow app, use SimplyFlow's drag and drop: `data-simply-drop` and `data-simply-sort="vertical"` (or `"horizontal"`) on the list, `draggable="true"` and `data-simply-drag` on each item, and `data-simply-drag-handle` on its `solid-drag-handle` for touch. The design system draws SimplyFlow's insertion markers (`data-simply-drop-before`, `data-simply-drop-end`) as the same accent line, and a dashed outline on a plain drop target while something is dragged over it. Point the move buttons at the same application command.
+
+On a page without SimplyFlow, mark the list `data-solid-reorder` and use `data-solid-move="-1"` and `"1"` on the move buttons: the script moves items, keeps focus on the button, disables the buttons at the ends, draws an insertion marker while dragging with mouse, pen or touch (Escape cancels), announces the new position and fires `solid-reorder` with `{ item, from, to }`. It leaves SimplyFlow drop targets to SimplyFlow.
+
 ## Tabs
 
 Tabs show views of one subject side by side. A `solid-pivot` holds a `solid-pivot-headers` nav of `solid-pivot-header` links, one or two lowercase words each, followed by `solid-pivot-panel` sections with matching IDs. Without the script the headers are links: the panel that is, or contains, the URL target shows, otherwise the first. Keep content that pans sideways, such as a map, out of tabs.
@@ -164,6 +174,7 @@ Call `init(container)` again after inserting a new component inside that contain
 - **Menus.** Arrow Down or Up on a menu button opens the menu at its first or last item; inside, Arrow Up and Down move and wrap, Home and End jump. Choosing an item closes the menu, also for links within the page. The browser handles Escape, outside clicks and returning focus.
 - **Fields.** A `data-solid-reveal` button shows and hides its password. A `solid-slider` fills its track up to the thumb and updates its `<output>`. A `data-solid-values` group adds and removes rows, numbers their accessible names and moves focus to the new row, or to a neighbour after a removal; its buttons appear once the script runs.
 - **Form checking.** A form marked `data-solid-validate` shows field messages and fills its error summary, as described under Alerts and empty states.
+- **Reordering.** As described under Thumbnail strips and reordering.
 - **Tabs.** The headers become ARIA tabs with one Tab stop, Arrow Left and Right, Home and End. A sideways swipe on the content switches tabs, and the panels slide with a view transition unless motion is reduced. Switching replaces the URL fragment instead of adding history, so Back leaves the page. A panel takes focus itself only when it contains nothing focusable.
 - **Row actions.** Row menus open from a right click, the context menu key or a long press; `removeWithUndo(item, { text, undo, timeout })` keeps an undo placeholder in a removed row's place.
 - **Toasts.** `notify(text, { title })`, also as `SolidWorkbenchDesign.notify` from the classic script.

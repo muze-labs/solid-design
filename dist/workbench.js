@@ -402,6 +402,133 @@ var SolidWorkbenchDesign = (() => {
     mark(shown());
   }
 
+  // js/reorder.mjs
+  var statuses = 0;
+  function enhanceReorder(list) {
+    const doc = list.ownerDocument;
+    const win = doc.defaultView;
+    const items = () => [...list.children].filter((child) => !child.matches(".solid-reorder-marker"));
+    const status = doc.createElement("p");
+    status.className = "solid-sr-only";
+    status.setAttribute("role", "status");
+    status.id = `solid-reorder-status-${++statuses}`;
+    list.after(status);
+    const nameOf = (item) => {
+      const title = item.querySelector(".solid-thumb-title");
+      if (title) return title.textContent.trim();
+      const link = item.querySelector(".solid-row, a, button");
+      return (link?.firstChild?.textContent || link?.textContent || "").trim();
+    };
+    function refresh() {
+      const all = items();
+      all.forEach((item, index) => {
+        for (const button of item.querySelectorAll("[data-solid-move]")) {
+          const to = index + Number(button.dataset.solidMove);
+          button.disabled = to < 0 || to >= all.length;
+        }
+      });
+    }
+    function place(item, reference) {
+      const from = items().indexOf(item);
+      if (reference === item || reference === item.nextElementSibling) return false;
+      list.insertBefore(item, reference);
+      const all = items();
+      const to = all.indexOf(item);
+      refresh();
+      status.textContent = `${nameOf(item)}, ${to + 1} of ${all.length}`;
+      list.dispatchEvent(new CustomEvent("solid-reorder", { bubbles: true, detail: { item, from, to } }));
+      return true;
+    }
+    list.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-solid-move]");
+      if (!button || !list.contains(button)) return;
+      const item = items().find((each) => each.contains(button));
+      const all = items();
+      const to = all.indexOf(item) + Number(button.dataset.solidMove);
+      if (to < 0 || to >= all.length) return;
+      place(item, to > all.indexOf(item) ? all[to].nextElementSibling : all[to]);
+      const partner = item.querySelector(`[data-solid-move]:not([data-solid-move="${button.dataset.solidMove}"])`);
+      (button.disabled ? partner : button)?.focus();
+    });
+    const toggles = list.id ? doc.querySelectorAll(`[data-solid-reorder-toggle][aria-controls~="${CSS.escape(list.id)}"]`) : [];
+    for (const toggle of toggles) {
+      toggle.addEventListener("click", () => {
+        const on = !list.hasAttribute("data-solid-reordering");
+        list.toggleAttribute("data-solid-reordering", on);
+        for (const each of toggles) each.setAttribute("aria-pressed", String(on));
+      });
+    }
+    let drag = null;
+    const marker = doc.createElement("div");
+    marker.className = "solid-reorder-marker";
+    const sideBySide = (item) => {
+      const other = item.nextElementSibling?.matches(".solid-reorder-marker") ? item.previousElementSibling : item.nextElementSibling || item.previousElementSibling;
+      return Boolean(other) && Math.abs(other.getBoundingClientRect().top - item.getBoundingClientRect().top) < 4;
+    };
+    function slot(x, y) {
+      let best = null;
+      for (const item of items()) {
+        if (item === drag.item) continue;
+        const box = item.getBoundingClientRect();
+        const distance = Math.hypot(x - (box.left + box.width / 2), y - (box.top + box.height / 2));
+        if (!best || distance < best.distance) best = { item, box, distance };
+      }
+      if (!best) return null;
+      const across = sideBySide(best.item);
+      const rtl = getComputedStyle(list).direction === "rtl";
+      const after = across ? x > best.box.left + best.box.width / 2 !== rtl : y > best.box.top + best.box.height / 2;
+      return { ...best, across, after, reference: after ? best.item.nextElementSibling : best.item };
+    }
+    function showMarker(target) {
+      const frame = list.getBoundingClientRect();
+      const { box, across, after } = target;
+      const style = marker.style;
+      if (across) {
+        const rtl = getComputedStyle(list).direction === "rtl";
+        const edge = after !== rtl ? box.right : box.left;
+        Object.assign(style, { left: `${edge - frame.left + list.scrollLeft - 2}px`, top: `${box.top - frame.top + list.scrollTop}px`, width: "4px", height: `${box.height}px` });
+      } else {
+        const edge = after ? box.bottom : box.top;
+        Object.assign(style, { left: `${box.left - frame.left + list.scrollLeft}px`, top: `${edge - frame.top + list.scrollTop - 2}px`, width: `${box.width}px`, height: "4px" });
+      }
+      if (!marker.isConnected) list.append(marker);
+    }
+    function end(commit) {
+      if (!drag) return;
+      const { item, handle, pointerId, target } = drag;
+      drag = null;
+      marker.remove();
+      item.removeAttribute("data-solid-dragging");
+      list.removeAttribute("data-solid-dragging-active");
+      if (handle.hasPointerCapture(pointerId)) handle.releasePointerCapture(pointerId);
+      if (commit && target) place(item, target.reference);
+    }
+    list.addEventListener("pointerdown", (event) => {
+      if (list.matches("[data-simply-drop]")) return;
+      const handle = event.target.closest(".solid-drag-handle");
+      if (!handle || !list.contains(handle) || event.button !== 0) return;
+      const item = items().find((each) => each.contains(handle));
+      event.preventDefault();
+      handle.setPointerCapture(event.pointerId);
+      drag = { item, handle, pointerId: event.pointerId, target: null };
+      item.setAttribute("data-solid-dragging", "");
+      list.setAttribute("data-solid-dragging-active", "");
+    });
+    list.addEventListener("pointermove", (event) => {
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      drag.target = slot(event.clientX, event.clientY);
+      if (drag.target) showMarker(drag.target);
+    });
+    list.addEventListener("pointerup", (event) => {
+      if (drag && event.pointerId === drag.pointerId) end(true);
+    });
+    list.addEventListener("pointercancel", () => end(false));
+    win.addEventListener("keydown", (event) => {
+      if (drag && event.key === "Escape") end(false);
+    });
+    refresh();
+  }
+
   // js/row-actions.mjs
   var LONG_PRESS = 500;
   var wired = /* @__PURE__ */ new WeakSet();
@@ -775,7 +902,7 @@ var SolidWorkbenchDesign = (() => {
   var enhanced = /* @__PURE__ */ new WeakSet();
   function init(root = document) {
     enhanceRowMenus(root.ownerDocument || root);
-    for (const element of root.querySelectorAll("[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot")) {
+    for (const element of root.querySelectorAll("[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot, [data-solid-reorder]")) {
       if (enhanced.has(element)) continue;
       if (element.matches("[data-solid-filter]")) enhanceFilter(element);
       if (element.matches(".solid-letter-list")) enhanceLetterList(element);
@@ -788,6 +915,7 @@ var SolidWorkbenchDesign = (() => {
       if (element.matches("[data-solid-values]")) enhanceValues(element);
       if (element.matches("form[data-solid-validate]")) enhanceValidation(element);
       if (element.matches(".solid-pivot")) enhancePivot(element);
+      if (element.matches("[data-solid-reorder]")) enhanceReorder(element);
       enhanced.add(element);
     }
   }
@@ -1553,6 +1681,192 @@ var SolidWorkbenchDesign = (() => {
     font-size: 0.875rem;
     color: var(--solid-muted);
     overflow-wrap: anywhere;
+  }
+}
+`, "solid-strip": `@layer component {
+  /* A thumbnail strip: numbered previews in order, such as slides or pages,
+   * with the current one marked (aria-current). Vertical by default, for a
+   * side panel; solid-strip-horizontal makes a scrolling row. The numbers come
+   * from the order, so they follow reordering. Set the preview format like a
+   * card's, with solid-card-portrait, -landscape, -square or --solid-card-ratio
+   * on the strip or an item.
+   *
+   *   <ol class="solid-strip solid-card-landscape" aria-label="Slides">
+   *     <li><button class="solid-thumb" aria-current="true">
+   *       <img class="solid-thumb-preview" src="\u2026" alt="">
+   *       <span class="solid-thumb-title">Studio kick-off</span>
+   *     </button></li>
+   *   </ol> */
+  .solid-strip {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: solid-thumb;
+  }
+  .solid-strip > li {
+    counter-increment: solid-thumb;
+    margin: 0;
+    min-inline-size: 0;
+  }
+  .solid-strip-horizontal {
+    grid-auto-flow: column;
+    grid-auto-columns: var(--solid-thumb-size, 9rem);
+    overflow-x: auto;
+    padding-block-end: 0.25rem;
+  }
+  .solid-thumb {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 0 0.5rem;
+    align-items: start;
+    inline-size: 100%;
+    margin: 0;
+    padding: 0.375rem 0.375rem 0.375rem 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition: scale var(--solid-duration) var(--solid-ease);
+  }
+  .solid-thumb::before {
+    content: counter(solid-thumb);
+    grid-row: 1 / span 2;
+    font-size: 0.875rem;
+    color: var(--solid-muted);
+    text-align: end;
+  }
+  .solid-thumb:hover {
+    background: var(--solid-selected);
+  }
+  .solid-thumb:active {
+    scale: var(--solid-press);
+  }
+  .solid-thumb-preview {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    aspect-ratio: var(--solid-card-ratio, 1.7778);
+    border: 1px solid var(--solid-divider);
+    object-fit: cover;
+    background: var(--solid-chrome);
+  }
+  .solid-thumb-title {
+    grid-column: 2;
+    padding-block-start: 0.25rem;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+  }
+  .solid-thumb[aria-current='true']::before {
+    color: var(--solid-accent-text);
+    font-weight: var(--solid-semibold);
+  }
+  .solid-thumb[aria-current='true'] > .solid-thumb-preview {
+    outline: 3px solid var(--solid-accent-text);
+    outline-offset: -3px;
+  }
+}
+`, "solid-reorder": `@layer component {
+  /* Reordering a list, strip or grid. In reorder mode (data-solid-reordering
+   * on the list, set by the app or by any [data-solid-reorder-toggle] button,
+   * for example in a toolbar), each item shows its move buttons and a drag
+   * handle; otherwise taps and swipes work as usual.
+   *
+   * In a SimplyFlow app, dragging is SimplyFlow's (see below) and the move
+   * buttons call the app's commands. On a page without it, the optional script
+   * moves items, draws the insertion marker and announces the new position.
+   *
+   *   <ul class="solid-list" id="apps" data-solid-reorder aria-label="Pinned apps">
+   *     <li class="solid-reorder-item">
+   *       <a class="solid-row" href="\u2026">Contacts</a>
+   *       <div class="solid-reorder-controls">
+   *         <button class="solid-row-action" data-solid-move="-1" aria-label="Move Contacts up">\u2026</button>
+   *         <button class="solid-row-action" data-solid-move="1" aria-label="Move Contacts down">\u2026</button>
+   *         <span class="solid-drag-handle" aria-hidden="true">\u2026</span>
+   *       </div>
+   *     </li>
+   *   </ul> */
+  [data-solid-reorder] {
+    position: relative;
+  }
+  .solid-reorder-item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .solid-reorder-item > :first-child {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  .solid-reorder-controls {
+    display: none;
+    flex: none;
+    align-items: center;
+  }
+  [data-solid-reordering] .solid-reorder-controls {
+    display: flex;
+  }
+  .solid-reorder-controls > .solid-row-action:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .solid-drag-handle {
+    display: grid;
+    place-items: center;
+    min-inline-size: var(--solid-target);
+    min-block-size: var(--solid-target);
+    color: var(--solid-muted);
+    cursor: grab;
+    /* The handle takes the drag, not the page's scrolling. */
+    touch-action: none;
+  }
+  .solid-reorder-item[data-solid-dragging] {
+    opacity: 0.4;
+  }
+  [data-solid-reorder][data-solid-dragging-active],
+  [data-solid-reorder][data-solid-dragging-active] .solid-drag-handle {
+    cursor: grabbing;
+  }
+  /* Where the dragged item will go. */
+  .solid-reorder-marker {
+    position: absolute;
+    z-index: 2;
+    background: var(--solid-accent-text);
+    box-shadow: 0 0 0 1px var(--solid-surface);
+    pointer-events: none;
+  }
+
+  /* SimplyFlow drag and drop. A sorting drop target (data-simply-drop with
+   * data-simply-sort) marks where a drop will land: data-simply-drop-before on
+   * the item that will follow it, or data-simply-drop-end on the list itself.
+   * Both show the same insertion line. A plain drop target, such as a folder,
+   * shows a dashed outline while something is dragged over it. */
+  [data-simply-sort='vertical'] > [data-simply-drop-before] {
+    box-shadow: inset 0 4px var(--solid-accent-text);
+  }
+  [data-simply-sort='vertical'][data-simply-drop-end] {
+    box-shadow: inset 0 -4px var(--solid-accent-text);
+  }
+  [data-simply-sort='horizontal'] > [data-simply-drop-before] {
+    box-shadow: inset 4px 0 var(--solid-accent-text);
+  }
+  [data-simply-sort='horizontal'] > [data-simply-drop-before]:dir(rtl) {
+    box-shadow: inset -4px 0 var(--solid-accent-text);
+  }
+  [data-simply-sort='horizontal'][data-simply-drop-end] {
+    box-shadow: inset -4px 0 var(--solid-accent-text);
+  }
+  [data-simply-sort='horizontal'][data-simply-drop-end]:dir(rtl) {
+    box-shadow: inset 4px 0 var(--solid-accent-text);
+  }
+  [data-simply-drop]:not([data-simply-sort])[data-simply-drag-over] {
+    outline: 2px dashed var(--solid-accent-text);
+    outline-offset: -2px;
   }
 }
 `, "solid-jump-index": `@layer component {

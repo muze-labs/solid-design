@@ -1,0 +1,44 @@
+<p><button type="button" class="solid-button" data-solid-reorder-toggle aria-controls="example-slides" aria-pressed="false">Reorder</button></p>
+<ol class="solid-strip solid-card-landscape" id="example-slides" data-solid-reorder aria-label="Slides">
+  <li class="solid-reorder-item">
+    <button type="button" class="solid-thumb" aria-current="true"><img class="solid-thumb-preview" src="images/slides.svg" alt=""><span class="solid-thumb-title">Studio kick-off</span></button>
+    <div class="solid-reorder-controls">
+      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Studio kick-off up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
+      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Studio kick-off down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
+      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
+    </div>
+  </li>
+  <li class="solid-reorder-item">
+    <button type="button" class="solid-thumb"><img class="solid-thumb-preview" src="images/chart.svg" alt=""><span class="solid-thumb-title">Visitor numbers</span></button>
+    <div class="solid-reorder-controls">
+      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Visitor numbers up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
+      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Visitor numbers down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
+      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
+    </div>
+  </li>
+  <li class="solid-reorder-item">
+    <button type="button" class="solid-thumb"><img class="solid-thumb-preview" src="images/photo.svg" alt=""><span class="solid-thumb-title">Site visit</span></button>
+    <div class="solid-reorder-controls">
+      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Site visit up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
+      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Site visit down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
+      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
+    </div>
+  </li>
+  <li class="solid-reorder-item">
+    <button type="button" class="solid-thumb"><img class="solid-thumb-preview" src="images/slides.svg" alt=""><span class="solid-thumb-title">Next steps</span></button>
+    <div class="solid-reorder-controls">
+      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Next steps up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
+      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Next steps down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
+      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
+    </div>
+  </li>
+</ol>
+<script>
+  // The app shows the chosen slide; this example only marks it.
+  document.getElementById('example-slides').addEventListener('click', event => {
+    const thumb = event.target.closest('.solid-thumb');
+    if (!thumb) return;
+    for (const each of event.currentTarget.querySelectorAll('.solid-thumb')) each.removeAttribute('aria-current');
+    thumb.setAttribute('aria-current', 'true');
+  });
+</script>
