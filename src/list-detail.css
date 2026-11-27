@@ -1,27 +1,39 @@
 @layer component {
-  /* The list and the detail each scroll on their own. The layout is at most as
-   * tall as the viewport; give it a height (for example as a flex item filling
-   * the app below its header) to make it fill exactly that space. */
+  /* A list and its detail. On a narrow layout they form a horizontal strip of
+   * two panes: swipe between them, or follow a row's link and the strip scrolls
+   * to its detail. On a wide layout they sit side by side. Either way each pane
+   * scrolls vertically on its own.
+   *
+   * The layout is at most as tall as the viewport. Give it a height (for example
+   * as a flex item filling the app below its header) to make it fill exactly
+   * that space. Its own container query cannot restyle it, so the strip settings
+   * stay on in the wide layout, where the panes fit and nothing scrolls. */
   .solid-list-detail {
     container: solid-list-detail / inline-size;
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    grid-template-rows: minmax(0, 1fr);
+    display: flex;
     gap: var(--solid-gap);
-    align-items: start;
     max-block-size: var(--solid-list-detail-height, 100dvh);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
   }
-  .solid-master, .solid-detail {
+  @media (prefers-reduced-motion: no-preference) {
+    .solid-list-detail { scroll-behavior: smooth; }
+  }
+  .solid-master, .solid-detail, .solid-detail-empty {
     box-sizing: border-box;
-    grid-column: 1 / -1;
+    flex: 0 0 100%;
     min-inline-size: 0;
-    max-block-size: 100%;
+    margin: 0;
     /* Room for focus outlines at the sides of the scrolling pane. No block
      * padding, so sticky content meets the top edge exactly. */
     padding-inline: 0.25rem;
     overflow-y: auto;
+    scroll-snap-align: start;
   }
-  .solid-detail, .solid-detail-empty { display: none; }
+  .solid-detail { display: none; }
   .solid-detail:target {
     display: block;
     animation: solid-enter var(--solid-duration) var(--solid-ease);
@@ -31,12 +43,10 @@
   .solid-detail:focus {
     outline: none;
   }
-  .solid-list-detail:has(> .solid-detail:target) > .solid-master { display: none; }
+  .solid-detail-empty { color: var(--solid-muted); }
+  .solid-list-detail:has(> .solid-detail:target) > .solid-detail-empty { display: none; }
   @container solid-list-detail (min-width: 40rem) {
-    .solid-master { grid-column: 1; }
-    .solid-list-detail:has(> .solid-detail:target) > .solid-master { display: block; }
-    .solid-detail, .solid-detail-empty { grid-column: 2; grid-row: 1; }
-    .solid-detail-empty { display: block; color: var(--solid-muted); }
-    .solid-list-detail:has(> .solid-detail:target) > .solid-detail-empty { display: none; }
+    .solid-master { flex: 2 1 0; }
+    .solid-detail, .solid-detail-empty { flex: 3 1 0; }
   }
 }
