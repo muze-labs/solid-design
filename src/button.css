@@ -1,4 +1,5 @@
 @layer component {
+  /* Metro buttons are outlined in the text colour and fill with the accent while pressed. */
   .solid-button {
     box-sizing: border-box;
     display: inline-flex;
@@ -7,42 +8,53 @@
     gap: 0.5rem;
     min-block-size: var(--solid-target);
     min-inline-size: var(--solid-target);
-    padding: 0.5rem 1rem;
+    padding: 0.4375rem 1.25rem;
     margin: 0;
-    border: 1px solid transparent;
+    border: var(--solid-stroke) solid var(--solid-text);
     border-radius: var(--solid-radius);
-    background: var(--solid-chrome);
+    background: transparent;
     color: var(--solid-text);
     font: inherit;
-    font-size: 0.875rem;
-    font-weight: 500;
+    font-size: 1rem;
+    font-weight: var(--solid-semibold);
     line-height: 1.4;
     text-transform: none;
     text-decoration: none;
     cursor: pointer;
+    transition: scale var(--solid-duration) var(--solid-ease);
   }
   .solid-button-primary {
+    border-color: var(--solid-accent);
     background: var(--solid-accent);
     color: var(--solid-on-accent);
   }
   .solid-button-quiet {
-    background: transparent;
+    border-color: transparent;
   }
   .solid-button:hover {
-    filter: brightness(0.96);
+    background: var(--solid-selected);
   }
-  .solid-button[aria-pressed='true'],
+  .solid-button-primary:hover {
+    background: color-mix(in srgb, var(--solid-accent) 85%, var(--solid-surface));
+  }
   .solid-button[aria-expanded='true'] {
     background: var(--solid-selected);
-    color: var(--solid-text);
+  }
+  .solid-button[aria-pressed='true'],
+  .solid-button:active {
+    border-color: var(--solid-accent);
+    background: var(--solid-accent);
+    color: var(--solid-on-accent);
+  }
+  .solid-button:active {
+    scale: var(--solid-press);
   }
   .solid-button:disabled {
-    opacity: 0.6;
+    opacity: 0.4;
     cursor: default;
-    filter: none;
+    pointer-events: none;
   }
-  .solid-button:focus-visible { outline: 2px solid var(--solid-focus); outline-offset: -3px; }
   @media (forced-colors: active) {
-    .solid-button { border: 1px solid ButtonText; }
+    .solid-button { border-color: ButtonText; }
   }
 }

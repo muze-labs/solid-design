@@ -1,4 +1,5 @@
 @layer component {
+  /* An uppercase application title above a large, light page title. */
   .solid-context, .solid-title, .solid-section-title, .solid-caption {
     margin: 0;
     font-family: var(--solid-font);
@@ -6,21 +7,24 @@
   }
   .solid-context {
     font-size: 0.875rem;
-    font-weight: 600;
+    font-weight: var(--solid-semibold);
     line-height: 1.5;
-    color: var(--solid-muted);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--solid-text);
   }
   .solid-title {
-    font-size: clamp(2.25rem, 5vw, 4.5rem);
-    font-weight: 400;
-    line-height: 1.06;
-    letter-spacing: -0.045em;
+    margin-inline-start: -0.04em;
+    font-size: clamp(2.75rem, 8vw, 5rem);
+    font-weight: var(--solid-light);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
   }
   .solid-section-title {
-    font-size: clamp(1.4rem, 3vw, 2rem);
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: -0.025em;
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+    font-weight: var(--solid-light);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
   }
   .solid-caption { color: var(--solid-muted); font-size: 0.9375rem; }
 }

@@ -1,4 +1,5 @@
 @layer component {
+  /* Flat two-tone panels: the heading on the page surface, controls on chrome. */
   .solid-panel,
   .solid-form-dialog {
     box-sizing: border-box;
@@ -15,7 +16,6 @@
   }
   .solid-panel-floating {
     margin: 1rem;
-    border: 0;
     box-shadow: var(--solid-elevation);
   }
   .solid-panel-docked {
@@ -41,67 +41,8 @@
     margin: 0;
     padding-block: 0.75rem;
     font: inherit;
-    font-size: 1.125rem;
-    font-weight: 500;
-  }
-  .solid-panel-action {
-    align-self: center;
-  }
-  .solid-panel-content {
-    display: grid;
-    gap: var(--solid-gap);
-    min-inline-size: 0;
-    padding: var(--solid-inset);
-  }
-  .solid-panel-footer {
-    padding: calc(var(--solid-inset) * 0.5)
-      var(--solid-inset);
-    border-block-start: 1px solid var(--solid-divider);
-    background: var(--solid-surface);
-  }
-  .solid-form-dialog {
-    box-sizing: border-box;
-    padding: 0;
-    border: 1px solid var(--solid-divider);
-    border-radius: var(--solid-radius);
-    background: var(--solid-chrome);
-    color: var(--solid-text);
-    font: inherit;
-    min-inline-size: 0;
-  }
-  .solid-panel {
-    container-type: inline-size;
-  }
-  .solid-panel-floating {
-    margin: 1rem;
-    border: 0;
-    box-shadow: var(--solid-elevation);
-  }
-  .solid-panel-docked {
-    margin: 0;
-    border-inline: 0;
-    border-block-end: 0;
-    box-shadow: none;
-  }
-  .solid-panel-header {
-    display: flex;
-    align-items: stretch;
-    gap: 0.5rem;
-    min-block-size: 3.625rem;
-    padding-inline-start: var(--solid-inset);
-    background: var(--solid-surface);
-    border-block-end: 1px solid var(--solid-divider);
-  }
-  .solid-panel-title {
-    align-self: center;
-    flex: 1;
-    min-inline-size: 0;
-    overflow-wrap: anywhere;
-    margin: 0;
-    padding-block: 0.75rem;
-    font: inherit;
-    font-size: 1.125rem;
-    font-weight: 500;
+    font-size: 1.25rem;
+    font-weight: var(--solid-semibold);
   }
   .solid-panel-action {
     align-self: center;
@@ -136,6 +77,11 @@
     font: inherit;
     cursor: pointer;
   }
+  /* Sizes The DS Feather icon (ds-icon ds-icon-feather) inside the close button. */
+  .solid-close-icon {
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+  }
   /* Clip the decorative background, not the button or its focus indicator. */
   .solid-close::before {
     content: '';
@@ -151,7 +97,9 @@
   .solid-close:focus-visible {
     outline-offset: -3px;
   }
+  /* A dialog uses the page surface throughout, for header and body alike. */
   .solid-form-dialog {
+    background: var(--solid-surface);
     inline-size: min(34rem, calc(100% - 2rem));
     max-inline-size: calc(100% - 2rem);
     max-block-size: calc(100dvh - 2rem);
@@ -159,20 +107,29 @@
     overflow: auto;
     box-shadow: var(--solid-elevation);
   }
+  /* On a single surface, the header needs no rule between it and the body. */
+  .solid-form-dialog .solid-panel-header {
+    border-block-end: 0;
+  }
   .solid-form-dialog:not([open]) {
     display: none;
   }
   .solid-form-dialog[open] {
     display: block;
+    animation: solid-enter var(--solid-duration) var(--solid-ease);
   }
   .solid-form-dialog::backdrop {
-    background: #0007;
+    background: #0009;
   }
+  /* On a phone, a dialog spans the top of the screen like a Windows Phone message box. */
   @media (max-width: 480px) {
     .solid-form-dialog {
-      inline-size: calc(100% - 1rem);
-      max-inline-size: calc(100% - 1rem);
-      max-block-size: calc(100dvh - 1rem);
+      inline-size: 100%;
+      max-inline-size: 100%;
+      max-block-size: 100dvh;
+      margin: 0 0 auto;
+      border-inline: 0;
+      border-block-start: 0;
     }
   }
 }
@@ -184,7 +141,7 @@
     padding: 0.75rem var(--solid-inset);
     background: var(--solid-surface);
     color: var(--solid-text);
-    font-weight: 500;
+    font-weight: var(--solid-semibold);
     cursor: pointer;
   }
 }

@@ -11,7 +11,10 @@
     min-inline-size: 0;
   }
   .solid-detail, .solid-detail-empty { display: none; }
-  .solid-detail:target { display: block; }
+  .solid-detail:target {
+    display: block;
+    animation: solid-enter var(--solid-duration) var(--solid-ease);
+  }
   .solid-list-detail:has(> .solid-detail:target) > .solid-master { display: none; }
   @container solid-list-detail (min-width: 40rem) {
     .solid-master { grid-column: 1; }

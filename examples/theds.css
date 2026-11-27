@@ -17,14 +17,17 @@
     }
 }
 @layer theme {
-    :root {
+    :root,
+    :host {
         --ds-font-heading: 'Alegreya Sans', sans-serif;
         --ds-font-body: 'Quicksand', Helvetica, sans-serif;
     }
 }
+
 /* colors */
 @layer setup {
-  :root {
+  :root,
+  :host {
     --ds-black: #000;
     --ds-white: #FFF;
     --ds-primary: oklch(0.7388 0.1792 126.69);
@@ -59,7 +62,8 @@
     ) * -1000, 255);
   }
 
-  :root {
+  :root,
+  :host {
     --ds-primary-10: oklch( from var(--ds-primary) calc(l + 0.3) c h);
     --ds-primary-90: oklch( from var(--ds-primary) calc(l - 0.3) c h);
     --ds-primary-high: var(--ds-primary-90);
@@ -85,14 +89,20 @@
     --ds-light-color-background: var(--ds-white);
 
     --ds-dark-color: var(--ds-white);
-    --ds-dark-color-background: var(--ds-grey-high);
+    --ds-dark-color-background: var(--ds-grey-90);
   }
   
-  :root, .ds-lightmode {
+  :root,
+  :host,
+  :host(.ds-lightmode),
+  .ds-lightmode {
     --ds-color: var(--ds-light-color);
     --ds-color-background: var(--ds-light-color-background);
   }
-  .ds-darkmode, .ds-dark-background {
+  :host(.ds-darkmode),
+  :host(.ds-dark-background),
+  .ds-darkmode,
+  .ds-dark-background {
     --ds-color: var(--ds-dark-color);
     --ds-color-background: var(--ds-dark-color-background);
     --ds-grey-high: var(--ds-grey-10);
@@ -108,6 +118,7 @@
     --ds-link-color-active: var(--ds-support);
   }
   @media (prefers-color-scheme: dark) {
+    :host(.ds-darkmode-auto),
     .ds-darkmode-auto {
       --ds-color: var(--ds-dark-color);
       --ds-color-background: var(--ds-dark-color-background);
@@ -124,7 +135,14 @@
       --ds-link-color-active: var(--ds-support);
     }
   }
-  :root, .ds-darkmode, .ds-lightmode, .ds-darkmode-auto {
+  :root,
+  :host,
+  :host(.ds-darkmode),
+  :host(.ds-lightmode),
+  :host(.ds-darkmode-auto),
+  .ds-darkmode,
+  .ds-lightmode,
+  .ds-darkmode-auto {
     --ds-color-contrast: rgb(from var(--ds-color-background) var(--channel) var(--channel) var(--channel));
     --ds-primary-gradient: linear-gradient( to bottom, var(--ds-primary-low), var(--ds-primary-high) );
     --ds-support-gradient: linear-gradient( to bottom, var(--ds-support-low), var(--ds-support-high) );
@@ -205,15 +223,18 @@
       color: var(--ds-grey-high);
   }
 }
+
 /* space */
 /* --ds-line-height is defined in typography.css */
 @layer theme {
-    :root {
+    :root,
+    :host {
         --ds-space: var(--ds-line-height);
     }
 }
 @layer base {
-    :root {
+    :root,
+    :host {
         --ds-space-d4: calc(var(--ds-space) / 4);
         --ds-space-d3: calc(var(--ds-space) / 3);
         --ds-space-d2: calc(var(--ds-space) / 2);
@@ -265,7 +286,7 @@
     }
 
     /* FIXME: this seems broken check out why */
-    .ds-space-inside-vertical::befofe,
+    .ds-space-inside-vertical::before,
     .ds-space-inside-vertical::after,
     .ds-space-inside::before,
     .ds-space-inside::after {
@@ -282,8 +303,10 @@
       margin-block-start: var(--ds-space);
     }
 }
+
 @layer theme {
-  :root {
+  :root,
+  :host {
     --ds-font-weight: 300;
     --ds-font-size: 1.25rem;
     --ds-line-height: 1.6rem;
@@ -329,12 +352,37 @@
       margin-block-start: calc(-1 * var(--ds-line-height));
   }
 }
+
+/* icons */
+@layer theme {
+  :root,
+  :host {
+    --ds-icon-height: var(--ds-line-height);
+  }
+}
+@layer base {
+  .ds-icon {
+    display: inline-block;
+    height: var(--ds-icon-height);
+    width: 1em;
+    vertical-align: bottom;
+  }
+  .ds-icon-feather {
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: square;
+    stroke-linejoin: square;
+    fill: none;
+  }
+}
+
 /* forms */
 @layer theme {
-  :root {
+  :root,
+  :host {
     --ds-input-border: var(--ds-grey-medium);
     --ds-input-space: var(--ds-space);
-    --ds-input-font: var(--ds-font-family);
+    --ds-input-font: var(--ds-font-body);
     --ds-input-radio-space: 0.2em;
     --ds-input-height: calc(var(--ds-line-height) * 1.5);
     --ds-input-margin: calc(var(--ds-line-height) * 0.5);
@@ -418,19 +466,20 @@
 
 /* buttons */
 @layer theme {
-  :root {
+  :root,
+  :host {
     --ds-button-space: calc(0.5 * var(--ds-input-space));
-    --ds-button-bg-color: var(--ds-grey-light);
+    --ds-button-bg-color: var(--ds-grey-low);
     --ds-button-default-bg-color: var(--ds-white);
-    --ds-button-border-color: var(--ds-grey-light);
+    --ds-button-border: 1px solid var(--ds-grey-low);
     --ds-button-disabled-color: var(--ds-grey-medium);
     --ds-button-disabled-bg-color: var(--ds-white);
     --ds-button-primary-bg-color: var(--ds-primary);
     --ds-button-primary-color: var(--ds-primary-contrast);
-    --ds-button-primary-border: none;
+    --ds-button-primary-border-color: transparent;
     --ds-button-support-bg-color: var(--ds-support);
     --ds-button-support-color: var(--ds-support-contrast);
-    --ds-button-support-border: none;
+    --ds-button-support-border-color: transparent;
     --ds-button-line-height: calc(var(--ds-line-height) * 1.5);
     --ds-button-shadow: 0;
     --ds-button-shadow-hover: var(--ds-shadow-small);
@@ -442,17 +491,22 @@
   }
 }
 @layer base {
-  .ds-darkmode, .ds-dark-background {
+  :host(.ds-darkmode),
+  :host(.ds-dark-background),
+  .ds-darkmode,
+  .ds-dark-background {
     --ds-button-shadow: var(--ds-button-glow);
     --ds-button-shadow-hover: var(--ds-button-glow-hover);
   }
   @media (prefers-color-scheme: dark) {
+    :host(.ds-darkmode-auto),
     .ds-darkmode-auto {
       --ds-button-shadow: var(--ds-button-glow);
       --ds-button-shadow-hover: var(--ds-button-glow-hover);
     }
   }
-  :root .ds-button {
+  :root .ds-button,
+  :host .ds-button {
     line-height: var(--ds-button-line-height);
     min-height: var(--ds-button-line-height);
   }
@@ -528,7 +582,7 @@
   }
   .ds-button-naked {
     background: none;
-    outline: 0;
+    outline: none;
   }
   .ds-button-close {
     position: absolute;

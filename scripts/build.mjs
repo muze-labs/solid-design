@@ -8,14 +8,14 @@ process.chdir(root);
 await mkdir('dist', { recursive: true });
 
 const components = [
-  ['heading', 'Headings', 'Use a small context label and a prominent page title. On detail pages, give the person or document name the strongest type.'],
-  ['button', 'Buttons', 'Use a filled button for the main action. Use a link for a destination and a button for a command. Both share the same target size.'],
-  ['command-bar', 'Command bar', 'Keep the most frequent actions for the current view visible. Aim for two or three on a phone. Put occasional actions under More and search fields in the content pane.'],
-  ['field', 'Fields', 'Keep the label visible while typing. Connect help or recovery text with aria-describedby. Use a native input, select or textarea.'],
-  ['grouped-list', 'Grouped list', 'Lead with the item name. Add one detail when it helps the reader distinguish similar items. Use a letter, date or category as the group heading.'],
-  ['jump-index', 'Alphabet index', 'Offer the letters present in a long list. Use ordinary links to real group headings so touch, keyboard and browser history work together.'],
+  ['heading', 'Headings', 'Put the app or context in a small uppercase label above a large, light page title. Write collection titles in lowercase. On detail pages, give the person or document name the strongest type.'],
+  ['button', 'Buttons', 'Use a filled button for the main action and outlined buttons for the rest. Show one or two at a time, labelled with one or two words, usually a verb. Use a link for a destination and a button for a command. Both share the same target size.'],
+  ['command-bar', 'Command bar', 'Keep the most frequent actions for the current view visible. Aim for two or three on a phone and no more than four. Put occasional actions under More and search fields in the content pane. Command labels display in lowercase.'],
+  ['field', 'Fields', 'Keep the label visible while typing. The box turns white with an accent border while it has focus. Connect help or recovery text with aria-describedby. Use a native input, select or textarea.'],
+  ['grouped-list', 'Grouped list', 'Lead with the item name in large type. Add one detail when it helps the reader distinguish similar items. Use a letter, date or category as the group heading. It displays in the accent colour and in lowercase.'],
+  ['jump-index', 'Alphabet index', 'Offer the letters present in a long list as accent tiles. Use ordinary links to real group headings so touch, keyboard and browser history work together.'],
   ['list-detail', 'List and detail', 'Follow a row to open its detail. On a phone the detail takes the available width. On a wide screen the list stays alongside it. Browser Back returns to the previous view.'],
-  ['panel', 'Panels and dialogs', 'Keep the heading and dismissal on the light or dark surface and the controls on the second tone. Dock a persistent panel at the content edge. Use a modal dialog for a decision that must finish before the task continues.']
+  ['panel', 'Panels and dialogs', 'Keep the heading and dismissal on the light or dark surface and the controls on the second tone. Dock a persistent panel at the content edge. Use a modal dialog for a decision that must finish before the task continues. A dialog keeps the page surface throughout. On a phone it spans the top of the screen.']
 ];
 const css = {};
 for (const name of ['theme', ...components.map(([id]) => id)]) {
@@ -33,8 +33,8 @@ for (const [format, filename] of [['esm', 'workbench.mjs'], ['iife', 'workbench.
   });
 }
 
-// A local DS foundation for opening the examples straight from the ZIP.
-const foundation = ['layers', 'reset', 'fonts', 'colors', 'space', 'typography', 'forms', 'buttons'];
+// A local DS foundation, so the examples make no external requests.
+const foundation = ['layers', 'reset', 'fonts', 'colors', 'space', 'typography', 'icons', 'forms', 'buttons'];
 await writeFile('examples/theds.css', foundation.map(name => theds.css[name]).join('\n'));
 const escapeHTML = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const index = [];

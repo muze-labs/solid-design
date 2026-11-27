@@ -7,15 +7,25 @@
   <link rel="stylesheet" href="theds.css">
   <link rel="stylesheet" href="../dist/workbench.css">
   <link rel="stylesheet" href="guide.css">
+  <script>
+    // Apply a saved light or dark choice before the first paint; otherwise follow the system.
+    const savedMode = localStorage.getItem('solid-guide-mode');
+    if (savedMode) document.documentElement.classList.add(`ds-${savedMode}mode`);
+  </script>
 </head>
 <body class="solid-theme guide">
+  <button type="button" class="solid-close guide-mode" aria-label="Dark mode" aria-pressed="false">
+    <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true">
+      <use href="/assets/feather-icons.svg#moon"></use>
+    </svg>
+  </button>
   <header class="guide-mast"><div class="guide-wrap guide-mast-inner">
     <a class="guide-brand" href="index.html">Solid Workbench</a>
     <a class="guide-mast-link" href="contacts.html">Contacts example →</a>
   </div></header>
   <main class="guide-wrap">
     <header class="guide-hero">
-      <h1 class="solid-title">Component guide</h1>
+      <h1 class="solid-title">component guide</h1>
       <p class="guide-intro">Build Workbench screens with The DS, plain HTML and a few shared interaction patterns.</p>
     </header>
     <div class="guide-layout">
@@ -30,44 +40,45 @@
       <div>
         <section class="guide-pattern" id="principles">
           <h2 class="solid-section-title">Design principles</h2>
-          <p><strong>Name the thing on screen.</strong> Put the collection, person or document in the heading. Use a smaller label for its app or context.</p>
+          <p><strong>Let type lead.</strong> Name the collection, person or document on screen in large, light type. Put the app or context above it as a small uppercase label. Write collection and page titles in lowercase. Keep people's names and document titles as written.</p>
           <p><strong>Choose actions per view.</strong> A collection needs Open and New. A document needs editing and saving. Keep settings and occasional actions in a labelled disclosure.</p>
           <p><strong>Keep a clear way back.</strong> Give destinations real links. Use the same reading order on a phone and a wide screen, with a second pane when space allows.</p>
-          <p><strong>Make controls easy to reach.</strong> Use square targets of at least 44 CSS pixels at the default text size. Separate sections with space and two-tone surfaces. Reserve blue for interaction, selection and focus.</p>
+          <p><strong>Make controls easy to reach.</strong> Use square targets of at least 44 CSS pixels at the default text size. Keep surfaces flat. Separate sections with space and two-tone surfaces rather than shadows. Reserve the accent colour for interaction and selection.</p>
+          <p><strong>Use motion as feedback.</strong> Controls give a little when pressed, and a new detail or dialog slides into place. Both follow the reduced-motion setting.</p>
         </section>
         <section class="guide-pattern" id="heading">
   <h2 class="solid-section-title">Headings</h2>
-  <p class="guide-description">Use a small context label and a prominent page title. On detail pages, give the person or document name the strongest type.</p>
+  <p class="guide-description">Put the app or context in a small uppercase label above a large, light page title. Write collection titles in lowercase. On detail pages, give the person or document name the strongest type.</p>
   <div class="guide-specimen">
 <header>
   <p class="solid-context">Address book</p>
-  <h2 class="solid-title">People</h2>
+  <h2 class="solid-title">people</h2>
 </header>
   </div>
   <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;header&gt;
   &lt;p class="solid-context"&gt;Address book&lt;/p&gt;
-  &lt;h2 class="solid-title"&gt;People&lt;/h2&gt;
+  &lt;h2 class="solid-title"&gt;people&lt;/h2&gt;
 &lt;/header&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="button">
   <h2 class="solid-section-title">Buttons</h2>
-  <p class="guide-description">Use a filled button for the main action. Use a link for a destination and a button for a command. Both share the same target size.</p>
+  <p class="guide-description">Use a filled button for the main action and outlined buttons for the rest. Show one or two at a time, labelled with one or two words, usually a verb. Use a link for a destination and a button for a command. Both share the same target size.</p>
   <div class="guide-specimen">
 <a class="solid-button solid-button-primary" href="contacts.html">Open contacts</a>
-<a class="solid-button solid-button-quiet" href="#field">View fields</a>
+<a class="solid-button solid-button-quiet" href="#field">Fields</a>
   </div>
   <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;a class="solid-button solid-button-primary" href="contacts.html"&gt;Open contacts&lt;/a&gt;
-&lt;a class="solid-button solid-button-quiet" href="#field"&gt;View fields&lt;/a&gt;</code></pre></details>
+&lt;a class="solid-button solid-button-quiet" href="#field"&gt;Fields&lt;/a&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="command-bar">
   <h2 class="solid-section-title">Command bar</h2>
-  <p class="guide-description">Keep the most frequent actions for the current view visible. Aim for two or three on a phone. Put occasional actions under More and search fields in the content pane.</p>
+  <p class="guide-description">Keep the most frequent actions for the current view visible. Aim for two or three on a phone and no more than four. Put occasional actions under More and search fields in the content pane. Command labels display in lowercase.</p>
   <div class="guide-specimen">
 <nav class="solid-command-bar" aria-label="Contact views">
   <a class="solid-command" href="contacts.html">People</a>
   <a class="solid-command" href="contacts.html#letters">Index</a>
   <details class="solid-overflow">
-    <summary class="solid-command solid-overflow-trigger">More ▾</summary>
+    <summary class="solid-command solid-overflow-trigger">More</summary>
     <div class="solid-overflow-items">
       <a class="solid-command" href="#panel">Panel example</a>
       <a class="solid-command" href="#list-detail">Detail example</a>
@@ -79,7 +90,7 @@
   &lt;a class="solid-command" href="contacts.html"&gt;People&lt;/a&gt;
   &lt;a class="solid-command" href="contacts.html#letters"&gt;Index&lt;/a&gt;
   &lt;details class="solid-overflow"&gt;
-    &lt;summary class="solid-command solid-overflow-trigger"&gt;More ▾&lt;/summary&gt;
+    &lt;summary class="solid-command solid-overflow-trigger"&gt;More&lt;/summary&gt;
     &lt;div class="solid-overflow-items"&gt;
       &lt;a class="solid-command" href="#panel"&gt;Panel example&lt;/a&gt;
       &lt;a class="solid-command" href="#list-detail"&gt;Detail example&lt;/a&gt;
@@ -89,7 +100,7 @@
 </section>
 <section class="guide-pattern" id="field">
   <h2 class="solid-section-title">Fields</h2>
-  <p class="guide-description">Keep the label visible while typing. Connect help or recovery text with aria-describedby. Use a native input, select or textarea.</p>
+  <p class="guide-description">Keep the label visible while typing. The box turns white with an accent border while it has focus. Connect help or recovery text with aria-describedby. Use a native input, select or textarea.</p>
   <div class="guide-specimen">
 <label class="solid-field">
   <span class="solid-label">Collection name</span>
@@ -105,7 +116,7 @@
 </section>
 <section class="guide-pattern" id="grouped-list">
   <h2 class="solid-section-title">Grouped list</h2>
-  <p class="guide-description">Lead with the item name. Add one detail when it helps the reader distinguish similar items. Use a letter, date or category as the group heading.</p>
+  <p class="guide-description">Lead with the item name in large type. Add one detail when it helps the reader distinguish similar items. Use a letter, date or category as the group heading. It displays in the accent colour and in lowercase.</p>
   <div class="guide-specimen">
 <section aria-labelledby="studio-group">
   <h3 class="solid-group-title" id="studio-group">Studio</h3>
@@ -129,7 +140,7 @@
 </section>
 <section class="guide-pattern" id="jump-index">
   <h2 class="solid-section-title">Alphabet index</h2>
-  <p class="guide-description">Offer the letters present in a long list. Use ordinary links to real group headings so touch, keyboard and browser history work together.</p>
+  <p class="guide-description">Offer the letters present in a long list as accent tiles. Use ordinary links to real group headings so touch, keyboard and browser history work together.</p>
   <div class="guide-specimen">
 <nav class="solid-jump-index" aria-label="Contacts by initial">
   <a class="solid-jump" href="contacts.html#group-a">A</a>
@@ -173,7 +184,7 @@
 </section>
 <section class="guide-pattern" id="panel">
   <h2 class="solid-section-title">Panels and dialogs</h2>
-  <p class="guide-description">Keep the heading and dismissal on the light or dark surface and the controls on the second tone. Dock a persistent panel at the content edge. Use a modal dialog for a decision that must finish before the task continues.</p>
+  <p class="guide-description">Keep the heading and dismissal on the light or dark surface and the controls on the second tone. Dock a persistent panel at the content edge. Use a modal dialog for a decision that must finish before the task continues. A dialog keeps the page surface throughout. On a phone it spans the top of the screen.</p>
   <div class="guide-specimen">
 <details class="solid-panel solid-panel-docked" open>
   <summary class="solid-disclosure">Reading preferences</summary>
@@ -191,7 +202,11 @@
   <form method="dialog">
     <header class="solid-panel-header">
       <h3 class="solid-panel-title" id="help-title">Reading help</h3>
-      <button class="solid-close" aria-label="Close reading help">×</button>
+      <button class="solid-close" aria-label="Close reading help">
+        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true">
+          <use href="/assets/feather-icons.svg#x"></use>
+        </svg>
+      </button>
     </header>
     <div class="solid-panel-content">Section headings mark the start of each chapter.</div>
   </form>
@@ -213,7 +228,11 @@
   &lt;form method="dialog"&gt;
     &lt;header class="solid-panel-header"&gt;
       &lt;h3 class="solid-panel-title" id="help-title"&gt;Reading help&lt;/h3&gt;
-      &lt;button class="solid-close" aria-label="Close reading help"&gt;×&lt;/button&gt;
+      &lt;button class="solid-close" aria-label="Close reading help"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"&gt;
+          &lt;use href="/assets/feather-icons.svg#x"&gt;&lt;/use&gt;
+        &lt;/svg&gt;
+      &lt;/button&gt;
     &lt;/header&gt;
     &lt;div class="solid-panel-content"&gt;Section headings mark the start of each chapter.&lt;/div&gt;
   &lt;/form&gt;
@@ -222,5 +241,26 @@
       </div>
     </div>
   </main>
+  <script>
+    // The toggle sets The DS mode class on <html>; .solid-theme follows it.
+    const modeToggle = document.querySelector('.guide-mode');
+    const systemDark = matchMedia('(prefers-color-scheme: dark)');
+    const rootClasses = document.documentElement.classList;
+    const isDark = () => rootClasses.contains('ds-darkmode') || (!rootClasses.contains('ds-lightmode') && systemDark.matches);
+    function showMode() {
+      const dark = isDark();
+      modeToggle.setAttribute('aria-pressed', String(dark));
+      modeToggle.querySelector('use').setAttribute('href', `/assets/feather-icons.svg#${dark ? 'sun' : 'moon'}`);
+    }
+    modeToggle.addEventListener('click', () => {
+      const mode = isDark() ? 'light' : 'dark';
+      rootClasses.remove('ds-lightmode', 'ds-darkmode');
+      rootClasses.add(`ds-${mode}mode`);
+      localStorage.setItem('solid-guide-mode', mode);
+      showMode();
+    });
+    systemDark.addEventListener('change', showMode);
+    showMode();
+  </script>
 </body>
 </html>

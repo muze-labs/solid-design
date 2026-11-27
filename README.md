@@ -1,6 +1,6 @@
 # Solid Workbench Design
 
-An HTML and CSS extension for The DS. Open **[the component guide](examples/index.html)** for live examples, their markup and guidance on when to use each pattern. The [Contacts example](examples/contacts.html) puts the components together. Both pages open directly from a checkout or extracted ZIP.
+An HTML and CSS extension for The DS. Open **[the component guide](examples/index.html)** for live examples, their markup and guidance on when to use each pattern. The [Contacts example](examples/contacts.html) puts the components together. Run `npm run dev` and open <http://127.0.0.1:8000/> to view them. The pages use root-relative paths such as `/assets/feather-icons.svg`, so they need the server rather than `file://`.
 
 ## Using the extension
 
@@ -13,7 +13,7 @@ Load your existing The DS stylesheet first and the extension second. Apply the t
 <main class="solid-theme">
   <header>
     <p class="solid-context">Studio address book</p>
-    <h1 class="solid-title">People</h1>
+    <h1 class="solid-title">people</h1>
   </header>
   <a class="solid-button" href="./contacts.html">Open contacts</a>
 </main>
@@ -21,16 +21,40 @@ Load your existing The DS stylesheet first and the extension second. Apply the t
 
 The extension preserves The DS layer order. Its adapter in [src/theme.css](src/theme.css) maps host values onto Workbench properties. Components use the Workbench names. Apply overrides on the element carrying the theme. System light and dark modes work by default. Apply the existing `ds-lightmode` or `ds-darkmode` class alongside `solid-theme` for an explicit choice.
 
+The look follows the Windows Phone 8 ("Metro") design library:
+
+- **Surfaces.** White or black surfaces, with flat grey chrome for bars and panels.
+- **Accent.** One accent colour for interaction and selection.
+- **Type.** Segoe type: light weights for titles and list items, an uppercase app label, and lowercase commands and group headings.
+- **Controls.** Outlined buttons that fill with the accent when pressed. Text boxes are light in both modes and turn white with an accent border while editing.
+- **Motion.** A short exponential ease.
+
 ```css
 @layer page {
   .studio-theme {
-    --solid-font: system-ui, sans-serif;
-    --solid-accent: light-dark(#155789, #a3d3ff);
+    --solid-accent: light-dark(#d80073, #f472d0); /* magenta, pink */
+    --solid-on-accent: light-dark(#ffffff, #000000);
   }
 }
 ```
 
-Pair `--solid-accent` with `--solid-on-accent` when changing filled buttons. Use `--solid-space` for density and `--solid-target` for control targets. Keep a generous hit area even when the glyph is small. Floating panels use shadow in light mode and glow in dark mode.
+The default accent is Windows Phone cobalt in light mode and cyan in dark mode. Choose an accent pair that reaches 4.5:1 against the surface, because it also colours links and group headings. Pair `--solid-accent` with `--solid-on-accent` for filled buttons and index tiles. Use `--solid-space` for density and `--solid-target` for control targets. Keep a generous hit area even when the glyph is small.
+
+**Fonts.** The theme uses Segoe UI where it is installed. On other platforms, load [Selawik](https://github.com/microsoft/Selawik) (Microsoft's open-source substitute) or Open Sans with your app's fonts, or set `--solid-font`. The light weight needs a 300 face.
+
+**Elevation.** Surfaces are flat by default. Set `--solid-elevation` and `--solid-popup-elevation` on the theme element to add a shadow to floating panels and menus.
+
+**Icons.** Icons use the Feather sprite and The DS icon classes, as in Solid Workbench. Include The DS `icons` sheet, serve [assets/feather-icons.svg](assets/feather-icons.svg) with your app (also exported as `@muze-labs/solid-workbench-design/feather-icons.svg`) and keep its [licence](assets/feather-icons.LICENSE.txt) beside it. Adjust the `href` to where you serve the sprite. The close button sizes its icon with `solid-close-icon`:
+
+```html
+<button class="solid-close" aria-label="Close reading help">
+  <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true">
+    <use href="/assets/feather-icons.svg#x"></use>
+  </svg>
+</button>
+```
+
+**Motion.** Press feedback and the slide-in of details and dialogs use `--solid-duration` and `--solid-ease`. Both are switched off under `prefers-reduced-motion`.
 
 ## Optional JavaScript
 
@@ -64,8 +88,11 @@ With Node 22 or newer:
 
 ```sh
 npm ci
-npm run build
+npm run build   # write dist/ and the example pages
+npm run dev     # build, serve the repository at http://127.0.0.1:8000/ and rebuild on change
 ```
+
+The dev server serves the repository root and redirects `/` to the guide. Set `PORT` or `HOST` to change where it listens.
 
 | Source | Purpose |
 | --- | --- |
@@ -74,12 +101,14 @@ npm run build
 | `examples/parts/*.html` | Authored HTML fragments used for both the live examples and their displayed source |
 | `examples/guide.template.html`, `examples/guide.css` | Reference page and its own layout |
 | `examples/contacts.html` | Standalone list/detail composition |
+| `assets/feather-icons.svg` | Feather icon sprite (MIT), copied from Solid Workbench |
+| `scripts/serve.mjs` | Development server with rebuild on change |
 | `scripts/build.mjs` | Ordered component inventory, usage descriptions and bundle generation |
 | `dist/workbench.css` | Complete extension stylesheet |
 | `dist/workbench.js`, `dist/workbench.mjs` | Classic script and ES module with the same public API |
 
-The build also writes the static guide and a local example foundation assembled from the named sheets of `@muze-nl/theds` 0.2.7. Examples make no external requests. Apps already using The DS can keep their own foundation. The browser bundles have no runtime package dependencies.
+The build also writes the static guide and a local example foundation assembled from the named sheets of `@muze-nl/theds` 0.2.9. Examples make no external requests. Apps already using The DS can keep their own foundation. The browser bundles have no runtime package dependencies.
 
 ## Origins
 
-Typography, command selection and list navigation draw on Microsoft's [Windows Phone 8 Design Library](https://learn.microsoft.com/en-us/previous-versions/windows/apps/hh202915(v=vs.105)). The square controls, blue accent, two-tone panels and dark-mode elevation come from [Solid Workbench's existing design package](https://github.com/muze-labs/solid-workbench/tree/fb492b79892eaae4c84ed50c0e3d5333d8903124/packages/solid-design). The example foundation is drawn from [The DS](https://www.npmjs.com/package/@muze-nl/theds). Workbench sources and The DS are MIT licensed.
+Typography, colour, flat surfaces, motion, command selection and list navigation draw on Microsoft's [Windows Phone 8 Design Library](https://learn.microsoft.com/en-us/previous-versions/windows/apps/hh202915(v=vs.105)) ([archived copy](https://aresluna.org/ui-style-guides/Windows%20Mobile/Design%20library%20for%20Windows%20Phone%208%20(2015)/hh202915.html)). Where its values fall short of WCAG AA contrast, such as subtle text and white on cyan, the theme adjusts them. The square controls, two-tone panels and slanted close button come from [Solid Workbench's existing design package](https://github.com/muze-labs/solid-workbench/tree/fb492b79892eaae4c84ed50c0e3d5333d8903124/packages/solid-design). Icons are [Feather](https://feathericons.com/) by Cole Bemis. The example foundation is drawn from [The DS](https://www.npmjs.com/package/@muze-nl/theds). Workbench sources and The DS are MIT licensed.
