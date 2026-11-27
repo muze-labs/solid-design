@@ -14,11 +14,13 @@
   </script>
 </head>
 <body class="solid-theme guide">
-  <button type="button" class="solid-close guide-mode" aria-label="Dark mode" aria-pressed="false">
-    <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true">
-      <use href="/assets/feather-icons.svg#moon"></use>
-    </svg>
-  </button>
+  <div class="solid-app-corner">
+    <button type="button" class="solid-corner-button" data-mode-toggle aria-label="Dark mode" aria-pressed="false">
+      <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true">
+        <use href="/assets/feather-icons.svg#moon"></use>
+      </svg>
+    </button>
+  </div>
   <header class="guide-mast"><div class="guide-wrap guide-mast-inner">
     <a class="guide-brand" href="index.html">Solid Workbench</a>
     <a class="guide-mast-link" href="contacts.html">Contacts example →</a>
@@ -36,6 +38,7 @@
 <a class="guide-index-link" href="#grouped-list">Grouped list</a>
 <a class="guide-index-link" href="#jump-index">Alphabet index</a>
 <a class="guide-index-link" href="#list-detail">List and detail</a>
+<a class="guide-index-link" href="#app">App shell</a>
 <a class="guide-index-link" href="#panel">Panels and dialogs</a></nav>
       <div>
         <section class="guide-pattern" id="principles">
@@ -212,9 +215,45 @@
   &lt;/section&gt;
 &lt;/div&gt;</code></pre></details>
 </section>
+<section class="guide-pattern" id="app">
+  <h2 class="solid-section-title">App shell</h2>
+  <p class="guide-description">Give an app its title at the top, the commands for the current view in an application bar at the bottom, and global controls such as account and theme in the top-right corner. The content scrolls as one page; the header keeps only its title once scrolled. Keep two to four commands in the bar and put occasional ones under More, which opens upwards. Add solid-list-detail-page to a list-detail that forms the view.</p>
+  <div class="guide-specimen">
+<iframe class="guide-frame" src="contacts.html" title="Contacts example in the app shell"></iframe>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;body class="solid-theme solid-app"&gt;
+  &lt;div class="solid-app-corner"&gt;
+    &lt;button type="button" class="solid-corner-button" aria-label="Account"&gt;
+      &lt;svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#user"&gt;&lt;/use&gt;&lt;/svg&gt;
+    &lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class="solid-app-scroll"&gt;
+    &lt;header class="solid-app-header"&gt;
+      &lt;p class="solid-context"&gt;Studio address book&lt;/p&gt;
+      &lt;h1 class="solid-title"&gt;people&lt;/h1&gt;
+    &lt;/header&gt;
+    &lt;!-- The view, for example &lt;div class="solid-list-detail solid-list-detail-page"&gt; --&gt;
+  &lt;/div&gt;
+  &lt;nav class="solid-command-bar solid-app-bar" aria-label="People"&gt;
+    &lt;a class="solid-command" href="#letters"&gt;
+      &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#grid"&gt;&lt;/use&gt;&lt;/svg&gt;
+      index
+    &lt;/a&gt;
+    &lt;details class="solid-overflow"&gt;
+      &lt;summary class="solid-command solid-overflow-trigger"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-horizontal"&gt;&lt;/use&gt;&lt;/svg&gt;
+        more
+      &lt;/summary&gt;
+      &lt;div class="solid-overflow-items"&gt;
+        &lt;a class="solid-command" href="settings.html"&gt;Settings&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/details&gt;
+  &lt;/nav&gt;
+&lt;/body&gt;</code></pre></details>
+</section>
 <section class="guide-pattern" id="panel">
   <h2 class="solid-section-title">Panels and dialogs</h2>
-  <p class="guide-description">Keep the heading and dismissal on the light or dark surface and the controls on the second tone. Dock a persistent panel at the content edge. Use a modal dialog for a decision that must finish before the task continues. A dialog keeps the page surface throughout. On a phone it spans the top of the screen.</p>
+  <p class="guide-description">Keep the heading and dismissal on the light or dark surface and the controls on the second tone. Dock a persistent panel at the content edge. Use a modal dialog for a decision that must finish before the task continues. A dialog keeps the page surface throughout. On a phone it spans the top of the screen. A picker dialog uses the app frame: its list scrolls between a fixed header and bars at the bottom, and choosing a row closes it with that value.</p>
   <div class="guide-specimen">
 <details class="solid-panel solid-panel-docked" open>
   <summary class="solid-disclosure">Reading preferences</summary>
@@ -241,6 +280,77 @@
     <div class="solid-panel-content">Section headings mark the start of each chapter.</div>
   </form>
 </dialog>
+<button type="button" class="solid-button" commandfor="contact-picker" command="show-modal">
+  Choose a contact
+</button>
+<p class="solid-caption">Chosen: <output id="picked-contact">nobody yet</output></p>
+<dialog id="contact-picker" class="solid-form-dialog solid-picker-dialog" aria-labelledby="picker-title">
+  <div class="solid-app">
+    <header class="solid-panel-header">
+      <h3 class="solid-panel-title" id="picker-title">Choose a contact</h3>
+      <button class="solid-close" form="picker-choices" value="" aria-label="Close contact picker">
+        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+      </button>
+    </header>
+    <!-- Choosing a row submits this form and closes the dialog with the row's value.
+         The search field stays outside it, so Enter there does not close the picker. -->
+    <form class="solid-app-scroll" id="picker-choices" method="dialog">
+      <section class="solid-letter-list" id="picker-list" data-solid-filter aria-label="Contacts">
+        <p id="picker-hint" hidden>Shows all initials</p>
+        <nav class="solid-jump-index" id="picker-letters" aria-label="Contacts by initial">
+          <a class="solid-jump" href="#picker-a">A</a>
+          <a class="solid-jump" href="#picker-b">B</a>
+          <a class="solid-jump" href="#picker-d">D</a>
+          <a class="solid-jump" href="#picker-s">S</a>
+        </nav>
+        <section data-solid-group aria-labelledby="picker-a">
+          <h4 class="solid-group-letter" id="picker-a"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">A</a></h4>
+          <ul class="solid-list">
+            <li><button class="solid-row" value="Ada de Vries">Ada de Vries<span class="solid-row-note">Studio Noord</span></button></li>
+            <li><button class="solid-row" value="Amir Bakker">Amir Bakker<span class="solid-row-note">Werkplaats West</span></button></li>
+          </ul>
+        </section>
+        <section data-solid-group aria-labelledby="picker-b">
+          <h4 class="solid-group-letter" id="picker-b"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">B</a></h4>
+          <ul class="solid-list">
+            <li><button class="solid-row" value="Bea van Dijk">Bea van Dijk<span class="solid-row-note">Studio Noord</span></button></li>
+            <li><button class="solid-row" value="Bram Visser">Bram Visser<span class="solid-row-note">Werkplaats West</span></button></li>
+          </ul>
+        </section>
+        <section data-solid-group aria-labelledby="picker-d">
+          <h4 class="solid-group-letter" id="picker-d"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">D</a></h4>
+          <ul class="solid-list">
+            <li><button class="solid-row" value="Daan Mulder">Daan Mulder<span class="solid-row-note">Atelier Zuid</span></button></li>
+          </ul>
+        </section>
+        <section data-solid-group aria-labelledby="picker-s">
+          <h4 class="solid-group-letter" id="picker-s"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">S</a></h4>
+          <ul class="solid-list">
+            <li><button class="solid-row" value="Sam Jansen">Sam Jansen<span class="solid-row-note">Atelier Zuid</span></button></li>
+          </ul>
+        </section>
+      </section>
+    </form>
+    <div class="solid-search-bar" data-solid-search hidden>
+      <div class="solid-search">
+        <svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>
+        <input class="solid-control solid-search-input" id="picker-search" type="search" autocomplete="off" title="Find a contact" aria-controls="picker-list">
+      </div>
+      <p class="solid-status" data-solid-results role="status"></p>
+    </div>
+    <nav class="solid-command-bar solid-app-bar" aria-label="Picker">
+      <a class="solid-command" href="#picker-letters"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg>index</a>
+      <button class="solid-command" form="picker-choices" value=""><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>cancel</button>
+    </nav>
+  </div>
+</dialog>
+<script>
+  // Show the contact chosen in the picker.
+  const picker = document.getElementById('contact-picker');
+  picker.addEventListener('close', () => {
+    if (picker.returnValue) document.getElementById('picked-contact').value = picker.returnValue;
+  });
+</script>
   </div>
   <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;details class="solid-panel solid-panel-docked" open&gt;
   &lt;summary class="solid-disclosure"&gt;Reading preferences&lt;/summary&gt;
@@ -266,33 +376,84 @@
     &lt;/header&gt;
     &lt;div class="solid-panel-content"&gt;Section headings mark the start of each chapter.&lt;/div&gt;
   &lt;/form&gt;
-&lt;/dialog&gt;</code></pre></details>
+&lt;/dialog&gt;
+&lt;button type="button" class="solid-button" commandfor="contact-picker" command="show-modal"&gt;
+  Choose a contact
+&lt;/button&gt;
+&lt;p class="solid-caption"&gt;Chosen: &lt;output id="picked-contact"&gt;nobody yet&lt;/output&gt;&lt;/p&gt;
+&lt;dialog id="contact-picker" class="solid-form-dialog solid-picker-dialog" aria-labelledby="picker-title"&gt;
+  &lt;div class="solid-app"&gt;
+    &lt;header class="solid-panel-header"&gt;
+      &lt;h3 class="solid-panel-title" id="picker-title"&gt;Choose a contact&lt;/h3&gt;
+      &lt;button class="solid-close" form="picker-choices" value="" aria-label="Close contact picker"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#x"&gt;&lt;/use&gt;&lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/header&gt;
+    &lt;!-- Choosing a row submits this form and closes the dialog with the row's value.
+         The search field stays outside it, so Enter there does not close the picker. --&gt;
+    &lt;form class="solid-app-scroll" id="picker-choices" method="dialog"&gt;
+      &lt;section class="solid-letter-list" id="picker-list" data-solid-filter aria-label="Contacts"&gt;
+        &lt;p id="picker-hint" hidden&gt;Shows all initials&lt;/p&gt;
+        &lt;nav class="solid-jump-index" id="picker-letters" aria-label="Contacts by initial"&gt;
+          &lt;a class="solid-jump" href="#picker-a"&gt;A&lt;/a&gt;
+          &lt;a class="solid-jump" href="#picker-b"&gt;B&lt;/a&gt;
+          &lt;a class="solid-jump" href="#picker-d"&gt;D&lt;/a&gt;
+          &lt;a class="solid-jump" href="#picker-s"&gt;S&lt;/a&gt;
+        &lt;/nav&gt;
+        &lt;section data-solid-group aria-labelledby="picker-a"&gt;
+          &lt;h4 class="solid-group-letter" id="picker-a"&gt;&lt;a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint"&gt;A&lt;/a&gt;&lt;/h4&gt;
+          &lt;ul class="solid-list"&gt;
+            &lt;li&gt;&lt;button class="solid-row" value="Ada de Vries"&gt;Ada de Vries&lt;span class="solid-row-note"&gt;Studio Noord&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+            &lt;li&gt;&lt;button class="solid-row" value="Amir Bakker"&gt;Amir Bakker&lt;span class="solid-row-note"&gt;Werkplaats West&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+          &lt;/ul&gt;
+        &lt;/section&gt;
+        &lt;section data-solid-group aria-labelledby="picker-b"&gt;
+          &lt;h4 class="solid-group-letter" id="picker-b"&gt;&lt;a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint"&gt;B&lt;/a&gt;&lt;/h4&gt;
+          &lt;ul class="solid-list"&gt;
+            &lt;li&gt;&lt;button class="solid-row" value="Bea van Dijk"&gt;Bea van Dijk&lt;span class="solid-row-note"&gt;Studio Noord&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+            &lt;li&gt;&lt;button class="solid-row" value="Bram Visser"&gt;Bram Visser&lt;span class="solid-row-note"&gt;Werkplaats West&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+          &lt;/ul&gt;
+        &lt;/section&gt;
+        &lt;section data-solid-group aria-labelledby="picker-d"&gt;
+          &lt;h4 class="solid-group-letter" id="picker-d"&gt;&lt;a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint"&gt;D&lt;/a&gt;&lt;/h4&gt;
+          &lt;ul class="solid-list"&gt;
+            &lt;li&gt;&lt;button class="solid-row" value="Daan Mulder"&gt;Daan Mulder&lt;span class="solid-row-note"&gt;Atelier Zuid&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+          &lt;/ul&gt;
+        &lt;/section&gt;
+        &lt;section data-solid-group aria-labelledby="picker-s"&gt;
+          &lt;h4 class="solid-group-letter" id="picker-s"&gt;&lt;a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint"&gt;S&lt;/a&gt;&lt;/h4&gt;
+          &lt;ul class="solid-list"&gt;
+            &lt;li&gt;&lt;button class="solid-row" value="Sam Jansen"&gt;Sam Jansen&lt;span class="solid-row-note"&gt;Atelier Zuid&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+          &lt;/ul&gt;
+        &lt;/section&gt;
+      &lt;/section&gt;
+    &lt;/form&gt;
+    &lt;div class="solid-search-bar" data-solid-search hidden&gt;
+      &lt;div class="solid-search"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#search"&gt;&lt;/use&gt;&lt;/svg&gt;
+        &lt;input class="solid-control solid-search-input" id="picker-search" type="search" autocomplete="off" title="Find a contact" aria-controls="picker-list"&gt;
+      &lt;/div&gt;
+      &lt;p class="solid-status" data-solid-results role="status"&gt;&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;nav class="solid-command-bar solid-app-bar" aria-label="Picker"&gt;
+      &lt;a class="solid-command" href="#picker-letters"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#grid"&gt;&lt;/use&gt;&lt;/svg&gt;index&lt;/a&gt;
+      &lt;button class="solid-command" form="picker-choices" value=""&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#x"&gt;&lt;/use&gt;&lt;/svg&gt;cancel&lt;/button&gt;
+    &lt;/nav&gt;
+  &lt;/div&gt;
+&lt;/dialog&gt;
+&lt;script&gt;
+  // Show the contact chosen in the picker.
+  const picker = document.getElementById('contact-picker');
+  picker.addEventListener('close', () =&gt; {
+    if (picker.returnValue) document.getElementById('picked-contact').value = picker.returnValue;
+  });
+&lt;/script&gt;</code></pre></details>
 </section>
       </div>
     </div>
   </main>
   <script src="../dist/workbench.js"></script>
   <script>SolidWorkbenchDesign.init();</script>
-  <script>
-    // The toggle sets The DS mode class on <html>; .solid-theme follows it.
-    const modeToggle = document.querySelector('.guide-mode');
-    const systemDark = matchMedia('(prefers-color-scheme: dark)');
-    const rootClasses = document.documentElement.classList;
-    const isDark = () => rootClasses.contains('ds-darkmode') || (!rootClasses.contains('ds-lightmode') && systemDark.matches);
-    function showMode() {
-      const dark = isDark();
-      modeToggle.setAttribute('aria-pressed', String(dark));
-      modeToggle.querySelector('use').setAttribute('href', `/assets/feather-icons.svg#${dark ? 'sun' : 'moon'}`);
-    }
-    modeToggle.addEventListener('click', () => {
-      const mode = isDark() ? 'light' : 'dark';
-      rootClasses.remove('ds-lightmode', 'ds-darkmode');
-      rootClasses.add(`ds-${mode}mode`);
-      localStorage.setItem('solid-guide-mode', mode);
-      showMode();
-    });
-    systemDark.addEventListener('change', showMode);
-    showMode();
-  </script>
+  <script src="mode-toggle.js"></script>
 </body>
 </html>

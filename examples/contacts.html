@@ -6,25 +6,25 @@
   <title>People · Solid Workbench</title>
   <link rel="stylesheet" href="theds.css">
   <link rel="stylesheet" href="../dist/workbench.css">
-  <link rel="stylesheet" href="guide.css">
+  <script>
+    // Apply a saved light or dark choice before the first paint; otherwise follow the system.
+    const savedMode = localStorage.getItem('solid-guide-mode');
+    if (savedMode) document.documentElement.classList.add(`ds-${savedMode}mode`);
+  </script>
 </head>
-<body class="solid-theme guide guide-app">
-  <header class="guide-mast"><div class="guide-wrap guide-mast-inner">
-    <a class="guide-brand" href="index.html">Solid Workbench</a>
-    <a class="guide-mast-link" href="index.html">Component guide</a>
-  </div></header>
-  <main class="guide-wrap guide-address">
-    <header class="guide-hero">
+<body class="solid-theme solid-app">
+  <div class="solid-app-corner">
+    <button type="button" class="solid-corner-button" data-mode-toggle aria-label="Dark mode" aria-pressed="false">
+      <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#moon"></use></svg>
+    </button>
+  </div>
+  <div class="solid-app-scroll">
+    <header class="solid-app-header">
       <p class="solid-context">Studio address book</p>
       <h1 class="solid-title">people</h1>
     </header>
-    <div class="solid-list-detail">
-      <section class="solid-master solid-letter-list" data-solid-filter aria-label="People in this collection">
-        <label class="solid-field" data-solid-search hidden>
-          <span class="solid-label">Find a contact</span>
-          <input class="solid-control" type="search" autocomplete="off">
-        </label>
-        <p class="solid-status" data-solid-results role="status"></p>
+    <div class="solid-list-detail solid-list-detail-page">
+      <section class="solid-master solid-letter-list" id="people" data-solid-filter aria-label="People in this collection">
         <p id="letters-hint" hidden>Shows all initials</p>
         <nav class="solid-jump-index" id="letters" aria-label="Jump to initial">
           <a class="solid-jump" href="#group-a">A</a>
@@ -178,8 +178,26 @@
         <a class="solid-button" href="#row-vince">Back to people</a>
       </article>
     </div>
-  </main>
+  </div>
+  <div class="solid-search-bar" data-solid-search hidden>
+    <div class="solid-search">
+      <svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>
+      <input class="solid-control solid-search-input" id="contact-search" type="search" autocomplete="off" title="Find a contact" aria-controls="people">
+    </div>
+    <p class="solid-status" data-solid-results role="status"></p>
+  </div>
+  <nav class="solid-command-bar solid-app-bar" aria-label="People">
+    <a class="solid-command" href="#letters"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg>index</a>
+    <a class="solid-command" href="#people"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg>top</a>
+    <details class="solid-overflow">
+      <summary class="solid-command solid-overflow-trigger"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-horizontal"></use></svg>more</summary>
+      <div class="solid-overflow-items">
+        <a class="solid-command" href="index.html">Component guide</a>
+      </div>
+    </details>
+  </nav>
   <script src="../dist/workbench.js"></script>
   <script>SolidWorkbenchDesign.init();</script>
+  <script src="mode-toggle.js"></script>
 </body>
 </html>

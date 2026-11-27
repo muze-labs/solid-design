@@ -14,11 +14,13 @@
   </script>
 </head>
 <body class="solid-theme guide">
-  <button type="button" class="solid-close guide-mode" aria-label="Dark mode" aria-pressed="false">
-    <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true">
-      <use href="/assets/feather-icons.svg#moon"></use>
-    </svg>
-  </button>
+  <div class="solid-app-corner">
+    <button type="button" class="solid-corner-button" data-mode-toggle aria-label="Dark mode" aria-pressed="false">
+      <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true">
+        <use href="/assets/feather-icons.svg#moon"></use>
+      </svg>
+    </button>
+  </div>
   <header class="guide-mast"><div class="guide-wrap guide-mast-inner">
     <a class="guide-brand" href="index.html">Solid Workbench</a>
     <a class="guide-mast-link" href="contacts.html">Contacts example →</a>
@@ -45,26 +47,6 @@
   </main>
   <script src="../dist/workbench.js"></script>
   <script>SolidWorkbenchDesign.init();</script>
-  <script>
-    // The toggle sets The DS mode class on <html>; .solid-theme follows it.
-    const modeToggle = document.querySelector('.guide-mode');
-    const systemDark = matchMedia('(prefers-color-scheme: dark)');
-    const rootClasses = document.documentElement.classList;
-    const isDark = () => rootClasses.contains('ds-darkmode') || (!rootClasses.contains('ds-lightmode') && systemDark.matches);
-    function showMode() {
-      const dark = isDark();
-      modeToggle.setAttribute('aria-pressed', String(dark));
-      modeToggle.querySelector('use').setAttribute('href', `/assets/feather-icons.svg#${dark ? 'sun' : 'moon'}`);
-    }
-    modeToggle.addEventListener('click', () => {
-      const mode = isDark() ? 'light' : 'dark';
-      rootClasses.remove('ds-lightmode', 'ds-darkmode');
-      rootClasses.add(`ds-${mode}mode`);
-      localStorage.setItem('solid-guide-mode', mode);
-      showMode();
-    });
-    systemDark.addEventListener('change', showMode);
-    showMode();
-  </script>
+  <script src="mode-toggle.js"></script>
 </body>
 </html>

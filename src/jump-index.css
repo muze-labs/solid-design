@@ -39,6 +39,7 @@
      * would let the group's last row show below the tile as it leaves. */
     margin: 0.75rem 0 0;
     font: inherit;
+    scroll-margin-block-start: var(--solid-sticky-top);
   }
   /* A group heading only takes focus as a link target; its tile link shows focus. */
   .solid-group-letter:focus {
@@ -46,6 +47,7 @@
   }
   .solid-letter-list > .solid-jump-index {
     padding-block: 0.75rem;
+    scroll-margin-block-start: var(--solid-sticky-top);
   }
   .solid-letter-list > .solid-jump-index:not(:target) {
     display: none;

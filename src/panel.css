@@ -111,6 +111,13 @@
   .solid-form-dialog .solid-panel-header {
     border-block-end: 0;
   }
+  /* A dialog holding an app frame (solid-app): a header, a scrolling list and
+   * bars at the bottom, as in a picker. */
+  .solid-picker-dialog {
+    --solid-app-height: min(36rem, calc(100dvh - 2rem));
+    --solid-app-scroll-inset: var(--solid-inset);
+    overflow: hidden;
+  }
   .solid-form-dialog:not([open]) {
     display: none;
   }

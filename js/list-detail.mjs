@@ -1,4 +1,7 @@
-// Fragment links own navigation. This enhancement adds selection and focus.
+import { scroller, scrollIntoViewInline, navigateKeepingScroll, isPlainClick } from './scroller.mjs';
+
+// Fragment links own navigation. This enhancement adds selection and focus, and
+// keeps the list where it is when a row opens its detail.
 export function enhanceListDetail(layout) {
   const doc = layout.ownerDocument;
   const win = doc.defaultView;
@@ -25,6 +28,22 @@ export function enhanceListDetail(layout) {
       if (!destination || master.contains(destination)) previous.focus();
     }
   }
+
+  // Opening a detail would make the browser scroll its target into view. When
+  // the list scrolls with the page, that moves the list (a sticky detail is
+  // measured where it would sit unstuck). Keep the list's vertical position and
+  // only bring the detail pane in sideways, for the narrow strip; that scroll
+  // follows the scroller's smooth or reduced-motion setting.
+  master?.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || !isPlainClick(event)) return;
+    const detail = doc.getElementById(decodeURIComponent(link.hash.slice(1)));
+    if (!detail || detail.parentElement !== layout || !detail.matches('.solid-detail')) return;
+
+    event.preventDefault();
+    navigateKeepingScroll(win, link.hash, scroller(master));
+    scrollIntoViewInline(detail);
+  });
 
   win.addEventListener('hashchange', select);
   select();

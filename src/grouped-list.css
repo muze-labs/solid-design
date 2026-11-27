@@ -8,9 +8,17 @@
   }
   .solid-list { list-style: none; margin: 0; padding: 0; }
   .solid-list > li { margin: 0; }
+  /* A row is a link to its detail, or a button in a picker. */
   .solid-row {
     box-sizing: border-box;
     display: grid;
+    inline-size: 100%;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
     align-content: center;
     gap: 0.125rem;
     min-block-size: var(--solid-target);
@@ -21,6 +29,8 @@
     font-weight: var(--solid-light);
     line-height: 1.25;
     overflow-wrap: anywhere;
+    /* Land below a sticky header and group initial when targeted. */
+    scroll-margin-block-start: calc(var(--solid-sticky-top) + 3rem);
     transition: scale var(--solid-duration) var(--solid-ease);
   }
   .solid-row:hover {

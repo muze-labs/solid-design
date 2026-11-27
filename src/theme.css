@@ -23,6 +23,7 @@
 
     --solid-font: "Segoe UI", "Segoe WP", Selawik, "Open Sans", "Noto Sans", "Helvetica Neue", Arial, sans-serif;
     --solid-light: 300;
+    --solid-title-size: clamp(2.75rem, 8vw, 5rem);
     --solid-semibold: 600;
 
     --solid-surface: light-dark(#ffffff, #000000);

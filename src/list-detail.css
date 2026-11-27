@@ -45,6 +45,33 @@
   }
   .solid-detail-empty { color: var(--solid-muted); }
   .solid-list-detail:has(> .solid-detail:target) > .solid-detail-empty { display: none; }
+
+  /* Inside .solid-app-scroll the app scrolls the list and, on a narrow layout,
+   * the strip. The detail sticks below the app header and scrolls on its own
+   * when it is longer than the space left. */
+  .solid-list-detail-page {
+    overflow: visible;
+    max-block-size: none;
+    scroll-snap-type: none;
+  }
+  .solid-list-detail-page > .solid-master,
+  .solid-list-detail-page > .solid-detail,
+  .solid-list-detail-page > .solid-detail-empty {
+    padding-inline: var(--solid-inset);
+  }
+  .solid-list-detail-page > .solid-master {
+    overflow: visible;
+    scroll-margin-block-start: var(--solid-sticky-top);
+  }
+  .solid-list-detail-page > .solid-detail,
+  .solid-list-detail-page > .solid-detail-empty {
+    position: sticky;
+    inset-block-start: var(--solid-sticky-top);
+    align-self: flex-start;
+    max-block-size: calc(100cqb - var(--solid-sticky-top));
+    scroll-margin-block-start: var(--solid-sticky-top);
+  }
+
   @container solid-list-detail (min-width: 40rem) {
     .solid-master { flex: 2 1 0; }
     .solid-detail, .solid-detail-empty { flex: 3 1 0; }

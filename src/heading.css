@@ -15,7 +15,7 @@
   }
   .solid-title {
     margin-inline-start: -0.04em;
-    font-size: clamp(2.75rem, 8vw, 5rem);
+    font-size: var(--solid-title-size);
     font-weight: var(--solid-light);
     line-height: 1.05;
     letter-spacing: -0.02em;

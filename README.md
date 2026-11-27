@@ -56,6 +56,31 @@ The default accent is Windows Phone cobalt in light mode and cyan in dark mode. 
 
 **Motion.** Press feedback and the slide-in of details and dialogs use `--solid-duration` and `--solid-ease`. Both are switched off under `prefers-reduced-motion`.
 
+## App shell
+
+An app follows the Windows Phone page model. The title sits at the top. The commands for the current view go in an application bar at the bottom. Global controls, such as account, connection and theme, sit in a slanted corner at the top right. This keeps a large title free of toolbars.
+
+```html
+<body class="solid-theme solid-app">
+  <div class="solid-app-corner">…corner buttons (solid-corner-button)…</div>
+  <div class="solid-app-scroll">
+    <header class="solid-app-header">
+      <p class="solid-context">Studio address book</p>
+      <h1 class="solid-title">people</h1>
+    </header>
+    <div class="solid-list-detail solid-list-detail-page">…</div>
+  </div>
+  <nav class="solid-command-bar solid-app-bar" aria-label="People">…commands…</nav>
+</body>
+```
+
+- **Scrolling.** The content scrolls as one page across the full width. The header sticks to the top, and its context line scrolls away so only the title remains.
+- **Sticky content.** Content that should stay below the header uses `--solid-sticky-top`, which the shell sets to the stuck header's height. Group initials and a `solid-list-detail-page` detail already use it.
+- **List and detail.** In `solid-list-detail-page` mode, the detail sticks below the header and scrolls on its own when it is long. A `solid-search-bar` after the scrolling area stays at the bottom, however short the filtered list. Point its input's `aria-controls` at the list it filters. Its `solid-search` box shows a search icon instead of a visible label, so give the input an accessible name such as `title="Find a contact"`.
+- **Application bar.** Its commands stack a Feather icon (`solid-command-icon`) above a lowercase label. The More menu opens upwards. Keep two to four commands in the bar.
+
+The [Contacts example](examples/contacts.html) uses the shell.
+
 ## Optional JavaScript
 
 The reference guide uses native links, form controls, disclosures and a dialog. The Contacts example adds live filtering, an announced result count, current-row indication and keyboard focus restoration. Its links and alphabet index also work with scripting disabled.
@@ -80,7 +105,7 @@ Call `init(container)` again after inserting a new component inside that contain
 
 - **Filter.** Mark a list container with `data-solid-filter`. Inside it, put a search input in a hidden `data-solid-search` label, mark each group with `data-solid-group`, and supply a `data-solid-results` live status. Filtering matches text in the rows, including secondary labels. The example keeps browsing available before initialization.
 - **Alphabet index.** Inside a `.solid-letter-list`, choosing an initial scrolls smoothly to its group instead of jumping. It keeps the jump when the reader prefers reduced motion. Without the script the links jump as usual.
-- **List and detail.** Place the master and its detail sections directly inside `.solid-list-detail`. Give every detail a unique fragment ID and `tabindex="-1"`. Each row links to its detail. Each detail has a plain return link to its row. Browser Back and Forward traverse the actual links. The layout uses the component's own width, so a narrow embedded view gets the phone layout on a wide display too. In the phone layout the list and the detail form a strip of two panes, as in a Windows Phone panorama: swipe between them, or follow a row and the strip scrolls smoothly to its detail (instantly with reduced motion). The list and the detail each scroll on their own. The layout is at most as tall as the viewport by default; give it a height, for example as a flex item filling the app below its header, or set `--solid-list-detail-height`. The example uses the page fragment for selection. Apps with an existing hash router can use the visual components and let their router own navigation.
+- **List and detail.** Place the master and its detail sections directly inside `.solid-list-detail`. With the script, opening a detail keeps the list where it is and only slides the detail pane into view. Give every detail a unique fragment ID and `tabindex="-1"`. Each row links to its detail. Each detail has a plain return link to its row. Browser Back and Forward traverse the actual links. The layout uses the component's own width, so a narrow embedded view gets the phone layout on a wide display too. In the phone layout the list and the detail form a strip of two panes, as in a Windows Phone panorama: swipe between them, or follow a row and the strip scrolls smoothly to its detail (instantly with reduced motion). The list and the detail each scroll on their own. The layout is at most as tall as the viewport by default; give it a height, for example as a flex item filling the app below its header, or set `--solid-list-detail-height`. The example uses the page fragment for selection. Apps with an existing hash router can use the visual components and let their router own navigation.
 - **Dialog.** The example uses the declarative HTML `commandfor` opener, native Escape handling and a `method="dialog"` close button. For browsers without declarative dialog commands, an app can call `showModal()` from its opener.
 
 ## Build and edit

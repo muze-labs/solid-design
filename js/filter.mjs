@@ -1,8 +1,14 @@
-// A filter owns one grouped list. Reveal the search field after wiring it up.
+import { scrollIntoViewInline } from './scroller.mjs';
+
+// A filter owns one grouped list. Its search field sits inside the list, or
+// elsewhere (such as a bar at the bottom of the app) with aria-controls naming
+// the list. Reveal the search field after wiring it up.
 export function enhanceFilter(list) {
-  const field = list.querySelector('[data-solid-search]');
-  const input = field?.querySelector('input[type="search"]');
+  const doc = list.ownerDocument;
+  const input = list.querySelector('[data-solid-search] input[type="search"]')
+    || (list.id && doc.querySelector(`[data-solid-search] input[type="search"][aria-controls~="${CSS.escape(list.id)}"]`));
   if (!input) return;
+  const field = input.closest('[data-solid-search]');
 
   function filter() {
     const query = input.value.trim().toLocaleLowerCase();
@@ -18,11 +24,15 @@ export function enhanceFilter(list) {
     }
     const index = list.querySelector('.solid-jump-index');
     if (index) index.hidden = Boolean(query);
-    const feedback = list.querySelector('[data-solid-results]');
+    const feedback = field.querySelector('[data-solid-results]') || list.querySelector('[data-solid-results]');
     if (feedback) feedback.textContent = query ? `${count} ${count === 1 ? 'match' : 'matches'}` : '';
   }
 
-  input.addEventListener('input', filter);
+  input.addEventListener('input', () => {
+    filter();
+    // In a narrow list-detail strip, show the list being filtered.
+    scrollIntoViewInline(list);
+  });
   field.hidden = false;
   filter();
 }

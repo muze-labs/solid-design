@@ -23,3 +23,74 @@
     <div class="solid-panel-content">Section headings mark the start of each chapter.</div>
   </form>
 </dialog>
+<button type="button" class="solid-button" commandfor="contact-picker" command="show-modal">
+  Choose a contact
+</button>
+<p class="solid-caption">Chosen: <output id="picked-contact">nobody yet</output></p>
+<dialog id="contact-picker" class="solid-form-dialog solid-picker-dialog" aria-labelledby="picker-title">
+  <div class="solid-app">
+    <header class="solid-panel-header">
+      <h3 class="solid-panel-title" id="picker-title">Choose a contact</h3>
+      <button class="solid-close" form="picker-choices" value="" aria-label="Close contact picker">
+        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+      </button>
+    </header>
+    <!-- Choosing a row submits this form and closes the dialog with the row's value.
+         The search field stays outside it, so Enter there does not close the picker. -->
+    <form class="solid-app-scroll" id="picker-choices" method="dialog">
+      <section class="solid-letter-list" id="picker-list" data-solid-filter aria-label="Contacts">
+        <p id="picker-hint" hidden>Shows all initials</p>
+        <nav class="solid-jump-index" id="picker-letters" aria-label="Contacts by initial">
+          <a class="solid-jump" href="#picker-a">A</a>
+          <a class="solid-jump" href="#picker-b">B</a>
+          <a class="solid-jump" href="#picker-d">D</a>
+          <a class="solid-jump" href="#picker-s">S</a>
+        </nav>
+        <section data-solid-group aria-labelledby="picker-a">
+          <h4 class="solid-group-letter" id="picker-a"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">A</a></h4>
+          <ul class="solid-list">
+            <li><button class="solid-row" value="Ada de Vries">Ada de Vries<span class="solid-row-note">Studio Noord</span></button></li>
+            <li><button class="solid-row" value="Amir Bakker">Amir Bakker<span class="solid-row-note">Werkplaats West</span></button></li>
+          </ul>
+        </section>
+        <section data-solid-group aria-labelledby="picker-b">
+          <h4 class="solid-group-letter" id="picker-b"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">B</a></h4>
+          <ul class="solid-list">
+            <li><button class="solid-row" value="Bea van Dijk">Bea van Dijk<span class="solid-row-note">Studio Noord</span></button></li>
+            <li><button class="solid-row" value="Bram Visser">Bram Visser<span class="solid-row-note">Werkplaats West</span></button></li>
+          </ul>
+        </section>
+        <section data-solid-group aria-labelledby="picker-d">
+          <h4 class="solid-group-letter" id="picker-d"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">D</a></h4>
+          <ul class="solid-list">
+            <li><button class="solid-row" value="Daan Mulder">Daan Mulder<span class="solid-row-note">Atelier Zuid</span></button></li>
+          </ul>
+        </section>
+        <section data-solid-group aria-labelledby="picker-s">
+          <h4 class="solid-group-letter" id="picker-s"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">S</a></h4>
+          <ul class="solid-list">
+            <li><button class="solid-row" value="Sam Jansen">Sam Jansen<span class="solid-row-note">Atelier Zuid</span></button></li>
+          </ul>
+        </section>
+      </section>
+    </form>
+    <div class="solid-search-bar" data-solid-search hidden>
+      <div class="solid-search">
+        <svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>
+        <input class="solid-control solid-search-input" id="picker-search" type="search" autocomplete="off" title="Find a contact" aria-controls="picker-list">
+      </div>
+      <p class="solid-status" data-solid-results role="status"></p>
+    </div>
+    <nav class="solid-command-bar solid-app-bar" aria-label="Picker">
+      <a class="solid-command" href="#picker-letters"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg>index</a>
+      <button class="solid-command" form="picker-choices" value=""><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>cancel</button>
+    </nav>
+  </div>
+</dialog>
+<script>
+  // Show the contact chosen in the picker.
+  const picker = document.getElementById('contact-picker');
+  picker.addEventListener('close', () => {
+    if (picker.returnValue) document.getElementById('picked-contact').value = picker.returnValue;
+  });
+</script>

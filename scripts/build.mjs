@@ -15,7 +15,8 @@ const components = [
   ['grouped-list', 'Grouped list', 'Lead with the item name in large type. Add one detail when it helps the reader distinguish similar items. Use a letter, date or category as the group heading. It displays in the accent colour and in lowercase.'],
   ['jump-index', 'Alphabet index', 'Start each group of a long list with its initial as an accent tile. The tile stays at the top while its group scrolls past. Selecting it shows all initials; selecting one returns to the list at that group, with a short scroll when the optional script runs and reduced motion is off. Ordinary links and the URL fragment drive it, so touch, keyboard, browser history and pages without scripting work together.'],
   ['list-detail', 'List and detail', 'Follow a row to open its detail. On a phone the list and the detail form a strip of two panes: swipe between them, or follow a row and the strip scrolls to its detail. On a wide screen the list stays alongside it. The list and the detail each scroll on their own. Browser Back returns to the previous view.'],
-  ['panel', 'Panels and dialogs', 'Keep the heading and dismissal on the light or dark surface and the controls on the second tone. Dock a persistent panel at the content edge. Use a modal dialog for a decision that must finish before the task continues. A dialog keeps the page surface throughout. On a phone it spans the top of the screen.']
+  ['app', 'App shell', 'Give an app its title at the top, the commands for the current view in an application bar at the bottom, and global controls such as account and theme in the top-right corner. The content scrolls as one page; the header keeps only its title once scrolled. Keep two to four commands in the bar and put occasional ones under More, which opens upwards. Add solid-list-detail-page to a list-detail that forms the view.'],
+  ['panel', 'Panels and dialogs', 'Keep the heading and dismissal on the light or dark surface and the controls on the second tone. Dock a persistent panel at the content edge. Use a modal dialog for a decision that must finish before the task continues. A dialog keeps the page surface throughout. On a phone it spans the top of the screen. A picker dialog uses the app frame: its list scrolls between a fixed header and bars at the bottom, and choosing a row closes it with that value.']
 ];
 const css = {};
 for (const name of ['theme', ...components.map(([id]) => id)]) {
@@ -41,12 +42,14 @@ const index = [];
 const sections = [];
 for (const [id, title, description] of components) {
   const html = (await readFile(`examples/parts/${id}.html`, 'utf8')).trim();
+  // A pattern that cannot run inside the guide page shows a demo instead of its markup.
+  const live = (await readFile(`examples/parts/${id}.demo.html`, 'utf8').catch(() => html)).trim();
   index.push(`<a class="guide-index-link" href="#${id}">${title}</a>`);
   sections.push(`<section class="guide-pattern" id="${id}">
   <h2 class="solid-section-title">${title}</h2>
   <p class="guide-description">${description}</p>
   <div class="guide-specimen">
-${html}
+${live}
   </div>
   <details class="guide-code"><summary>View HTML</summary><pre><code>${escapeHTML(html)}</code></pre></details>
 </section>`);

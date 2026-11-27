@@ -107,6 +107,25 @@
     margin: 0;
     accent-color: var(--solid-accent);
   }
+  /* A search box with a search icon inside it. The icon is decorative; give
+   * the input an accessible name, such as title="Find a contact". */
+  .solid-search {
+    position: relative;
+    min-inline-size: 0;
+  }
+  .solid-search-icon {
+    position: absolute;
+    inset-inline-start: 0.625rem;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    color: var(--solid-control-hint);
+    pointer-events: none;
+  }
+  .solid-search-input {
+    padding-inline-start: 2.5rem;
+  }
   .solid-actions {
     display: flex;
     flex-wrap: wrap;

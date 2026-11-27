@@ -23,6 +23,7 @@
 
     --solid-font: "Segoe UI", "Segoe WP", Selawik, "Open Sans", "Noto Sans", "Helvetica Neue", Arial, sans-serif;
     --solid-light: 300;
+    --solid-title-size: clamp(2.75rem, 8vw, 5rem);
     --solid-semibold: 600;
 
     --solid-surface: light-dark(#ffffff, #000000);
@@ -118,7 +119,7 @@
   }
   .solid-title {
     margin-inline-start: -0.04em;
-    font-size: clamp(2.75rem, 8vw, 5rem);
+    font-size: var(--solid-title-size);
     font-weight: var(--solid-light);
     line-height: 1.05;
     letter-spacing: -0.02em;
@@ -204,8 +205,11 @@
     background: var(--solid-chrome);
     color: var(--solid-text);
   }
+  /* A bar can stack icon and label by setting --solid-command-flow: column. */
   .solid-command {
     display: inline-flex;
+    flex-direction: var(--solid-command-flow, row);
+    gap: 0.125rem 0.5rem;
     justify-content: center;
     align-items: center;
     box-sizing: border-box;
@@ -218,7 +222,8 @@
     background: transparent;
     color: inherit;
     font: inherit;
-    font-size: 1rem;
+    font-size: var(--solid-command-size, 1rem);
+    line-height: 1.2;
     text-decoration: none;
     text-transform: lowercase;
     cursor: pointer;
@@ -234,13 +239,25 @@
   .solid-command:active {
     scale: var(--solid-press);
   }
+  /* Sizes a Feather icon (ds-icon ds-icon-feather) inside a command. */
+  .solid-command-icon {
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
   .solid-overflow { position: relative; margin-inline-start: auto; }
   .solid-overflow-trigger { list-style: none; }
   .solid-overflow-trigger::-webkit-details-marker { display: none; }
-  /* The menu continues the bar's chrome, like the expanded application bar. */
+  /* The menu continues the bar's chrome, like the expanded application bar. It
+   * opens below its trigger; a bar at the bottom of the screen opens it upwards
+   * with --solid-overflow-start: auto and --solid-overflow-end: 100%. */
   .solid-overflow-items {
+    --solid-command-flow: row;
+    --solid-command-size: 1.125rem;
     position: absolute;
     z-index: 2;
+    inset-block-start: var(--solid-overflow-start, 100%);
+    inset-block-end: var(--solid-overflow-end, auto);
     inset-inline-end: 0;
     display: grid;
     padding-block: 0.5rem;
@@ -252,7 +269,6 @@
   .solid-overflow-items > .solid-command {
     justify-content: flex-start;
     padding-inline: 1rem;
-    font-size: 1.125rem;
   }
   @media (forced-colors: active) {
     .solid-overflow-items { border: 1px solid CanvasText; }
@@ -368,6 +384,25 @@
     margin: 0;
     accent-color: var(--solid-accent);
   }
+  /* A search box with a search icon inside it. The icon is decorative; give
+   * the input an accessible name, such as title="Find a contact". */
+  .solid-search {
+    position: relative;
+    min-inline-size: 0;
+  }
+  .solid-search-icon {
+    position: absolute;
+    inset-inline-start: 0.625rem;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    color: var(--solid-control-hint);
+    pointer-events: none;
+  }
+  .solid-search-input {
+    padding-inline-start: 2.5rem;
+  }
   .solid-actions {
     display: flex;
     flex-wrap: wrap;
@@ -396,9 +431,17 @@
   }
   .solid-list { list-style: none; margin: 0; padding: 0; }
   .solid-list > li { margin: 0; }
+  /* A row is a link to its detail, or a button in a picker. */
   .solid-row {
     box-sizing: border-box;
     display: grid;
+    inline-size: 100%;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
     align-content: center;
     gap: 0.125rem;
     min-block-size: var(--solid-target);
@@ -409,6 +452,8 @@
     font-weight: var(--solid-light);
     line-height: 1.25;
     overflow-wrap: anywhere;
+    /* Land below a sticky header and group initial when targeted. */
+    scroll-margin-block-start: calc(var(--solid-sticky-top) + 3rem);
     transition: scale var(--solid-duration) var(--solid-ease);
   }
   .solid-row:hover {
@@ -472,6 +517,7 @@
      * would let the group's last row show below the tile as it leaves. */
     margin: 0.75rem 0 0;
     font: inherit;
+    scroll-margin-block-start: var(--solid-sticky-top);
   }
   /* A group heading only takes focus as a link target; its tile link shows focus. */
   .solid-group-letter:focus {
@@ -479,6 +525,7 @@
   }
   .solid-letter-list > .solid-jump-index {
     padding-block: 0.75rem;
+    scroll-margin-block-start: var(--solid-sticky-top);
   }
   .solid-letter-list > .solid-jump-index:not(:target) {
     display: none;
@@ -539,9 +586,174 @@
   }
   .solid-detail-empty { color: var(--solid-muted); }
   .solid-list-detail:has(> .solid-detail:target) > .solid-detail-empty { display: none; }
+
+  /* Inside .solid-app-scroll the app scrolls the list and, on a narrow layout,
+   * the strip. The detail sticks below the app header and scrolls on its own
+   * when it is longer than the space left. */
+  .solid-list-detail-page {
+    overflow: visible;
+    max-block-size: none;
+    scroll-snap-type: none;
+  }
+  .solid-list-detail-page > .solid-master,
+  .solid-list-detail-page > .solid-detail,
+  .solid-list-detail-page > .solid-detail-empty {
+    padding-inline: var(--solid-inset);
+  }
+  .solid-list-detail-page > .solid-master {
+    overflow: visible;
+    scroll-margin-block-start: var(--solid-sticky-top);
+  }
+  .solid-list-detail-page > .solid-detail,
+  .solid-list-detail-page > .solid-detail-empty {
+    position: sticky;
+    inset-block-start: var(--solid-sticky-top);
+    align-self: flex-start;
+    max-block-size: calc(100cqb - var(--solid-sticky-top));
+    scroll-margin-block-start: var(--solid-sticky-top);
+  }
+
   @container solid-list-detail (min-width: 40rem) {
     .solid-master { flex: 2 1 0; }
     .solid-detail, .solid-detail-empty { flex: 3 1 0; }
+  }
+}
+
+@layer component {
+  /* App shell, after the Windows Phone page model. The title sits at the top,
+   * the view's commands in an application bar at the bottom, and global
+   * controls (account, connection, theme) in a corner at the top right.
+   *
+   *   <body class="solid-theme solid-app">
+   *     <div class="solid-app-corner">…corner buttons…</div>
+   *     <div class="solid-app-scroll">
+   *       <header class="solid-app-header">…context and title…</header>
+   *       …content…
+   *     </div>
+   *     <div class="solid-search-bar">…search field…</div>
+   *     <nav class="solid-command-bar solid-app-bar">…commands…</nav>
+   *   </body>
+   *
+   * The content area scrolls as one page, the full width of the app. The
+   * header sticks to the top: its context line and top spacing scroll away, so
+   * only the title stays. Content that sticks below the header (group initials,
+   * a detail pane) uses --solid-sticky-top, which is the stuck header's height.
+   * Bars after the scrolling area stay at the bottom, however short the content.
+   *
+   * The same frame works inside a dialog, such as a picker: put solid-app on the
+   * dialog's form, a solid-panel-header before the scrolling area, and give the
+   * frame a height with --solid-app-height. */
+  .solid-app {
+    --solid-app-header-start: 1.25rem;
+    --solid-app-header-end: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    block-size: var(--solid-app-height, 100dvh);
+    margin: 0;
+    overflow: hidden;
+  }
+  .solid-app > :not(.solid-app-scroll) {
+    flex: none;
+  }
+
+  /* One scroller for both axes, so sticky content works while scrolling down
+   * and while swiping a list-detail strip. Its height is available to content
+   * as 100cqb. */
+  .solid-app-scroll {
+    container-type: size;
+    /* --solid-sticky-top stays 0 unless an app header sticks in here. */
+    flex: 1;
+    min-block-size: 0;
+    /* Panes bring their own padding; a plain list (as in a picker) needs this. */
+    padding-inline: var(--solid-app-scroll-inset, 0);
+    overflow: auto;
+    scroll-snap-type: x mandatory;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .solid-app-scroll { scroll-behavior: smooth; }
+  }
+
+  .solid-app-scroll:has(> .solid-app-header) {
+    /* The title's line box (see .solid-title) plus the header's end padding. */
+    --solid-sticky-top: calc(var(--solid-title-size) * 1.05 + var(--solid-app-header-end));
+  }
+  .solid-app-header {
+    position: sticky;
+    /* Scroll away the top padding and the context line (.solid-context:
+     * 0.875rem at line-height 1.5); keep the title. */
+    inset-block-start: calc(-1 * (var(--solid-app-header-start) + 0.875rem * 1.5));
+    /* Stay in place while a list-detail strip scrolls sideways. */
+    inset-inline-start: 0;
+    z-index: 3;
+    box-sizing: border-box;
+    padding-block: var(--solid-app-header-start) var(--solid-app-header-end);
+    /* Leave room on the right for the corner. */
+    padding-inline: var(--solid-inset) 5rem;
+    background: var(--solid-surface);
+  }
+
+  /* A search field for the list above it, kept at the bottom. Point the input's
+   * aria-controls at the list it filters. */
+  .solid-search-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0.5rem var(--solid-inset);
+    background: var(--solid-surface);
+  }
+  .solid-search-bar > .solid-search {
+    flex: 1 1 12rem;
+    max-inline-size: 24rem;
+  }
+
+  /* The application bar: a command bar at the bottom, with stacked icons and
+   * labels and a menu that opens upwards. */
+  .solid-app-bar {
+    --solid-command-flow: column;
+    --solid-command-size: 0.75rem;
+    --solid-overflow-start: auto;
+    --solid-overflow-end: 100%;
+    flex: none;
+    flex-wrap: nowrap;
+  }
+
+  /* Global controls in the top-right corner, on the slanted surface of the
+   * dialog close button. */
+  .solid-app-corner {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    block-size: 3.5rem;
+    padding-inline: 1.25rem 0.5rem;
+    background: var(--solid-close-surface);
+    clip-path: polygon(0 0, 15px 100%, 100% 100%, 100% 0);
+  }
+  .solid-app-corner:dir(rtl) {
+    clip-path: polygon(0 0, 0 100%, calc(100% - 15px) 100%, 100% 0);
+  }
+  .solid-corner-button {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: var(--solid-target);
+    min-block-size: var(--solid-target);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--solid-text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .solid-corner-button:focus-visible {
+    outline-offset: -3px;
+  }
+  @media (forced-colors: active) {
+    .solid-app-corner { border: 1px solid CanvasText; }
   }
 }
 
@@ -657,6 +869,13 @@
   /* On a single surface, the header needs no rule between it and the body. */
   .solid-form-dialog .solid-panel-header {
     border-block-end: 0;
+  }
+  /* A dialog holding an app frame (solid-app): a header, a scrolling list and
+   * bars at the bottom, as in a picker. */
+  .solid-picker-dialog {
+    --solid-app-height: min(36rem, calc(100dvh - 2rem));
+    --solid-app-scroll-inset: var(--solid-inset);
+    overflow: hidden;
   }
   .solid-form-dialog:not([open]) {
     display: none;
