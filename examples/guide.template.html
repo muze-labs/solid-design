@@ -13,6 +13,7 @@
     if (savedMode && /^(light|dark)$/.test(savedMode)) document.documentElement.classList.add(`ds-${savedMode}mode`);
     const savedAccent = localStorage.getItem('solid-guide-accent');
     if (savedAccent && /^[a-z]+$/.test(savedAccent)) document.documentElement.classList.add(`solid-accent-${savedAccent}`);
+    if (localStorage.getItem('solid-guide-one')) document.documentElement.classList.add('guide-one');
   </script>
 </head>
 <body class="solid-theme guide">
@@ -32,7 +33,9 @@
       <p class="guide-intro">Build Workbench screens with The DS, plain HTML and a few shared interaction patterns.</p>
     </header>
     <div class="guide-layout">
-      <nav class="guide-index" aria-label="Components"><a class="guide-index-link" href="#principles">Principles</a><!-- index --><a class="guide-index-link" href="#examples">Examples</a></nav>
+      <nav class="guide-index" aria-label="Components">
+        <label class="solid-choice guide-one-toggle"><input class="solid-choice-input" type="checkbox" id="guide-one"> One section at a time</label>
+        <a class="guide-index-link" href="#principles">Principles</a><!-- index --><a class="guide-index-link" href="#examples">Examples</a></nav>
       <div>
         <section class="guide-pattern" id="principles">
           <h2 class="solid-section-title">Design principles</h2>
@@ -56,5 +59,6 @@
   <script src="../dist/workbench.js"></script>
   <script>SolidWorkbenchDesign.init();</script>
   <script src="preferences.js"></script>
+  <script src="guide.js"></script>
 </body>
 </html>

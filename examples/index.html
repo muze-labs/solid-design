@@ -13,6 +13,7 @@
     if (savedMode && /^(light|dark)$/.test(savedMode)) document.documentElement.classList.add(`ds-${savedMode}mode`);
     const savedAccent = localStorage.getItem('solid-guide-accent');
     if (savedAccent && /^[a-z]+$/.test(savedAccent)) document.documentElement.classList.add(`solid-accent-${savedAccent}`);
+    if (localStorage.getItem('solid-guide-one')) document.documentElement.classList.add('guide-one');
   </script>
 </head>
 <body class="solid-theme guide">
@@ -32,7 +33,9 @@
       <p class="guide-intro">Build Workbench screens with The DS, plain HTML and a few shared interaction patterns.</p>
     </header>
     <div class="guide-layout">
-      <nav class="guide-index" aria-label="Components"><a class="guide-index-link" href="#principles">Principles</a><a class="guide-index-link" href="#accents">Colors</a>
+      <nav class="guide-index" aria-label="Components">
+        <label class="solid-choice guide-one-toggle"><input class="solid-choice-input" type="checkbox" id="guide-one"> One section at a time</label>
+        <a class="guide-index-link" href="#principles">Principles</a><a class="guide-index-link" href="#accents">Colors</a>
 <a class="guide-index-link" href="#heading">Headings</a>
 <a class="guide-index-link" href="#button">Buttons</a>
 <a class="guide-index-link" href="#command-bar">Command bar</a>
@@ -167,7 +170,7 @@
 <div class="solid-menu-scope">
   <button type="button" class="solid-button solid-menu-trigger" popovertarget="guide-menu">Go to</button>
   <div class="solid-menu" id="guide-menu" popover>
-    <a class="solid-menu-item" href="#fields">Fields</a>
+    <a class="solid-menu-item" href="#field">Fields</a>
     <a class="solid-menu-item" href="#grouped-list">Grouped list</a>
     <a class="solid-menu-item" href="#toast" aria-current="true">Toasts</a>
     <a class="solid-menu-item" href="contacts.html">Contacts example</a>
@@ -177,7 +180,7 @@
   <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-menu-scope"&gt;
   &lt;button type="button" class="solid-button solid-menu-trigger" popovertarget="guide-menu"&gt;Go to&lt;/button&gt;
   &lt;div class="solid-menu" id="guide-menu" popover&gt;
-    &lt;a class="solid-menu-item" href="#fields"&gt;Fields&lt;/a&gt;
+    &lt;a class="solid-menu-item" href="#field"&gt;Fields&lt;/a&gt;
     &lt;a class="solid-menu-item" href="#grouped-list"&gt;Grouped list&lt;/a&gt;
     &lt;a class="solid-menu-item" href="#toast" aria-current="true"&gt;Toasts&lt;/a&gt;
     &lt;a class="solid-menu-item" href="contacts.html"&gt;Contacts example&lt;/a&gt;
@@ -688,5 +691,6 @@
   <script src="../dist/workbench.js"></script>
   <script>SolidWorkbenchDesign.init();</script>
   <script src="preferences.js"></script>
+  <script src="guide.js"></script>
 </body>
 </html>

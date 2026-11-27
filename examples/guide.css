@@ -19,6 +19,12 @@
   .guide-index-link { display: flex; align-items: center; min-block-size: 44px; color: var(--solid-accent-text); text-decoration: none; }
   .guide-index-link:hover, .guide-brand:hover { text-decoration: underline; }
   .guide-pattern { padding-block: 2rem 3rem; }
+  /* One section at a time: the current one, or the first until the script has chosen. */
+  .guide-one .guide-pattern:not([data-current]) { display: none; }
+  .guide-one .guide-layout:not(:has([data-current])) .guide-pattern:first-child { display: block; }
+  .guide-one .guide-pattern[data-current] { padding-block-start: 0; }
+  .guide-index-link[aria-current="true"] { color: var(--solid-text); font-weight: var(--solid-semibold); box-shadow: inset 3px 0 var(--solid-accent-text); padding-inline-start: 0.625rem; }
+  .guide-one-toggle { margin-block-end: 0.5rem; font-size: 0.9375rem; }
   .guide-pattern:first-child { padding-block-start: 0; }
   .guide-description { max-inline-size: 62ch; margin: 0.625rem 0 1.25rem; }
   .guide-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: 0.5rem; }
