@@ -1,5 +1,20 @@
-<nav class="solid-jump-index" aria-label="Contacts by initial">
-  <a class="solid-jump" href="contacts.html#group-a">A</a>
-  <a class="solid-jump" href="contacts.html#group-b">B</a>
-  <a class="solid-jump" href="contacts.html#group-s">S</a>
-</nav>
+<div class="solid-letter-list">
+  <p id="index-hint" hidden>Shows all initials</p>
+  <nav class="solid-jump-index" id="index-letters" aria-label="Contacts by initial">
+    <a class="solid-jump" href="#index-a">A</a>
+    <a class="solid-jump" href="#index-b">B</a>
+  </nav>
+  <section aria-labelledby="index-a">
+    <h3 class="solid-group-letter" id="index-a"><a class="solid-jump" href="#index-letters" aria-describedby="index-hint">A</a></h3>
+    <ul class="solid-list">
+      <li><a class="solid-row" href="contacts.html#ada">Ada de Vries</a></li>
+      <li><a class="solid-row" href="contacts.html#amir">Amir Bakker</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="index-b">
+    <h3 class="solid-group-letter" id="index-b"><a class="solid-jump" href="#index-letters" aria-describedby="index-hint">B</a></h3>
+    <ul class="solid-list">
+      <li><a class="solid-row" href="contacts.html#bea">Bea van Dijk</a></li>
+    </ul>
+  </section>
+</div>

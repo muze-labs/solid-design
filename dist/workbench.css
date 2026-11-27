@@ -49,6 +49,7 @@
     --solid-target: 2.75rem;
     --solid-gap: calc(var(--solid-space) * 0.75);
     --solid-inset: var(--solid-space);
+    --solid-sticky-top: 0px;
     --solid-elevation: none;
     --solid-popup-elevation: none;
 
@@ -456,27 +457,73 @@
   .solid-jump:active {
     scale: var(--solid-press);
   }
+
+  /* A list grouped by initial. Each group heading holds its initial as a tile
+   * that stays at the top while the group scrolls past. The tile links to the
+   * alphabet index. While the index is the URL target it replaces the list;
+   * choosing an initial targets that group and brings the list back. */
+  .solid-group-letter {
+    position: sticky;
+    inset-block-start: var(--solid-sticky-top);
+    z-index: 1;
+    display: flex;
+    inline-size: fit-content;
+    /* No bottom margin: a sticky box keeps its margin inside its group, which
+     * would let the group's last row show below the tile as it leaves. */
+    margin: 0.75rem 0 0;
+    font: inherit;
+  }
+  /* A group heading only takes focus as a link target; its tile link shows focus. */
+  .solid-group-letter:focus {
+    outline: none;
+  }
+  .solid-letter-list > .solid-jump-index {
+    padding-block: 0.75rem;
+  }
+  .solid-letter-list > .solid-jump-index:not(:target) {
+    display: none;
+  }
+  .solid-letter-list:has(> .solid-jump-index:target) > :not(.solid-jump-index) {
+    display: none;
+  }
+
   @media (forced-colors: active) {
     .solid-jump { border: 1px solid LinkText; }
   }
 }
 
 @layer component {
+  /* The list and the detail each scroll on their own. The layout is at most as
+   * tall as the viewport; give it a height (for example as a flex item filling
+   * the app below its header) to make it fill exactly that space. */
   .solid-list-detail {
     container: solid-list-detail / inline-size;
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: minmax(0, 1fr);
     gap: var(--solid-gap);
     align-items: start;
+    max-block-size: var(--solid-list-detail-height, 100dvh);
   }
   .solid-master, .solid-detail {
+    box-sizing: border-box;
     grid-column: 1 / -1;
     min-inline-size: 0;
+    max-block-size: 100%;
+    /* Room for focus outlines at the sides of the scrolling pane. No block
+     * padding, so sticky content meets the top edge exactly. */
+    padding-inline: 0.25rem;
+    overflow-y: auto;
   }
   .solid-detail, .solid-detail-empty { display: none; }
   .solid-detail:target {
     display: block;
     animation: solid-enter var(--solid-duration) var(--solid-ease);
+  }
+  /* The detail takes focus so reading continues there, but it is not a control
+   * and Tab cannot reach it, so it shows no focus outline. */
+  .solid-detail:focus {
+    outline: none;
   }
   .solid-list-detail:has(> .solid-detail:target) > .solid-master { display: none; }
   @container solid-list-detail (min-width: 40rem) {

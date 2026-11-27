@@ -30,7 +30,6 @@
   .guide-code pre { margin: 0; padding: 1rem; overflow: auto; font: 0.85rem/1.6 ui-monospace, monospace; }
   .guide-address { max-width: 58rem; padding-block-end: 3rem; }
   .guide-address .solid-jump-index { margin-block: 1rem; }
-  .guide-address .solid-detail:focus { outline-offset: 0.25rem; }
   .guide-address .solid-context { margin-block-end: 0.5rem; }
   @media (max-width: 44.99rem) {
     .guide-layout { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
@@ -38,6 +37,11 @@
   }
 }
 @layer page {
-  .guide-address .solid-list-detail { padding-block: 2rem; }
+  /* The Contacts example is a full-screen app: the page stays put and the list
+   * and detail panes below the heading scroll on their own. */
+  .guide-app { display: flex; flex-direction: column; block-size: 100dvh; }
+  .guide-app > .guide-address { display: flex; flex-direction: column; flex: 1; min-block-size: 0; box-sizing: border-box; inline-size: 100%; padding-block-end: 1rem; }
+  .guide-address .guide-hero { padding-block: clamp(1rem, 4vw, 3rem) 1rem; }
+  .guide-address .solid-list-detail { flex: 1; min-block-size: 0; }
   .guide-specimen .solid-panel { margin-block-end: 0.75rem; }
 }

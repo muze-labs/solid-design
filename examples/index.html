@@ -140,23 +140,53 @@
 </section>
 <section class="guide-pattern" id="jump-index">
   <h2 class="solid-section-title">Alphabet index</h2>
-  <p class="guide-description">Offer the letters present in a long list as accent tiles. Use ordinary links to real group headings so touch, keyboard and browser history work together.</p>
+  <p class="guide-description">Start each group of a long list with its initial as an accent tile. The tile stays at the top while its group scrolls past. Selecting it shows all initials; selecting one returns to the list at that group, with a short scroll when the optional script runs and reduced motion is off. Ordinary links and the URL fragment drive it, so touch, keyboard, browser history and pages without scripting work together.</p>
   <div class="guide-specimen">
-<nav class="solid-jump-index" aria-label="Contacts by initial">
-  <a class="solid-jump" href="contacts.html#group-a">A</a>
-  <a class="solid-jump" href="contacts.html#group-b">B</a>
-  <a class="solid-jump" href="contacts.html#group-s">S</a>
-</nav>
+<div class="solid-letter-list">
+  <p id="index-hint" hidden>Shows all initials</p>
+  <nav class="solid-jump-index" id="index-letters" aria-label="Contacts by initial">
+    <a class="solid-jump" href="#index-a">A</a>
+    <a class="solid-jump" href="#index-b">B</a>
+  </nav>
+  <section aria-labelledby="index-a">
+    <h3 class="solid-group-letter" id="index-a"><a class="solid-jump" href="#index-letters" aria-describedby="index-hint">A</a></h3>
+    <ul class="solid-list">
+      <li><a class="solid-row" href="contacts.html#ada">Ada de Vries</a></li>
+      <li><a class="solid-row" href="contacts.html#amir">Amir Bakker</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="index-b">
+    <h3 class="solid-group-letter" id="index-b"><a class="solid-jump" href="#index-letters" aria-describedby="index-hint">B</a></h3>
+    <ul class="solid-list">
+      <li><a class="solid-row" href="contacts.html#bea">Bea van Dijk</a></li>
+    </ul>
+  </section>
+</div>
   </div>
-  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;nav class="solid-jump-index" aria-label="Contacts by initial"&gt;
-  &lt;a class="solid-jump" href="contacts.html#group-a"&gt;A&lt;/a&gt;
-  &lt;a class="solid-jump" href="contacts.html#group-b"&gt;B&lt;/a&gt;
-  &lt;a class="solid-jump" href="contacts.html#group-s"&gt;S&lt;/a&gt;
-&lt;/nav&gt;</code></pre></details>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-letter-list"&gt;
+  &lt;p id="index-hint" hidden&gt;Shows all initials&lt;/p&gt;
+  &lt;nav class="solid-jump-index" id="index-letters" aria-label="Contacts by initial"&gt;
+    &lt;a class="solid-jump" href="#index-a"&gt;A&lt;/a&gt;
+    &lt;a class="solid-jump" href="#index-b"&gt;B&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;section aria-labelledby="index-a"&gt;
+    &lt;h3 class="solid-group-letter" id="index-a"&gt;&lt;a class="solid-jump" href="#index-letters" aria-describedby="index-hint"&gt;A&lt;/a&gt;&lt;/h3&gt;
+    &lt;ul class="solid-list"&gt;
+      &lt;li&gt;&lt;a class="solid-row" href="contacts.html#ada"&gt;Ada de Vries&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a class="solid-row" href="contacts.html#amir"&gt;Amir Bakker&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/section&gt;
+  &lt;section aria-labelledby="index-b"&gt;
+    &lt;h3 class="solid-group-letter" id="index-b"&gt;&lt;a class="solid-jump" href="#index-letters" aria-describedby="index-hint"&gt;B&lt;/a&gt;&lt;/h3&gt;
+    &lt;ul class="solid-list"&gt;
+      &lt;li&gt;&lt;a class="solid-row" href="contacts.html#bea"&gt;Bea van Dijk&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/section&gt;
+&lt;/div&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="list-detail">
   <h2 class="solid-section-title">List and detail</h2>
-  <p class="guide-description">Follow a row to open its detail. On a phone the detail takes the available width. On a wide screen the list stays alongside it. Browser Back returns to the previous view.</p>
+  <p class="guide-description">Follow a row to open its detail. On a phone the detail takes the available width. On a wide screen the list stays alongside it. The list and the detail each scroll on their own. Browser Back returns to the previous view.</p>
   <div class="guide-specimen">
 <div class="solid-list-detail">
   <nav class="solid-master" aria-label="Contacts">
@@ -241,6 +271,8 @@
       </div>
     </div>
   </main>
+  <script src="../dist/workbench.js"></script>
+  <script>SolidWorkbenchDesign.init();</script>
   <script>
     // The toggle sets The DS mode class on <html>; .solid-theme follows it.
     const modeToggle = document.querySelector('.guide-mode');

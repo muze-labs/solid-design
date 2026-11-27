@@ -49,6 +49,7 @@
     --solid-target: 2.75rem;
     --solid-gap: calc(var(--solid-space) * 0.75);
     --solid-inset: var(--solid-space);
+    --solid-sticky-top: 0px;
     --solid-elevation: none;
     --solid-popup-elevation: none;
 

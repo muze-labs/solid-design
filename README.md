@@ -38,7 +38,7 @@ The look follows the Windows Phone 8 ("Metro") design library:
 }
 ```
 
-The default accent is Windows Phone cobalt in light mode and cyan in dark mode. Choose an accent pair that reaches 4.5:1 against the surface, because it also colours links and group headings. Pair `--solid-accent` with `--solid-on-accent` for filled buttons and index tiles. Use `--solid-space` for density and `--solid-target` for control targets. Keep a generous hit area even when the glyph is small.
+The default accent is Windows Phone cobalt in light mode and cyan in dark mode. Choose an accent pair that reaches 4.5:1 against the surface, because it also colours links and group headings. Pair `--solid-accent` with `--solid-on-accent` for filled buttons and index tiles. Use `--solid-space` for density and `--solid-target` for control targets. If the app has a sticky header, set `--solid-sticky-top` to its height so the sticky group initials stop below it. Keep a generous hit area even when the glyph is small.
 
 **Fonts.** The theme uses Segoe UI where it is installed. On other platforms, load [Selawik](https://github.com/microsoft/Selawik) (Microsoft's open-source substitute) or Open Sans with your app's fonts, or set `--solid-font`. The light weight needs a 300 face.
 
@@ -79,7 +79,8 @@ console.log(css['solid-grouped-list']);
 Call `init(container)` again after inserting a new component inside that container. Each instance is wired once. The `css` export contains the ordered, namespaced component sheets for consumers that compose CSS in JavaScript, like The DS. Calling `init` leaves stylesheet loading to the host.
 
 - **Filter.** Mark a list container with `data-solid-filter`. Inside it, put a search input in a hidden `data-solid-search` label, mark each group with `data-solid-group`, and supply a `data-solid-results` live status. Filtering matches text in the rows, including secondary labels. The example keeps browsing available before initialization.
-- **List and detail.** Place the master and its detail sections directly inside `.solid-list-detail`. Give every detail a unique fragment ID and `tabindex="-1"`. Each row links to its detail. Each detail has a plain return link to its row. Browser Back and Forward traverse the actual links. The layout uses the component's own width, so a narrow embedded view gets the phone layout on a wide display too. The example uses the page fragment for selection. Apps with an existing hash router can use the visual components and let their router own navigation.
+- **Alphabet index.** Inside a `.solid-letter-list`, choosing an initial scrolls smoothly to its group instead of jumping. It keeps the jump when the reader prefers reduced motion. Without the script the links jump as usual.
+- **List and detail.** Place the master and its detail sections directly inside `.solid-list-detail`. Give every detail a unique fragment ID and `tabindex="-1"`. Each row links to its detail. Each detail has a plain return link to its row. Browser Back and Forward traverse the actual links. The layout uses the component's own width, so a narrow embedded view gets the phone layout on a wide display too. The list and the detail each scroll on their own. The layout is at most as tall as the viewport by default; give it a height, for example as a flex item filling the app below its header, or set `--solid-list-detail-height`. The example uses the page fragment for selection. Apps with an existing hash router can use the visual components and let their router own navigation.
 - **Dialog.** The example uses the declarative HTML `commandfor` opener, native Escape handling and a `method="dialog"` close button. For browsers without declarative dialog commands, an app can call `showModal()` from its opener.
 
 ## Build and edit

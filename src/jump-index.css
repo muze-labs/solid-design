@@ -24,6 +24,36 @@
   .solid-jump:active {
     scale: var(--solid-press);
   }
+
+  /* A list grouped by initial. Each group heading holds its initial as a tile
+   * that stays at the top while the group scrolls past. The tile links to the
+   * alphabet index. While the index is the URL target it replaces the list;
+   * choosing an initial targets that group and brings the list back. */
+  .solid-group-letter {
+    position: sticky;
+    inset-block-start: var(--solid-sticky-top);
+    z-index: 1;
+    display: flex;
+    inline-size: fit-content;
+    /* No bottom margin: a sticky box keeps its margin inside its group, which
+     * would let the group's last row show below the tile as it leaves. */
+    margin: 0.75rem 0 0;
+    font: inherit;
+  }
+  /* A group heading only takes focus as a link target; its tile link shows focus. */
+  .solid-group-letter:focus {
+    outline: none;
+  }
+  .solid-letter-list > .solid-jump-index {
+    padding-block: 0.75rem;
+  }
+  .solid-letter-list > .solid-jump-index:not(:target) {
+    display: none;
+  }
+  .solid-letter-list:has(> .solid-jump-index:target) > :not(.solid-jump-index) {
+    display: none;
+  }
+
   @media (forced-colors: active) {
     .solid-jump { border: 1px solid LinkText; }
   }
