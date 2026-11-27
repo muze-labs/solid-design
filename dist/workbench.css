@@ -54,8 +54,12 @@
     --solid-elevation: none;
     --solid-popup-elevation: none;
 
+    /* Windows Phone motion: entering decelerates, leaving accelerates. Leaving
+     * is shorter and starts at once, so a closing surface does not linger. */
     --solid-ease: cubic-bezier(0.1, 0.9, 0.2, 1);
+    --solid-ease-exit: cubic-bezier(0.4, 0, 1, 1);
     --solid-duration: 0.25s;
+    --solid-duration-exit: calc(var(--solid-duration) * 0.7);
     --solid-press: 0.97;
     color-scheme: light;
   }
@@ -100,6 +104,17 @@
 
 @layer utility {
   .solid-theme [hidden] { display: none !important; }
+  /* Text for assistive technology only. */
+  .solid-sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 @layer component {
@@ -245,33 +260,133 @@
     inline-size: 1.5rem;
     block-size: 1.5rem;
   }
-  .solid-overflow { position: relative; margin-inline-start: auto; }
-  .solid-overflow-trigger { list-style: none; }
-  .solid-overflow-trigger::-webkit-details-marker { display: none; }
-  /* The menu continues the bar's chrome, like the expanded application bar. It
-   * opens below its trigger; a bar at the bottom of the screen opens it upwards
-   * with --solid-overflow-start: auto and --solid-overflow-end: 100%. */
-  .solid-overflow-items {
-    --solid-command-flow: row;
-    --solid-command-size: 1.125rem;
-    position: absolute;
-    z-index: 2;
-    inset-block-start: var(--solid-overflow-start, 100%);
-    inset-block-end: var(--solid-overflow-end, auto);
-    inset-inline-end: 0;
-    display: grid;
-    padding-block: 0.5rem;
+  /* A menu (solid-menu-scope) in a command bar sits at its end, like the
+   * Windows Phone application bar's ellipsis. */
+  .solid-command-bar > .solid-menu-scope {
+    margin-inline-start: auto;
+  }
+}
+
+@layer component {
+  /* An anchored menu: a native popover opened by its button with popovertarget.
+   * It sits below the button and flips above it when there is no room, so the
+   * same menu opens upwards from an application bar at the bottom. As in the
+   * Windows Phone application bar menu, items are short lowercase text: keep to
+   * five items of up to about twenty characters.
+   *
+   *   <div class="solid-menu-scope">
+   *     <button class="solid-command solid-menu-trigger" popovertarget="more">more</button>
+   *     <div class="solid-menu" id="more" popover>
+   *       <a class="solid-menu-item" href="settings.html">settings</a>
+   *     </div>
+   *   </div>
+   *
+   * The browser opens and closes it: Escape, an outside click or choosing an
+   * item closes it and returns focus to the button. The optional script adds
+   * Arrow Up and Down. Without anchor positioning the menu opens centred. */
+  .solid-menu-scope {
+    anchor-scope: --solid-menu;
+  }
+  .solid-menu-trigger {
+    anchor-name: --solid-menu;
+  }
+  .solid-menu {
+    box-sizing: border-box;
     min-inline-size: 12rem;
+    max-inline-size: min(24rem, calc(100vw - 1rem));
+    max-block-size: calc(100dvh - 1rem);
+    margin: auto;
+    padding: 0.5rem 0;
+    border: 0;
     background: var(--solid-chrome);
     color: var(--solid-text);
     box-shadow: var(--solid-popup-elevation);
+    overflow: auto;
+    transition-property: opacity, translate;
+    transition-duration: var(--solid-duration-exit);
+    transition-timing-function: var(--solid-ease-exit);
+    opacity: 0;
+    translate: 0 -0.5rem;
   }
-  .solid-overflow-items > .solid-command {
-    justify-content: flex-start;
-    padding-inline: 1rem;
+  /* Fade out in the top layer where the browser can keep it there (overlay);
+   * elsewhere the menu closes at once rather than showing in the page. */
+  @supports (overlay: auto) {
+    .solid-menu {
+      transition-property: opacity, translate, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+  }
+  .solid-menu:popover-open {
+    opacity: 1;
+    translate: none;
+    transition-duration: var(--solid-duration);
+    transition-timing-function: var(--solid-ease);
+  }
+  @starting-style {
+    .solid-menu:popover-open {
+      opacity: 0;
+      translate: 0 -0.5rem;
+    }
+  }
+  .solid-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--solid-target);
+    margin: 0;
+    padding: 0.375rem 1rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1.125rem;
+    line-height: 1.2;
+    text-align: start;
+    text-decoration: none;
+    text-transform: lowercase;
+    cursor: pointer;
+  }
+  .solid-menu-item:hover,
+  .solid-menu-item:focus-visible {
+    background: var(--solid-selected);
+  }
+  .solid-menu-item:focus-visible {
+    outline-offset: -3px;
+  }
+  .solid-menu-item[aria-current]:not([aria-current='false']) {
+    color: var(--solid-accent);
+  }
+  .solid-menu-item:disabled {
+    opacity: 0.4;
+    cursor: default;
   }
   @media (forced-colors: active) {
-    .solid-overflow-items { border: 1px solid CanvasText; }
+    .solid-menu { border: 1px solid CanvasText; }
+  }
+}
+
+@supports (position-area: block-end) {
+  @layer component {
+    .solid-menu {
+      position-anchor: --solid-menu;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+      inset: auto;
+      margin: 0;
+    }
+    /* On a phone the menu spans the screen, like the application bar menu. */
+    @media (max-width: 480px) {
+      .solid-menu {
+        position-area: block-end span-all;
+        position-try-fallbacks: flip-block;
+        justify-self: stretch;
+        /* Popovers default to fit-content; let the area set the width. */
+        inline-size: auto;
+        max-inline-size: none;
+      }
+    }
   }
 }
 
@@ -640,12 +755,13 @@
    * a detail pane) uses --solid-sticky-top, which is the stuck header's height.
    * Bars after the scrolling area stay at the bottom, however short the content.
    *
-   * The same frame works inside a dialog, such as a picker: put solid-app on the
-   * dialog's form, a solid-panel-header before the scrolling area, and give the
-   * frame a height with --solid-app-height. */
+   * The same frame builds a dialog (see .solid-frame-dialog): the corner holds
+   * its close button, the header its title, the bars its commands. Its height
+   * comes from --solid-app-height; solid-app-fit sizes it to its content. */
   .solid-app {
     --solid-app-header-start: 1.25rem;
     --solid-app-header-end: 0.5rem;
+    position: relative;
     display: flex;
     flex-direction: column;
     block-size: var(--solid-app-height, 100dvh);
@@ -654,6 +770,15 @@
   }
   .solid-app > :not(.solid-app-scroll) {
     flex: none;
+  }
+  .solid-app-fit {
+    block-size: auto;
+    max-block-size: var(--solid-app-max-height, 100dvh);
+  }
+  /* Plain content in the scrolling area, aligned with the header. */
+  .solid-app-content {
+    padding-inline: var(--solid-inset);
+    padding-block-end: var(--solid-inset);
   }
 
   /* One scroller for both axes, so sticky content works while scrolling down
@@ -664,10 +789,13 @@
     /* --solid-sticky-top stays 0 unless an app header sticks in here. */
     flex: 1;
     min-block-size: 0;
-    /* Panes bring their own padding; a plain list (as in a picker) needs this. */
-    padding-inline: var(--solid-app-scroll-inset, 0);
     overflow: auto;
     scroll-snap-type: x mandatory;
+  }
+  /* A frame sized to its content cannot contain its own size. */
+  .solid-app-fit > .solid-app-scroll {
+    flex: 0 1 auto;
+    container-type: normal;
   }
   @media (prefers-reduced-motion: no-preference) {
     .solid-app-scroll { scroll-behavior: smooth; }
@@ -708,12 +836,10 @@
   }
 
   /* The application bar: a command bar at the bottom, with stacked icons and
-   * labels and a menu that opens upwards. */
+   * labels. Its menu flips above the bar by itself. */
   .solid-app-bar {
     --solid-command-flow: column;
     --solid-command-size: 0.75rem;
-    --solid-overflow-start: auto;
-    --solid-overflow-end: 100%;
     flex: none;
     flex-wrap: nowrap;
   }
@@ -732,6 +858,10 @@
     padding-inline: 1.25rem 0.5rem;
     background: var(--solid-close-surface);
     clip-path: polygon(0 0, 15px 100%, 100% 100%, 100% 0);
+  }
+  /* Inside a frame (a dialog), the corner belongs to the frame, not the viewport. */
+  .solid-app > .solid-app-corner {
+    position: absolute;
   }
   .solid-app-corner:dir(rtl) {
     clip-path: polygon(0 0, 0 100%, calc(100% - 15px) 100%, 100% 0);
@@ -754,6 +884,92 @@
   }
   @media (forced-colors: active) {
     .solid-app-corner { border: 1px solid CanvasText; }
+  }
+}
+
+@layer component {
+  /* A toast: a short notice at the top of the screen, as on Windows Phone, in a
+   * quiet card with an accent stripe. It sits at the top right, below the app
+   * corner (--solid-toast-top), and fades in. It stays ten seconds (longer while
+   * pointed at or focused). Use it sparingly, for a confirmation the reader can
+   * safely miss. Keep errors and anything to act on in the page. Show one with
+   * notify() from the script. --solid-toast-available-width can keep room free
+   * beside it, for example for a floating button. */
+  .solid-toasts {
+    position: fixed;
+    inset: var(--solid-toast-top, 4rem) auto auto;
+    inset-inline-end: 1rem;
+    inline-size: min(26rem, var(--solid-toast-available-width, calc(100vw - 2rem)));
+    block-size: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .solid-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    box-sizing: border-box;
+    padding: 0.5rem 0.25rem 0.5rem 0.75rem;
+    border-inline-start: 4px solid var(--solid-accent);
+    background: var(--solid-chrome);
+    color: var(--solid-text);
+    box-shadow: var(--solid-popup-elevation);
+    pointer-events: auto;
+    transition-property: opacity, translate;
+    transition-duration: var(--solid-duration);
+    transition-timing-function: var(--solid-ease);
+  }
+  @starting-style {
+    .solid-toast {
+      opacity: 0;
+      translate: 0 -0.5rem;
+    }
+  }
+  .solid-toast[data-solid-closing] {
+    opacity: 0;
+    translate: 0 -0.5rem;
+    transition-duration: var(--solid-duration-exit);
+    transition-timing-function: var(--solid-ease-exit);
+  }
+  .solid-toast-body {
+    flex: 1;
+    min-inline-size: 0;
+    align-self: center;
+    overflow-wrap: anywhere;
+  }
+  .solid-toast-title {
+    margin: 0;
+    font-weight: var(--solid-semibold);
+  }
+  .solid-toast-text {
+    margin: 0;
+  }
+  .solid-toast-dismiss {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    min-inline-size: var(--solid-target);
+    min-block-size: var(--solid-target);
+    margin: -0.25rem 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .solid-toast-dismiss:hover {
+    background: var(--solid-selected);
+  }
+  .solid-toast-dismiss:focus-visible {
+    outline: 2px solid var(--solid-focus);
+    outline-offset: -3px;
+  }
+  @media (forced-colors: active) {
+    .solid-toast { border: 1px solid CanvasText; border-inline-start-width: 4px; }
   }
 }
 
@@ -856,7 +1072,11 @@
   .solid-close:focus-visible {
     outline-offset: -3px;
   }
-  /* A dialog uses the page surface throughout, for header and body alike. */
+  /* A dialog uses the page surface throughout, for header and body alike. It
+   * slides in decelerating and leaves accelerating, as Windows Phone motion does.
+   * The optional script plays the leaving transition (data-solid-closing) before
+   * it closes the dialog. Without it, browsers that can keep a closing dialog in
+   * the top layer (overlay) animate it in CSS; others close it at once. */
   .solid-form-dialog {
     background: var(--solid-surface);
     inline-size: min(34rem, calc(100% - 2rem));
@@ -865,27 +1085,80 @@
     margin: auto;
     overflow: auto;
     box-shadow: var(--solid-elevation);
+    transition-property: opacity, translate;
+    transition-duration: var(--solid-duration-exit);
+    transition-timing-function: var(--solid-ease-exit);
   }
   /* On a single surface, the header needs no rule between it and the body. */
   .solid-form-dialog .solid-panel-header {
     border-block-end: 0;
   }
-  /* A dialog holding an app frame (solid-app): a header, a scrolling list and
-   * bars at the bottom, as in a picker. */
-  .solid-picker-dialog {
+  /* A dialog built from the app frame (solid-app): the page header with a
+   * smaller title, the close button in the corner and commands in bars at the
+   * bottom. A list dialog has a fixed height; add solid-app-fit to the frame of
+   * a short one. */
+  .solid-frame-dialog {
+    --solid-title-size: clamp(2rem, 6vw, 2.75rem);
     --solid-app-height: min(36rem, calc(100dvh - 2rem));
-    --solid-app-scroll-inset: var(--solid-inset);
+    --solid-app-max-height: calc(100dvh - 2rem);
     overflow: hidden;
   }
   .solid-form-dialog:not([open]) {
     display: none;
+    opacity: 0;
+    translate: 0 1rem;
   }
   .solid-form-dialog[open] {
     display: block;
-    animation: solid-enter var(--solid-duration) var(--solid-ease);
+    transition-duration: var(--solid-duration);
+    transition-timing-function: var(--solid-ease);
   }
+  @starting-style {
+    .solid-form-dialog[open] {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+  }
+  .solid-form-dialog[data-solid-closing] {
+    opacity: 0;
+    translate: 0 1rem;
+    transition-duration: var(--solid-duration-exit);
+    transition-timing-function: var(--solid-ease-exit);
+  }
+  /* The backdrop fades with exactly the dialog's timing, so neither lingers. */
   .solid-form-dialog::backdrop {
     background: #0009;
+    transition-property: background-color;
+    transition-duration: var(--solid-duration-exit);
+    transition-timing-function: var(--solid-ease-exit);
+  }
+  .solid-form-dialog[open]::backdrop {
+    transition-duration: var(--solid-duration);
+    transition-timing-function: var(--solid-ease);
+  }
+  .solid-form-dialog:not([open])::backdrop,
+  .solid-form-dialog[data-solid-closing]::backdrop {
+    background: transparent;
+    transition-duration: var(--solid-duration-exit);
+    transition-timing-function: var(--solid-ease-exit);
+  }
+  /* Keep a closing dialog rendered, and in the top layer, while it fades out.
+   * Without overlay support it would leave the top layer at once and show in
+   * the page during the fade, so those browsers close it without one. */
+  @supports (overlay: auto) {
+    .solid-form-dialog {
+      transition-property: opacity, translate, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+    .solid-form-dialog::backdrop {
+      transition-property: background-color, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+  }
+  @starting-style {
+    .solid-form-dialog[open]::backdrop {
+      background: transparent;
+    }
   }
   /* On a phone, a dialog spans the top of the screen like a Windows Phone message box. */
   @media (max-width: 480px) {
@@ -896,6 +1169,11 @@
       margin: 0 0 auto;
       border-inline: 0;
       border-block-start: 0;
+    }
+    /* A list dialog takes the whole screen, like a Windows Phone picker. */
+    .solid-frame-dialog {
+      --solid-app-height: 100dvh;
+      --solid-app-max-height: 100dvh;
     }
   }
 }

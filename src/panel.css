@@ -97,7 +97,11 @@
   .solid-close:focus-visible {
     outline-offset: -3px;
   }
-  /* A dialog uses the page surface throughout, for header and body alike. */
+  /* A dialog uses the page surface throughout, for header and body alike. It
+   * slides in decelerating and leaves accelerating, as Windows Phone motion does.
+   * The optional script plays the leaving transition (data-solid-closing) before
+   * it closes the dialog. Without it, browsers that can keep a closing dialog in
+   * the top layer (overlay) animate it in CSS; others close it at once. */
   .solid-form-dialog {
     background: var(--solid-surface);
     inline-size: min(34rem, calc(100% - 2rem));
@@ -106,27 +110,80 @@
     margin: auto;
     overflow: auto;
     box-shadow: var(--solid-elevation);
+    transition-property: opacity, translate;
+    transition-duration: var(--solid-duration-exit);
+    transition-timing-function: var(--solid-ease-exit);
   }
   /* On a single surface, the header needs no rule between it and the body. */
   .solid-form-dialog .solid-panel-header {
     border-block-end: 0;
   }
-  /* A dialog holding an app frame (solid-app): a header, a scrolling list and
-   * bars at the bottom, as in a picker. */
-  .solid-picker-dialog {
+  /* A dialog built from the app frame (solid-app): the page header with a
+   * smaller title, the close button in the corner and commands in bars at the
+   * bottom. A list dialog has a fixed height; add solid-app-fit to the frame of
+   * a short one. */
+  .solid-frame-dialog {
+    --solid-title-size: clamp(2rem, 6vw, 2.75rem);
     --solid-app-height: min(36rem, calc(100dvh - 2rem));
-    --solid-app-scroll-inset: var(--solid-inset);
+    --solid-app-max-height: calc(100dvh - 2rem);
     overflow: hidden;
   }
   .solid-form-dialog:not([open]) {
     display: none;
+    opacity: 0;
+    translate: 0 1rem;
   }
   .solid-form-dialog[open] {
     display: block;
-    animation: solid-enter var(--solid-duration) var(--solid-ease);
+    transition-duration: var(--solid-duration);
+    transition-timing-function: var(--solid-ease);
   }
+  @starting-style {
+    .solid-form-dialog[open] {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+  }
+  .solid-form-dialog[data-solid-closing] {
+    opacity: 0;
+    translate: 0 1rem;
+    transition-duration: var(--solid-duration-exit);
+    transition-timing-function: var(--solid-ease-exit);
+  }
+  /* The backdrop fades with exactly the dialog's timing, so neither lingers. */
   .solid-form-dialog::backdrop {
     background: #0009;
+    transition-property: background-color;
+    transition-duration: var(--solid-duration-exit);
+    transition-timing-function: var(--solid-ease-exit);
+  }
+  .solid-form-dialog[open]::backdrop {
+    transition-duration: var(--solid-duration);
+    transition-timing-function: var(--solid-ease);
+  }
+  .solid-form-dialog:not([open])::backdrop,
+  .solid-form-dialog[data-solid-closing]::backdrop {
+    background: transparent;
+    transition-duration: var(--solid-duration-exit);
+    transition-timing-function: var(--solid-ease-exit);
+  }
+  /* Keep a closing dialog rendered, and in the top layer, while it fades out.
+   * Without overlay support it would leave the top layer at once and show in
+   * the page during the fade, so those browsers close it without one. */
+  @supports (overlay: auto) {
+    .solid-form-dialog {
+      transition-property: opacity, translate, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+    .solid-form-dialog::backdrop {
+      transition-property: background-color, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+  }
+  @starting-style {
+    .solid-form-dialog[open]::backdrop {
+      background: transparent;
+    }
   }
   /* On a phone, a dialog spans the top of the screen like a Windows Phone message box. */
   @media (max-width: 480px) {
@@ -137,6 +194,11 @@
       margin: 0 0 auto;
       border-inline: 0;
       border-block-start: 0;
+    }
+    /* A list dialog takes the whole screen, like a Windows Phone picker. */
+    .solid-frame-dialog {
+      --solid-app-height: 100dvh;
+      --solid-app-max-height: 100dvh;
     }
   }
 }

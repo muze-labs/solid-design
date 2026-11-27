@@ -49,32 +49,9 @@
     inline-size: 1.5rem;
     block-size: 1.5rem;
   }
-  .solid-overflow { position: relative; margin-inline-start: auto; }
-  .solid-overflow-trigger { list-style: none; }
-  .solid-overflow-trigger::-webkit-details-marker { display: none; }
-  /* The menu continues the bar's chrome, like the expanded application bar. It
-   * opens below its trigger; a bar at the bottom of the screen opens it upwards
-   * with --solid-overflow-start: auto and --solid-overflow-end: 100%. */
-  .solid-overflow-items {
-    --solid-command-flow: row;
-    --solid-command-size: 1.125rem;
-    position: absolute;
-    z-index: 2;
-    inset-block-start: var(--solid-overflow-start, 100%);
-    inset-block-end: var(--solid-overflow-end, auto);
-    inset-inline-end: 0;
-    display: grid;
-    padding-block: 0.5rem;
-    min-inline-size: 12rem;
-    background: var(--solid-chrome);
-    color: var(--solid-text);
-    box-shadow: var(--solid-popup-elevation);
-  }
-  .solid-overflow-items > .solid-command {
-    justify-content: flex-start;
-    padding-inline: 1rem;
-  }
-  @media (forced-colors: active) {
-    .solid-overflow-items { border: 1px solid CanvasText; }
+  /* A menu (solid-menu-scope) in a command bar sits at its end, like the
+   * Windows Phone application bar's ellipsis. */
+  .solid-command-bar > .solid-menu-scope {
+    margin-inline-start: auto;
   }
 }

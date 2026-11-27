@@ -10,35 +10,41 @@
 <button type="button" class="solid-button" commandfor="reading-help" command="show-modal">
   Reading help
 </button>
-<dialog id="reading-help" class="solid-form-dialog" aria-labelledby="help-title">
-  <form method="dialog">
-    <header class="solid-panel-header">
-      <h3 class="solid-panel-title" id="help-title">Reading help</h3>
-      <button class="solid-close" aria-label="Close reading help">
-        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true">
-          <use href="/assets/feather-icons.svg#x"></use>
-        </svg>
+<dialog id="reading-help" class="solid-form-dialog solid-frame-dialog" aria-labelledby="help-title">
+  <form method="dialog" class="solid-app solid-app-fit">
+    <div class="solid-app-corner">
+      <button class="solid-corner-button" aria-label="Close reading help">
+        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
       </button>
-    </header>
-    <div class="solid-panel-content">Section headings mark the start of each chapter.</div>
+    </div>
+    <div class="solid-app-scroll">
+      <header class="solid-app-header">
+        <p class="solid-context">Help</p>
+        <h3 class="solid-title" id="help-title">reading</h3>
+      </header>
+      <p class="solid-app-content">Section headings mark the start of each chapter.</p>
+    </div>
   </form>
 </dialog>
 <button type="button" class="solid-button" commandfor="contact-picker" command="show-modal">
   Choose a contact
 </button>
 <p class="solid-caption">Chosen: <output id="picked-contact">nobody yet</output></p>
-<dialog id="contact-picker" class="solid-form-dialog solid-picker-dialog" aria-labelledby="picker-title">
+<dialog id="contact-picker" class="solid-form-dialog solid-frame-dialog" aria-labelledby="picker-title">
   <div class="solid-app">
-    <header class="solid-panel-header">
-      <h3 class="solid-panel-title" id="picker-title">Choose a contact</h3>
-      <button class="solid-close" form="picker-choices" value="" aria-label="Close contact picker">
+    <div class="solid-app-corner">
+      <button class="solid-corner-button" form="picker-choices" value="" aria-label="Close contact picker">
         <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
       </button>
-    </header>
+    </div>
     <!-- Choosing a row submits this form and closes the dialog with the row's value.
          The search field stays outside it, so Enter there does not close the picker. -->
     <form class="solid-app-scroll" id="picker-choices" method="dialog">
-      <section class="solid-letter-list" id="picker-list" data-solid-filter aria-label="Contacts">
+      <header class="solid-app-header">
+        <p class="solid-context">Studio address book</p>
+        <h3 class="solid-title" id="picker-title">choose a contact</h3>
+      </header>
+      <section class="solid-letter-list solid-app-content" id="picker-list" data-solid-filter aria-label="Contacts">
         <p id="picker-hint" hidden>Shows all initials</p>
         <nav class="solid-jump-index" id="picker-letters" aria-label="Contacts by initial">
           <a class="solid-jump" href="#picker-a">A</a>

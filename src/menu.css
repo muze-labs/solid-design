@@ -1,0 +1,122 @@
+@layer component {
+  /* An anchored menu: a native popover opened by its button with popovertarget.
+   * It sits below the button and flips above it when there is no room, so the
+   * same menu opens upwards from an application bar at the bottom. As in the
+   * Windows Phone application bar menu, items are short lowercase text: keep to
+   * five items of up to about twenty characters.
+   *
+   *   <div class="solid-menu-scope">
+   *     <button class="solid-command solid-menu-trigger" popovertarget="more">more</button>
+   *     <div class="solid-menu" id="more" popover>
+   *       <a class="solid-menu-item" href="settings.html">settings</a>
+   *     </div>
+   *   </div>
+   *
+   * The browser opens and closes it: Escape, an outside click or choosing an
+   * item closes it and returns focus to the button. The optional script adds
+   * Arrow Up and Down. Without anchor positioning the menu opens centred. */
+  .solid-menu-scope {
+    anchor-scope: --solid-menu;
+  }
+  .solid-menu-trigger {
+    anchor-name: --solid-menu;
+  }
+  .solid-menu {
+    box-sizing: border-box;
+    min-inline-size: 12rem;
+    max-inline-size: min(24rem, calc(100vw - 1rem));
+    max-block-size: calc(100dvh - 1rem);
+    margin: auto;
+    padding: 0.5rem 0;
+    border: 0;
+    background: var(--solid-chrome);
+    color: var(--solid-text);
+    box-shadow: var(--solid-popup-elevation);
+    overflow: auto;
+    transition-property: opacity, translate;
+    transition-duration: var(--solid-duration-exit);
+    transition-timing-function: var(--solid-ease-exit);
+    opacity: 0;
+    translate: 0 -0.5rem;
+  }
+  /* Fade out in the top layer where the browser can keep it there (overlay);
+   * elsewhere the menu closes at once rather than showing in the page. */
+  @supports (overlay: auto) {
+    .solid-menu {
+      transition-property: opacity, translate, display, overlay;
+      transition-behavior: allow-discrete;
+    }
+  }
+  .solid-menu:popover-open {
+    opacity: 1;
+    translate: none;
+    transition-duration: var(--solid-duration);
+    transition-timing-function: var(--solid-ease);
+  }
+  @starting-style {
+    .solid-menu:popover-open {
+      opacity: 0;
+      translate: 0 -0.5rem;
+    }
+  }
+  .solid-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--solid-target);
+    margin: 0;
+    padding: 0.375rem 1rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1.125rem;
+    line-height: 1.2;
+    text-align: start;
+    text-decoration: none;
+    text-transform: lowercase;
+    cursor: pointer;
+  }
+  .solid-menu-item:hover,
+  .solid-menu-item:focus-visible {
+    background: var(--solid-selected);
+  }
+  .solid-menu-item:focus-visible {
+    outline-offset: -3px;
+  }
+  .solid-menu-item[aria-current]:not([aria-current='false']) {
+    color: var(--solid-accent);
+  }
+  .solid-menu-item:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  @media (forced-colors: active) {
+    .solid-menu { border: 1px solid CanvasText; }
+  }
+}
+
+@supports (position-area: block-end) {
+  @layer component {
+    .solid-menu {
+      position-anchor: --solid-menu;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
+      inset: auto;
+      margin: 0;
+    }
+    /* On a phone the menu spans the screen, like the application bar menu. */
+    @media (max-width: 480px) {
+      .solid-menu {
+        position-area: block-end span-all;
+        position-try-fallbacks: flip-block;
+        justify-self: stretch;
+        /* Popovers default to fit-content; let the area set the width. */
+        inline-size: auto;
+        max-inline-size: none;
+      }
+    }
+  }
+}

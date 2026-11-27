@@ -19,12 +19,13 @@
    * a detail pane) uses --solid-sticky-top, which is the stuck header's height.
    * Bars after the scrolling area stay at the bottom, however short the content.
    *
-   * The same frame works inside a dialog, such as a picker: put solid-app on the
-   * dialog's form, a solid-panel-header before the scrolling area, and give the
-   * frame a height with --solid-app-height. */
+   * The same frame builds a dialog (see .solid-frame-dialog): the corner holds
+   * its close button, the header its title, the bars its commands. Its height
+   * comes from --solid-app-height; solid-app-fit sizes it to its content. */
   .solid-app {
     --solid-app-header-start: 1.25rem;
     --solid-app-header-end: 0.5rem;
+    position: relative;
     display: flex;
     flex-direction: column;
     block-size: var(--solid-app-height, 100dvh);
@@ -33,6 +34,15 @@
   }
   .solid-app > :not(.solid-app-scroll) {
     flex: none;
+  }
+  .solid-app-fit {
+    block-size: auto;
+    max-block-size: var(--solid-app-max-height, 100dvh);
+  }
+  /* Plain content in the scrolling area, aligned with the header. */
+  .solid-app-content {
+    padding-inline: var(--solid-inset);
+    padding-block-end: var(--solid-inset);
   }
 
   /* One scroller for both axes, so sticky content works while scrolling down
@@ -43,10 +53,13 @@
     /* --solid-sticky-top stays 0 unless an app header sticks in here. */
     flex: 1;
     min-block-size: 0;
-    /* Panes bring their own padding; a plain list (as in a picker) needs this. */
-    padding-inline: var(--solid-app-scroll-inset, 0);
     overflow: auto;
     scroll-snap-type: x mandatory;
+  }
+  /* A frame sized to its content cannot contain its own size. */
+  .solid-app-fit > .solid-app-scroll {
+    flex: 0 1 auto;
+    container-type: normal;
   }
   @media (prefers-reduced-motion: no-preference) {
     .solid-app-scroll { scroll-behavior: smooth; }
@@ -87,12 +100,10 @@
   }
 
   /* The application bar: a command bar at the bottom, with stacked icons and
-   * labels and a menu that opens upwards. */
+   * labels. Its menu flips above the bar by itself. */
   .solid-app-bar {
     --solid-command-flow: column;
     --solid-command-size: 0.75rem;
-    --solid-overflow-start: auto;
-    --solid-overflow-end: 100%;
     flex: none;
     flex-wrap: nowrap;
   }
@@ -111,6 +122,10 @@
     padding-inline: 1.25rem 0.5rem;
     background: var(--solid-close-surface);
     clip-path: polygon(0 0, 15px 100%, 100% 100%, 100% 0);
+  }
+  /* Inside a frame (a dialog), the corner belongs to the frame, not the viewport. */
+  .solid-app > .solid-app-corner {
+    position: absolute;
   }
   .solid-app-corner:dir(rtl) {
     clip-path: polygon(0 0, 0 100%, calc(100% - 15px) 100%, 100% 0);

@@ -1,0 +1,7 @@
+<button type="button" class="solid-button" id="toast-example">Save draft</button>
+<script>
+  // notify() comes from the optional script.
+  document.getElementById('toast-example').addEventListener('click', () => {
+    SolidWorkbenchDesign.notify('Your draft is kept on this device.', { title: 'Draft saved' });
+  });
+</script>
