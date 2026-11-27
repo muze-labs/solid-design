@@ -1,5 +1,5 @@
 @layer component {
-  /* Metro buttons are outlined in the text colour and fill with the accent while pressed. */
+  /* Buttons are outlined in the text colour and fill with the accent while pressed. */
   .solid-button {
     box-sizing: border-box;
     display: inline-flex;
@@ -34,8 +34,9 @@
   .solid-button:hover {
     background: var(--solid-selected);
   }
+  /* Hover moves the fill away from its text colour, so the text stays readable. */
   .solid-button-primary:hover {
-    background: color-mix(in srgb, var(--solid-accent) 85%, var(--solid-surface));
+    background: color-mix(in srgb, var(--solid-accent) 85%, oklch(from var(--solid-on-accent) calc(1 - l) 0 0));
   }
   .solid-button[aria-expanded='true'] {
     background: var(--solid-selected);

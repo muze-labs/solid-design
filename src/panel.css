@@ -98,7 +98,7 @@
     outline-offset: -3px;
   }
   /* A dialog uses the page surface throughout, for header and body alike. It
-   * slides in decelerating and leaves accelerating, as Windows Phone motion does.
+   * slides in decelerating and leaves accelerating, as all motion here does.
    * The optional script plays the leaving transition (data-solid-closing) before
    * it closes the dialog. Without it, browsers that can keep a closing dialog in
    * the top layer (overlay) animate it in CSS; others close it at once. */
@@ -185,7 +185,7 @@
       background: transparent;
     }
   }
-  /* On a phone, a dialog spans the top of the screen like a Windows Phone message box. */
+  /* On a phone, a dialog spans the top of the screen. */
   @media (max-width: 480px) {
     .solid-form-dialog {
       inline-size: 100%;
@@ -195,7 +195,7 @@
       border-inline: 0;
       border-block-start: 0;
     }
-    /* A list dialog takes the whole screen, like a Windows Phone picker. */
+    /* A list dialog takes the whole screen. */
     .solid-frame-dialog {
       --solid-app-height: 100dvh;
       --solid-app-max-height: 100dvh;

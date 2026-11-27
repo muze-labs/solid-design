@@ -8,9 +8,11 @@
   <link rel="stylesheet" href="../dist/workbench.css">
   <link rel="stylesheet" href="guide.css">
   <script>
-    // Apply a saved light or dark choice before the first paint; otherwise follow the system.
+    // Apply saved light/dark and accent choices before the first paint; otherwise follow the system.
     const savedMode = localStorage.getItem('solid-guide-mode');
-    if (savedMode) document.documentElement.classList.add(`ds-${savedMode}mode`);
+    if (savedMode && /^(light|dark)$/.test(savedMode)) document.documentElement.classList.add(`ds-${savedMode}mode`);
+    const savedAccent = localStorage.getItem('solid-guide-accent');
+    if (savedAccent && /^[a-z]+$/.test(savedAccent)) document.documentElement.classList.add(`solid-accent-${savedAccent}`);
   </script>
 </head>
 <body class="solid-theme guide">
@@ -23,7 +25,6 @@
   </div>
   <header class="guide-mast"><div class="guide-wrap guide-mast-inner">
     <a class="guide-brand" href="index.html">Solid Workbench</a>
-    <a class="guide-mast-link" href="contacts.html">Contacts example →</a>
   </div></header>
   <main class="guide-wrap">
     <header class="guide-hero">
@@ -31,7 +32,7 @@
       <p class="guide-intro">Build Workbench screens with The DS, plain HTML and a few shared interaction patterns.</p>
     </header>
     <div class="guide-layout">
-      <nav class="guide-index" aria-label="Components"><a class="guide-index-link" href="#principles">Principles</a><!-- index --></nav>
+      <nav class="guide-index" aria-label="Components"><a class="guide-index-link" href="#principles">Principles</a><!-- index --><a class="guide-index-link" href="#examples">Examples</a></nav>
       <div>
         <section class="guide-pattern" id="principles">
           <h2 class="solid-section-title">Design principles</h2>
@@ -42,11 +43,18 @@
           <p><strong>Use motion as feedback.</strong> Controls give a little when pressed, and a new detail or dialog slides into place. Both follow the reduced-motion setting.</p>
         </section>
         <!-- sections -->
+        <section class="guide-pattern" id="examples">
+          <h2 class="solid-section-title">Examples</h2>
+          <p class="guide-description">Complete screens built from these components. They follow the light/dark and colour choices made here.</p>
+          <ul class="solid-list">
+            <li><a class="solid-row" href="contacts.html">Contacts<span class="solid-row-note">An address book in the app shell: a grouped list with sticky initials, list and detail, search and an application bar.</span></a></li>
+          </ul>
+        </section>
       </div>
     </div>
   </main>
   <script src="../dist/workbench.js"></script>
   <script>SolidWorkbenchDesign.init();</script>
-  <script src="mode-toggle.js"></script>
+  <script src="preferences.js"></script>
 </body>
 </html>

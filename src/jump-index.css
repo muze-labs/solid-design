@@ -1,5 +1,5 @@
 @layer component {
-  /* Accent tiles with the letter in the lower corner, as in a Windows Phone jump list. */
+  /* Accent tiles with the letter in the lower corner. */
   .solid-jump-index { display: flex; flex-wrap: wrap; gap: 0.375rem; }
   .solid-jump {
     box-sizing: border-box;
@@ -19,7 +19,7 @@
     transition: scale var(--solid-duration) var(--solid-ease);
   }
   .solid-jump:hover {
-    background: color-mix(in srgb, var(--solid-accent) 85%, var(--solid-surface));
+    background: color-mix(in srgb, var(--solid-accent) 85%, oklch(from var(--solid-on-accent) calc(1 - l) 0 0));
   }
   .solid-jump:active {
     scale: var(--solid-press);

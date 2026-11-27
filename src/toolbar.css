@@ -1,0 +1,41 @@
+@layer component {
+  /* A floating toolbar for commands on a selection, such as text formatting. It
+   * is a popover (popover="manual") in the application bar's chrome, holding
+   * solid-command buttons. The optional script shows it above the selection, or
+   * below when there is no room, inside the visible part of the screen and above
+   * a phone keyboard. Place it right after the content it acts on, so Tab
+   * reaches it from there.
+   *
+   *   <div contenteditable data-solid-selection-bar="format-bar">…</div>
+   *   <div class="solid-floating-bar" id="format-bar" popover="manual"
+   *        role="toolbar" aria-label="Format text">…commands…</div> */
+  .solid-floating-bar {
+    position: fixed;
+    inset: auto;
+    inline-size: max-content;
+    max-inline-size: calc(100vw - 1rem);
+    margin: 0;
+    padding: 0 0.25rem;
+    border: 1px solid var(--solid-divider);
+    background: var(--solid-chrome);
+    color: var(--solid-text);
+    box-shadow: var(--solid-popup-elevation);
+    overflow: visible;
+    transition-property: opacity;
+    transition-duration: var(--solid-duration-exit);
+    transition-timing-function: var(--solid-ease-exit);
+    opacity: 0;
+  }
+  .solid-floating-bar:popover-open {
+    display: flex;
+    align-items: center;
+    opacity: 1;
+    transition-duration: var(--solid-duration);
+    transition-timing-function: var(--solid-ease);
+  }
+  @starting-style {
+    .solid-floating-bar:popover-open {
+      opacity: 0;
+    }
+  }
+}

@@ -1,5 +1,5 @@
 @layer component {
-  /* App shell, after the Windows Phone page model. The title sits at the top,
+  /* App shell. The title sits at the top,
    * the view's commands in an application bar at the bottom, and global
    * controls (account, connection, theme) in a corner at the top right.
    *
@@ -148,5 +148,36 @@
   }
   @media (forced-colors: active) {
     .solid-app-corner { border: 1px solid CanvasText; }
+  }
+
+  /* Low screens: a phone on its side, or a page zoomed in. The application
+   * bar moves to the end side so the content
+   * keeps its height, and the header and search bar take less of it. */
+  @media (max-height: 30rem) and (min-aspect-ratio: 1/1) {
+    .solid-app {
+      --solid-title-size: 2rem;
+      --solid-app-header-start: 0.5rem;
+    }
+    .solid-app:has(> .solid-app-bar) {
+      padding-inline-end: 4.5rem;
+    }
+    .solid-app > .solid-app-bar {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      box-sizing: border-box;
+      inline-size: 4.5rem;
+      flex-direction: column;
+      /* Start below the corner. */
+      padding: 3.5rem 0 0.25rem;
+      overflow-y: auto;
+    }
+    .solid-app > .solid-app-bar > .solid-menu-scope {
+      margin-inline-start: 0;
+      margin-block-start: auto;
+    }
+    .solid-search-bar {
+      padding-block: 0.25rem;
+    }
   }
 }

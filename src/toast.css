@@ -1,5 +1,5 @@
 @layer component {
-  /* A toast: a short notice at the top of the screen, as on Windows Phone, in a
+  /* A toast: a short notice at the top of the screen, in a
    * quiet card with an accent stripe. It sits at the top right, below the app
    * corner (--solid-toast-top), and fades in. It stays ten seconds (longer while
    * pointed at or focused). Use it sparingly, for a confirmation the reader can
@@ -25,7 +25,7 @@
     gap: 0.5rem;
     box-sizing: border-box;
     padding: 0.5rem 0.25rem 0.5rem 0.75rem;
-    border-inline-start: 4px solid var(--solid-accent);
+    border-inline-start: 4px solid var(--solid-accent-text);
     background: var(--solid-chrome);
     color: var(--solid-text);
     box-shadow: var(--solid-popup-elevation);

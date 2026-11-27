@@ -1,0 +1,24 @@
+<div class="solid-control solid-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-solid-selection-bar="format-bar">
+  <p>Select some of this text to format it. The toolbar appears above the selection, or below it near the top of the screen.</p>
+</div>
+<div class="solid-floating-bar" id="format-bar" popover="manual" role="toolbar" aria-label="Format text">
+  <button type="button" class="solid-command" data-format="bold" aria-pressed="false" aria-label="Bold"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#bold"></use></svg></button>
+  <button type="button" class="solid-command" data-format="italic" aria-pressed="false" aria-label="Italic"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#italic"></use></svg></button>
+  <button type="button" class="solid-command" data-format="underline" aria-pressed="false" aria-label="Underline"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#underline"></use></svg></button>
+</div>
+<script>
+  // The app owns what each command does; this example uses the browser's editing commands.
+  const formatBar = document.getElementById('format-bar');
+  const showFormats = () => {
+    for (const button of formatBar.querySelectorAll('[data-format]')) {
+      button.setAttribute('aria-pressed', String(document.queryCommandState(button.dataset.format)));
+    }
+  };
+  formatBar.addEventListener('solid-selection', showFormats);
+  formatBar.addEventListener('click', event => {
+    const button = event.target.closest('[data-format]');
+    if (!button) return;
+    document.execCommand(button.dataset.format);
+    showFormats();
+  });
+</script>

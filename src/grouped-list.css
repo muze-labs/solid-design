@@ -3,7 +3,7 @@
   .solid-group-title {
     margin: 1.25rem 0 0.25rem;
     font: var(--solid-light) 1.75rem/1.2 var(--solid-font);
-    color: var(--solid-accent);
+    color: var(--solid-accent-text);
     text-transform: lowercase;
   }
   .solid-list { list-style: none; margin: 0; padding: 0; }
@@ -40,8 +40,8 @@
     scale: var(--solid-press);
   }
   .solid-row[aria-current="true"] {
-    color: var(--solid-accent);
-    box-shadow: inset 4px 0 var(--solid-accent);
+    color: var(--solid-accent-text);
+    box-shadow: inset 4px 0 var(--solid-accent-text);
   }
   .solid-row-note {
     font-size: 0.9375rem;

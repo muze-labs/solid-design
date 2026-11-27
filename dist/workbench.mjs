@@ -182,6 +182,80 @@ function enhanceMenu(menu) {
   }
 }
 
+// js/selection-bar.mjs
+function enhanceSelectionBar(editable) {
+  const doc = editable.ownerDocument;
+  const win = doc.defaultView;
+  const bar = doc.getElementById(editable.dataset.solidSelectionBar);
+  if (!bar) return;
+  const open = () => bar.matches(":popover-open");
+  const hide = () => {
+    if (open()) bar.hidePopover();
+  };
+  function selectionRect() {
+    const selection = doc.getSelection();
+    if (!selection?.rangeCount || selection.isCollapsed) return null;
+    const range = selection.getRangeAt(0);
+    if (!editable.contains(range.commonAncestorContainer)) return null;
+    const rect = range.getBoundingClientRect();
+    return rect.width || rect.height ? rect : null;
+  }
+  function update() {
+    const active = doc.activeElement;
+    const rect = (editable.contains(active) || bar.contains(active)) && selectionRect();
+    if (!rect) {
+      if (!bar.contains(doc.activeElement)) hide();
+      return;
+    }
+    if (!open()) bar.showPopover();
+    placeFloatingBar(bar, rect);
+    bar.dispatchEvent(new CustomEvent("solid-selection", { bubbles: true }));
+  }
+  const reposition = () => {
+    const rect = open() && selectionRect();
+    if (rect) placeFloatingBar(bar, rect);
+  };
+  doc.addEventListener("selectionchange", update);
+  win.addEventListener("scroll", reposition, { capture: true, passive: true });
+  win.addEventListener("resize", reposition);
+  win.visualViewport?.addEventListener("resize", reposition);
+  win.visualViewport?.addEventListener("scroll", reposition);
+  doc.addEventListener("focusin", (event) => {
+    if (!editable.contains(event.target) && !bar.contains(event.target)) hide();
+  });
+  bar.addEventListener("mousedown", (event) => {
+    if (event.target.closest("button")) event.preventDefault();
+  });
+  bar.addEventListener("keydown", (event) => {
+    const buttons = [...bar.querySelectorAll("button:not(:disabled)")];
+    const index = buttons.indexOf(doc.activeElement);
+    if (event.key === "Escape") {
+      event.preventDefault();
+      hide();
+      editable.focus();
+    } else if ((event.key === "ArrowRight" || event.key === "ArrowLeft") && index !== -1) {
+      event.preventDefault();
+      const step = event.key === "ArrowRight" === (getComputedStyle(bar).direction !== "rtl") ? 1 : -1;
+      buttons[(index + step + buttons.length) % buttons.length].focus();
+    }
+  });
+}
+function placeFloatingBar(bar, rect) {
+  const win = bar.ownerDocument.defaultView;
+  const viewport = win.visualViewport;
+  const view = viewport ? { left: viewport.offsetLeft, top: viewport.offsetTop, width: viewport.width, height: viewport.height } : { left: 0, top: 0, width: win.innerWidth, height: win.innerHeight };
+  const gap = 8;
+  const width = bar.offsetWidth;
+  const height = bar.offsetHeight;
+  let top = rect.top - height - gap;
+  if (top < view.top + gap) top = rect.bottom + gap;
+  top = Math.max(view.top + gap, Math.min(top, view.top + view.height - height - gap));
+  let left = rect.left + rect.width / 2 - width / 2;
+  left = Math.max(view.left + gap, Math.min(left, view.left + view.width - width - gap));
+  bar.style.top = `${Math.round(top)}px`;
+  bar.style.left = `${Math.round(left)}px`;
+}
+
 // js/toast.mjs
 var DURATION = 1e4;
 var hosts = /* @__PURE__ */ new WeakMap();
@@ -276,13 +350,14 @@ function notify(text, { title = "", document: doc = globalThis.document } = {}) 
 // js/index.mjs
 var enhanced = /* @__PURE__ */ new WeakSet();
 function init(root = document) {
-  for (const element of root.querySelectorAll("[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog")) {
+  for (const element of root.querySelectorAll("[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar]")) {
     if (enhanced.has(element)) continue;
     if (element.matches("[data-solid-filter]")) enhanceFilter(element);
     if (element.matches(".solid-letter-list")) enhanceLetterList(element);
     if (element.matches(".solid-list-detail")) enhanceListDetail(element);
     if (element.matches(".solid-menu")) enhanceMenu(element);
     if (element.matches("dialog.solid-form-dialog")) enhanceDialog(element);
+    if (element.matches("[data-solid-selection-bar]")) enhanceSelectionBar(element);
     enhanced.add(element);
   }
 }
@@ -290,12 +365,14 @@ function init(root = document) {
 // <stdin>
 var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, utility;
 
-/* Text boxes use a light color-scheme in both modes. Registering the colours
- * they consume resolves light-dark() on the theme element, so the box still
- * receives the dark-mode values. */
+/* Registered colours resolve light-dark() on the theme element. Text boxes use
+ * a light color-scheme in both modes and still receive the dark-mode values,
+ * and the accent text can be derived from the chosen accent. */
 @property --solid-control-surface { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
 @property --solid-border { syntax: '<color>'; inherits: true; initial-value: #767676; }
 @property --solid-accent { syntax: '<color>'; inherits: true; initial-value: #0050ef; }
+@property --solid-on-accent { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --solid-accent-text { syntax: '<color>'; inherits: true; initial-value: #0050ef; }
 @property --solid-error { syntax: '<color>'; inherits: true; initial-value: #c50f00; }
 
 @layer theme {
@@ -303,7 +380,7 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
    * Reapply .solid-theme at an independently themed boundary to resolve aliases
    * against that boundary's host tokens. Override on the same element.
    *
-   * The remaining values follow the Windows Phone 8 design library: black or
+   * The remaining values give the look: black or
    * white surfaces, one accent colour, flat chrome, Segoe type in light weights
    * for display sizes, and short exponential motion. Values that fall short of
    * WCAG AA contrast in the original (subtle text, white on cyan) are adjusted.
@@ -322,8 +399,15 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     --solid-muted: light-dark(#616161, #a6a6a6);
     --solid-divider: light-dark(#cccccc, #333333);
     --solid-close-surface: light-dark(#d4d4d4, #333333);
+    /* The accent as a fill (buttons, tiles) with readable text on it, and as
+     * text or thin lines on the page. The text shade follows the fill: darker on
+     * a light page, lighter on a dark one, keeping at least 4.5:1. */
     --solid-accent: light-dark(#0050ef, #1ba1e2);
     --solid-on-accent: light-dark(#ffffff, #000000);
+    --solid-accent-text: light-dark(
+      oklch(from var(--solid-accent) min(l, 0.46) c h),
+      oklch(from var(--solid-accent) max(l, 0.72) c h)
+    );
     --solid-selected: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.14));
     --solid-error: light-dark(#c50f00, #ff5c4d);
     --solid-focus: var(--solid-text);
@@ -344,7 +428,7 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     --solid-elevation: none;
     --solid-popup-elevation: none;
 
-    /* Windows Phone motion: entering decelerates, leaving accelerates. Leaving
+    /* Motion: entering decelerates, leaving accelerates. Leaving
      * is shorter and starts at once, so a closing surface does not linger. */
     --solid-ease: cubic-bezier(0.1, 0.9, 0.2, 1);
     --solid-ease-exit: cubic-bezier(0.4, 0, 1, 1);
@@ -381,7 +465,7 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     color: var(--solid-text);
     background: var(--solid-surface);
   }
-  :where(.solid-theme) a { color: var(--solid-accent); }
+  :where(.solid-theme) a { color: var(--solid-accent-text); }
   :where(.solid-theme) :focus-visible {
     outline: 2px solid var(--solid-focus);
     outline-offset: 2px;
@@ -406,69 +490,11 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     white-space: nowrap;
   }
 }
-`, "solid-heading": "@layer component {\n  /* An uppercase application title above a large, light page title. */\n  .solid-context, .solid-title, .solid-section-title, .solid-caption {\n    margin: 0;\n    font-family: var(--solid-font);\n    overflow-wrap: anywhere;\n  }\n  .solid-context {\n    font-size: 0.875rem;\n    font-weight: var(--solid-semibold);\n    line-height: 1.5;\n    letter-spacing: 0.04em;\n    text-transform: uppercase;\n    color: var(--solid-text);\n  }\n  .solid-title {\n    margin-inline-start: -0.04em;\n    font-size: var(--solid-title-size);\n    font-weight: var(--solid-light);\n    line-height: 1.05;\n    letter-spacing: -0.02em;\n  }\n  .solid-section-title {\n    font-size: clamp(1.75rem, 3.5vw, 2.5rem);\n    font-weight: var(--solid-light);\n    line-height: 1.15;\n    letter-spacing: -0.01em;\n  }\n  .solid-caption { color: var(--solid-muted); font-size: 0.9375rem; }\n}\n", "solid-button": "@layer component {\n  /* Metro buttons are outlined in the text colour and fill with the accent while pressed. */\n  .solid-button {\n    box-sizing: border-box;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 0.5rem;\n    min-block-size: var(--solid-target);\n    min-inline-size: var(--solid-target);\n    padding: 0.4375rem 1.25rem;\n    margin: 0;\n    border: var(--solid-stroke) solid var(--solid-text);\n    border-radius: var(--solid-radius);\n    background: transparent;\n    color: var(--solid-text);\n    font: inherit;\n    font-size: 1rem;\n    font-weight: var(--solid-semibold);\n    line-height: 1.4;\n    text-transform: none;\n    text-decoration: none;\n    cursor: pointer;\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-button-primary {\n    border-color: var(--solid-accent);\n    background: var(--solid-accent);\n    color: var(--solid-on-accent);\n  }\n  .solid-button-quiet {\n    border-color: transparent;\n  }\n  .solid-button:hover {\n    background: var(--solid-selected);\n  }\n  .solid-button-primary:hover {\n    background: color-mix(in srgb, var(--solid-accent) 85%, var(--solid-surface));\n  }\n  .solid-button[aria-expanded='true'] {\n    background: var(--solid-selected);\n  }\n  .solid-button[aria-pressed='true'],\n  .solid-button:active {\n    border-color: var(--solid-accent);\n    background: var(--solid-accent);\n    color: var(--solid-on-accent);\n  }\n  .solid-button:active {\n    scale: var(--solid-press);\n  }\n  .solid-button:disabled {\n    opacity: 0.4;\n    cursor: default;\n    pointer-events: none;\n  }\n  @media (forced-colors: active) {\n    .solid-button { border-color: ButtonText; }\n  }\n}\n", "solid-command-bar": `@layer component {
-  /* An application bar: flat chrome with lowercase commands, as on Windows Phone. */
-  .solid-command-bar {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0;
-    padding: 0 0.5rem;
-    background: var(--solid-chrome);
-    color: var(--solid-text);
-  }
-  /* A bar can stack icon and label by setting --solid-command-flow: column. */
-  .solid-command {
-    display: inline-flex;
-    flex-direction: var(--solid-command-flow, row);
-    gap: 0.125rem 0.5rem;
-    justify-content: center;
-    align-items: center;
-    box-sizing: border-box;
-    min-block-size: var(--solid-target);
-    min-inline-size: var(--solid-target);
-    padding: 0.375rem 0.875rem;
-    margin: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    font-size: var(--solid-command-size, 1rem);
-    line-height: 1.2;
-    text-decoration: none;
-    text-transform: lowercase;
-    cursor: pointer;
-    transition: scale var(--solid-duration) var(--solid-ease);
-  }
-  .solid-command:hover {
-    background: var(--solid-selected);
-  }
-  .solid-command[aria-current="page"] {
-    color: var(--solid-accent);
-    box-shadow: inset 0 -3px var(--solid-accent);
-  }
-  .solid-command:active {
-    scale: var(--solid-press);
-  }
-  /* Sizes a Feather icon (ds-icon ds-icon-feather) inside a command. */
-  .solid-command-icon {
-    flex: none;
-    inline-size: 1.5rem;
-    block-size: 1.5rem;
-  }
-  /* A menu (solid-menu-scope) in a command bar sits at its end, like the
-   * Windows Phone application bar's ellipsis. */
-  .solid-command-bar > .solid-menu-scope {
-    margin-inline-start: auto;
-  }
-}
-`, "solid-menu": `@layer component {
+`, "solid-accents": "@layer theme {\n  /* Accent colours: a palette of twenty, plus the default blue. Each sets the\n   * colour as a fill and the black or white text that reads best on it. The\n   * accent as text on the page (--solid-accent-text) follows from the theme:\n   * darker on a light page, lighter on a dark one. Apply solid-accent-<name> to\n   * the themed element or to an ancestor such as <html>. */\n  .solid-theme.solid-accent-blue,\n  :where(.solid-accent-blue) .solid-theme {\n    --solid-accent: light-dark(#0050ef, #1ba1e2);\n    --solid-on-accent: light-dark(#ffffff, #000000);\n  }\n  .solid-theme.solid-accent-lime,\n  :where(.solid-accent-lime) .solid-theme {\n    --solid-accent: #a4c400;\n    --solid-on-accent: #000000;\n  }\n  .solid-theme.solid-accent-green,\n  :where(.solid-accent-green) .solid-theme {\n    --solid-accent: #60a917;\n    --solid-on-accent: #000000;\n  }\n  .solid-theme.solid-accent-emerald,\n  :where(.solid-accent-emerald) .solid-theme {\n    --solid-accent: #008a00;\n    --solid-on-accent: #000000;\n  }\n  .solid-theme.solid-accent-teal,\n  :where(.solid-accent-teal) .solid-theme {\n    --solid-accent: #00aba9;\n    --solid-on-accent: #000000;\n  }\n  .solid-theme.solid-accent-cyan,\n  :where(.solid-accent-cyan) .solid-theme {\n    --solid-accent: #1ba1e2;\n    --solid-on-accent: #000000;\n  }\n  .solid-theme.solid-accent-cobalt,\n  :where(.solid-accent-cobalt) .solid-theme {\n    --solid-accent: #0050ef;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-theme.solid-accent-indigo,\n  :where(.solid-accent-indigo) .solid-theme {\n    --solid-accent: #6a00ff;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-theme.solid-accent-violet,\n  :where(.solid-accent-violet) .solid-theme {\n    --solid-accent: #aa00ff;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-theme.solid-accent-pink,\n  :where(.solid-accent-pink) .solid-theme {\n    --solid-accent: #f472d0;\n    --solid-on-accent: #000000;\n  }\n  .solid-theme.solid-accent-magenta,\n  :where(.solid-accent-magenta) .solid-theme {\n    --solid-accent: #d80073;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-theme.solid-accent-crimson,\n  :where(.solid-accent-crimson) .solid-theme {\n    --solid-accent: #a20025;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-theme.solid-accent-red,\n  :where(.solid-accent-red) .solid-theme {\n    --solid-accent: #e51400;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-theme.solid-accent-orange,\n  :where(.solid-accent-orange) .solid-theme {\n    --solid-accent: #fa6800;\n    --solid-on-accent: #000000;\n  }\n  .solid-theme.solid-accent-amber,\n  :where(.solid-accent-amber) .solid-theme {\n    --solid-accent: #f0a30a;\n    --solid-on-accent: #000000;\n  }\n  .solid-theme.solid-accent-yellow,\n  :where(.solid-accent-yellow) .solid-theme {\n    --solid-accent: #e3c800;\n    --solid-on-accent: #000000;\n  }\n  .solid-theme.solid-accent-brown,\n  :where(.solid-accent-brown) .solid-theme {\n    --solid-accent: #825a2c;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-theme.solid-accent-olive,\n  :where(.solid-accent-olive) .solid-theme {\n    --solid-accent: #6d8764;\n    --solid-on-accent: #000000;\n  }\n  .solid-theme.solid-accent-steel,\n  :where(.solid-accent-steel) .solid-theme {\n    --solid-accent: #647687;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-theme.solid-accent-mauve,\n  :where(.solid-accent-mauve) .solid-theme {\n    --solid-accent: #76608a;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-theme.solid-accent-taupe,\n  :where(.solid-accent-taupe) .solid-theme {\n    --solid-accent: #87794e;\n    --solid-on-accent: #000000;\n  }\n}\n", "solid-heading": "@layer component {\n  /* An uppercase application title above a large, light page title. */\n  .solid-context, .solid-title, .solid-section-title, .solid-caption {\n    margin: 0;\n    font-family: var(--solid-font);\n    overflow-wrap: anywhere;\n  }\n  .solid-context {\n    font-size: 0.875rem;\n    font-weight: var(--solid-semibold);\n    line-height: 1.5;\n    letter-spacing: 0.04em;\n    text-transform: uppercase;\n    color: var(--solid-text);\n  }\n  .solid-title {\n    margin-inline-start: -0.04em;\n    font-size: var(--solid-title-size);\n    font-weight: var(--solid-light);\n    line-height: 1.05;\n    letter-spacing: -0.02em;\n  }\n  .solid-section-title {\n    font-size: clamp(1.75rem, 3.5vw, 2.5rem);\n    font-weight: var(--solid-light);\n    line-height: 1.15;\n    letter-spacing: -0.01em;\n  }\n  .solid-caption { color: var(--solid-muted); font-size: 0.9375rem; }\n}\n", "solid-button": "@layer component {\n  /* Buttons are outlined in the text colour and fill with the accent while pressed. */\n  .solid-button {\n    box-sizing: border-box;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 0.5rem;\n    min-block-size: var(--solid-target);\n    min-inline-size: var(--solid-target);\n    padding: 0.4375rem 1.25rem;\n    margin: 0;\n    border: var(--solid-stroke) solid var(--solid-text);\n    border-radius: var(--solid-radius);\n    background: transparent;\n    color: var(--solid-text);\n    font: inherit;\n    font-size: 1rem;\n    font-weight: var(--solid-semibold);\n    line-height: 1.4;\n    text-transform: none;\n    text-decoration: none;\n    cursor: pointer;\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-button-primary {\n    border-color: var(--solid-accent);\n    background: var(--solid-accent);\n    color: var(--solid-on-accent);\n  }\n  .solid-button-quiet {\n    border-color: transparent;\n  }\n  .solid-button:hover {\n    background: var(--solid-selected);\n  }\n  /* Hover moves the fill away from its text colour, so the text stays readable. */\n  .solid-button-primary:hover {\n    background: color-mix(in srgb, var(--solid-accent) 85%, oklch(from var(--solid-on-accent) calc(1 - l) 0 0));\n  }\n  .solid-button[aria-expanded='true'] {\n    background: var(--solid-selected);\n  }\n  .solid-button[aria-pressed='true'],\n  .solid-button:active {\n    border-color: var(--solid-accent);\n    background: var(--solid-accent);\n    color: var(--solid-on-accent);\n  }\n  .solid-button:active {\n    scale: var(--solid-press);\n  }\n  .solid-button:disabled {\n    opacity: 0.4;\n    cursor: default;\n    pointer-events: none;\n  }\n  @media (forced-colors: active) {\n    .solid-button { border-color: ButtonText; }\n  }\n}\n", "solid-command-bar": '@layer component {\n  /* An application bar: flat chrome with lowercase commands. */\n  .solid-command-bar {\n    display: flex;\n    align-items: center;\n    flex-wrap: wrap;\n    gap: 0;\n    padding: 0 0.5rem;\n    background: var(--solid-chrome);\n    color: var(--solid-text);\n  }\n  /* A bar can stack icon and label by setting --solid-command-flow: column. */\n  .solid-command {\n    display: inline-flex;\n    flex-direction: var(--solid-command-flow, row);\n    gap: 0.125rem 0.5rem;\n    justify-content: center;\n    align-items: center;\n    box-sizing: border-box;\n    min-block-size: var(--solid-target);\n    min-inline-size: var(--solid-target);\n    padding: 0.375rem 0.875rem;\n    margin: 0;\n    border: 0;\n    border-radius: 0;\n    background: transparent;\n    color: inherit;\n    font: inherit;\n    font-size: var(--solid-command-size, 1rem);\n    line-height: 1.2;\n    text-decoration: none;\n    text-transform: lowercase;\n    cursor: pointer;\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-command:hover {\n    background: var(--solid-selected);\n  }\n  .solid-command[aria-current="page"],\n  .solid-command[aria-pressed="true"] {\n    color: var(--solid-accent-text);\n    box-shadow: inset 0 -3px var(--solid-accent-text);\n  }\n  .solid-command:active {\n    scale: var(--solid-press);\n  }\n  /* Sizes a Feather icon (ds-icon ds-icon-feather) inside a command. */\n  .solid-command-icon {\n    flex: none;\n    inline-size: 1.5rem;\n    block-size: 1.5rem;\n  }\n  /* A menu (solid-menu-scope) in a command bar sits at its end. */\n  .solid-command-bar > .solid-menu-scope {\n    margin-inline-start: auto;\n  }\n}\n', "solid-menu": `@layer component {
   /* An anchored menu: a native popover opened by its button with popovertarget.
    * It sits below the button and flips above it when there is no room, so the
-   * same menu opens upwards from an application bar at the bottom. As in the
-   * Windows Phone application bar menu, items are short lowercase text: keep to
-   * five items of up to about twenty characters.
+   * same menu opens upwards from an application bar at the bottom. Items are
+   * short lowercase text: keep to five items of up to about twenty characters.
    *
    *   <div class="solid-menu-scope">
    *     <button class="solid-command solid-menu-trigger" popovertarget="more">more</button>
@@ -552,7 +578,7 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     outline-offset: -3px;
   }
   .solid-menu-item[aria-current]:not([aria-current='false']) {
-    color: var(--solid-accent);
+    color: var(--solid-accent-text);
   }
   .solid-menu-item:disabled {
     opacity: 0.4;
@@ -582,6 +608,47 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
         inline-size: auto;
         max-inline-size: none;
       }
+    }
+  }
+}
+`, "solid-toolbar": `@layer component {
+  /* A floating toolbar for commands on a selection, such as text formatting. It
+   * is a popover (popover="manual") in the application bar's chrome, holding
+   * solid-command buttons. The optional script shows it above the selection, or
+   * below when there is no room, inside the visible part of the screen and above
+   * a phone keyboard. Place it right after the content it acts on, so Tab
+   * reaches it from there.
+   *
+   *   <div contenteditable data-solid-selection-bar="format-bar">\u2026</div>
+   *   <div class="solid-floating-bar" id="format-bar" popover="manual"
+   *        role="toolbar" aria-label="Format text">\u2026commands\u2026</div> */
+  .solid-floating-bar {
+    position: fixed;
+    inset: auto;
+    inline-size: max-content;
+    max-inline-size: calc(100vw - 1rem);
+    margin: 0;
+    padding: 0 0.25rem;
+    border: 1px solid var(--solid-divider);
+    background: var(--solid-chrome);
+    color: var(--solid-text);
+    box-shadow: var(--solid-popup-elevation);
+    overflow: visible;
+    transition-property: opacity;
+    transition-duration: var(--solid-duration-exit);
+    transition-timing-function: var(--solid-ease-exit);
+    opacity: 0;
+  }
+  .solid-floating-bar:popover-open {
+    display: flex;
+    align-items: center;
+    opacity: 1;
+    transition-duration: var(--solid-duration);
+    transition-timing-function: var(--solid-ease);
+  }
+  @starting-style {
+    .solid-floating-bar:popover-open {
+      opacity: 0;
     }
   }
 }
@@ -619,7 +686,7 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     outline: none;
     background: var(--solid-control-surface);
     color: var(--solid-control-text);
-    caret-color: var(--solid-accent);
+    caret-color: var(--solid-accent-text);
     color-scheme: light;
     font: inherit;
     font-size: 1rem;
@@ -630,7 +697,7 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     opacity: 1;
   }
   .solid-control:focus {
-    border-color: var(--solid-accent);
+    border-color: var(--solid-accent-text);
     background: var(--solid-control-focus-surface);
   }
   .solid-control[readonly] {
@@ -730,8 +797,110 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     outline-offset: 2px;
   }
 }
-`, "solid-grouped-list": '@layer component {\n  /* Group headings in the accent colour; rows lead with large light type. */\n  .solid-group-title {\n    margin: 1.25rem 0 0.25rem;\n    font: var(--solid-light) 1.75rem/1.2 var(--solid-font);\n    color: var(--solid-accent);\n    text-transform: lowercase;\n  }\n  .solid-list { list-style: none; margin: 0; padding: 0; }\n  .solid-list > li { margin: 0; }\n  /* A row is a link to its detail, or a button in a picker. */\n  .solid-row {\n    box-sizing: border-box;\n    display: grid;\n    inline-size: 100%;\n    margin: 0;\n    border: 0;\n    background: transparent;\n    font: inherit;\n    text-align: start;\n    cursor: pointer;\n    align-content: center;\n    gap: 0.125rem;\n    min-block-size: var(--solid-target);\n    padding: 0.5rem 0.75rem;\n    color: inherit;\n    text-decoration: none;\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: 1.25;\n    overflow-wrap: anywhere;\n    /* Land below a sticky header and group initial when targeted. */\n    scroll-margin-block-start: calc(var(--solid-sticky-top) + 3rem);\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-row:hover {\n    background: var(--solid-selected);\n  }\n  .solid-row:active {\n    scale: var(--solid-press);\n  }\n  .solid-row[aria-current="true"] {\n    color: var(--solid-accent);\n    box-shadow: inset 4px 0 var(--solid-accent);\n  }\n  .solid-row-note {\n    font-size: 0.9375rem;\n    font-weight: 400;\n    color: var(--solid-muted);\n  }\n  @media (forced-colors: active) {\n    .solid-row[aria-current="true"] { outline: 2px solid Highlight; }\n  }\n}\n', "solid-jump-index": "@layer component {\n  /* Accent tiles with the letter in the lower corner, as in a Windows Phone jump list. */\n  .solid-jump-index { display: flex; flex-wrap: wrap; gap: 0.375rem; }\n  .solid-jump {\n    box-sizing: border-box;\n    display: inline-flex;\n    align-items: flex-end;\n    justify-content: flex-start;\n    min-inline-size: 3rem;\n    min-block-size: 3rem;\n    padding: 0.125rem 0.375rem;\n    background: var(--solid-accent);\n    color: var(--solid-on-accent);\n    font-size: 1.625rem;\n    font-weight: var(--solid-light);\n    line-height: 1;\n    text-decoration: none;\n    text-transform: lowercase;\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-jump:hover {\n    background: color-mix(in srgb, var(--solid-accent) 85%, var(--solid-surface));\n  }\n  .solid-jump:active {\n    scale: var(--solid-press);\n  }\n\n  /* A list grouped by initial. Each group heading holds its initial as a tile\n   * that stays at the top while the group scrolls past. The tile links to the\n   * alphabet index. While the index is the URL target it replaces the list;\n   * choosing an initial targets that group and brings the list back. */\n  .solid-group-letter {\n    position: sticky;\n    inset-block-start: var(--solid-sticky-top);\n    z-index: 1;\n    display: flex;\n    inline-size: fit-content;\n    /* No bottom margin: a sticky box keeps its margin inside its group, which\n     * would let the group's last row show below the tile as it leaves. */\n    margin: 0.75rem 0 0;\n    font: inherit;\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n  /* A group heading only takes focus as a link target; its tile link shows focus. */\n  .solid-group-letter:focus {\n    outline: none;\n  }\n  .solid-letter-list > .solid-jump-index {\n    padding-block: 0.75rem;\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n  .solid-letter-list > .solid-jump-index:not(:target) {\n    display: none;\n  }\n  .solid-letter-list:has(> .solid-jump-index:target) > :not(.solid-jump-index) {\n    display: none;\n  }\n\n  @media (forced-colors: active) {\n    .solid-jump { border: 1px solid LinkText; }\n  }\n}\n", "solid-list-detail": "@layer component {\n  /* A list and its detail. On a narrow layout they form a horizontal strip of\n   * two panes: swipe between them, or follow a row's link and the strip scrolls\n   * to its detail. On a wide layout they sit side by side. Either way each pane\n   * scrolls vertically on its own.\n   *\n   * The layout is at most as tall as the viewport. Give it a height (for example\n   * as a flex item filling the app below its header) to make it fill exactly\n   * that space. Its own container query cannot restyle it, so the strip settings\n   * stay on in the wide layout, where the panes fit and nothing scrolls. */\n  .solid-list-detail {\n    container: solid-list-detail / inline-size;\n    display: flex;\n    gap: var(--solid-gap);\n    max-block-size: var(--solid-list-detail-height, 100dvh);\n    overflow-x: auto;\n    overflow-y: hidden;\n    overscroll-behavior-x: contain;\n    scroll-snap-type: x mandatory;\n    scrollbar-width: none;\n  }\n  @media (prefers-reduced-motion: no-preference) {\n    .solid-list-detail { scroll-behavior: smooth; }\n  }\n  .solid-master, .solid-detail, .solid-detail-empty {\n    box-sizing: border-box;\n    flex: 0 0 100%;\n    min-inline-size: 0;\n    margin: 0;\n    /* Room for focus outlines at the sides of the scrolling pane. No block\n     * padding, so sticky content meets the top edge exactly. */\n    padding-inline: 0.25rem;\n    overflow-y: auto;\n    scroll-snap-align: start;\n  }\n  .solid-detail { display: none; }\n  .solid-detail:target {\n    display: block;\n    animation: solid-enter var(--solid-duration) var(--solid-ease);\n  }\n  /* The detail takes focus so reading continues there, but it is not a control\n   * and Tab cannot reach it, so it shows no focus outline. */\n  .solid-detail:focus {\n    outline: none;\n  }\n  .solid-detail-empty { color: var(--solid-muted); }\n  .solid-list-detail:has(> .solid-detail:target) > .solid-detail-empty { display: none; }\n\n  /* Inside .solid-app-scroll the app scrolls the list and, on a narrow layout,\n   * the strip. The detail sticks below the app header and scrolls on its own\n   * when it is longer than the space left. */\n  .solid-list-detail-page {\n    overflow: visible;\n    max-block-size: none;\n    scroll-snap-type: none;\n  }\n  .solid-list-detail-page > .solid-master,\n  .solid-list-detail-page > .solid-detail,\n  .solid-list-detail-page > .solid-detail-empty {\n    padding-inline: var(--solid-inset);\n  }\n  .solid-list-detail-page > .solid-master {\n    overflow: visible;\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n  .solid-list-detail-page > .solid-detail,\n  .solid-list-detail-page > .solid-detail-empty {\n    position: sticky;\n    inset-block-start: var(--solid-sticky-top);\n    align-self: flex-start;\n    max-block-size: calc(100cqb - var(--solid-sticky-top));\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n\n  @container solid-list-detail (min-width: 40rem) {\n    .solid-master { flex: 2 1 0; }\n    .solid-detail, .solid-detail-empty { flex: 3 1 0; }\n  }\n}\n", "solid-app": `@layer component {
-  /* App shell, after the Windows Phone page model. The title sits at the top,
+`, "solid-grouped-list": '@layer component {\n  /* Group headings in the accent colour; rows lead with large light type. */\n  .solid-group-title {\n    margin: 1.25rem 0 0.25rem;\n    font: var(--solid-light) 1.75rem/1.2 var(--solid-font);\n    color: var(--solid-accent-text);\n    text-transform: lowercase;\n  }\n  .solid-list { list-style: none; margin: 0; padding: 0; }\n  .solid-list > li { margin: 0; }\n  /* A row is a link to its detail, or a button in a picker. */\n  .solid-row {\n    box-sizing: border-box;\n    display: grid;\n    inline-size: 100%;\n    margin: 0;\n    border: 0;\n    background: transparent;\n    font: inherit;\n    text-align: start;\n    cursor: pointer;\n    align-content: center;\n    gap: 0.125rem;\n    min-block-size: var(--solid-target);\n    padding: 0.5rem 0.75rem;\n    color: inherit;\n    text-decoration: none;\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: 1.25;\n    overflow-wrap: anywhere;\n    /* Land below a sticky header and group initial when targeted. */\n    scroll-margin-block-start: calc(var(--solid-sticky-top) + 3rem);\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-row:hover {\n    background: var(--solid-selected);\n  }\n  .solid-row:active {\n    scale: var(--solid-press);\n  }\n  .solid-row[aria-current="true"] {\n    color: var(--solid-accent-text);\n    box-shadow: inset 4px 0 var(--solid-accent-text);\n  }\n  .solid-row-note {\n    font-size: 0.9375rem;\n    font-weight: 400;\n    color: var(--solid-muted);\n  }\n  @media (forced-colors: active) {\n    .solid-row[aria-current="true"] { outline: 2px solid Highlight; }\n  }\n}\n', "solid-cards": `@layer component {
+  /* Cards: items shown by a preview, such as documents, slides or photos.
+   * Cards of different formats share a row at the same preview height, like a
+   * justified photo grid: each grows in proportion to its preview's aspect
+   * ratio, so rows fill the width without cropping a page or a slide. The last
+   * row keeps the natural height.
+   *
+   * Put the format on the list item: solid-card-portrait (a page, 1:\u221A2),
+   * solid-card-landscape (16:9), solid-card-square, or --solid-card-ratio set
+   * to width divided by height (a number, such as 0.75). Rows aim for
+   * --solid-card-height.
+   *
+   *   <ul class="solid-cards" aria-label="Recent documents">
+   *     <li class="solid-card-portrait">
+   *       <a class="solid-card" href="report.pdf">
+   *         <img class="solid-card-preview" src="report.png" alt="">
+   *         <span class="solid-card-title">Annual report</span>
+   *         <span class="solid-card-note">PDF \xB7 12 pages</span>
+   *       </a>
+   *     </li>
+   *   </ul> */
+  .solid-cards {
+    --solid-card-height: clamp(7rem, 20vw, 11rem);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Absorb the free space of the last row, so its cards keep their height. */
+  .solid-cards::after {
+    content: '';
+    flex-grow: 1000;
+  }
+  .solid-cards > * {
+    flex: var(--solid-card-ratio, 1) 1 calc(var(--solid-card-ratio, 1) * var(--solid-card-height));
+    min-inline-size: 0;
+    margin: 0;
+  }
+  .solid-card-portrait { --solid-card-ratio: 0.7071; }
+  .solid-card-landscape { --solid-card-ratio: 1.7778; }
+  .solid-card-square { --solid-card-ratio: 1; }
+
+  .solid-card {
+    box-sizing: border-box;
+    display: grid;
+    align-content: start;
+    gap: 0.125rem;
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+    transition: scale var(--solid-duration) var(--solid-ease);
+  }
+  .solid-card:hover {
+    color: var(--solid-accent-text);
+  }
+  .solid-card:active {
+    scale: var(--solid-press);
+  }
+  .solid-card[aria-current='true'],
+  .solid-card[aria-selected='true'] {
+    color: var(--solid-accent-text);
+  }
+  /* An image, or an empty element for an item without one. */
+  .solid-card-preview {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    aspect-ratio: var(--solid-card-ratio, 1);
+    margin-block-end: 0.375rem;
+    /* An edge for white pages on a white page. */
+    border: 1px solid var(--solid-divider);
+    object-fit: cover;
+    background: var(--solid-chrome);
+  }
+  .solid-card[aria-current='true'] > .solid-card-preview,
+  .solid-card[aria-selected='true'] > .solid-card-preview {
+    outline: 3px solid var(--solid-accent-text);
+    outline-offset: -3px;
+  }
+  .solid-card-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+  }
+  .solid-card-note {
+    font-size: 0.875rem;
+    color: var(--solid-muted);
+    overflow-wrap: anywhere;
+  }
+}
+`, "solid-jump-index": "@layer component {\n  /* Accent tiles with the letter in the lower corner. */\n  .solid-jump-index { display: flex; flex-wrap: wrap; gap: 0.375rem; }\n  .solid-jump {\n    box-sizing: border-box;\n    display: inline-flex;\n    align-items: flex-end;\n    justify-content: flex-start;\n    min-inline-size: 3rem;\n    min-block-size: 3rem;\n    padding: 0.125rem 0.375rem;\n    background: var(--solid-accent);\n    color: var(--solid-on-accent);\n    font-size: 1.625rem;\n    font-weight: var(--solid-light);\n    line-height: 1;\n    text-decoration: none;\n    text-transform: lowercase;\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-jump:hover {\n    background: color-mix(in srgb, var(--solid-accent) 85%, oklch(from var(--solid-on-accent) calc(1 - l) 0 0));\n  }\n  .solid-jump:active {\n    scale: var(--solid-press);\n  }\n\n  /* A list grouped by initial. Each group heading holds its initial as a tile\n   * that stays at the top while the group scrolls past. The tile links to the\n   * alphabet index. While the index is the URL target it replaces the list;\n   * choosing an initial targets that group and brings the list back. */\n  .solid-group-letter {\n    position: sticky;\n    inset-block-start: var(--solid-sticky-top);\n    z-index: 1;\n    display: flex;\n    inline-size: fit-content;\n    /* No bottom margin: a sticky box keeps its margin inside its group, which\n     * would let the group's last row show below the tile as it leaves. */\n    margin: 0.75rem 0 0;\n    font: inherit;\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n  /* A group heading only takes focus as a link target; its tile link shows focus. */\n  .solid-group-letter:focus {\n    outline: none;\n  }\n  .solid-letter-list > .solid-jump-index {\n    padding-block: 0.75rem;\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n  .solid-letter-list > .solid-jump-index:not(:target) {\n    display: none;\n  }\n  .solid-letter-list:has(> .solid-jump-index:target) > :not(.solid-jump-index) {\n    display: none;\n  }\n\n  @media (forced-colors: active) {\n    .solid-jump { border: 1px solid LinkText; }\n  }\n}\n", "solid-list-detail": "@layer component {\n  /* A list and its detail. On a narrow layout they form a horizontal strip of\n   * two panes: swipe between them, or follow a row's link and the strip scrolls\n   * to its detail. On a wide layout they sit side by side. Either way each pane\n   * scrolls vertically on its own.\n   *\n   * The layout is at most as tall as the viewport. Give it a height (for example\n   * as a flex item filling the app below its header) to make it fill exactly\n   * that space. Its own container query cannot restyle it, so the strip settings\n   * stay on in the wide layout, where the panes fit and nothing scrolls. */\n  .solid-list-detail {\n    container: solid-list-detail / inline-size;\n    display: flex;\n    gap: var(--solid-gap);\n    max-block-size: var(--solid-list-detail-height, 100dvh);\n    overflow-x: auto;\n    overflow-y: hidden;\n    overscroll-behavior-x: contain;\n    scroll-snap-type: x mandatory;\n    scrollbar-width: none;\n  }\n  @media (prefers-reduced-motion: no-preference) {\n    .solid-list-detail { scroll-behavior: smooth; }\n  }\n  .solid-master, .solid-detail, .solid-detail-empty {\n    box-sizing: border-box;\n    flex: 0 0 100%;\n    min-inline-size: 0;\n    margin: 0;\n    /* Room for focus outlines at the sides of the scrolling pane. No block\n     * padding, so sticky content meets the top edge exactly. */\n    padding-inline: 0.25rem;\n    overflow-y: auto;\n    scroll-snap-align: start;\n  }\n  .solid-detail { display: none; }\n  .solid-detail:target {\n    display: block;\n    animation: solid-enter var(--solid-duration) var(--solid-ease);\n  }\n  /* The detail takes focus so reading continues there, but it is not a control\n   * and Tab cannot reach it, so it shows no focus outline. */\n  .solid-detail:focus {\n    outline: none;\n  }\n  .solid-detail-empty { color: var(--solid-muted); }\n  .solid-list-detail:has(> .solid-detail:target) > .solid-detail-empty { display: none; }\n\n  /* Inside .solid-app-scroll the app scrolls the list and, on a narrow layout,\n   * the strip. The detail sticks below the app header and scrolls on its own\n   * when it is longer than the space left. */\n  .solid-list-detail-page {\n    overflow: visible;\n    max-block-size: none;\n    scroll-snap-type: none;\n  }\n  .solid-list-detail-page > .solid-master,\n  .solid-list-detail-page > .solid-detail,\n  .solid-list-detail-page > .solid-detail-empty {\n    padding-inline: var(--solid-inset);\n  }\n  .solid-list-detail-page > .solid-master {\n    overflow: visible;\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n  .solid-list-detail-page > .solid-detail,\n  .solid-list-detail-page > .solid-detail-empty {\n    position: sticky;\n    inset-block-start: var(--solid-sticky-top);\n    align-self: flex-start;\n    max-block-size: calc(100cqb - var(--solid-sticky-top));\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n\n  @container solid-list-detail (min-width: 40rem) {\n    .solid-master { flex: 2 1 0; }\n    .solid-detail, .solid-detail-empty { flex: 3 1 0; }\n  }\n}\n", "solid-app": `@layer component {
+  /* App shell. The title sits at the top,
    * the view's commands in an application bar at the bottom, and global
    * controls (account, connection, theme) in a corner at the top right.
    *
@@ -881,11 +1050,43 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
   @media (forced-colors: active) {
     .solid-app-corner { border: 1px solid CanvasText; }
   }
+
+  /* Low screens: a phone on its side, or a page zoomed in. The application
+   * bar moves to the end side so the content
+   * keeps its height, and the header and search bar take less of it. */
+  @media (max-height: 30rem) and (min-aspect-ratio: 1/1) {
+    .solid-app {
+      --solid-title-size: 2rem;
+      --solid-app-header-start: 0.5rem;
+    }
+    .solid-app:has(> .solid-app-bar) {
+      padding-inline-end: 4.5rem;
+    }
+    .solid-app > .solid-app-bar {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-end: 0;
+      box-sizing: border-box;
+      inline-size: 4.5rem;
+      flex-direction: column;
+      /* Start below the corner. */
+      padding: 3.5rem 0 0.25rem;
+      overflow-y: auto;
+    }
+    .solid-app > .solid-app-bar > .solid-menu-scope {
+      margin-inline-start: 0;
+      margin-block-start: auto;
+    }
+    .solid-search-bar {
+      padding-block: 0.25rem;
+    }
+  }
 }
-`, "solid-toast": "@layer component {\n  /* A toast: a short notice at the top of the screen, as on Windows Phone, in a\n   * quiet card with an accent stripe. It sits at the top right, below the app\n   * corner (--solid-toast-top), and fades in. It stays ten seconds (longer while\n   * pointed at or focused). Use it sparingly, for a confirmation the reader can\n   * safely miss. Keep errors and anything to act on in the page. Show one with\n   * notify() from the script. --solid-toast-available-width can keep room free\n   * beside it, for example for a floating button. */\n  .solid-toasts {\n    position: fixed;\n    inset: var(--solid-toast-top, 4rem) auto auto;\n    inset-inline-end: 1rem;\n    inline-size: min(26rem, var(--solid-toast-available-width, calc(100vw - 2rem)));\n    block-size: auto;\n    margin: 0;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    overflow: visible;\n    pointer-events: none;\n  }\n  .solid-toast {\n    display: flex;\n    align-items: flex-start;\n    gap: 0.5rem;\n    box-sizing: border-box;\n    padding: 0.5rem 0.25rem 0.5rem 0.75rem;\n    border-inline-start: 4px solid var(--solid-accent);\n    background: var(--solid-chrome);\n    color: var(--solid-text);\n    box-shadow: var(--solid-popup-elevation);\n    pointer-events: auto;\n    transition-property: opacity, translate;\n    transition-duration: var(--solid-duration);\n    transition-timing-function: var(--solid-ease);\n  }\n  @starting-style {\n    .solid-toast {\n      opacity: 0;\n      translate: 0 -0.5rem;\n    }\n  }\n  .solid-toast[data-solid-closing] {\n    opacity: 0;\n    translate: 0 -0.5rem;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  .solid-toast-body {\n    flex: 1;\n    min-inline-size: 0;\n    align-self: center;\n    overflow-wrap: anywhere;\n  }\n  .solid-toast-title {\n    margin: 0;\n    font-weight: var(--solid-semibold);\n  }\n  .solid-toast-text {\n    margin: 0;\n  }\n  .solid-toast-dismiss {\n    display: inline-grid;\n    place-items: center;\n    flex: none;\n    min-inline-size: var(--solid-target);\n    min-block-size: var(--solid-target);\n    margin: -0.25rem 0;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    color: inherit;\n    cursor: pointer;\n  }\n  .solid-toast-dismiss:hover {\n    background: var(--solid-selected);\n  }\n  .solid-toast-dismiss:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: -3px;\n  }\n  @media (forced-colors: active) {\n    .solid-toast { border: 1px solid CanvasText; border-inline-start-width: 4px; }\n  }\n}\n", "solid-panel": "@layer component {\n  /* Flat two-tone panels: the heading on the page surface, controls on chrome. */\n  .solid-panel,\n  .solid-form-dialog {\n    box-sizing: border-box;\n    padding: 0;\n    border: 1px solid var(--solid-divider);\n    border-radius: var(--solid-radius);\n    background: var(--solid-chrome);\n    color: var(--solid-text);\n    font: inherit;\n    min-inline-size: 0;\n  }\n  .solid-panel {\n    container-type: inline-size;\n  }\n  .solid-panel-floating {\n    margin: 1rem;\n    box-shadow: var(--solid-elevation);\n  }\n  .solid-panel-docked {\n    margin: 0;\n    border-inline: 0;\n    border-block-end: 0;\n    box-shadow: none;\n  }\n  .solid-panel-header {\n    display: flex;\n    align-items: stretch;\n    gap: 0.5rem;\n    min-block-size: 3.625rem;\n    padding-inline-start: var(--solid-inset);\n    background: var(--solid-surface);\n    border-block-end: 1px solid var(--solid-divider);\n  }\n  .solid-panel-title {\n    align-self: center;\n    flex: 1;\n    min-inline-size: 0;\n    overflow-wrap: anywhere;\n    margin: 0;\n    padding-block: 0.75rem;\n    font: inherit;\n    font-size: 1.25rem;\n    font-weight: var(--solid-semibold);\n  }\n  .solid-panel-action {\n    align-self: center;\n  }\n  .solid-panel-content {\n    display: grid;\n    gap: var(--solid-gap);\n    min-inline-size: 0;\n    padding: var(--solid-inset);\n  }\n  .solid-panel-footer {\n    padding: calc(var(--solid-inset) * 0.5)\n      var(--solid-inset);\n    border-block-start: 1px solid var(--solid-divider);\n    background: var(--solid-surface);\n  }\n  .solid-close {\n    position: relative;\n    isolation: isolate;\n    display: grid;\n    place-items: center;\n    align-self: stretch;\n    flex: none;\n    min-inline-size: 3.375rem;\n    min-block-size: var(--solid-target);\n    margin: 0;\n    padding: 0.5rem 0.5625rem 0.5rem 1.25rem;\n    border: 0;\n    border-radius: 0;\n    background: transparent;\n    color: var(--solid-text);\n    font: inherit;\n    cursor: pointer;\n  }\n  /* Sizes The DS Feather icon (ds-icon ds-icon-feather) inside the close button. */\n  .solid-close-icon {\n    inline-size: 1.75rem;\n    block-size: 1.75rem;\n  }\n  /* Clip the decorative background, not the button or its focus indicator. */\n  .solid-close::before {\n    content: '';\n    position: absolute;\n    inset: 0;\n    z-index: -1;\n    background: var(--solid-close-surface);\n    clip-path: polygon(0 0, 15px 100%, 100% 100%, 100% 0);\n  }\n  .solid-close:dir(rtl)::before {\n    clip-path: polygon(0 0, 0 100%, calc(100% - 15px) 100%, 100% 0);\n  }\n  .solid-close:focus-visible {\n    outline-offset: -3px;\n  }\n  /* A dialog uses the page surface throughout, for header and body alike. It\n   * slides in decelerating and leaves accelerating, as Windows Phone motion does.\n   * The optional script plays the leaving transition (data-solid-closing) before\n   * it closes the dialog. Without it, browsers that can keep a closing dialog in\n   * the top layer (overlay) animate it in CSS; others close it at once. */\n  .solid-form-dialog {\n    background: var(--solid-surface);\n    inline-size: min(34rem, calc(100% - 2rem));\n    max-inline-size: calc(100% - 2rem);\n    max-block-size: calc(100dvh - 2rem);\n    margin: auto;\n    overflow: auto;\n    box-shadow: var(--solid-elevation);\n    transition-property: opacity, translate;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  /* On a single surface, the header needs no rule between it and the body. */\n  .solid-form-dialog .solid-panel-header {\n    border-block-end: 0;\n  }\n  /* A dialog built from the app frame (solid-app): the page header with a\n   * smaller title, the close button in the corner and commands in bars at the\n   * bottom. A list dialog has a fixed height; add solid-app-fit to the frame of\n   * a short one. */\n  .solid-frame-dialog {\n    --solid-title-size: clamp(2rem, 6vw, 2.75rem);\n    --solid-app-height: min(36rem, calc(100dvh - 2rem));\n    --solid-app-max-height: calc(100dvh - 2rem);\n    overflow: hidden;\n  }\n  .solid-form-dialog:not([open]) {\n    display: none;\n    opacity: 0;\n    translate: 0 1rem;\n  }\n  .solid-form-dialog[open] {\n    display: block;\n    transition-duration: var(--solid-duration);\n    transition-timing-function: var(--solid-ease);\n  }\n  @starting-style {\n    .solid-form-dialog[open] {\n      opacity: 0;\n      translate: 0 1rem;\n    }\n  }\n  .solid-form-dialog[data-solid-closing] {\n    opacity: 0;\n    translate: 0 1rem;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  /* The backdrop fades with exactly the dialog's timing, so neither lingers. */\n  .solid-form-dialog::backdrop {\n    background: #0009;\n    transition-property: background-color;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  .solid-form-dialog[open]::backdrop {\n    transition-duration: var(--solid-duration);\n    transition-timing-function: var(--solid-ease);\n  }\n  .solid-form-dialog:not([open])::backdrop,\n  .solid-form-dialog[data-solid-closing]::backdrop {\n    background: transparent;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  /* Keep a closing dialog rendered, and in the top layer, while it fades out.\n   * Without overlay support it would leave the top layer at once and show in\n   * the page during the fade, so those browsers close it without one. */\n  @supports (overlay: auto) {\n    .solid-form-dialog {\n      transition-property: opacity, translate, display, overlay;\n      transition-behavior: allow-discrete;\n    }\n    .solid-form-dialog::backdrop {\n      transition-property: background-color, display, overlay;\n      transition-behavior: allow-discrete;\n    }\n  }\n  @starting-style {\n    .solid-form-dialog[open]::backdrop {\n      background: transparent;\n    }\n  }\n  /* On a phone, a dialog spans the top of the screen like a Windows Phone message box. */\n  @media (max-width: 480px) {\n    .solid-form-dialog {\n      inline-size: 100%;\n      max-inline-size: 100%;\n      max-block-size: 100dvh;\n      margin: 0 0 auto;\n      border-inline: 0;\n      border-block-start: 0;\n    }\n    /* A list dialog takes the whole screen, like a Windows Phone picker. */\n    .solid-frame-dialog {\n      --solid-app-height: 100dvh;\n      --solid-app-max-height: 100dvh;\n    }\n  }\n}\n\n@layer component {\n  .solid-disclosure {\n    box-sizing: border-box;\n    min-block-size: var(--solid-target);\n    padding: 0.75rem var(--solid-inset);\n    background: var(--solid-surface);\n    color: var(--solid-text);\n    font-weight: var(--solid-semibold);\n    cursor: pointer;\n  }\n}\n" };
+`, "solid-progress": '@layer component {\n  /* Progress. For work of unknown length,\n   * dots in the accent colour run across: in quickly, together through the\n   * middle, out quickly. For work of known length, a native <progress> shows a\n   * thin bar. Label either one with what is happening, in the -ing form while it\n   * runs ("connecting\u2026") and the past form when it stops ("paused", "canceled").\n   * Put important progress at the top of its view, for example as the first\n   * child of solid-app.\n   *\n   *   <div class="solid-progress" role="progressbar" aria-label="Connecting">\n   *     <span class="solid-progress-dot"></span> (five times)\n   *   </div>\n   *   <progress class="solid-progress-bar" value="40" max="100"></progress> */\n  .solid-progress {\n    container-type: inline-size;\n    position: relative;\n    display: block;\n    block-size: 4px;\n    overflow: hidden;\n    color: var(--solid-accent-text);\n  }\n  .solid-progress:dir(rtl) {\n    scale: -1 1;\n  }\n  .solid-progress-dot {\n    position: absolute;\n    inset: 0 auto auto 0;\n    inline-size: 4px;\n    block-size: 4px;\n    background: currentColor;\n    opacity: 0;\n    animation: solid-progress-dot 3.5s infinite;\n    animation-delay: calc(var(--solid-dot, 0) * 0.12s);\n  }\n  .solid-progress-dot:nth-child(2) { --solid-dot: 1; }\n  .solid-progress-dot:nth-child(3) { --solid-dot: 2; }\n  .solid-progress-dot:nth-child(4) { --solid-dot: 3; }\n  .solid-progress-dot:nth-child(5) { --solid-dot: 4; }\n  @keyframes solid-progress-dot {\n    0% { translate: 0; opacity: 1; animation-timing-function: var(--solid-ease); }\n    30% { translate: 40cqi; animation-timing-function: linear; }\n    55% { translate: 60cqi; animation-timing-function: var(--solid-ease-exit); }\n    85% { translate: 100cqi; opacity: 1; }\n    86%, 100% { translate: 100cqi; opacity: 0; }\n  }\n  @media (prefers-reduced-motion: reduce) {\n    /* Hold the dots in the middle and let them pulse instead of run. */\n    .solid-progress-dot {\n      translate: calc(50cqi + (var(--solid-dot, 0) - 2) * 12px);\n      animation: solid-progress-pulse 2s infinite alternate;\n      animation-delay: calc(var(--solid-dot, 0) * 0.2s);\n    }\n  }\n  @keyframes solid-progress-pulse {\n    from { opacity: 0.25; }\n    to { opacity: 1; }\n  }\n\n  .solid-progress-bar {\n    appearance: none;\n    display: block;\n    inline-size: 100%;\n    block-size: 4px;\n    margin: 0;\n    border: 0;\n    background: var(--solid-chrome);\n    color: var(--solid-accent-text);\n  }\n  .solid-progress-bar::-webkit-progress-bar {\n    background: var(--solid-chrome);\n  }\n  .solid-progress-bar::-webkit-progress-value {\n    background: var(--solid-accent-text);\n    transition: inline-size var(--solid-duration) var(--solid-ease);\n  }\n  .solid-progress-bar::-moz-progress-bar {\n    background: var(--solid-accent-text);\n  }\n  @media (forced-colors: active) {\n    .solid-progress-dot { background: CanvasText; }\n    .solid-progress-bar { border: 1px solid CanvasText; }\n  }\n}\n', "solid-toast": "@layer component {\n  /* A toast: a short notice at the top of the screen, in a\n   * quiet card with an accent stripe. It sits at the top right, below the app\n   * corner (--solid-toast-top), and fades in. It stays ten seconds (longer while\n   * pointed at or focused). Use it sparingly, for a confirmation the reader can\n   * safely miss. Keep errors and anything to act on in the page. Show one with\n   * notify() from the script. --solid-toast-available-width can keep room free\n   * beside it, for example for a floating button. */\n  .solid-toasts {\n    position: fixed;\n    inset: var(--solid-toast-top, 4rem) auto auto;\n    inset-inline-end: 1rem;\n    inline-size: min(26rem, var(--solid-toast-available-width, calc(100vw - 2rem)));\n    block-size: auto;\n    margin: 0;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    overflow: visible;\n    pointer-events: none;\n  }\n  .solid-toast {\n    display: flex;\n    align-items: flex-start;\n    gap: 0.5rem;\n    box-sizing: border-box;\n    padding: 0.5rem 0.25rem 0.5rem 0.75rem;\n    border-inline-start: 4px solid var(--solid-accent-text);\n    background: var(--solid-chrome);\n    color: var(--solid-text);\n    box-shadow: var(--solid-popup-elevation);\n    pointer-events: auto;\n    transition-property: opacity, translate;\n    transition-duration: var(--solid-duration);\n    transition-timing-function: var(--solid-ease);\n  }\n  @starting-style {\n    .solid-toast {\n      opacity: 0;\n      translate: 0 -0.5rem;\n    }\n  }\n  .solid-toast[data-solid-closing] {\n    opacity: 0;\n    translate: 0 -0.5rem;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  .solid-toast-body {\n    flex: 1;\n    min-inline-size: 0;\n    align-self: center;\n    overflow-wrap: anywhere;\n  }\n  .solid-toast-title {\n    margin: 0;\n    font-weight: var(--solid-semibold);\n  }\n  .solid-toast-text {\n    margin: 0;\n  }\n  .solid-toast-dismiss {\n    display: inline-grid;\n    place-items: center;\n    flex: none;\n    min-inline-size: var(--solid-target);\n    min-block-size: var(--solid-target);\n    margin: -0.25rem 0;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    color: inherit;\n    cursor: pointer;\n  }\n  .solid-toast-dismiss:hover {\n    background: var(--solid-selected);\n  }\n  .solid-toast-dismiss:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: -3px;\n  }\n  @media (forced-colors: active) {\n    .solid-toast { border: 1px solid CanvasText; border-inline-start-width: 4px; }\n  }\n}\n", "solid-panel": "@layer component {\n  /* Flat two-tone panels: the heading on the page surface, controls on chrome. */\n  .solid-panel,\n  .solid-form-dialog {\n    box-sizing: border-box;\n    padding: 0;\n    border: 1px solid var(--solid-divider);\n    border-radius: var(--solid-radius);\n    background: var(--solid-chrome);\n    color: var(--solid-text);\n    font: inherit;\n    min-inline-size: 0;\n  }\n  .solid-panel {\n    container-type: inline-size;\n  }\n  .solid-panel-floating {\n    margin: 1rem;\n    box-shadow: var(--solid-elevation);\n  }\n  .solid-panel-docked {\n    margin: 0;\n    border-inline: 0;\n    border-block-end: 0;\n    box-shadow: none;\n  }\n  .solid-panel-header {\n    display: flex;\n    align-items: stretch;\n    gap: 0.5rem;\n    min-block-size: 3.625rem;\n    padding-inline-start: var(--solid-inset);\n    background: var(--solid-surface);\n    border-block-end: 1px solid var(--solid-divider);\n  }\n  .solid-panel-title {\n    align-self: center;\n    flex: 1;\n    min-inline-size: 0;\n    overflow-wrap: anywhere;\n    margin: 0;\n    padding-block: 0.75rem;\n    font: inherit;\n    font-size: 1.25rem;\n    font-weight: var(--solid-semibold);\n  }\n  .solid-panel-action {\n    align-self: center;\n  }\n  .solid-panel-content {\n    display: grid;\n    gap: var(--solid-gap);\n    min-inline-size: 0;\n    padding: var(--solid-inset);\n  }\n  .solid-panel-footer {\n    padding: calc(var(--solid-inset) * 0.5)\n      var(--solid-inset);\n    border-block-start: 1px solid var(--solid-divider);\n    background: var(--solid-surface);\n  }\n  .solid-close {\n    position: relative;\n    isolation: isolate;\n    display: grid;\n    place-items: center;\n    align-self: stretch;\n    flex: none;\n    min-inline-size: 3.375rem;\n    min-block-size: var(--solid-target);\n    margin: 0;\n    padding: 0.5rem 0.5625rem 0.5rem 1.25rem;\n    border: 0;\n    border-radius: 0;\n    background: transparent;\n    color: var(--solid-text);\n    font: inherit;\n    cursor: pointer;\n  }\n  /* Sizes The DS Feather icon (ds-icon ds-icon-feather) inside the close button. */\n  .solid-close-icon {\n    inline-size: 1.75rem;\n    block-size: 1.75rem;\n  }\n  /* Clip the decorative background, not the button or its focus indicator. */\n  .solid-close::before {\n    content: '';\n    position: absolute;\n    inset: 0;\n    z-index: -1;\n    background: var(--solid-close-surface);\n    clip-path: polygon(0 0, 15px 100%, 100% 100%, 100% 0);\n  }\n  .solid-close:dir(rtl)::before {\n    clip-path: polygon(0 0, 0 100%, calc(100% - 15px) 100%, 100% 0);\n  }\n  .solid-close:focus-visible {\n    outline-offset: -3px;\n  }\n  /* A dialog uses the page surface throughout, for header and body alike. It\n   * slides in decelerating and leaves accelerating, as all motion here does.\n   * The optional script plays the leaving transition (data-solid-closing) before\n   * it closes the dialog. Without it, browsers that can keep a closing dialog in\n   * the top layer (overlay) animate it in CSS; others close it at once. */\n  .solid-form-dialog {\n    background: var(--solid-surface);\n    inline-size: min(34rem, calc(100% - 2rem));\n    max-inline-size: calc(100% - 2rem);\n    max-block-size: calc(100dvh - 2rem);\n    margin: auto;\n    overflow: auto;\n    box-shadow: var(--solid-elevation);\n    transition-property: opacity, translate;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  /* On a single surface, the header needs no rule between it and the body. */\n  .solid-form-dialog .solid-panel-header {\n    border-block-end: 0;\n  }\n  /* A dialog built from the app frame (solid-app): the page header with a\n   * smaller title, the close button in the corner and commands in bars at the\n   * bottom. A list dialog has a fixed height; add solid-app-fit to the frame of\n   * a short one. */\n  .solid-frame-dialog {\n    --solid-title-size: clamp(2rem, 6vw, 2.75rem);\n    --solid-app-height: min(36rem, calc(100dvh - 2rem));\n    --solid-app-max-height: calc(100dvh - 2rem);\n    overflow: hidden;\n  }\n  .solid-form-dialog:not([open]) {\n    display: none;\n    opacity: 0;\n    translate: 0 1rem;\n  }\n  .solid-form-dialog[open] {\n    display: block;\n    transition-duration: var(--solid-duration);\n    transition-timing-function: var(--solid-ease);\n  }\n  @starting-style {\n    .solid-form-dialog[open] {\n      opacity: 0;\n      translate: 0 1rem;\n    }\n  }\n  .solid-form-dialog[data-solid-closing] {\n    opacity: 0;\n    translate: 0 1rem;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  /* The backdrop fades with exactly the dialog's timing, so neither lingers. */\n  .solid-form-dialog::backdrop {\n    background: #0009;\n    transition-property: background-color;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  .solid-form-dialog[open]::backdrop {\n    transition-duration: var(--solid-duration);\n    transition-timing-function: var(--solid-ease);\n  }\n  .solid-form-dialog:not([open])::backdrop,\n  .solid-form-dialog[data-solid-closing]::backdrop {\n    background: transparent;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  /* Keep a closing dialog rendered, and in the top layer, while it fades out.\n   * Without overlay support it would leave the top layer at once and show in\n   * the page during the fade, so those browsers close it without one. */\n  @supports (overlay: auto) {\n    .solid-form-dialog {\n      transition-property: opacity, translate, display, overlay;\n      transition-behavior: allow-discrete;\n    }\n    .solid-form-dialog::backdrop {\n      transition-property: background-color, display, overlay;\n      transition-behavior: allow-discrete;\n    }\n  }\n  @starting-style {\n    .solid-form-dialog[open]::backdrop {\n      background: transparent;\n    }\n  }\n  /* On a phone, a dialog spans the top of the screen. */\n  @media (max-width: 480px) {\n    .solid-form-dialog {\n      inline-size: 100%;\n      max-inline-size: 100%;\n      max-block-size: 100dvh;\n      margin: 0 0 auto;\n      border-inline: 0;\n      border-block-start: 0;\n    }\n    /* A list dialog takes the whole screen. */\n    .solid-frame-dialog {\n      --solid-app-height: 100dvh;\n      --solid-app-max-height: 100dvh;\n    }\n  }\n}\n\n@layer component {\n  .solid-disclosure {\n    box-sizing: border-box;\n    min-block-size: var(--solid-target);\n    padding: 0.75rem var(--solid-inset);\n    background: var(--solid-surface);\n    color: var(--solid-text);\n    font-weight: var(--solid-semibold);\n    cursor: pointer;\n  }\n}\n" };
 export {
   closeDialog,
   css,
   init,
-  notify
+  notify,
+  placeFloatingBar
 };

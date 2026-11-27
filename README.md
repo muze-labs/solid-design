@@ -21,24 +21,26 @@ Load your existing The DS stylesheet first and the extension second. Apply the t
 
 The extension preserves The DS layer order. Its adapter in [src/theme.css](src/theme.css) maps host values onto Workbench properties. Components use the Workbench names. Apply overrides on the element carrying the theme. System light and dark modes work by default. Apply the existing `ds-lightmode` or `ds-darkmode` class alongside `solid-theme` for an explicit choice.
 
-The look follows the Windows Phone 8 ("Metro") design library:
+The look is flat and led by type:
 
 - **Surfaces.** White or black surfaces, with flat grey chrome for bars and panels.
-- **Accent.** One accent colour for interaction and selection.
+- **Accent.** One accent colour for interaction and selection, chosen from a palette of twenty.
 - **Type.** Segoe type: light weights for titles and list items, an uppercase app label, and lowercase commands and group headings.
 - **Controls.** Outlined buttons that fill with the accent when pressed. Text boxes are light in both modes and turn white with an accent border while editing.
-- **Motion.** Short and eased as on Windows Phone: entering decelerates (`--solid-ease`), leaving accelerates (`--solid-ease-exit`).
+- **Motion.** Short and eased: entering decelerates (`--solid-ease`), leaving accelerates (`--solid-ease-exit`).
 
 ```css
 @layer page {
   .studio-theme {
-    --solid-accent: light-dark(#d80073, #f472d0); /* magenta, pink */
-    --solid-on-accent: light-dark(#ffffff, #000000);
+    --solid-accent: #d80073; /* magenta */
+    --solid-on-accent: #ffffff;
   }
 }
 ```
 
-The default accent is Windows Phone cobalt in light mode and cyan in dark mode. Choose an accent pair that reaches 4.5:1 against the surface, because it also colours links and group headings. Pair `--solid-accent` with `--solid-on-accent` for filled buttons and index tiles. Use `--solid-space` for density and `--solid-target` for control targets. If the app has a sticky header, set `--solid-sticky-top` to its height so the sticky group initials stop below it. Keep a generous hit area even when the glyph is small.
+The accent has two roles. `--solid-accent` is the colour as a fill, for primary buttons and index tiles, with `--solid-on-accent` (black or white, whichever reads best) as the text on it. `--solid-accent-text` is the colour as text and thin lines on the page: links, group headings, the current item, focus borders and progress. By default it follows the fill, darkened on a light page and lightened on a dark one, so it reaches at least 4.5:1; set it yourself to choose another shade. The default accent is cobalt blue in light mode and cyan in dark mode. Use `--solid-space` for density and `--solid-target` for control targets. If the app has a sticky header, set `--solid-sticky-top` to its height so the sticky group initials stop below it. Keep a generous hit area even when the glyph is small.
+
+**Accent colours.** Add `solid-accent-<name>` to the themed element or to an ancestor such as `<html>` to pick one of the accent colours: blue (the default), lime, green, emerald, teal, cyan, cobalt, indigo, violet, pink, magenta, crimson, red, orange, amber, yellow, brown, olive, steel, mauve or taupe. Each keeps its own colour as a fill, with black or white text on it, whichever reads best. As text on the page it takes a darker shade on a light page and a lighter one on a dark page, reaching at least 4.5:1 on the page and on chrome. Offer the choice as a preference, like light and dark mode; the guide's Colors section shows how.
 
 **Fonts.** The theme uses Segoe UI where it is installed. On other platforms, load [Selawik](https://github.com/microsoft/Selawik) (Microsoft's open-source substitute) or Open Sans with your app's fonts, or set `--solid-font`. The light weight needs a 300 face.
 
@@ -58,7 +60,7 @@ The default accent is Windows Phone cobalt in light mode and cyan in dark mode. 
 
 ## App shell
 
-An app follows the Windows Phone page model. The title sits at the top. The commands for the current view go in an application bar at the bottom. Global controls, such as account, connection and theme, sit in a slanted corner at the top right. This keeps a large title free of toolbars.
+An app keeps its title at the top. The commands for the current view go in an application bar at the bottom. Global controls, such as account, connection and theme, sit in a slanted corner at the top right. This keeps a large title free of toolbars.
 
 ```html
 <body class="solid-theme solid-app">
@@ -78,13 +80,22 @@ An app follows the Windows Phone page model. The title sits at the top. The comm
 - **Sticky content.** Content that should stay below the header uses `--solid-sticky-top`, which the shell sets to the stuck header's height. Group initials and a `solid-list-detail-page` detail already use it.
 - **List and detail.** In `solid-list-detail-page` mode, the detail sticks below the header and scrolls on its own when it is long. A `solid-search-bar` after the scrolling area stays at the bottom, however short the filtered list. Point its input's `aria-controls` at the list it filters. Its `solid-search` box shows a search icon instead of a visible label, so give the input an accessible name such as `title="Find a contact"`.
 - **Application bar.** Its commands stack a Feather icon (`solid-command-icon`) above a lowercase label. A `solid-menu` for occasional commands sits at its end and opens upwards. Keep two to four commands in the bar.
-- **Dialogs.** A `solid-frame-dialog` is built from the same frame: the corner holds its close button, the header its context and a smaller title, the bars at the bottom its search and commands. Add `solid-app-fit` to the frame of a short dialog so it fits its content. A list dialog, such as a picker, has a fixed height and fills a phone screen; a short one sits at the top, like a Windows Phone message box. Use `solid-app-content` for plain content in the scrolling area.
+- **Low screens.** On a screen wider than tall and under 30rem high, such as a phone on its side or a page zoomed in, the application bar moves to the end side, and the title and search bar take less height.
+- **Dialogs.** A `solid-frame-dialog` is built from the same frame: the corner holds its close button, the header its context and a smaller title, the bars at the bottom its search and commands. Add `solid-app-fit` to the frame of a short dialog so it fits its content. A list dialog, such as a picker, has a fixed height and fills a phone screen; a short one sits at the top of the screen. Use `solid-app-content` for plain content in the scrolling area.
 
 The [Contacts example](examples/contacts.html) uses the shell.
 
+## Cards, progress and floating toolbars
+
+**Cards** show items best recognised by a preview. A `solid-cards` list lays them out like a justified photo grid: portrait pages, slides and square photos share a row at one preview height, each in its own format. Put `solid-card-portrait`, `solid-card-landscape` or `solid-card-square` on the list item, or set `--solid-card-ratio` to width divided by height. Inside, a `solid-card` link or button holds a `solid-card-preview` image (or an empty element), a `solid-card-title` and a `solid-card-note`. Rows aim for `--solid-card-height`.
+
+**Progress.** For work of unknown length, a `solid-progress` element with `role="progressbar"` and five `solid-progress-dot` spans shows running dots; with reduced motion they pulse in place. For known progress, use a native `<progress class="solid-progress-bar">`. Label either with what is happening: connecting…, uploading…, then paused or canceled.
+
+**A floating toolbar** (`solid-floating-bar`, a `popover="manual"` with `role="toolbar"`) holds commands for a selection, such as formatting. A command shows its pressed state with `aria-pressed`. Name it from the editable element with `data-solid-selection-bar`; the script shows it above the selection, or below it near the top, within the visible screen and above a phone keyboard. Place it right after the editable element so Tab reaches it.
+
 ## Menus and toasts
 
-A menu is a native popover opened by a button with `popovertarget`. Wrap the pair in `solid-menu-scope`, mark the button `solid-menu-trigger` and the items `solid-menu-item`. The menu opens below its button and flips above it when there is no room, so the same markup works in an application bar. On a phone it spans the screen. As on Windows Phone, keep to five lowercase items of a few words.
+A menu is a native popover opened by a button with `popovertarget`. Wrap the pair in `solid-menu-scope`, mark the button `solid-menu-trigger` and the items `solid-menu-item`. The menu opens below its button and flips above it when there is no room, so the same markup works in an application bar. On a phone it spans the screen. Keep to five lowercase items of a few words.
 
 ```html
 <div class="solid-menu-scope">
@@ -95,7 +106,7 @@ A menu is a native popover opened by a button with `popovertarget`. Wrap the pai
 </div>
 ```
 
-A toast is a short notice at the top of the screen, as on Windows Phone, styled as a quiet card with an accent stripe. It sits at the top right below the app corner (`--solid-toast-top`, default 4rem); `--solid-toast-available-width` keeps room free beside it. Show one with the script's `notify(text, { title })`. It replaces any current toast, stays ten seconds or longer while pointed at or focused, has a dismiss button and is announced politely. While a modal dialog is open it appears in that dialog. Use it for confirmations the reader can safely miss; keep errors and anything to act on in the page. `solid-sr-only` hides its announcement visually and is available for other text meant for assistive technology only.
+A toast is a short notice at the top of the screen, styled as a quiet card with an accent stripe. It sits at the top right below the app corner (`--solid-toast-top`, default 4rem); `--solid-toast-available-width` keeps room free beside it. Show one with the script's `notify(text, { title })`. It replaces any current toast, stays ten seconds or longer while pointed at or focused, has a dismiss button and is announced politely. While a modal dialog is open it appears in that dialog. Use it for confirmations the reader can safely miss; keep errors and anything to act on in the page. `solid-sr-only` hides its announcement visually and is available for other text meant for assistive technology only.
 
 ## Optional JavaScript
 
@@ -111,7 +122,7 @@ Use the classic script at the end of the body:
 Or use the ES module:
 
 ```js
-import { init, notify, closeDialog, css } from './dist/workbench.mjs';
+import { init, notify, closeDialog, placeFloatingBar, css } from './dist/workbench.mjs';
 
 init(document);
 console.log(css['solid-grouped-list']);
@@ -121,9 +132,10 @@ Call `init(container)` again after inserting a new component inside that contain
 
 - **Filter.** Mark a list container with `data-solid-filter`. Inside it, put a search input in a hidden `data-solid-search` label, mark each group with `data-solid-group`, and supply a `data-solid-results` live status. Filtering matches text in the rows, including secondary labels. The example keeps browsing available before initialization.
 - **Alphabet index.** Inside a `.solid-letter-list`, choosing an initial scrolls smoothly to its group instead of jumping. It keeps the jump when the reader prefers reduced motion. Without the script the links jump as usual.
-- **List and detail.** Place the master and its detail sections directly inside `.solid-list-detail`. With the script, opening a detail keeps the list where it is and only slides the detail pane into view. Give every detail a unique fragment ID and `tabindex="-1"`. Each row links to its detail. Each detail has a plain return link to its row. Browser Back and Forward traverse the actual links. The layout uses the component's own width, so a narrow embedded view gets the phone layout on a wide display too. In the phone layout the list and the detail form a strip of two panes, as in a Windows Phone panorama: swipe between them, or follow a row and the strip scrolls smoothly to its detail (instantly with reduced motion). The list and the detail each scroll on their own. The layout is at most as tall as the viewport by default; give it a height, for example as a flex item filling the app below its header, or set `--solid-list-detail-height`. The example uses the page fragment for selection. Apps with an existing hash router can use the visual components and let their router own navigation.
+- **List and detail.** Place the master and its detail sections directly inside `.solid-list-detail`. With the script, opening a detail keeps the list where it is and only slides the detail pane into view. Give every detail a unique fragment ID and `tabindex="-1"`. Each row links to its detail. Each detail has a plain return link to its row. Browser Back and Forward traverse the actual links. The layout uses the component's own width, so a narrow embedded view gets the phone layout on a wide display too. In the phone layout the list and the detail form a strip of two panes: swipe between them, or follow a row and the strip scrolls smoothly to its detail (instantly with reduced motion). The list and the detail each scroll on their own. The layout is at most as tall as the viewport by default; give it a height, for example as a flex item filling the app below its header, or set `--solid-list-detail-height`. The example uses the page fragment for selection. Apps with an existing hash router can use the visual components and let their router own navigation.
 - **Menus.** Arrow Down or Up on a menu button opens the menu at its first or last item; inside, Arrow Up and Down move and wrap, Home and End jump. Choosing an item closes the menu, also for links within the page. The browser handles Escape, outside clicks and returning focus.
 - **Toasts.** `notify(text, { title })`, also as `SolidWorkbenchDesign.notify` from the classic script.
+- **Floating toolbar.** An editable element with `data-solid-selection-bar` shows its toolbar while text in it is selected and focus is in the text or the toolbar. Pressing its buttons keeps the selection; arrow keys move between them and Escape returns to the text. The toolbar fires `solid-selection` when the selection changes, so the app can update pressed states; the app decides what each command does. `placeFloatingBar(bar, rect)` places a floating bar for other uses.
 - **Dialog closing.** A `solid-form-dialog` plays its leaving transition before it closes, in every browser, as Solid Workbench does. Escape and `method="dialog"` forms (close buttons, picker rows) go through this and keep their return value; the dialog stays modal until it has gone. Code that closes a dialog itself calls `closeDialog(dialog, value)`, which returns a promise that settles once it is closed. A `cancel` handler that calls `preventDefault()` first, for example to guard unsaved changes, keeps control. Without the script, only browsers that support `overlay` animate the close.
 - **Dialog.** The example uses the declarative HTML `commandfor` opener, native Escape handling and a `method="dialog"` close button. For browsers without declarative dialog commands, an app can call `showModal()` from its opener.
 
@@ -145,7 +157,8 @@ The dev server serves the repository root and redirects `/` to the guide. Set `P
 | `js/*.mjs` | Plain DOM enhancements and their entry point |
 | `examples/parts/*.html` | Authored HTML fragments used for both the live examples and their displayed source |
 | `examples/guide.template.html`, `examples/guide.css` | Reference page and its own layout |
-| `examples/contacts.html` | Standalone list/detail composition |
+| `examples/contacts.html` | The Contacts example: an app shell with list and detail |
+| `examples/preferences.js`, `examples/images/` | Example-only light/dark and colour choices, and card previews |
 | `assets/feather-icons.svg` | Feather icon sprite (MIT), copied from Solid Workbench |
 | `scripts/serve.mjs` | Development server with rebuild on change |
 | `scripts/build.mjs` | Ordered component inventory, usage descriptions and bundle generation |

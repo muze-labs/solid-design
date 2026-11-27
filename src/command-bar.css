@@ -1,5 +1,5 @@
 @layer component {
-  /* An application bar: flat chrome with lowercase commands, as on Windows Phone. */
+  /* An application bar: flat chrome with lowercase commands. */
   .solid-command-bar {
     display: flex;
     align-items: center;
@@ -36,9 +36,10 @@
   .solid-command:hover {
     background: var(--solid-selected);
   }
-  .solid-command[aria-current="page"] {
-    color: var(--solid-accent);
-    box-shadow: inset 0 -3px var(--solid-accent);
+  .solid-command[aria-current="page"],
+  .solid-command[aria-pressed="true"] {
+    color: var(--solid-accent-text);
+    box-shadow: inset 0 -3px var(--solid-accent-text);
   }
   .solid-command:active {
     scale: var(--solid-press);
@@ -49,8 +50,7 @@
     inline-size: 1.5rem;
     block-size: 1.5rem;
   }
-  /* A menu (solid-menu-scope) in a command bar sits at its end, like the
-   * Windows Phone application bar's ellipsis. */
+  /* A menu (solid-menu-scope) in a command bar sits at its end. */
   .solid-command-bar > .solid-menu-scope {
     margin-inline-start: auto;
   }

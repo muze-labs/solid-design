@@ -8,9 +8,11 @@
   <link rel="stylesheet" href="../dist/workbench.css">
   <link rel="stylesheet" href="guide.css">
   <script>
-    // Apply a saved light or dark choice before the first paint; otherwise follow the system.
+    // Apply saved light/dark and accent choices before the first paint; otherwise follow the system.
     const savedMode = localStorage.getItem('solid-guide-mode');
-    if (savedMode) document.documentElement.classList.add(`ds-${savedMode}mode`);
+    if (savedMode && /^(light|dark)$/.test(savedMode)) document.documentElement.classList.add(`ds-${savedMode}mode`);
+    const savedAccent = localStorage.getItem('solid-guide-accent');
+    if (savedAccent && /^[a-z]+$/.test(savedAccent)) document.documentElement.classList.add(`solid-accent-${savedAccent}`);
   </script>
 </head>
 <body class="solid-theme guide">
@@ -23,7 +25,6 @@
   </div>
   <header class="guide-mast"><div class="guide-wrap guide-mast-inner">
     <a class="guide-brand" href="index.html">Solid Workbench</a>
-    <a class="guide-mast-link" href="contacts.html">Contacts example →</a>
   </div></header>
   <main class="guide-wrap">
     <header class="guide-hero">
@@ -31,17 +32,21 @@
       <p class="guide-intro">Build Workbench screens with The DS, plain HTML and a few shared interaction patterns.</p>
     </header>
     <div class="guide-layout">
-      <nav class="guide-index" aria-label="Components"><a class="guide-index-link" href="#principles">Principles</a><a class="guide-index-link" href="#heading">Headings</a>
+      <nav class="guide-index" aria-label="Components"><a class="guide-index-link" href="#principles">Principles</a><a class="guide-index-link" href="#accents">Colors</a>
+<a class="guide-index-link" href="#heading">Headings</a>
 <a class="guide-index-link" href="#button">Buttons</a>
 <a class="guide-index-link" href="#command-bar">Command bar</a>
 <a class="guide-index-link" href="#menu">Menus</a>
+<a class="guide-index-link" href="#toolbar">Floating toolbar</a>
 <a class="guide-index-link" href="#field">Fields</a>
 <a class="guide-index-link" href="#grouped-list">Grouped list</a>
+<a class="guide-index-link" href="#cards">Cards</a>
 <a class="guide-index-link" href="#jump-index">Alphabet index</a>
 <a class="guide-index-link" href="#list-detail">List and detail</a>
 <a class="guide-index-link" href="#app">App shell</a>
+<a class="guide-index-link" href="#progress">Progress</a>
 <a class="guide-index-link" href="#toast">Toasts</a>
-<a class="guide-index-link" href="#panel">Panels and dialogs</a></nav>
+<a class="guide-index-link" href="#panel">Panels and dialogs</a><a class="guide-index-link" href="#examples">Examples</a></nav>
       <div>
         <section class="guide-pattern" id="principles">
           <h2 class="solid-section-title">Design principles</h2>
@@ -51,7 +56,59 @@
           <p><strong>Make controls easy to reach.</strong> Use square targets of at least 44 CSS pixels at the default text size. Keep surfaces flat. Separate sections with space and two-tone surfaces rather than shadows. Reserve the accent colour for interaction and selection.</p>
           <p><strong>Use motion as feedback.</strong> Controls give a little when pressed, and a new detail or dialog slides into place. Both follow the reduced-motion setting.</p>
         </section>
-        <section class="guide-pattern" id="heading">
+        <section class="guide-pattern" id="accents">
+  <h2 class="solid-section-title">Colors</h2>
+  <p class="guide-description">Choose an accent colour by adding solid-accent-&lt;name&gt; to the themed element or to &lt;html&gt;. Filled controls keep the colour itself, with black or white text on it. Links, headings and other accent text use a darker shade on a light page and a lighter one on a dark page, so they stay readable. Select one here to use it in all examples; the choice is remembered, like the light/dark switch.</p>
+  <div class="guide-specimen">
+<div class="guide-swatches" role="group" aria-label="Accent colour">
+  <button type="button" class="guide-swatch" data-accent="blue" aria-pressed="false"><span class="solid-theme solid-accent-blue guide-swatch-chip"></span>blue</button>
+  <button type="button" class="guide-swatch" data-accent="lime" aria-pressed="false"><span class="solid-theme solid-accent-lime guide-swatch-chip"></span>lime</button>
+  <button type="button" class="guide-swatch" data-accent="green" aria-pressed="false"><span class="solid-theme solid-accent-green guide-swatch-chip"></span>green</button>
+  <button type="button" class="guide-swatch" data-accent="emerald" aria-pressed="false"><span class="solid-theme solid-accent-emerald guide-swatch-chip"></span>emerald</button>
+  <button type="button" class="guide-swatch" data-accent="teal" aria-pressed="false"><span class="solid-theme solid-accent-teal guide-swatch-chip"></span>teal</button>
+  <button type="button" class="guide-swatch" data-accent="cyan" aria-pressed="false"><span class="solid-theme solid-accent-cyan guide-swatch-chip"></span>cyan</button>
+  <button type="button" class="guide-swatch" data-accent="cobalt" aria-pressed="false"><span class="solid-theme solid-accent-cobalt guide-swatch-chip"></span>cobalt</button>
+  <button type="button" class="guide-swatch" data-accent="indigo" aria-pressed="false"><span class="solid-theme solid-accent-indigo guide-swatch-chip"></span>indigo</button>
+  <button type="button" class="guide-swatch" data-accent="violet" aria-pressed="false"><span class="solid-theme solid-accent-violet guide-swatch-chip"></span>violet</button>
+  <button type="button" class="guide-swatch" data-accent="pink" aria-pressed="false"><span class="solid-theme solid-accent-pink guide-swatch-chip"></span>pink</button>
+  <button type="button" class="guide-swatch" data-accent="magenta" aria-pressed="false"><span class="solid-theme solid-accent-magenta guide-swatch-chip"></span>magenta</button>
+  <button type="button" class="guide-swatch" data-accent="crimson" aria-pressed="false"><span class="solid-theme solid-accent-crimson guide-swatch-chip"></span>crimson</button>
+  <button type="button" class="guide-swatch" data-accent="red" aria-pressed="false"><span class="solid-theme solid-accent-red guide-swatch-chip"></span>red</button>
+  <button type="button" class="guide-swatch" data-accent="orange" aria-pressed="false"><span class="solid-theme solid-accent-orange guide-swatch-chip"></span>orange</button>
+  <button type="button" class="guide-swatch" data-accent="amber" aria-pressed="false"><span class="solid-theme solid-accent-amber guide-swatch-chip"></span>amber</button>
+  <button type="button" class="guide-swatch" data-accent="yellow" aria-pressed="false"><span class="solid-theme solid-accent-yellow guide-swatch-chip"></span>yellow</button>
+  <button type="button" class="guide-swatch" data-accent="brown" aria-pressed="false"><span class="solid-theme solid-accent-brown guide-swatch-chip"></span>brown</button>
+  <button type="button" class="guide-swatch" data-accent="olive" aria-pressed="false"><span class="solid-theme solid-accent-olive guide-swatch-chip"></span>olive</button>
+  <button type="button" class="guide-swatch" data-accent="steel" aria-pressed="false"><span class="solid-theme solid-accent-steel guide-swatch-chip"></span>steel</button>
+  <button type="button" class="guide-swatch" data-accent="mauve" aria-pressed="false"><span class="solid-theme solid-accent-mauve guide-swatch-chip"></span>mauve</button>
+  <button type="button" class="guide-swatch" data-accent="taupe" aria-pressed="false"><span class="solid-theme solid-accent-taupe guide-swatch-chip"></span>taupe</button>
+</div>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="guide-swatches" role="group" aria-label="Accent colour"&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="blue" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-blue guide-swatch-chip"&gt;&lt;/span&gt;blue&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="lime" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-lime guide-swatch-chip"&gt;&lt;/span&gt;lime&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="green" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-green guide-swatch-chip"&gt;&lt;/span&gt;green&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="emerald" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-emerald guide-swatch-chip"&gt;&lt;/span&gt;emerald&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="teal" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-teal guide-swatch-chip"&gt;&lt;/span&gt;teal&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="cyan" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-cyan guide-swatch-chip"&gt;&lt;/span&gt;cyan&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="cobalt" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-cobalt guide-swatch-chip"&gt;&lt;/span&gt;cobalt&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="indigo" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-indigo guide-swatch-chip"&gt;&lt;/span&gt;indigo&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="violet" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-violet guide-swatch-chip"&gt;&lt;/span&gt;violet&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="pink" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-pink guide-swatch-chip"&gt;&lt;/span&gt;pink&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="magenta" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-magenta guide-swatch-chip"&gt;&lt;/span&gt;magenta&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="crimson" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-crimson guide-swatch-chip"&gt;&lt;/span&gt;crimson&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="red" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-red guide-swatch-chip"&gt;&lt;/span&gt;red&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="orange" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-orange guide-swatch-chip"&gt;&lt;/span&gt;orange&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="amber" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-amber guide-swatch-chip"&gt;&lt;/span&gt;amber&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="yellow" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-yellow guide-swatch-chip"&gt;&lt;/span&gt;yellow&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="brown" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-brown guide-swatch-chip"&gt;&lt;/span&gt;brown&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="olive" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-olive guide-swatch-chip"&gt;&lt;/span&gt;olive&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="steel" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-steel guide-swatch-chip"&gt;&lt;/span&gt;steel&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="mauve" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-mauve guide-swatch-chip"&gt;&lt;/span&gt;mauve&lt;/button&gt;
+  &lt;button type="button" class="guide-swatch" data-accent="taupe" aria-pressed="false"&gt;&lt;span class="solid-theme solid-accent-taupe guide-swatch-chip"&gt;&lt;/span&gt;taupe&lt;/button&gt;
+&lt;/div&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="heading">
   <h2 class="solid-section-title">Headings</h2>
   <p class="guide-description">Put the app or context in a small uppercase label above a large, light page title. Write collection titles in lowercase. On detail pages, give the person or document name the strongest type.</p>
   <div class="guide-specimen">
@@ -127,6 +184,60 @@
   &lt;/div&gt;
 &lt;/div&gt;</code></pre></details>
 </section>
+<section class="guide-pattern" id="toolbar">
+  <h2 class="solid-section-title">Floating toolbar</h2>
+  <p class="guide-description">Offer commands for a selection, such as formatting, in a small bar that appears above it and stays on screen, also above a phone keyboard. Keep to a few icon commands with accessible names; a pressed command shows the accent. Tab reaches the bar after the text, arrow keys move within it and Escape returns to the text.</p>
+  <div class="guide-specimen">
+<div class="solid-control solid-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-solid-selection-bar="format-bar">
+  <p>Select some of this text to format it. The toolbar appears above the selection, or below it near the top of the screen.</p>
+</div>
+<div class="solid-floating-bar" id="format-bar" popover="manual" role="toolbar" aria-label="Format text">
+  <button type="button" class="solid-command" data-format="bold" aria-pressed="false" aria-label="Bold"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#bold"></use></svg></button>
+  <button type="button" class="solid-command" data-format="italic" aria-pressed="false" aria-label="Italic"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#italic"></use></svg></button>
+  <button type="button" class="solid-command" data-format="underline" aria-pressed="false" aria-label="Underline"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#underline"></use></svg></button>
+</div>
+<script>
+  // The app owns what each command does; this example uses the browser's editing commands.
+  const formatBar = document.getElementById('format-bar');
+  const showFormats = () => {
+    for (const button of formatBar.querySelectorAll('[data-format]')) {
+      button.setAttribute('aria-pressed', String(document.queryCommandState(button.dataset.format)));
+    }
+  };
+  formatBar.addEventListener('solid-selection', showFormats);
+  formatBar.addEventListener('click', event => {
+    const button = event.target.closest('[data-format]');
+    if (!button) return;
+    document.execCommand(button.dataset.format);
+    showFormats();
+  });
+</script>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-control solid-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-solid-selection-bar="format-bar"&gt;
+  &lt;p&gt;Select some of this text to format it. The toolbar appears above the selection, or below it near the top of the screen.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class="solid-floating-bar" id="format-bar" popover="manual" role="toolbar" aria-label="Format text"&gt;
+  &lt;button type="button" class="solid-command" data-format="bold" aria-pressed="false" aria-label="Bold"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#bold"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" class="solid-command" data-format="italic" aria-pressed="false" aria-label="Italic"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#italic"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" class="solid-command" data-format="underline" aria-pressed="false" aria-label="Underline"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#underline"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;/div&gt;
+&lt;script&gt;
+  // The app owns what each command does; this example uses the browser's editing commands.
+  const formatBar = document.getElementById('format-bar');
+  const showFormats = () =&gt; {
+    for (const button of formatBar.querySelectorAll('[data-format]')) {
+      button.setAttribute('aria-pressed', String(document.queryCommandState(button.dataset.format)));
+    }
+  };
+  formatBar.addEventListener('solid-selection', showFormats);
+  formatBar.addEventListener('click', event =&gt; {
+    const button = event.target.closest('[data-format]');
+    if (!button) return;
+    document.execCommand(button.dataset.format);
+    showFormats();
+  });
+&lt;/script&gt;</code></pre></details>
+</section>
 <section class="guide-pattern" id="field">
   <h2 class="solid-section-title">Fields</h2>
   <p class="guide-description">Keep the label visible while typing. The box turns white with an accent border while it has focus. Connect help or recovery text with aria-describedby. Use a native input, select or textarea.</p>
@@ -166,6 +277,28 @@
       &lt;span class="solid-row-note"&gt;Editor&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
   &lt;/ul&gt;
 &lt;/section&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="cards">
+  <h2 class="solid-section-title">Cards</h2>
+  <p class="guide-description">Show items that are best recognised by a preview, such as documents, slides and photos. Portrait pages, slides and square photos can share a row: each card keeps its own format and a row lines up at one preview height. Name the item below its preview, with one detail.</p>
+  <div class="guide-specimen">
+<ul class="solid-cards" aria-label="Recent documents">
+  <li class="solid-card-portrait"><a class="solid-card" href="images/report.svg"><img class="solid-card-preview" src="images/report.svg" alt=""><span class="solid-card-title">Annual report</span><span class="solid-card-note">PDF · 12 pages</span></a></li>
+  <li class="solid-card-landscape"><a class="solid-card" href="images/slides.svg"><img class="solid-card-preview" src="images/slides.svg" alt=""><span class="solid-card-title">Studio kick-off</span><span class="solid-card-note">Slides · 18</span></a></li>
+  <li class="solid-card-square"><a class="solid-card" href="images/photo.svg"><img class="solid-card-preview" src="images/photo.svg" alt=""><span class="solid-card-title">Site visit</span><span class="solid-card-note">Photo</span></a></li>
+  <li class="solid-card-portrait"><a class="solid-card" href="images/letter.svg"><img class="solid-card-preview" src="images/letter.svg" alt=""><span class="solid-card-title">Letter to the council</span><span class="solid-card-note">Document · 2 pages</span></a></li>
+  <li class="solid-card-landscape"><a class="solid-card" href="images/chart.svg"><img class="solid-card-preview" src="images/chart.svg" alt=""><span class="solid-card-title">Visitor numbers</span><span class="solid-card-note">Spreadsheet</span></a></li>
+  <li class="solid-card-portrait"><a class="solid-card" href="#cards"><span class="solid-card-preview"></span><span class="solid-card-title">Untitled draft</span><span class="solid-card-note">Document · empty</span></a></li>
+</ul>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;ul class="solid-cards" aria-label="Recent documents"&gt;
+  &lt;li class="solid-card-portrait"&gt;&lt;a class="solid-card" href="images/report.svg"&gt;&lt;img class="solid-card-preview" src="images/report.svg" alt=""&gt;&lt;span class="solid-card-title"&gt;Annual report&lt;/span&gt;&lt;span class="solid-card-note"&gt;PDF · 12 pages&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li class="solid-card-landscape"&gt;&lt;a class="solid-card" href="images/slides.svg"&gt;&lt;img class="solid-card-preview" src="images/slides.svg" alt=""&gt;&lt;span class="solid-card-title"&gt;Studio kick-off&lt;/span&gt;&lt;span class="solid-card-note"&gt;Slides · 18&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li class="solid-card-square"&gt;&lt;a class="solid-card" href="images/photo.svg"&gt;&lt;img class="solid-card-preview" src="images/photo.svg" alt=""&gt;&lt;span class="solid-card-title"&gt;Site visit&lt;/span&gt;&lt;span class="solid-card-note"&gt;Photo&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li class="solid-card-portrait"&gt;&lt;a class="solid-card" href="images/letter.svg"&gt;&lt;img class="solid-card-preview" src="images/letter.svg" alt=""&gt;&lt;span class="solid-card-title"&gt;Letter to the council&lt;/span&gt;&lt;span class="solid-card-note"&gt;Document · 2 pages&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li class="solid-card-landscape"&gt;&lt;a class="solid-card" href="images/chart.svg"&gt;&lt;img class="solid-card-preview" src="images/chart.svg" alt=""&gt;&lt;span class="solid-card-title"&gt;Visitor numbers&lt;/span&gt;&lt;span class="solid-card-note"&gt;Spreadsheet&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li class="solid-card-portrait"&gt;&lt;a class="solid-card" href="#cards"&gt;&lt;span class="solid-card-preview"&gt;&lt;/span&gt;&lt;span class="solid-card-title"&gt;Untitled draft&lt;/span&gt;&lt;span class="solid-card-note"&gt;Document · empty&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="jump-index">
   <h2 class="solid-section-title">Alphabet index</h2>
@@ -273,6 +406,44 @@
     &lt;/div&gt;
   &lt;/nav&gt;
 &lt;/body&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="progress">
+  <h2 class="solid-section-title">Progress</h2>
+  <p class="guide-description">Show that work is going on with running dots, or how far it has come with a thin bar. Label it with what is happening: connecting…, uploading…, and when it stops, paused or canceled. Put important progress at the top of its view and less important progress next to the item it belongs to.</p>
+  <div class="guide-specimen">
+<div class="solid-fields">
+  <div class="solid-field">
+    <p class="solid-status" id="sync-label">connecting…</p>
+    <div class="solid-progress" role="progressbar" aria-labelledby="sync-label">
+      <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+    </div>
+  </div>
+  <div class="solid-field">
+    <p class="solid-status" id="upload-label">uploading 4 of 10 photos…</p>
+    <progress class="solid-progress-bar" value="40" max="100" aria-labelledby="upload-label"></progress>
+  </div>
+  <div class="solid-field">
+    <p class="solid-status" id="paused-label">paused</p>
+    <progress class="solid-progress-bar" value="70" max="100" aria-labelledby="paused-label"></progress>
+  </div>
+</div>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-fields"&gt;
+  &lt;div class="solid-field"&gt;
+    &lt;p class="solid-status" id="sync-label"&gt;connecting…&lt;/p&gt;
+    &lt;div class="solid-progress" role="progressbar" aria-labelledby="sync-label"&gt;
+      &lt;span class="solid-progress-dot"&gt;&lt;/span&gt;&lt;span class="solid-progress-dot"&gt;&lt;/span&gt;&lt;span class="solid-progress-dot"&gt;&lt;/span&gt;&lt;span class="solid-progress-dot"&gt;&lt;/span&gt;&lt;span class="solid-progress-dot"&gt;&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="solid-field"&gt;
+    &lt;p class="solid-status" id="upload-label"&gt;uploading 4 of 10 photos…&lt;/p&gt;
+    &lt;progress class="solid-progress-bar" value="40" max="100" aria-labelledby="upload-label"&gt;&lt;/progress&gt;
+  &lt;/div&gt;
+  &lt;div class="solid-field"&gt;
+    &lt;p class="solid-status" id="paused-label"&gt;paused&lt;/p&gt;
+    &lt;progress class="solid-progress-bar" value="70" max="100" aria-labelledby="paused-label"&gt;&lt;/progress&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="toast">
   <h2 class="solid-section-title">Toasts</h2>
@@ -504,11 +675,18 @@
   });
 &lt;/script&gt;</code></pre></details>
 </section>
+        <section class="guide-pattern" id="examples">
+          <h2 class="solid-section-title">Examples</h2>
+          <p class="guide-description">Complete screens built from these components. They follow the light/dark and colour choices made here.</p>
+          <ul class="solid-list">
+            <li><a class="solid-row" href="contacts.html">Contacts<span class="solid-row-note">An address book in the app shell: a grouped list with sticky initials, list and detail, search and an application bar.</span></a></li>
+          </ul>
+        </section>
       </div>
     </div>
   </main>
   <script src="../dist/workbench.js"></script>
   <script>SolidWorkbenchDesign.init();</script>
-  <script src="mode-toggle.js"></script>
+  <script src="preferences.js"></script>
 </body>
 </html>

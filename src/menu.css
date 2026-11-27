@@ -1,9 +1,8 @@
 @layer component {
   /* An anchored menu: a native popover opened by its button with popovertarget.
    * It sits below the button and flips above it when there is no room, so the
-   * same menu opens upwards from an application bar at the bottom. As in the
-   * Windows Phone application bar menu, items are short lowercase text: keep to
-   * five items of up to about twenty characters.
+   * same menu opens upwards from an application bar at the bottom. Items are
+   * short lowercase text: keep to five items of up to about twenty characters.
    *
    *   <div class="solid-menu-scope">
    *     <button class="solid-command solid-menu-trigger" popovertarget="more">more</button>
@@ -87,7 +86,7 @@
     outline-offset: -3px;
   }
   .solid-menu-item[aria-current]:not([aria-current='false']) {
-    color: var(--solid-accent);
+    color: var(--solid-accent-text);
   }
   .solid-menu-item:disabled {
     opacity: 0.4;
