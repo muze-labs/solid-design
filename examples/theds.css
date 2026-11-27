@@ -1,0 +1,569 @@
+@layer reset, setup, theme, base, component, page, utility;
+
+@layer reset {
+    body,div,dl,dt,dd,ul,ol,li,h1,h2,h3,h4,h5,h6,pre,form,fieldset,p,blockquote,th,td {
+        margin:0; 
+        padding:0; 
+    }
+    body {
+        display: flow-root;
+    }
+    img {
+        max-width: 100%;
+        display: block;
+    }
+    * {
+        box-sizing: border-box;
+    }
+}
+@layer theme {
+    :root {
+        --ds-font-heading: 'Alegreya Sans', sans-serif;
+        --ds-font-body: 'Quicksand', Helvetica, sans-serif;
+    }
+}
+/* colors */
+@layer setup {
+  :root {
+    --ds-black: #000;
+    --ds-white: #FFF;
+    --ds-primary: oklch(0.7388 0.1792 126.69);
+    --ds-support: oklch(0.7388 0.1792 216.69);
+    /* http://www.colorbox.io/#steps=11#hue_start=198#hue_end=198#hue_curve=linear#sat_start=15#sat_end=15#sat_curve=linear#sat_rate=130#lum_start=98#lum_end=0#lum_curve=easeOutQuad#lock_hex=eef1f8#minor_steps_map=0 */
+    --ds-grey-0: #eef1f8;
+    --ds-grey-5: #e9edf6;
+    --ds-grey-10: #e4eaf4;
+    --ds-grey-20: #dae2ed;
+    --ds-grey-30: #cdd7e3;
+    --ds-grey-40: #bdc8d4;
+    --ds-grey-50: #a8b4c0;
+    --ds-grey-60: #8f9ba6;
+    --ds-grey-70: #707c84;
+    --ds-grey-80: #4d565c;
+    --ds-grey-90: #262c2f;
+    --ds-grey-100: #000000;
+
+    --ds-color-error: rgb(253, 143, 143);
+    --ds-color-warning: #FFFFCC;
+    --ds-color-info: rgb(140, 180, 250);
+  }
+}
+@layer base {
+  @property --channel {
+    syntax: "*";
+    inherits: false;
+    initial-value: clamp(0, (
+      (
+        (r * .299) + (g * .587) + (b * .114)
+      ) - 128
+    ) * -1000, 255);
+  }
+
+  :root {
+    --ds-primary-10: oklch( from var(--ds-primary) calc(l + 0.3) c h);
+    --ds-primary-90: oklch( from var(--ds-primary) calc(l - 0.3) c h);
+    --ds-primary-high: var(--ds-primary-90);
+    --ds-primary-low: var(--ds-primary-10);
+    --ds-primary-contrast: white;
+
+    --ds-support-10: oklch( from var(--ds-support) calc(l + 0.3) c h);
+    --ds-support-90: oklch( from var(--ds-support) calc(l - 0.3) c h);
+    --ds-support-high: var(--ds-support-90);
+    --ds-support-low: var(--ds-support-10);
+    --ds-support-contrast: white;
+
+    --ds-link-color: var(--ds-primary-high);
+    --ds-link-color-visited: var(--ds-primary);
+    --ds-link-color-hover: var(--ds-support);
+    --ds-link-color-active: var(--ds-support);
+
+    --ds-grey-high: var(--ds-grey-90);
+    --ds-grey-medium: var(--ds-grey-60);
+    --ds-grey-low: var(--ds-grey-10);
+
+    --ds-light-color: var(--ds-black);
+    --ds-light-color-background: var(--ds-white);
+
+    --ds-dark-color: var(--ds-white);
+    --ds-dark-color-background: var(--ds-grey-high);
+  }
+  
+  :root, .ds-lightmode {
+    --ds-color: var(--ds-light-color);
+    --ds-color-background: var(--ds-light-color-background);
+  }
+  .ds-darkmode, .ds-dark-background {
+    --ds-color: var(--ds-dark-color);
+    --ds-color-background: var(--ds-dark-color-background);
+    --ds-grey-high: var(--ds-grey-10);
+    --ds-grey-medium: var(--ds-grey-60);
+    --ds-grey-low: var(--ds-grey-90);
+    --ds-support-high: var(--ds-support-10);
+    --ds-support-low: var(--ds-support-90);
+    --ds-primary-high: var(--ds-primary-10);
+    --ds-primary-low: var(--ds-primary-90);
+    --ds-link-color: var(--ds-primary-high);
+    --ds-link-color-visited: var(--ds-grey-high);
+    --ds-link-color-hover: var(--ds-support);
+    --ds-link-color-active: var(--ds-support);
+  }
+  @media (prefers-color-scheme: dark) {
+    .ds-darkmode-auto {
+      --ds-color: var(--ds-dark-color);
+      --ds-color-background: var(--ds-dark-color-background);
+      --ds-grey-high: var(--ds-grey-10);
+      --ds-grey-medium: var(--ds-grey-60);
+      --ds-grey-low: var(--ds-grey-90);
+      --ds-support-high: var(--ds-support-10);
+      --ds-support-low: var(--ds-support-90);
+      --ds-primary-high: var(--ds-primary-10);
+      --ds-primary-low: var(--ds-primary-90);
+      --ds-link-color: var(--ds-primary-high);
+      --ds-link-color-visited: var(--ds-grey-high);
+      --ds-link-color-hover: var(--ds-support);
+      --ds-link-color-active: var(--ds-support);
+    }
+  }
+  :root, .ds-darkmode, .ds-lightmode, .ds-darkmode-auto {
+    --ds-color-contrast: rgb(from var(--ds-color-background) var(--channel) var(--channel) var(--channel));
+    --ds-primary-gradient: linear-gradient( to bottom, var(--ds-primary-low), var(--ds-primary-high) );
+    --ds-support-gradient: linear-gradient( to bottom, var(--ds-support-low), var(--ds-support-high) );
+    color: var(--ds-color-contrast);
+    background-color: var(--ds-color-background);
+  }
+}
+
+@layer base {
+  a:link {
+    color: var(--ds-link-color);
+  }
+  a:visited {
+    color: var(--ds-link-color-visited);
+  }
+  a.ds-link-hover,
+  a:hover {
+    color: var(--ds-link-color-hover);
+  }
+  a.ds-link-active,
+  a:active {
+    color: var(--ds-link-color-active);
+  }
+}
+
+@layer utility {
+  .ds-bg-primary, .ds-bg-primary-gradient {
+      --ds-color-background: var(--ds-primary);
+  }
+  .ds-bg-support, .ds-bg-support-gradient {
+      --ds-color-background: var(--ds-support);
+  }
+  .ds-bg-grey-low {
+      --ds-color-background: var(--ds-grey-low);
+  }
+  .ds-bg-grey-medium {
+      --ds-color-background: var(--ds-grey-medium);
+  }
+  .ds-bg-grey-high {
+      --ds-color-background: var(--ds-grey-high);
+  }
+  .ds-bg-black {
+      --ds-color-background: var(--ds-black);
+  }
+  .ds-bg-primary, .ds-bg-primary-gradient, 
+  .ds-bg-support, .ds-bg-support-gradient,
+  .ds-bg-grey-high, .ds-bg-grey-medium, .ds-bg-grey-low,
+  .ds-black, .ds-bg-default {
+      --ds-color-contrast: rgb(from var(--ds-color-background) var(--channel) var(--channel) var(--channel));
+      background: var(--ds-color-background);
+      color: var(--ds-color-contrast);
+  }
+  .ds-bg-primary-gradient {
+      background: var(--ds-primary-gradient);
+  }
+  .ds-bg-support-gradient {
+      background: var(--ds-support-gradient);
+  }
+  .ds-color-default {
+    color: var(--ds-color-contrast);
+  }
+  .ds-color-primary {
+      color: var(--ds-primary);
+  }
+  .ds-color-primary-high {
+      color: var(--ds-primary-high);
+  }
+  .ds-color-support {
+      color: var(--ds-support);
+  }
+  .ds-color-grey-low {
+      color: var(--ds-grey-low);
+  }
+  .ds-color-grey-medium {
+      color: var(--ds-grey-medium);
+  }
+  .ds-color-grey-high {
+      color: var(--ds-grey-high);
+  }
+}
+/* space */
+/* --ds-line-height is defined in typography.css */
+@layer theme {
+    :root {
+        --ds-space: var(--ds-line-height);
+    }
+}
+@layer base {
+    :root {
+        --ds-space-d4: calc(var(--ds-space) / 4);
+        --ds-space-d3: calc(var(--ds-space) / 3);
+        --ds-space-d2: calc(var(--ds-space) / 2);
+        --ds-space-x2: calc(2 * var(--ds-space));
+        --ds-space-x3: calc(3 * var(--ds-space));
+        --ds-space-x4: calc(4 * var(--ds-space));
+    }
+}
+@layer utility {
+    @supports (display: flow-root) {
+        .ds-space-contain {
+            display: flow-root;
+        }
+    }
+    @supports not (display: flow-root) {
+        .ds-space-contain {
+            padding: 0.05px;
+        }
+    }
+    .ds-no-space {
+        margin: 0;
+    }
+    .ds-space {
+        margin: var(--ds-space);
+    }
+    .ds-space-vertical {
+        margin: var(--ds-space) 0;
+    }
+    .ds-space-horizontal {
+        margin-inline-start: var(--ds-space);
+        margin-inline-end: var(--ds-space);
+    }
+    .ds-space-left {
+        margin-inline-start: var(--ds-space);
+    }
+    .ds-space-right {
+        margin-inline-end: var(--ds-space);
+    }
+    .ds-space-top {
+        margin-block-start: var(--ds-space);
+    }
+    .ds-space-bottom {
+        margin-block-end: var(--ds-space);
+    }
+
+    .ds-space-inside-horizontal,
+    .ds-space-inside {
+      padding: 0 var(--ds-space);
+    }
+
+    /* FIXME: this seems broken check out why */
+    .ds-space-inside-vertical::befofe,
+    .ds-space-inside-vertical::after,
+    .ds-space-inside::before,
+    .ds-space-inside::after {
+      content: "";
+      display: block;
+      height: 0;
+    }
+    .ds-space-inside-vertical::before,
+    .ds-space-inside::before {
+      margin-block-end: var(--ds-space);
+    }
+    .ds-space-inside-vertical::after,
+    .ds-space-inside::after {
+      margin-block-start: var(--ds-space);
+    }
+}
+@layer theme {
+  :root {
+    --ds-font-weight: 300;
+    --ds-font-size: 1.25rem;
+    --ds-line-height: 1.6rem;
+    --ds-heading-weight: 400;
+    --ds-heading-multiplier: 1.27201965;
+  }
+}
+@layer base {
+  body {
+    font-family: var(--ds-font-body);
+    font-weight: var(--ds-font-weight);
+    font-size: var(--ds-font-size);
+    line-height: var(--ds-line-height);
+  }
+  h1 {
+      --ds-font-size: calc(1em * var(--ds-heading-multiplier) * var(--ds-heading-multiplier) * var(--ds-heading-multiplier));
+      line-height: calc(2 * var(--ds-line-height));
+  }
+  h2 {
+      --ds-font-size: calc(1em * var(--ds-heading-multiplier) * var(--ds-heading-multiplier));    
+      line-height: calc(2 * var(--ds-line-height));
+  }
+  h3 {
+      --ds-font-size: calc(1em * var(--ds-heading-multiplier));    
+  }
+  h1, h2, h3, h4, h5, h6 {
+      font-size: var(--ds-font-size);
+      font-weight: var(--ds-heading-weight);
+      font-family: var(--ds-font-heading);
+  }
+  h4, h5, h6 {
+      font-size: 1em;
+  }
+  h1, h2, h3, h4, h5, h6, p, ol, ul, dl {
+      margin: var(--ds-space) 0;
+  }
+  dd, li, blockquote {
+      margin-inline-start: var(--ds-space);
+  }
+}
+@layer utility {
+  .ds-margin-up {
+      margin-block-start: calc(-1 * var(--ds-line-height));
+  }
+}
+/* forms */
+@layer theme {
+  :root {
+    --ds-input-border: var(--ds-grey-medium);
+    --ds-input-space: var(--ds-space);
+    --ds-input-font: var(--ds-font-family);
+    --ds-input-radio-space: 0.2em;
+    --ds-input-height: calc(var(--ds-line-height) * 1.5);
+    --ds-input-margin: calc(var(--ds-line-height) * 0.5);
+  }
+}
+@layer base {
+  .ds-form-group {
+    margin: var(--ds-input-space) 0;
+  }
+  .ds-form-line {
+    display: flex;
+  }
+  .ds-form-help {
+    margin-top: calc(-1 * var(--ds-input-margin));
+    height: var(--ds-input-margin);
+  }
+  .ds-form-buttons {
+    display: flex;
+  }
+  label {
+    display: block;
+    margin: var(--ds-input-space) 0;
+  }
+  .ds-input, 
+  input:not([type="radio"],[type="checkbox"]), 
+  select {
+    width: 100%;
+    display: block;
+    height: var(--ds-input-height);
+    margin: 0;
+    margin-bottom: var(--ds-input-margin);
+    box-sizing: border-box;
+    background: inherit;
+    color: inherit;
+    border: 0px;
+    outline: 1px solid var(--ds-input-border);
+    padding: 0 0.5em;
+    font-family: var(--ds-input-font);
+    font-size: inherit;
+    line-height: inherit;
+  }
+  select:not([multiple]) {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background: url('data:image/svg+xml;base64,PHN2ZyB2ZXJzaW9uPSIxLjEiIGlkPSJDYXBhXzEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHg9IjBweCIgeT0iMHB4IiB4bWw6c3BhY2U9InByZXNlcnZlIiB3aWR0aD0iMTBweCIgdmlld0JveD0iMCAwIDQwMS45OTggNDAxLjk5OCIgaGVpZ2h0PSIyMHB4Ij4KPHBhdGggZD0iTTczLjA5MiwxNjQuNDUyaDI1NS44MTNjNC45NDksMCw5LjIzMy0xLjgwNywxMi44NDgtNS40MjRjMy42MTMtMy42MTYsNS40MjctNy44OTgsNS40MjctMTIuODQ3ICAgIGMwLTQuOTQ5LTEuODEzLTkuMjI5LTUuNDI3LTEyLjg1TDIxMy44NDYsNS40MjRDMjEwLjIzMiwxLjgxMiwyMDUuOTUxLDAsMjAwLjk5OSwwcy05LjIzMywxLjgxMi0xMi44NSw1LjQyNEw2MC4yNDIsMTMzLjMzMSAgICBjLTMuNjE3LDMuNjE3LTUuNDI0LDcuOTAxLTUuNDI0LDEyLjg1YzAsNC45NDgsMS44MDcsOS4yMzEsNS40MjQsMTIuODQ3QzYzLjg2MywxNjIuNjQ1LDY4LjE0NCwxNjQuNDUyLDczLjA5MiwxNjQuNDUyeiIvPgo8cGF0aCBkPSJNMzI4LjkwNSwyMzcuNTQ5SDczLjA5MmMtNC45NTIsMC05LjIzMywxLjgwOC0xMi44NSw1LjQyMWMtMy42MTcsMy42MTctNS40MjQsNy44OTgtNS40MjQsMTIuODQ3ICAgIGMwLDQuOTQ5LDEuODA3LDkuMjMzLDUuNDI0LDEyLjg0OEwxODguMTQ5LDM5Ni41N2MzLjYyMSwzLjYxNyw3LjkwMiw1LjQyOCwxMi44NSw1LjQyOHM5LjIzMy0xLjgxMSwxMi44NDctNS40MjhsMTI3LjkwNy0xMjcuOTA2ICAgIGMzLjYxMy0zLjYxNCw1LjQyNy03Ljg5OCw1LjQyNy0xMi44NDhjMC00Ljk0OC0xLjgxMy05LjIyOS01LjQyNy0xMi44NDdDMzM4LjEzOSwyMzkuMzUzLDMzMy44NTQsMjM3LjU0OSwzMjguOTA1LDIzNy41NDl6Ii8+Cjwvc3ZnPg==');
+    background-repeat: no-repeat;
+    background-position: right 1em center;
+  }
+  select[multiple] {
+    height: auto; /* unset? */
+    -webkit-appearance: menulist;
+    -moz-appearance: menulist; 
+    appearance: menulist; 
+  }
+  .ds-textarea,
+  textarea {
+    width: 100%;
+    border: 0;
+    outline: 1px solid var(--ds-input-border);
+    padding: 0 0.5em;
+    font-family: var(--ds-input-font);
+    font-size: inherit;
+    line-height: inherit;
+    margin: 0;
+    height: calc(3 * var(--ds-input-height));
+    margin-bottom: var(--ds-input-margin);
+    display: block;
+  }
+  input[type="radio"],
+  input[type="checkbox"] {
+    width: auto;
+    height: auto;
+    padding: 0;
+  }
+  .ds-form-radio label {
+    margin: 0;
+  }
+
+}
+
+/* buttons */
+@layer theme {
+  :root {
+    --ds-button-space: calc(0.5 * var(--ds-input-space));
+    --ds-button-bg-color: var(--ds-grey-light);
+    --ds-button-default-bg-color: var(--ds-white);
+    --ds-button-border-color: var(--ds-grey-light);
+    --ds-button-disabled-color: var(--ds-grey-medium);
+    --ds-button-disabled-bg-color: var(--ds-white);
+    --ds-button-primary-bg-color: var(--ds-primary);
+    --ds-button-primary-color: var(--ds-primary-contrast);
+    --ds-button-primary-border: none;
+    --ds-button-support-bg-color: var(--ds-support);
+    --ds-button-support-color: var(--ds-support-contrast);
+    --ds-button-support-border: none;
+    --ds-button-line-height: calc(var(--ds-line-height) * 1.5);
+    --ds-button-shadow: 0;
+    --ds-button-shadow-hover: var(--ds-shadow-small);
+    --ds-button-glow: 0;
+    --ds-button-glow-hover: var(--ds-glow-small);
+    --ds-button-radius: 2px;
+    --ds-button-padding: calc(0.5 * var(--ds-line-height));
+    --ds-button-font-size: calc(0.875 * var(--ds-font-size));
+  }
+}
+@layer base {
+  .ds-darkmode, .ds-dark-background {
+    --ds-button-shadow: var(--ds-button-glow);
+    --ds-button-shadow-hover: var(--ds-button-glow-hover);
+  }
+  @media (prefers-color-scheme: dark) {
+    .ds-darkmode-auto {
+      --ds-button-shadow: var(--ds-button-glow);
+      --ds-button-shadow-hover: var(--ds-button-glow-hover);
+    }
+  }
+  :root .ds-button {
+    line-height: var(--ds-button-line-height);
+    min-height: var(--ds-button-line-height);
+  }
+  .ds-button {
+    margin: 0 var(--ds-button-space) var(--ds-button-space) 0;
+    overflow: visible;
+    font: inherit;
+    color: inherit;
+    display: inline-block;
+    box-sizing: border-box;
+    padding: 0 var(--ds-button-padding);
+    font-size: var(--ds-button-font-size);
+    text-align: center;
+    text-decoration: none;
+    text-transform: uppercase;
+    background-color: var(--ds-button-bg-color);
+    outline: var(--ds-button-border);
+    border: 0;
+    white-space: nowrap;
+    box-shadow: var(--ds-button-shadow);
+    border-radius: var(--ds-button-radius);
+  }
+  .ds-button::-moz-focus-inner {
+    border: 0;
+  }
+  .ds-button:hover,
+  .ds-button:focus {
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: var(--ds-button-shadow-hover);
+  }
+  a.ds-button,
+  a.ds-button:hover,
+  a.ds-button:active,
+  a.ds-button:visited {
+    color: inherit;
+  }
+  .ds-button-default {
+    background-color: var(--ds-button-default-bg-color);
+  }
+  a.ds-button-primary, a.ds-button-primary:hover,
+  a.ds-button-primary:active, a.ds-button-primary:visited,
+  .ds-button-primary, .ds-button-primary:hover {
+    background-color: var(--ds-button-primary-bg-color);
+    color: var(--ds-button-primary-color);
+    border-color: var(--ds-button-primary-border-color);
+    text-shadow: #666 0 0 1px;
+  }
+  a.ds-button-support, a.ds-button-support:hover,
+  a.ds-button-support:active, a.ds-button-support:visited,
+  .ds-button-support, .ds-button-support:hover {
+    background-color: var(--ds-button-support-bg-color);
+    color: var(--ds-button-support-color);
+    border-color: var(--ds-button-support-border-color);
+  }
+  .ds-button:disabled {
+    background-color: var(--ds-button-disabled-bg-color);
+    color: var(--ds-button-disabled-color);
+  }
+  .ds-button:disabled:hover {
+    cursor: not-allowed;
+    box-shadow: 0 0 0;
+  }
+  .ds-button-group {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .ds-button-light {
+    background: none;
+    outline: 0;
+    padding: 0;
+  }
+  .ds-button-naked {
+    background: none;
+    outline: 0;
+  }
+  .ds-button-close {
+    position: absolute;
+    right: var(--ds-button-space);
+    margin: 0;
+  }
+  .ds-button-grow {
+    display: block;
+    width: 100%;
+  }
+  /* icon buttons */
+  .ds-button .ds-icon {
+    height: var(--ds-button-line-height);
+  }
+  .ds-button-bar .ds-button:not(:last-child):not(:only-child) {
+    margin-right: 0;
+    border-right: 0;
+  }
+  /* icon buttons with state */
+  .ds-button[data-simply-state] {
+    height: var(--ds-button-line-height);
+    overflow: hidden;
+    width: 1em;
+    box-sizing: content-box;
+    white-space: normal;
+  }
+  .ds-button[data-simply-state] .ds-icon {
+    width: 1em;
+    height: var(--ds-button-line-height);
+    transform: translateY(calc(-1 * var(--ds-button-line-height)));
+    transition: transform 0.2s ease;
+    display: block;
+    margin: 0;
+  }
+  .ds-button[data-simply-state="alt"] .ds-icon {
+    transform: translateY(0);
+  }
+}

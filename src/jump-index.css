@@ -1,0 +1,14 @@
+@layer component {
+  .solid-jump-index { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+  .solid-jump {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: var(--solid-target);
+    min-block-size: var(--solid-target);
+    background: var(--solid-chrome);
+    color: var(--solid-accent);
+    font-size: 1.125rem;
+    text-decoration: none;
+  }
+  .solid-jump:hover { background: var(--solid-selected); }
+}

@@ -1,0 +1,48 @@
+@layer component {
+  .solid-button {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-block-size: var(--solid-target);
+    min-inline-size: var(--solid-target);
+    padding: 0.5rem 1rem;
+    margin: 0;
+    border: 1px solid transparent;
+    border-radius: var(--solid-radius);
+    background: var(--solid-chrome);
+    color: var(--solid-text);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    text-transform: none;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .solid-button-primary {
+    background: var(--solid-accent);
+    color: var(--solid-on-accent);
+  }
+  .solid-button-quiet {
+    background: transparent;
+  }
+  .solid-button:hover {
+    filter: brightness(0.96);
+  }
+  .solid-button[aria-pressed='true'],
+  .solid-button[aria-expanded='true'] {
+    background: var(--solid-selected);
+    color: var(--solid-text);
+  }
+  .solid-button:disabled {
+    opacity: 0.6;
+    cursor: default;
+    filter: none;
+  }
+  .solid-button:focus-visible { outline: 2px solid var(--solid-focus); outline-offset: -3px; }
+  @media (forced-colors: active) {
+    .solid-button { border: 1px solid ButtonText; }
+  }
+}

@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Component guide · Solid Workbench</title>
+  <link rel="stylesheet" href="theds.css">
+  <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body class="solid-theme guide">
+  <header class="guide-mast"><div class="guide-wrap guide-mast-inner">
+    <a class="guide-brand" href="index.html">Solid Workbench</a>
+    <a class="guide-mast-link" href="contacts.html">Contacts example →</a>
+  </div></header>
+  <main class="guide-wrap">
+    <header class="guide-hero">
+      <h1 class="solid-title">Component guide</h1>
+      <p class="guide-intro">Build Workbench screens with The DS, plain HTML and a few shared interaction patterns.</p>
+    </header>
+    <div class="guide-layout">
+      <nav class="guide-index" aria-label="Components"><a class="guide-index-link" href="#principles">Principles</a><a class="guide-index-link" href="#heading">Headings</a>
+<a class="guide-index-link" href="#button">Buttons</a>
+<a class="guide-index-link" href="#command-bar">Command bar</a>
+<a class="guide-index-link" href="#field">Fields</a>
+<a class="guide-index-link" href="#grouped-list">Grouped list</a>
+<a class="guide-index-link" href="#jump-index">Alphabet index</a>
+<a class="guide-index-link" href="#list-detail">List and detail</a>
+<a class="guide-index-link" href="#panel">Panels and dialogs</a></nav>
+      <div>
+        <section class="guide-pattern" id="principles">
+          <h2 class="solid-section-title">Design principles</h2>
+          <p><strong>Name the thing on screen.</strong> Put the collection, person or document in the heading. Use a smaller label for its app or context.</p>
+          <p><strong>Choose actions per view.</strong> A collection needs Open and New. A document needs editing and saving. Keep settings and occasional actions in a labelled disclosure.</p>
+          <p><strong>Keep a clear way back.</strong> Give destinations real links. Use the same reading order on a phone and a wide screen, with a second pane when space allows.</p>
+          <p><strong>Make controls easy to reach.</strong> Use square targets of at least 44 CSS pixels at the default text size. Separate sections with space and two-tone surfaces. Reserve blue for interaction, selection and focus.</p>
+        </section>
+        <section class="guide-pattern" id="heading">
+  <h2 class="solid-section-title">Headings</h2>
+  <p class="guide-description">Use a small context label and a prominent page title. On detail pages, give the person or document name the strongest type.</p>
+  <div class="guide-specimen">
+<header>
+  <p class="solid-context">Address book</p>
+  <h2 class="solid-title">People</h2>
+</header>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;header&gt;
+  &lt;p class="solid-context"&gt;Address book&lt;/p&gt;
+  &lt;h2 class="solid-title"&gt;People&lt;/h2&gt;
+&lt;/header&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="button">
+  <h2 class="solid-section-title">Buttons</h2>
+  <p class="guide-description">Use a filled button for the main action. Use a link for a destination and a button for a command. Both share the same target size.</p>
+  <div class="guide-specimen">
+<a class="solid-button solid-button-primary" href="contacts.html">Open contacts</a>
+<a class="solid-button solid-button-quiet" href="#field">View fields</a>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;a class="solid-button solid-button-primary" href="contacts.html"&gt;Open contacts&lt;/a&gt;
+&lt;a class="solid-button solid-button-quiet" href="#field"&gt;View fields&lt;/a&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="command-bar">
+  <h2 class="solid-section-title">Command bar</h2>
+  <p class="guide-description">Keep the most frequent actions for the current view visible. Aim for two or three on a phone. Put occasional actions under More and search fields in the content pane.</p>
+  <div class="guide-specimen">
+<nav class="solid-command-bar" aria-label="Contact views">
+  <a class="solid-command" href="contacts.html">People</a>
+  <a class="solid-command" href="contacts.html#letters">Index</a>
+  <details class="solid-overflow">
+    <summary class="solid-command solid-overflow-trigger">More ▾</summary>
+    <div class="solid-overflow-items">
+      <a class="solid-command" href="#panel">Panel example</a>
+      <a class="solid-command" href="#list-detail">Detail example</a>
+    </div>
+  </details>
+</nav>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;nav class="solid-command-bar" aria-label="Contact views"&gt;
+  &lt;a class="solid-command" href="contacts.html"&gt;People&lt;/a&gt;
+  &lt;a class="solid-command" href="contacts.html#letters"&gt;Index&lt;/a&gt;
+  &lt;details class="solid-overflow"&gt;
+    &lt;summary class="solid-command solid-overflow-trigger"&gt;More ▾&lt;/summary&gt;
+    &lt;div class="solid-overflow-items"&gt;
+      &lt;a class="solid-command" href="#panel"&gt;Panel example&lt;/a&gt;
+      &lt;a class="solid-command" href="#list-detail"&gt;Detail example&lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/details&gt;
+&lt;/nav&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="field">
+  <h2 class="solid-section-title">Fields</h2>
+  <p class="guide-description">Keep the label visible while typing. Connect help or recovery text with aria-describedby. Use a native input, select or textarea.</p>
+  <div class="guide-specimen">
+<label class="solid-field">
+  <span class="solid-label">Collection name</span>
+  <input class="solid-control" value="Studio contacts" aria-describedby="name-hint">
+  <span class="solid-hint" id="name-hint">Shown in the collection switcher.</span>
+</label>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;label class="solid-field"&gt;
+  &lt;span class="solid-label"&gt;Collection name&lt;/span&gt;
+  &lt;input class="solid-control" value="Studio contacts" aria-describedby="name-hint"&gt;
+  &lt;span class="solid-hint" id="name-hint"&gt;Shown in the collection switcher.&lt;/span&gt;
+&lt;/label&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="grouped-list">
+  <h2 class="solid-section-title">Grouped list</h2>
+  <p class="guide-description">Lead with the item name. Add one detail when it helps the reader distinguish similar items. Use a letter, date or category as the group heading.</p>
+  <div class="guide-specimen">
+<section aria-labelledby="studio-group">
+  <h3 class="solid-group-title" id="studio-group">Studio</h3>
+  <ul class="solid-list">
+    <li><a class="solid-row" href="contacts.html#ada">Ada de Vries
+      <span class="solid-row-note">Designer</span></a></li>
+    <li><a class="solid-row" href="contacts.html#bea">Bea van Dijk
+      <span class="solid-row-note">Editor</span></a></li>
+  </ul>
+</section>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;section aria-labelledby="studio-group"&gt;
+  &lt;h3 class="solid-group-title" id="studio-group"&gt;Studio&lt;/h3&gt;
+  &lt;ul class="solid-list"&gt;
+    &lt;li&gt;&lt;a class="solid-row" href="contacts.html#ada"&gt;Ada de Vries
+      &lt;span class="solid-row-note"&gt;Designer&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a class="solid-row" href="contacts.html#bea"&gt;Bea van Dijk
+      &lt;span class="solid-row-note"&gt;Editor&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/section&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="jump-index">
+  <h2 class="solid-section-title">Alphabet index</h2>
+  <p class="guide-description">Offer the letters present in a long list. Use ordinary links to real group headings so touch, keyboard and browser history work together.</p>
+  <div class="guide-specimen">
+<nav class="solid-jump-index" aria-label="Contacts by initial">
+  <a class="solid-jump" href="contacts.html#group-a">A</a>
+  <a class="solid-jump" href="contacts.html#group-b">B</a>
+  <a class="solid-jump" href="contacts.html#group-s">S</a>
+</nav>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;nav class="solid-jump-index" aria-label="Contacts by initial"&gt;
+  &lt;a class="solid-jump" href="contacts.html#group-a"&gt;A&lt;/a&gt;
+  &lt;a class="solid-jump" href="contacts.html#group-b"&gt;B&lt;/a&gt;
+  &lt;a class="solid-jump" href="contacts.html#group-s"&gt;S&lt;/a&gt;
+&lt;/nav&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="list-detail">
+  <h2 class="solid-section-title">List and detail</h2>
+  <p class="guide-description">Follow a row to open its detail. On a phone the detail takes the available width. On a wide screen the list stays alongside it. Browser Back returns to the previous view.</p>
+  <div class="guide-specimen">
+<div class="solid-list-detail">
+  <nav class="solid-master" aria-label="Contacts">
+    <a id="contact-row" class="solid-row" href="#contact-card">Ada de Vries</a>
+  </nav>
+  <p class="solid-detail-empty">Choose a contact.</p>
+  <section id="contact-card" class="solid-detail" tabindex="-1" aria-label="Ada de Vries">
+    <h3 class="solid-section-title">Ada de Vries</h3>
+    <p>Designer · Studio Noord</p>
+    <a class="solid-button" href="#contact-row">Back to contacts</a>
+  </section>
+</div>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-list-detail"&gt;
+  &lt;nav class="solid-master" aria-label="Contacts"&gt;
+    &lt;a id="contact-row" class="solid-row" href="#contact-card"&gt;Ada de Vries&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;p class="solid-detail-empty"&gt;Choose a contact.&lt;/p&gt;
+  &lt;section id="contact-card" class="solid-detail" tabindex="-1" aria-label="Ada de Vries"&gt;
+    &lt;h3 class="solid-section-title"&gt;Ada de Vries&lt;/h3&gt;
+    &lt;p&gt;Designer · Studio Noord&lt;/p&gt;
+    &lt;a class="solid-button" href="#contact-row"&gt;Back to contacts&lt;/a&gt;
+  &lt;/section&gt;
+&lt;/div&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="panel">
+  <h2 class="solid-section-title">Panels and dialogs</h2>
+  <p class="guide-description">Keep the heading and dismissal on the light or dark surface and the controls on the second tone. Dock a persistent panel at the content edge. Use a modal dialog for a decision that must finish before the task continues.</p>
+  <div class="guide-specimen">
+<details class="solid-panel solid-panel-docked" open>
+  <summary class="solid-disclosure">Reading preferences</summary>
+  <div class="solid-panel-content">
+    <label class="solid-choice">
+      <input class="solid-choice-input" type="checkbox" checked>
+      Show section headings
+    </label>
+  </div>
+</details>
+<button type="button" class="solid-button" commandfor="reading-help" command="show-modal">
+  Reading help
+</button>
+<dialog id="reading-help" class="solid-form-dialog" aria-labelledby="help-title">
+  <form method="dialog">
+    <header class="solid-panel-header">
+      <h3 class="solid-panel-title" id="help-title">Reading help</h3>
+      <button class="solid-close" aria-label="Close reading help">×</button>
+    </header>
+    <div class="solid-panel-content">Section headings mark the start of each chapter.</div>
+  </form>
+</dialog>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;details class="solid-panel solid-panel-docked" open&gt;
+  &lt;summary class="solid-disclosure"&gt;Reading preferences&lt;/summary&gt;
+  &lt;div class="solid-panel-content"&gt;
+    &lt;label class="solid-choice"&gt;
+      &lt;input class="solid-choice-input" type="checkbox" checked&gt;
+      Show section headings
+    &lt;/label&gt;
+  &lt;/div&gt;
+&lt;/details&gt;
+&lt;button type="button" class="solid-button" commandfor="reading-help" command="show-modal"&gt;
+  Reading help
+&lt;/button&gt;
+&lt;dialog id="reading-help" class="solid-form-dialog" aria-labelledby="help-title"&gt;
+  &lt;form method="dialog"&gt;
+    &lt;header class="solid-panel-header"&gt;
+      &lt;h3 class="solid-panel-title" id="help-title"&gt;Reading help&lt;/h3&gt;
+      &lt;button class="solid-close" aria-label="Close reading help"&gt;×&lt;/button&gt;
+    &lt;/header&gt;
+    &lt;div class="solid-panel-content"&gt;Section headings mark the start of each chapter.&lt;/div&gt;
+  &lt;/form&gt;
+&lt;/dialog&gt;</code></pre></details>
+</section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

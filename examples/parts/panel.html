@@ -1,0 +1,21 @@
+<details class="solid-panel solid-panel-docked" open>
+  <summary class="solid-disclosure">Reading preferences</summary>
+  <div class="solid-panel-content">
+    <label class="solid-choice">
+      <input class="solid-choice-input" type="checkbox" checked>
+      Show section headings
+    </label>
+  </div>
+</details>
+<button type="button" class="solid-button" commandfor="reading-help" command="show-modal">
+  Reading help
+</button>
+<dialog id="reading-help" class="solid-form-dialog" aria-labelledby="help-title">
+  <form method="dialog">
+    <header class="solid-panel-header">
+      <h3 class="solid-panel-title" id="help-title">Reading help</h3>
+      <button class="solid-close" aria-label="Close reading help">×</button>
+    </header>
+    <div class="solid-panel-content">Section headings mark the start of each chapter.</div>
+  </form>
+</dialog>

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>People · Solid Workbench</title>
+  <link rel="stylesheet" href="theds.css">
+  <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body class="solid-theme guide">
+  <header class="guide-mast"><div class="guide-wrap guide-mast-inner">
+    <a class="guide-brand" href="index.html">Solid Workbench</a>
+    <a class="guide-mast-link" href="index.html">Component guide</a>
+  </div></header>
+  <main class="guide-wrap guide-address">
+    <header class="guide-hero">
+      <p class="solid-context">Studio address book</p>
+      <h1 class="solid-title">People</h1>
+    </header>
+    <div class="solid-list-detail">
+      <section class="solid-master" data-solid-filter aria-label="People in this collection">
+        <label class="solid-field" data-solid-search hidden>
+          <span class="solid-label">Find a contact</span>
+          <input class="solid-control" type="search" autocomplete="off">
+        </label>
+        <p class="solid-status" data-solid-results role="status"></p>
+        <nav class="solid-jump-index" id="letters" aria-label="Jump to initial">
+          <a class="solid-jump" href="#group-a">A</a>
+          <a class="solid-jump" href="#group-b">B</a>
+          <a class="solid-jump" href="#group-s">S</a>
+        </nav>
+          <section data-solid-group aria-labelledby="group-a">
+            <h2 class="solid-group-title" id="group-a" tabindex="-1">A</h2>
+            <ul class="solid-list">
+              <li><a id="row-ada" class="solid-row" href="#ada">Ada de Vries<span class="solid-row-note">Studio Noord</span></a></li>
+              <li><a id="row-amir" class="solid-row" href="#amir">Amir Bakker<span class="solid-row-note">Werkplaats West</span></a></li>
+            </ul>
+          </section>
+          <section data-solid-group aria-labelledby="group-b">
+            <h2 class="solid-group-title" id="group-b" tabindex="-1">B</h2>
+            <ul class="solid-list">
+              <li><a id="row-bea" class="solid-row" href="#bea">Bea van Dijk<span class="solid-row-note">Studio Noord</span></a></li>
+            </ul>
+          </section>
+          <section data-solid-group aria-labelledby="group-s">
+            <h2 class="solid-group-title" id="group-s" tabindex="-1">S</h2>
+            <ul class="solid-list">
+              <li><a id="row-sam" class="solid-row" href="#sam">Sam Jansen<span class="solid-row-note">Atelier Zuid</span></a></li>
+            </ul>
+          </section>
+      </section>
+      <p class="solid-detail-empty">Choose a person to view their contact details.</p>
+        <article class="solid-detail" tabindex="-1" id="ada" aria-labelledby="name-ada">
+          <p class="solid-context">Contact</p>
+          <h2 class="solid-section-title" id="name-ada">Ada de Vries</h2>
+          <p>Designer<br>Studio Noord</p>
+          <a class="solid-button" href="#row-ada">Back to people</a>
+        </article>
+        <article class="solid-detail" tabindex="-1" id="amir" aria-labelledby="name-amir">
+          <p class="solid-context">Contact</p>
+          <h2 class="solid-section-title" id="name-amir">Amir Bakker</h2>
+          <p>Developer<br>Werkplaats West</p>
+          <a class="solid-button" href="#row-amir">Back to people</a>
+        </article>
+        <article class="solid-detail" tabindex="-1" id="bea" aria-labelledby="name-bea">
+          <p class="solid-context">Contact</p>
+          <h2 class="solid-section-title" id="name-bea">Bea van Dijk</h2>
+          <p>Editor<br>Studio Noord</p>
+          <a class="solid-button" href="#row-bea">Back to people</a>
+        </article>
+        <article class="solid-detail" tabindex="-1" id="sam" aria-labelledby="name-sam">
+          <p class="solid-context">Contact</p>
+          <h2 class="solid-section-title" id="name-sam">Sam Jansen</h2>
+          <p>Illustrator<br>Atelier Zuid</p>
+          <a class="solid-button" href="#row-sam">Back to people</a>
+        </article>
+    </div>
+  </main>
+  <script src="../dist/workbench.js"></script>
+  <script>SolidWorkbenchDesign.init();</script>
+</body>
+</html>

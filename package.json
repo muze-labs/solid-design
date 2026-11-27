@@ -1,0 +1,24 @@
+{
+  "name": "@muze-labs/solid-workbench-design",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Workbench components and HTML patterns for The DS",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./dist/workbench.mjs",
+    "./styles.css": "./dist/workbench.css",
+    "./script.js": "./dist/workbench.js",
+    "./src/*": "./src/*"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "peerDependencies": {
+    "@muze-nl/theds": "^0.2.7"
+  },
+  "devDependencies": {
+    "@muze-nl/theds": "0.2.7",
+    "esbuild": "0.28.2"
+  }
+}

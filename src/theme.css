@@ -1,0 +1,76 @@
+@layer reset, setup, theme, base, component, page, utility;
+
+@layer theme {
+  /* THE DS ADAPTER. Keep all --ds-* references in this section.
+   * Reapply .solid-theme at an independently themed boundary to resolve aliases
+   * against that boundary's host tokens. Override on the same element.
+   */
+  .solid-theme {
+    --solid-font: var(--ds-font-body, Arial, Helvetica, sans-serif);
+    --solid-space: var(--ds-space, 1.6rem);
+    --solid-shadow: var(--ds-shadow-medium, 0 4px 18px #20304233);
+    --solid-popup-glow: var(--ds-glow-medium, 0 0 18px #d7e7ff45);
+    --solid-glow: var(--ds-glow-small, 0 0 14px #d7e7ff38);
+    --solid-surface: light-dark(#ffffff, #22272d);
+    --solid-chrome: light-dark(#f1f4f6, #2d343c);
+    --solid-text: light-dark(#222b35, #eef1f5);
+    --solid-muted: light-dark(#576472, #b5bfca);
+    --solid-border: light-dark(#83909b, #778593);
+    --solid-divider: light-dark(#d2d9df, #4a535d);
+    --solid-close-surface: light-dark(#e2e8ed, #3a444f);
+    --solid-accent: light-dark(#225d96, #9ccaff);
+    --solid-on-accent: light-dark(#ffffff, #142435);
+    --solid-selected: light-dark(#dfebf6, #384d63);
+    --solid-error: light-dark(#ac2929, #ffaaaa);
+    --solid-focus: var(--solid-accent);
+    --solid-radius: 0;
+    --solid-target: 2.75rem;
+    --solid-gap: calc(var(--solid-space) * 0.75);
+    --solid-inset: var(--solid-space);
+    --solid-elevation: var(--solid-shadow);
+    --solid-popup-elevation: var(--solid-shadow);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    .solid-theme {
+      color-scheme: dark;
+      --solid-elevation: var(--solid-glow);
+      --solid-popup-elevation: var(--solid-popup-glow);
+    }
+  }
+  .solid-theme.ds-lightmode,
+  :where(.ds-lightmode) .solid-theme {
+    color-scheme: light;
+    --solid-elevation: var(--solid-shadow);
+    --solid-popup-elevation: var(--solid-shadow);
+  }
+  .solid-theme.ds-darkmode,
+  :where(.ds-darkmode) .solid-theme {
+    color-scheme: dark;
+    --solid-elevation: var(--solid-glow);
+    --solid-popup-elevation: var(--solid-popup-glow);
+  }
+}
+
+@layer base {
+  .solid-theme {
+    font-family: var(--solid-font);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--solid-text);
+    background: var(--solid-surface);
+  }
+}
+
+
+@layer base {
+  :where(.solid-theme) a { color: var(--solid-accent); }
+  :where(.solid-theme) :focus-visible {
+    outline: 2px solid var(--solid-focus);
+    outline-offset: 2px;
+  }
+}
+@layer utility {
+  .solid-theme [hidden] { display: none !important; }
+}

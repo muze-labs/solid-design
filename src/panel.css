@@ -1,0 +1,190 @@
+@layer component {
+  .solid-panel,
+  .solid-form-dialog {
+    box-sizing: border-box;
+    padding: 0;
+    border: 1px solid var(--solid-divider);
+    border-radius: var(--solid-radius);
+    background: var(--solid-chrome);
+    color: var(--solid-text);
+    font: inherit;
+    min-inline-size: 0;
+  }
+  .solid-panel {
+    container-type: inline-size;
+  }
+  .solid-panel-floating {
+    margin: 1rem;
+    border: 0;
+    box-shadow: var(--solid-elevation);
+  }
+  .solid-panel-docked {
+    margin: 0;
+    border-inline: 0;
+    border-block-end: 0;
+    box-shadow: none;
+  }
+  .solid-panel-header {
+    display: flex;
+    align-items: stretch;
+    gap: 0.5rem;
+    min-block-size: 3.625rem;
+    padding-inline-start: var(--solid-inset);
+    background: var(--solid-surface);
+    border-block-end: 1px solid var(--solid-divider);
+  }
+  .solid-panel-title {
+    align-self: center;
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    margin: 0;
+    padding-block: 0.75rem;
+    font: inherit;
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+  .solid-panel-action {
+    align-self: center;
+  }
+  .solid-panel-content {
+    display: grid;
+    gap: var(--solid-gap);
+    min-inline-size: 0;
+    padding: var(--solid-inset);
+  }
+  .solid-panel-footer {
+    padding: calc(var(--solid-inset) * 0.5)
+      var(--solid-inset);
+    border-block-start: 1px solid var(--solid-divider);
+    background: var(--solid-surface);
+  }
+  .solid-form-dialog {
+    box-sizing: border-box;
+    padding: 0;
+    border: 1px solid var(--solid-divider);
+    border-radius: var(--solid-radius);
+    background: var(--solid-chrome);
+    color: var(--solid-text);
+    font: inherit;
+    min-inline-size: 0;
+  }
+  .solid-panel {
+    container-type: inline-size;
+  }
+  .solid-panel-floating {
+    margin: 1rem;
+    border: 0;
+    box-shadow: var(--solid-elevation);
+  }
+  .solid-panel-docked {
+    margin: 0;
+    border-inline: 0;
+    border-block-end: 0;
+    box-shadow: none;
+  }
+  .solid-panel-header {
+    display: flex;
+    align-items: stretch;
+    gap: 0.5rem;
+    min-block-size: 3.625rem;
+    padding-inline-start: var(--solid-inset);
+    background: var(--solid-surface);
+    border-block-end: 1px solid var(--solid-divider);
+  }
+  .solid-panel-title {
+    align-self: center;
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    margin: 0;
+    padding-block: 0.75rem;
+    font: inherit;
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+  .solid-panel-action {
+    align-self: center;
+  }
+  .solid-panel-content {
+    display: grid;
+    gap: var(--solid-gap);
+    min-inline-size: 0;
+    padding: var(--solid-inset);
+  }
+  .solid-panel-footer {
+    padding: calc(var(--solid-inset) * 0.5)
+      var(--solid-inset);
+    border-block-start: 1px solid var(--solid-divider);
+    background: var(--solid-surface);
+  }
+  .solid-close {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    align-self: stretch;
+    flex: none;
+    min-inline-size: 3.375rem;
+    min-block-size: var(--solid-target);
+    margin: 0;
+    padding: 0.5rem 0.5625rem 0.5rem 1.25rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--solid-text);
+    font: inherit;
+    cursor: pointer;
+  }
+  /* Clip the decorative background, not the button or its focus indicator. */
+  .solid-close::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--solid-close-surface);
+    clip-path: polygon(0 0, 15px 100%, 100% 100%, 100% 0);
+  }
+  .solid-close:dir(rtl)::before {
+    clip-path: polygon(0 0, 0 100%, calc(100% - 15px) 100%, 100% 0);
+  }
+  .solid-close:focus-visible {
+    outline-offset: -3px;
+  }
+  .solid-form-dialog {
+    inline-size: min(34rem, calc(100% - 2rem));
+    max-inline-size: calc(100% - 2rem);
+    max-block-size: calc(100dvh - 2rem);
+    margin: auto;
+    overflow: auto;
+    box-shadow: var(--solid-elevation);
+  }
+  .solid-form-dialog:not([open]) {
+    display: none;
+  }
+  .solid-form-dialog[open] {
+    display: block;
+  }
+  .solid-form-dialog::backdrop {
+    background: #0007;
+  }
+  @media (max-width: 480px) {
+    .solid-form-dialog {
+      inline-size: calc(100% - 1rem);
+      max-inline-size: calc(100% - 1rem);
+      max-block-size: calc(100dvh - 1rem);
+    }
+  }
+}
+
+@layer component {
+  .solid-disclosure {
+    box-sizing: border-box;
+    min-block-size: var(--solid-target);
+    padding: 0.75rem var(--solid-inset);
+    background: var(--solid-surface);
+    color: var(--solid-text);
+    font-weight: 500;
+    cursor: pointer;
+  }
+}
