@@ -4,16 +4,33 @@
    * same menu opens upwards from an application bar at the bottom. Items are
    * short lowercase text: keep to five items of up to about twenty characters.
    *
+   * Destinations go in a labelled <nav> with a list of links:
+   *
    *   <div class="solid-menu-scope">
    *     <button class="solid-command solid-menu-trigger" popovertarget="more">more</button>
-   *     <div class="solid-menu" id="more" popover>
-   *       <a class="solid-menu-item" href="settings.html">settings</a>
-   *     </div>
+   *     <nav class="solid-menu" id="more" popover aria-label="More">
+   *       <ul>
+   *         <li><a class="solid-menu-item" href="settings.html">settings</a></li>
+   *       </ul>
+   *     </nav>
    *   </div>
    *
-   * The browser opens and closes it: Escape, an outside click or choosing an
-   * item closes it and returns focus to the button. The optional script adds
-   * Arrow Up and Down. Without anchor positioning the menu opens centred. */
+   * Commands go in a <div> with a list of buttons. The list needs
+   * role="list" there: without bullets, Safari reads it as a list only
+   * inside a <nav>.
+   *
+   *   <div class="solid-menu" id="actions" popover>
+   *     <ul role="list">
+   *       <li><button class="solid-menu-item">delete</button></li>
+   *     </ul>
+   *   </div>
+   *
+   * The items stay ordinary links and buttons rather than ARIA menu items, so
+   * Tab works as everywhere else. The browser opens and closes the menu:
+   * Escape, an outside click or choosing an item closes it and returns focus
+   * to the button, whose popovertarget tells assistive technology whether it
+   * is open. The optional script adds Arrow Up and Down. Without anchor
+   * positioning the menu opens centred. */
   .solid-menu-scope {
     anchor-scope: --solid-menu;
   }
@@ -57,6 +74,15 @@
       opacity: 0;
       translate: 0 -0.5rem;
     }
+  }
+  .solid-menu > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .solid-menu li {
+    margin: 0;
+    padding: 0;
   }
   .solid-menu-item {
     display: flex;

@@ -102,13 +102,17 @@ var SolidWorkbenchDesign = (() => {
         }
       }
       list.style.justifyContent = "";
-      menu.replaceChildren(...hidden.map((place) => {
-        const crumb = place.querySelector(".solid-crumb");
-        const item = crumb.cloneNode(true);
+      const earlier = doc.createElement("ul");
+      earlier.append(...hidden.map((place, depth) => {
+        const item = place.querySelector(".solid-crumb").cloneNode(true);
         item.className = "solid-menu-item";
         item.removeAttribute("id");
-        return item;
+        const entry = doc.createElement("li");
+        entry.style.setProperty("--solid-crumb-depth", depth);
+        entry.append(item);
+        return entry;
       }));
+      menu.replaceChildren(earlier);
     }
     new win.ResizeObserver(fit).observe(nav);
     fit();
@@ -1152,7 +1156,7 @@ var SolidWorkbenchDesign = (() => {
     flex: 1 1 auto;
     order: 99;
   }
-  .solid-breadcrumbs li {
+  .solid-breadcrumbs > ol > li {
     display: flex;
     flex: none;
     align-items: center;
@@ -1160,11 +1164,11 @@ var SolidWorkbenchDesign = (() => {
     margin: 0;
     padding: 0;
   }
-  .solid-breadcrumbs li[hidden] {
+  .solid-breadcrumbs > ol > li[hidden] {
     display: none;
   }
   /* A slash after each visible place but the last. */
-  .solid-breadcrumbs li:not([hidden]) ~ li::before {
+  .solid-breadcrumbs > ol > li:not([hidden]) ~ li::before {
     content: "/" / "";
     padding-inline: 0.375rem;
     color: var(--solid-muted);
@@ -1203,6 +1207,8 @@ var SolidWorkbenchDesign = (() => {
     letter-spacing: normal;
   }
   .solid-breadcrumbs .solid-menu-item {
+    /* Deeper places step in, showing the hierarchy. */
+    padding-inline-start: calc(1rem + var(--solid-crumb-depth, 0) * 1rem);
     text-transform: none;
   }
 }
@@ -1212,16 +1218,33 @@ var SolidWorkbenchDesign = (() => {
    * same menu opens upwards from an application bar at the bottom. Items are
    * short lowercase text: keep to five items of up to about twenty characters.
    *
+   * Destinations go in a labelled <nav> with a list of links:
+   *
    *   <div class="solid-menu-scope">
    *     <button class="solid-command solid-menu-trigger" popovertarget="more">more</button>
-   *     <div class="solid-menu" id="more" popover>
-   *       <a class="solid-menu-item" href="settings.html">settings</a>
-   *     </div>
+   *     <nav class="solid-menu" id="more" popover aria-label="More">
+   *       <ul>
+   *         <li><a class="solid-menu-item" href="settings.html">settings</a></li>
+   *       </ul>
+   *     </nav>
    *   </div>
    *
-   * The browser opens and closes it: Escape, an outside click or choosing an
-   * item closes it and returns focus to the button. The optional script adds
-   * Arrow Up and Down. Without anchor positioning the menu opens centred. */
+   * Commands go in a <div> with a list of buttons. The list needs
+   * role="list" there: without bullets, Safari reads it as a list only
+   * inside a <nav>.
+   *
+   *   <div class="solid-menu" id="actions" popover>
+   *     <ul role="list">
+   *       <li><button class="solid-menu-item">delete</button></li>
+   *     </ul>
+   *   </div>
+   *
+   * The items stay ordinary links and buttons rather than ARIA menu items, so
+   * Tab works as everywhere else. The browser opens and closes the menu:
+   * Escape, an outside click or choosing an item closes it and returns focus
+   * to the button, whose popovertarget tells assistive technology whether it
+   * is open. The optional script adds Arrow Up and Down. Without anchor
+   * positioning the menu opens centred. */
   .solid-menu-scope {
     anchor-scope: --solid-menu;
   }
@@ -1265,6 +1288,15 @@ var SolidWorkbenchDesign = (() => {
       opacity: 0;
       translate: 0 -0.5rem;
     }
+  }
+  .solid-menu > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .solid-menu li {
+    margin: 0;
+    padding: 0;
   }
   .solid-menu-item {
     display: flex;
@@ -1678,7 +1710,7 @@ var SolidWorkbenchDesign = (() => {
    *     <div class="solid-menu-scope solid-row-actions">
    *       <button class="solid-row-action solid-menu-trigger" popovertarget="report-actions"
    *               aria-label="More for Annual report">\u2026icon\u2026</button>
-   *       <div class="solid-menu" id="report-actions" popover>\u2026items\u2026</div>
+   *       <div class="solid-menu" id="report-actions" popover><ul role="list">\u2026</ul></div>
    *     </div>
    *   </li> */
   .solid-row-item {
@@ -2255,7 +2287,7 @@ var SolidWorkbenchDesign = (() => {
    *     <div class="solid-menu-scope">
    *       <button class="solid-corner-button solid-corner-marker solid-menu-trigger"
    *         popovertarget="account-menu" aria-label="Account and preferences">\u2026user\u2026</button>
-   *       <div class="solid-menu" id="account-menu" popover>\u2026</div>
+   *       <div class="solid-menu" id="account-menu" popover><ul role="list">\u2026</ul></div>
    *     </div>
    *   </div> */
   .solid-app-corner {

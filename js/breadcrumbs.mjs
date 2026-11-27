@@ -49,13 +49,20 @@ export function enhanceBreadcrumbs(nav) {
       }
     }
     list.style.justifyContent = '';
-    menu.replaceChildren(...hidden.map(place => {
-      const crumb = place.querySelector('.solid-crumb');
-      const item = crumb.cloneNode(true);
+    // The trail's own <nav> keeps the list's semantics.
+    const earlier = doc.createElement('ul');
+    // Each place is one level deeper than the one before, so it is indented
+    // one step further.
+    earlier.append(...hidden.map((place, depth) => {
+      const item = place.querySelector('.solid-crumb').cloneNode(true);
       item.className = 'solid-menu-item';
       item.removeAttribute('id');
-      return item;
+      const entry = doc.createElement('li');
+      entry.style.setProperty('--solid-crumb-depth', depth);
+      entry.append(item);
+      return entry;
     }));
+    menu.replaceChildren(earlier);
   }
   new win.ResizeObserver(fit).observe(nav);
   fit();

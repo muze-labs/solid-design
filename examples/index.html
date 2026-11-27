@@ -180,9 +180,11 @@
     &lt;/a&gt;
     &lt;div class="solid-menu-scope"&gt;
       &lt;button type="button" class="solid-command solid-menu-trigger" popovertarget="app-more"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-horizontal"&gt;&lt;/use&gt;&lt;/svg&gt;more&lt;/button&gt;
-      &lt;div class="solid-menu" id="app-more" popover&gt;
-        &lt;a class="solid-menu-item" href="settings.html"&gt;Settings&lt;/a&gt;
-      &lt;/div&gt;
+      &lt;nav class="solid-menu" id="app-more" popover aria-label="More"&gt;
+        &lt;ul&gt;
+          &lt;li&gt;&lt;a class="solid-menu-item" href="settings.html"&gt;Settings&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/nav&gt;
     &lt;/div&gt;
   &lt;/nav&gt;
 &lt;/body&gt;</code></pre></details>
@@ -335,26 +337,30 @@
 </section>
 <section class="guide-pattern" id="menu">
   <h2 class="solid-section-title">Menus</h2>
-  <p class="guide-description">Open a short list of actions or destinations from a button. Keep to five items of a few words; they display in lowercase. The menu opens below its button, or above it from a bar at the bottom of the screen, and spans the screen on a phone. Escape, an outside click or choosing an item closes it; the optional script adds the arrow keys.</p>
+  <p class="guide-description">Open a short list of actions or destinations from a button. Put destinations in a labelled nav and actions in a plain container, each as a list of ordinary links or buttons rather than ARIA menu items, so Tab works as everywhere else. Keep to five items of a few words; they display in lowercase. The menu opens below its button, or above it from a bar at the bottom of the screen, and spans the screen on a phone. Escape, an outside click or choosing an item closes it; the optional script adds the arrow keys.</p>
   <div class="guide-specimen">
 <div class="solid-menu-scope">
   <button type="button" class="solid-button solid-menu-trigger" popovertarget="guide-menu">Go to</button>
-  <div class="solid-menu" id="guide-menu" popover>
-    <a class="solid-menu-item" href="#field">Fields</a>
-    <a class="solid-menu-item" href="#grouped-list">Grouped list</a>
-    <a class="solid-menu-item" href="#toast" aria-current="true">Toasts</a>
-    <a class="solid-menu-item" href="contacts.html">Contacts example</a>
-  </div>
+  <nav class="solid-menu" id="guide-menu" popover aria-label="Go to">
+    <ul>
+      <li><a class="solid-menu-item" href="#field">Fields</a></li>
+      <li><a class="solid-menu-item" href="#grouped-list">Grouped list</a></li>
+      <li><a class="solid-menu-item" href="#toast" aria-current="true">Toasts</a></li>
+      <li><a class="solid-menu-item" href="contacts.html">Contacts example</a></li>
+    </ul>
+  </nav>
 </div>
   </div>
   <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-menu-scope"&gt;
   &lt;button type="button" class="solid-button solid-menu-trigger" popovertarget="guide-menu"&gt;Go to&lt;/button&gt;
-  &lt;div class="solid-menu" id="guide-menu" popover&gt;
-    &lt;a class="solid-menu-item" href="#field"&gt;Fields&lt;/a&gt;
-    &lt;a class="solid-menu-item" href="#grouped-list"&gt;Grouped list&lt;/a&gt;
-    &lt;a class="solid-menu-item" href="#toast" aria-current="true"&gt;Toasts&lt;/a&gt;
-    &lt;a class="solid-menu-item" href="contacts.html"&gt;Contacts example&lt;/a&gt;
-  &lt;/div&gt;
+  &lt;nav class="solid-menu" id="guide-menu" popover aria-label="Go to"&gt;
+    &lt;ul&gt;
+      &lt;li&gt;&lt;a class="solid-menu-item" href="#field"&gt;Fields&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a class="solid-menu-item" href="#grouped-list"&gt;Grouped list&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a class="solid-menu-item" href="#toast" aria-current="true"&gt;Toasts&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a class="solid-menu-item" href="contacts.html"&gt;Contacts example&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/nav&gt;
 &lt;/div&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="command-bar">
@@ -366,10 +372,12 @@
   <a class="solid-command" href="contacts.html#letters">Index</a>
   <div class="solid-menu-scope">
     <button type="button" class="solid-command solid-menu-trigger" popovertarget="views-more">More</button>
-    <div class="solid-menu" id="views-more" popover>
-      <a class="solid-menu-item" href="#panel">Panel example</a>
-      <a class="solid-menu-item" href="#list-detail">Detail example</a>
-    </div>
+    <nav class="solid-menu" id="views-more" popover aria-label="More">
+      <ul>
+        <li><a class="solid-menu-item" href="#panel">Panel example</a></li>
+        <li><a class="solid-menu-item" href="#list-detail">Detail example</a></li>
+      </ul>
+    </nav>
   </div>
 </nav>
   </div>
@@ -378,10 +386,12 @@
   &lt;a class="solid-command" href="contacts.html#letters"&gt;Index&lt;/a&gt;
   &lt;div class="solid-menu-scope"&gt;
     &lt;button type="button" class="solid-command solid-menu-trigger" popovertarget="views-more"&gt;More&lt;/button&gt;
-    &lt;div class="solid-menu" id="views-more" popover&gt;
-      &lt;a class="solid-menu-item" href="#panel"&gt;Panel example&lt;/a&gt;
-      &lt;a class="solid-menu-item" href="#list-detail"&gt;Detail example&lt;/a&gt;
-    &lt;/div&gt;
+    &lt;nav class="solid-menu" id="views-more" popover aria-label="More"&gt;
+      &lt;ul&gt;
+        &lt;li&gt;&lt;a class="solid-menu-item" href="#panel"&gt;Panel example&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a class="solid-menu-item" href="#list-detail"&gt;Detail example&lt;/a&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/nav&gt;
   &lt;/div&gt;
 &lt;/nav&gt;</code></pre></details>
 </section>
@@ -544,8 +554,10 @@
     <div class="solid-menu-scope solid-row-actions">
       <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-report" aria-label="More for Annual report.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
       <div class="solid-menu" id="file-report" popover>
-        <a class="solid-menu-item" href="images/report.svg">Open</a>
-        <button type="button" class="solid-menu-item" data-file-delete>Delete</button>
+        <ul role="list">
+          <li><a class="solid-menu-item" href="images/report.svg">Open</a></li>
+          <li><button type="button" class="solid-menu-item" data-file-delete>Delete</button></li>
+        </ul>
       </div>
     </div>
   </li>
@@ -555,8 +567,10 @@
     <div class="solid-menu-scope solid-row-actions">
       <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-slides" aria-label="More for Studio kick-off.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
       <div class="solid-menu" id="file-slides" popover>
-        <a class="solid-menu-item" href="images/slides.svg">Open</a>
-        <button type="button" class="solid-menu-item" data-file-delete>Delete</button>
+        <ul role="list">
+          <li><a class="solid-menu-item" href="images/slides.svg">Open</a></li>
+          <li><button type="button" class="solid-menu-item" data-file-delete>Delete</button></li>
+        </ul>
       </div>
     </div>
   </li>
@@ -566,8 +580,10 @@
     <div class="solid-menu-scope solid-row-actions">
       <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-letter" aria-label="More for Letter to the council.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
       <div class="solid-menu" id="file-letter" popover>
-        <a class="solid-menu-item" href="images/letter.svg">Open</a>
-        <button type="button" class="solid-menu-item" data-file-delete>Delete</button>
+        <ul role="list">
+          <li><a class="solid-menu-item" href="images/letter.svg">Open</a></li>
+          <li><button type="button" class="solid-menu-item" data-file-delete>Delete</button></li>
+        </ul>
       </div>
     </div>
   </li>
@@ -590,8 +606,10 @@
     &lt;div class="solid-menu-scope solid-row-actions"&gt;
       &lt;button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-report" aria-label="More for Annual report.svg"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
       &lt;div class="solid-menu" id="file-report" popover&gt;
-        &lt;a class="solid-menu-item" href="images/report.svg"&gt;Open&lt;/a&gt;
-        &lt;button type="button" class="solid-menu-item" data-file-delete&gt;Delete&lt;/button&gt;
+        &lt;ul role="list"&gt;
+          &lt;li&gt;&lt;a class="solid-menu-item" href="images/report.svg"&gt;Open&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;button type="button" class="solid-menu-item" data-file-delete&gt;Delete&lt;/button&gt;&lt;/li&gt;
+        &lt;/ul&gt;
       &lt;/div&gt;
     &lt;/div&gt;
   &lt;/li&gt;
@@ -601,8 +619,10 @@
     &lt;div class="solid-menu-scope solid-row-actions"&gt;
       &lt;button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-slides" aria-label="More for Studio kick-off.svg"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
       &lt;div class="solid-menu" id="file-slides" popover&gt;
-        &lt;a class="solid-menu-item" href="images/slides.svg"&gt;Open&lt;/a&gt;
-        &lt;button type="button" class="solid-menu-item" data-file-delete&gt;Delete&lt;/button&gt;
+        &lt;ul role="list"&gt;
+          &lt;li&gt;&lt;a class="solid-menu-item" href="images/slides.svg"&gt;Open&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;button type="button" class="solid-menu-item" data-file-delete&gt;Delete&lt;/button&gt;&lt;/li&gt;
+        &lt;/ul&gt;
       &lt;/div&gt;
     &lt;/div&gt;
   &lt;/li&gt;
@@ -612,8 +632,10 @@
     &lt;div class="solid-menu-scope solid-row-actions"&gt;
       &lt;button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-letter" aria-label="More for Letter to the council.svg"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
       &lt;div class="solid-menu" id="file-letter" popover&gt;
-        &lt;a class="solid-menu-item" href="images/letter.svg"&gt;Open&lt;/a&gt;
-        &lt;button type="button" class="solid-menu-item" data-file-delete&gt;Delete&lt;/button&gt;
+        &lt;ul role="list"&gt;
+          &lt;li&gt;&lt;a class="solid-menu-item" href="images/letter.svg"&gt;Open&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;button type="button" class="solid-menu-item" data-file-delete&gt;Delete&lt;/button&gt;&lt;/li&gt;
+        &lt;/ul&gt;
       &lt;/div&gt;
     &lt;/div&gt;
   &lt;/li&gt;

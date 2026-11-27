@@ -138,14 +138,20 @@ After a delete, call `removeWithUndo(item, { text })` instead of asking for conf
 
 ## Menus and toasts
 
-A menu is a native popover opened by a button with `popovertarget`. Wrap the pair in `solid-menu-scope`, mark the button `solid-menu-trigger` and the items `solid-menu-item`. The menu opens below its button and flips above it when there is no room, so the same markup works in an application bar. On a phone it spans the screen. Keep to five lowercase items of a few words.
+A menu is a native popover opened by a button with `popovertarget`. Wrap the pair in `solid-menu-scope`, mark the button `solid-menu-trigger` and the items `solid-menu-item`, each in a list item. The menu opens below its button and flips above it when there is no room, so the same markup works in an application bar. On a phone it spans the screen. Keep to five lowercase items of a few words.
+
+- **Destinations** go in a `<nav class="solid-menu">` with an `aria-label`, holding a `<ul>` of links.
+- **Commands** go in a `<div class="solid-menu">` holding a `<ul role="list">` of buttons, and links where a command opens something. Safari reads a list without bullets as a list only inside a `<nav>`, hence the role.
+- **No ARIA menu roles.** The items stay ordinary links and buttons, so Tab works as everywhere else; `role="menu"` would promise arrow-key-only behaviour. The list tells screen readers how many items there are and where they are. The browser handles opening, Escape, outside clicks and returning focus, and the button's `popovertarget` exposes whether the menu is open. Keep the menu right after its button, so Tab reaches it next.
 
 ```html
 <div class="solid-menu-scope">
   <button type="button" class="solid-command solid-menu-trigger" popovertarget="more">more</button>
-  <div class="solid-menu" id="more" popover>
-    <a class="solid-menu-item" href="settings.html">settings</a>
-  </div>
+  <nav class="solid-menu" id="more" popover aria-label="More">
+    <ul>
+      <li><a class="solid-menu-item" href="settings.html">settings</a></li>
+    </ul>
+  </nav>
 </div>
 ```
 

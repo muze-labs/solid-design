@@ -9,7 +9,7 @@
    *     <div class="solid-menu-scope solid-row-actions">
    *       <button class="solid-row-action solid-menu-trigger" popovertarget="report-actions"
    *               aria-label="More for Annual report">…icon…</button>
-   *       <div class="solid-menu" id="report-actions" popover>…items…</div>
+   *       <div class="solid-menu" id="report-actions" popover><ul role="list">…</ul></div>
    *     </div>
    *   </li> */
   .solid-row-item {
