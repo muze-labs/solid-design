@@ -50,6 +50,9 @@
   .guide-specimen .solid-strip { max-inline-size: 22rem; }
   .guide-narrow { max-inline-size: 16rem; padding-block: 0.5rem; border-block: 1px dashed var(--solid-divider); }
   .guide-view { block-size: 34rem; }
+  .guide-sides { display: flex; flex-direction: column; block-size: 24rem; }
+  .guide-sides > .solid-sides { flex: 1; }
+  .guide-sides-text { padding: 0.5rem 1rem 1rem; font-size: 1rem; }
   .guide-frame { display: block; inline-size: 100%; block-size: 36rem; border: 0; }
   .guide-specimen { padding: clamp(0.75rem, 3vw, 1.75rem); border: 1px solid var(--solid-divider); }
   .guide-code { background: var(--solid-chrome); }

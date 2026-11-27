@@ -783,6 +783,117 @@ var SolidWorkbenchDesign = (() => {
     }, true);
   }
 
+  // js/side-panel.mjs
+  function enhanceSidePanel(panel) {
+    const doc = panel.ownerDocument;
+    const win = doc.defaultView;
+    const layout = panel.closest(".solid-sides");
+    if (!layout || !panel.id) return;
+    const toggles = () => [...doc.querySelectorAll(`[data-solid-side-toggle][aria-controls~="${CSS.escape(panel.id)}"]`)];
+    const overlay = () => layout.clientWidth <= 40 * parseFloat(getComputedStyle(doc.documentElement).fontSize);
+    let opener = null;
+    function show(open, { focus = true } = {}) {
+      for (const toggle of toggles()) toggle.setAttribute("aria-expanded", String(open));
+      if (open === !panel.hidden) return;
+      const hadFocus = panel.contains(doc.activeElement);
+      panel.hidden = !open;
+      if (open && focus && overlay()) {
+        const first = panel.querySelector(".solid-side-content :is(a[href], button, input, select, textarea, [tabindex])");
+        if (first) first.focus();
+        else {
+          panel.tabIndex = -1;
+          panel.focus();
+        }
+      }
+      if (!open && hadFocus) (opener?.isConnected ? opener : toggles()[0])?.focus();
+      panel.dispatchEvent(new CustomEvent("solid-side-toggle", { bubbles: true, detail: { open } }));
+    }
+    doc.addEventListener("click", (event) => {
+      const toggle = event.target.closest("[data-solid-side-toggle]");
+      if (toggle && toggles().includes(toggle)) {
+        opener = toggle;
+        show(panel.hidden);
+      }
+    });
+    panel.addEventListener("click", (event) => {
+      if (event.target.closest("[data-solid-side-close]")) show(false);
+    });
+    layout.addEventListener("click", (event) => {
+      if (event.target !== layout || !overlay() || panel.hidden) return;
+      show(false);
+      (opener?.isConnected ? opener : toggles()[0])?.focus();
+    });
+    panel.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && overlay() && !panel.hidden) {
+        event.preventDefault();
+        show(false);
+      }
+    });
+    let narrow = overlay();
+    let wideOpen = !panel.hidden;
+    show(narrow ? false : !panel.hidden, { focus: false });
+    new win.ResizeObserver(() => {
+      if (overlay() === narrow) return;
+      narrow = overlay();
+      if (narrow) {
+        wideOpen = !panel.hidden;
+        show(false, { focus: false });
+      } else {
+        show(wideOpen, { focus: false });
+      }
+    }).observe(layout);
+    const handle = panel.querySelector(":scope > .solid-side-handle");
+    if (!handle) return;
+    const atEnd = panel.classList.contains("solid-side-end");
+    const bounds = () => {
+      const min = Number(panel.dataset.solidSideMin) || 160;
+      const max = Number(panel.dataset.solidSideMax) || Math.round(layout.clientWidth * 0.6);
+      return { min, max: Math.max(min, max) };
+    };
+    function describe(width = Math.round(panel.getBoundingClientRect().width)) {
+      if (panel.hidden || overlay()) return;
+      const { min, max } = bounds();
+      handle.setAttribute("aria-valuemin", String(min));
+      handle.setAttribute("aria-valuemax", String(max));
+      handle.setAttribute("aria-valuenow", String(width));
+    }
+    function resize(width) {
+      const { min, max } = bounds();
+      const value = Math.round(Math.min(max, Math.max(min, width)));
+      panel.style.setProperty("--solid-side-size", `${value}px`);
+      describe(value);
+      panel.dispatchEvent(new CustomEvent("solid-side-resize", { bubbles: true, detail: { width: value } }));
+    }
+    const grow = () => (atEnd ? -1 : 1) * (getComputedStyle(layout).direction === "rtl" ? -1 : 1);
+    let drag = null;
+    handle.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      event.preventDefault();
+      drag = { x: event.clientX, width: panel.getBoundingClientRect().width, id: event.pointerId };
+      handle.setPointerCapture(event.pointerId);
+      handle.setAttribute("data-solid-dragging", "");
+      handle.focus({ preventScroll: true });
+    });
+    handle.addEventListener("pointermove", (event) => {
+      if (drag && event.pointerId === drag.id) resize(drag.width + (event.clientX - drag.x) * grow());
+    });
+    handle.addEventListener("lostpointercapture", () => {
+      drag = null;
+      handle.removeAttribute("data-solid-dragging");
+    });
+    handle.addEventListener("keydown", (event) => {
+      const width = panel.getBoundingClientRect().width;
+      const step = (event.shiftKey ? 64 : 16) * grow();
+      const { min, max } = bounds();
+      const next = { ArrowRight: width + step, ArrowLeft: width - step, Home: min, End: max }[event.key];
+      if (next === void 0) return;
+      event.preventDefault();
+      resize(next);
+    });
+    new win.ResizeObserver(() => describe()).observe(panel);
+    describe();
+  }
+
   // js/selection-bar.mjs
   function enhanceSelectionBar(editable) {
     const doc = editable.ownerDocument;
@@ -1051,7 +1162,7 @@ var SolidWorkbenchDesign = (() => {
   var enhanced = /* @__PURE__ */ new WeakSet();
   function init(root = document) {
     enhanceRowMenus(root.ownerDocument || root);
-    for (const element of root.querySelectorAll("[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot, [data-solid-reorder], nav.solid-breadcrumbs, .solid-view, input.solid-title-input")) {
+    for (const element of root.querySelectorAll("[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot, [data-solid-reorder], nav.solid-breadcrumbs, .solid-view, input.solid-title-input, .solid-side[id]")) {
       if (enhanced.has(element)) continue;
       if (element.matches("[data-solid-filter]")) enhanceFilter(element);
       if (element.matches(".solid-letter-list")) enhanceLetterList(element);
@@ -1068,6 +1179,7 @@ var SolidWorkbenchDesign = (() => {
       if (element.matches("nav.solid-breadcrumbs")) enhanceBreadcrumbs(element);
       if (element.matches(".solid-view")) enhanceView(element);
       if (element.matches("input.solid-title-input")) enhanceTitle(element);
+      if (element.matches(".solid-side[id]")) enhanceSidePanel(element);
       enhanced.add(element);
     }
   }
@@ -2354,7 +2466,259 @@ var SolidWorkbenchDesign = (() => {
   :root[data-solid-letters='list']::view-transition-old(solid-letter-list) { animation-name: solid-letters-front; }
   :root[data-solid-letters='list']::view-transition-new(solid-letter-list) { animation-name: solid-letters-back; }
 }
-`, "solid-list-detail": "@layer component {\n  /* A list and its detail. On a narrow layout they form a horizontal strip of\n   * two panes: swipe between them, or follow a row's link and the strip scrolls\n   * to its detail. On a wide layout they sit side by side. Either way each pane\n   * scrolls vertically on its own.\n   *\n   * The layout is at most as tall as the viewport. Give it a height (for example\n   * as a flex item filling the app below its header) to make it fill exactly\n   * that space. Its own container query cannot restyle it, so the strip settings\n   * stay on in the wide layout, where the panes fit and nothing scrolls. */\n  .solid-list-detail {\n    container: solid-list-detail / inline-size;\n    display: flex;\n    gap: var(--solid-gap);\n    max-block-size: var(--solid-list-detail-height, 100dvh);\n    overflow-x: auto;\n    overflow-y: hidden;\n    overscroll-behavior-x: contain;\n    scroll-snap-type: x mandatory;\n    scrollbar-width: none;\n  }\n  @media (prefers-reduced-motion: no-preference) {\n    .solid-list-detail { scroll-behavior: smooth; }\n  }\n  .solid-master, .solid-detail, .solid-detail-empty {\n    box-sizing: border-box;\n    flex: 0 0 100%;\n    min-inline-size: 0;\n    margin: 0;\n    /* Room for focus outlines at the sides of the scrolling pane. No block\n     * padding, so sticky content meets the top edge exactly. */\n    padding-inline: 0.25rem;\n    overflow-y: auto;\n    scroll-snap-align: start;\n  }\n  .solid-detail { display: none; }\n  .solid-detail:target {\n    display: block;\n    animation: solid-enter var(--solid-duration) var(--solid-ease);\n  }\n  /* The detail takes focus so reading continues there, but it is not a control\n   * and Tab cannot reach it, so it shows no focus outline. */\n  .solid-detail:focus {\n    outline: none;\n  }\n  .solid-detail-empty { color: var(--solid-muted); }\n  .solid-list-detail:has(> .solid-detail:target) > .solid-detail-empty { display: none; }\n\n  /* Inside .solid-app-scroll the app scrolls the list and, on a narrow layout,\n   * the strip. The detail sticks below the app header and scrolls on its own\n   * when it is longer than the space left. */\n  .solid-list-detail-page {\n    overflow: visible;\n    max-block-size: none;\n    scroll-snap-type: none;\n  }\n  .solid-list-detail-page > .solid-master,\n  .solid-list-detail-page > .solid-detail,\n  .solid-list-detail-page > .solid-detail-empty {\n    padding-inline: var(--solid-inset);\n  }\n  .solid-list-detail-page > .solid-master {\n    overflow: visible;\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n  .solid-list-detail-page > .solid-detail,\n  .solid-list-detail-page > .solid-detail-empty {\n    position: sticky;\n    inset-block-start: var(--solid-sticky-top);\n    align-self: flex-start;\n    max-block-size: calc(100cqb - var(--solid-sticky-top));\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n\n  @container solid-list-detail (min-width: 40rem) {\n    .solid-master { flex: 2 1 0; }\n    .solid-detail, .solid-detail-empty { flex: 3 1 0; }\n  }\n}\n", "solid-app": `@layer component {
+`, "solid-list-detail": "@layer component {\n  /* A list and its detail. On a narrow layout they form a horizontal strip of\n   * two panes: swipe between them, or follow a row's link and the strip scrolls\n   * to its detail. On a wide layout they sit side by side. Either way each pane\n   * scrolls vertically on its own.\n   *\n   * The layout is at most as tall as the viewport. Give it a height (for example\n   * as a flex item filling the app below its header) to make it fill exactly\n   * that space. Its own container query cannot restyle it, so the strip settings\n   * stay on in the wide layout, where the panes fit and nothing scrolls. */\n  .solid-list-detail {\n    container: solid-list-detail / inline-size;\n    display: flex;\n    gap: var(--solid-gap);\n    max-block-size: var(--solid-list-detail-height, 100dvh);\n    overflow-x: auto;\n    overflow-y: hidden;\n    overscroll-behavior-x: contain;\n    scroll-snap-type: x mandatory;\n    scrollbar-width: none;\n  }\n  @media (prefers-reduced-motion: no-preference) {\n    .solid-list-detail { scroll-behavior: smooth; }\n  }\n  .solid-master, .solid-detail, .solid-detail-empty {\n    box-sizing: border-box;\n    flex: 0 0 100%;\n    min-inline-size: 0;\n    margin: 0;\n    /* Room for focus outlines at the sides of the scrolling pane. No block\n     * padding, so sticky content meets the top edge exactly. */\n    padding-inline: 0.25rem;\n    overflow-y: auto;\n    scroll-snap-align: start;\n  }\n  .solid-detail { display: none; }\n  .solid-detail:target {\n    display: block;\n    animation: solid-enter var(--solid-duration) var(--solid-ease);\n  }\n  /* The detail takes focus so reading continues there, but it is not a control\n   * and Tab cannot reach it, so it shows no focus outline. */\n  .solid-detail:focus {\n    outline: none;\n  }\n  .solid-detail-empty { color: var(--solid-muted); }\n  .solid-list-detail:has(> .solid-detail:target) > .solid-detail-empty { display: none; }\n\n  /* Inside .solid-app-scroll the app scrolls the list and, on a narrow layout,\n   * the strip. The detail sticks below the app header and scrolls on its own\n   * when it is longer than the space left. */\n  .solid-list-detail-page {\n    overflow: visible;\n    max-block-size: none;\n    scroll-snap-type: none;\n  }\n  .solid-list-detail-page > .solid-master,\n  .solid-list-detail-page > .solid-detail,\n  .solid-list-detail-page > .solid-detail-empty {\n    padding-inline: var(--solid-inset);\n  }\n  .solid-list-detail-page > .solid-master {\n    overflow: visible;\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n  .solid-list-detail-page > .solid-detail,\n  .solid-list-detail-page > .solid-detail-empty {\n    position: sticky;\n    inset-block-start: var(--solid-sticky-top);\n    align-self: flex-start;\n    max-block-size: calc(100cqb - var(--solid-sticky-top));\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n\n  @container solid-list-detail (min-width: 40rem) {\n    .solid-master { flex: 2 1 0; }\n    .solid-detail, .solid-detail-empty { flex: 3 1 0; }\n  }\n}\n", "solid-side-panel": `@layer component {
+  /* Side panels beside the main content, such as an outline at the start and
+   * notes at the end. A panel is content, so it sits on the page background
+   * like the rest, set apart by a divider and its small uppercase title; the
+   * grey chrome stays with the application bar and menus. Buttons elsewhere
+   * open and close it, and its inner edge can be dragged to resize it.
+   *
+   *   <div class="solid-sides">
+   *     <aside class="solid-side solid-side-start" id="outline" aria-labelledby="outline-title">
+   *       <header class="solid-side-header">
+   *         <h2 class="solid-side-title" id="outline-title">outline</h2>
+   *         <button class="solid-side-close" data-solid-side-close aria-label="Close outline">\u2026x\u2026</button>
+   *       </header>
+   *       <div class="solid-side-content">\u2026</div>
+   *       <div class="solid-side-handle" role="separator" tabindex="0"
+   *            aria-orientation="vertical" aria-controls="outline" aria-label="Outline width"></div>
+   *     </aside>
+   *     <main class="solid-sides-main">\u2026</main>
+   *   </div>
+   *
+   *   <button class="solid-command" data-solid-side-toggle aria-controls="outline"
+   *           aria-expanded="true">outline</button>
+   *
+   * A panel with the hidden attribute is closed. In a narrow layout (below
+   * 40rem) a panel lies over the content instead, at most 85% wide, slides in
+   * from its side and dims the content behind it; it cannot be resized there.
+   * --solid-side-size sets a panel's width. */
+  .solid-sides {
+    container-type: inline-size;
+    position: relative;
+    display: flex;
+    min-block-size: 0;
+  }
+  .solid-sides-main {
+    flex: 1;
+    min-inline-size: 0;
+    overflow: auto;
+  }
+  .solid-side {
+    position: relative;
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    box-sizing: border-box;
+    inline-size: var(--solid-side-size, 16rem);
+    max-inline-size: 60%;
+    min-block-size: 0;
+    background: var(--solid-surface);
+    color: var(--solid-text);
+  }
+  .solid-side[hidden] {
+    display: none;
+  }
+  .solid-side-start {
+    order: -1;
+    border-inline-end: 1px solid var(--solid-divider);
+  }
+  .solid-side-end {
+    order: 1;
+    border-inline-start: 1px solid var(--solid-divider);
+  }
+  .solid-side:focus {
+    outline: none;
+  }
+
+  /* A command that opens a panel shows it is open, like a pressed command. */
+  .solid-command[data-solid-side-toggle][aria-expanded='true'] {
+    color: var(--solid-accent-text);
+    box-shadow: inset 0 -3px var(--solid-accent-text);
+  }
+
+  .solid-side-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: var(--solid-target);
+    padding-inline-start: 1rem;
+  }
+  .solid-side-title {
+    flex: 1;
+    min-inline-size: 0;
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--solid-font);
+    font-size: 0.875rem;
+    font-weight: var(--solid-semibold);
+    letter-spacing: 0.04em;
+    line-height: 1.5;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .solid-side-close {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--solid-target);
+    block-size: var(--solid-target);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .solid-side-close:hover {
+    background: var(--solid-selected);
+  }
+  .solid-side-close > svg {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+  .solid-side-content {
+    flex: 1;
+    min-block-size: 0;
+    padding: 0 1rem 1rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* A list of links in a panel, such as an outline or sections; the current
+   * one (aria-current) is marked with an accent line. */
+  .solid-side-links {
+    margin: 0 -1rem;
+    padding: 0;
+    list-style: none;
+  }
+  .solid-side-links li {
+    margin: 0;
+  }
+  .solid-side-links a,
+  .solid-side-links a:is(:link, :visited) {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--solid-target);
+    padding-inline: 1rem;
+    color: var(--solid-text);
+    text-decoration: none;
+  }
+  .solid-side-links a:hover {
+    background: var(--solid-selected);
+  }
+  .solid-side-links a:focus-visible {
+    outline-offset: -3px;
+  }
+  .solid-side-links a[aria-current]:not([aria-current='false']) {
+    box-shadow: inset 4px 0 var(--solid-accent);
+    font-weight: var(--solid-semibold);
+  }
+  .solid-side-links a[aria-current]:not([aria-current='false']):dir(rtl) {
+    box-shadow: inset -4px 0 var(--solid-accent);
+  }
+  /* Nested entries step in. */
+  .solid-side-links ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .solid-side-links ul a {
+    padding-inline-start: 2rem;
+  }
+
+  /* The resize handle along the inner edge: a wide target with an accent line
+   * that shows on hover, keyboard focus and while dragging. */
+  .solid-side-handle {
+    position: absolute;
+    inset-block: 0;
+    z-index: 1;
+    inline-size: 12px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .solid-side-start > .solid-side-handle {
+    inset-inline-end: -7px;
+  }
+  .solid-side-end > .solid-side-handle {
+    inset-inline-start: -7px;
+  }
+  .solid-side-handle::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(50% - 2px);
+    inline-size: 4px;
+    background: var(--solid-accent);
+    opacity: 0;
+    transition: opacity var(--solid-duration) var(--solid-ease);
+  }
+  .solid-side-handle:is(:hover, :focus-visible, [data-solid-dragging])::after {
+    opacity: 1;
+  }
+  .solid-side-handle:focus-visible {
+    outline: none;
+  }
+  .solid-sides:has([data-solid-dragging]) {
+    cursor: col-resize;
+    user-select: none;
+  }
+
+  /* Narrow: a panel lies over the content, as wide as it can be up to 20rem,
+   * slides in from its side and dims the content behind it. Tapping the
+   * dimmed content closes it (with the script). */
+  @container (max-width: 40rem) {
+    .solid-side {
+      position: absolute;
+      inset-block: 0;
+      z-index: 2;
+      inline-size: min(20rem, 85%);
+      max-inline-size: none;
+      animation: solid-side-in var(--solid-duration) var(--solid-ease);
+    }
+    .solid-side-start {
+      --solid-side-from: -2rem;
+      inset-inline-start: 0;
+    }
+    .solid-side-end {
+      --solid-side-from: 2rem;
+      inset-inline-end: 0;
+    }
+    .solid-side:dir(rtl) {
+      --solid-side-flip: -1;
+    }
+    .solid-side-handle {
+      display: none;
+    }
+  }
+  .solid-sides::before {
+    content: none;
+  }
+  @container (max-width: 40rem) {
+    .solid-sides:has(> .solid-side:not([hidden]))::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: light-dark(rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.6));
+      animation: solid-side-dim var(--solid-duration) var(--solid-ease);
+    }
+  }
+  @keyframes solid-side-in {
+    from {
+      opacity: 0;
+      translate: calc(var(--solid-side-from, 0) * var(--solid-side-flip, 1)) 0;
+    }
+  }
+  @keyframes solid-side-dim {
+    from { opacity: 0; }
+  }
+  @media (forced-colors: active) {
+    .solid-side-handle::after { background: Highlight; }
+  }
+}
+`, "solid-app": `@layer component {
   /* App shell. The title sits at the top,
    * the view's commands in an application bar at the bottom, and global
    * controls (account, connection, theme) in a corner at the top right.

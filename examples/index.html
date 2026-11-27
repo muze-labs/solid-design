@@ -48,6 +48,7 @@
 <a class="guide-index-link" href="#menu">Menus</a>
 <a class="guide-index-link" href="#command-bar">Command bar</a>
 <a class="guide-index-link" href="#list-detail">List and detail</a>
+<a class="guide-index-link" href="#side-panel">Side panels</a>
 <a class="guide-index-link" href="#jump-index">Alphabet index</a>
 </details>
 <details class="guide-group" name="guide-group"><summary class="guide-group-title">Documents</summary>
@@ -508,6 +509,100 @@
     &lt;p&gt;Designer · Studio Noord&lt;/p&gt;
     &lt;a class="solid-button" href="#contact-row"&gt;Back to contacts&lt;/a&gt;
   &lt;/section&gt;
+&lt;/div&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="side-panel">
+  <h2 class="solid-section-title">Side panels</h2>
+  <p class="guide-description">Keep supporting views, such as an outline, thumbnails or notes, in a panel beside the content: at the start for ways to move through the content, at the end for details and notes. A command in the application bar opens and closes it, showing whether it is open. Drag its inner edge, or use the arrow keys on it, to make it wider or narrower; the app can remember the width. On the page background, a divider and the panel's small title set it apart. In a narrow layout the panel lies over the content and dims it, starts closed and closes with Escape or a tap outside it.</p>
+  <div class="guide-specimen">
+<div class="guide-sides">
+  <div class="solid-sides">
+    <aside class="solid-side solid-side-start" id="plan-outline" aria-labelledby="plan-outline-title" style="--solid-side-size: 11rem">
+      <header class="solid-side-header">
+        <h3 class="solid-side-title" id="plan-outline-title">outline</h3>
+        <button type="button" class="solid-side-close" data-solid-side-close aria-label="Close outline"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg></button>
+      </header>
+      <nav class="solid-side-content" aria-label="Outline">
+        <ul class="solid-side-links">
+          <li><a href="#plan-programme" aria-current="true">Programme</a></li>
+          <li><a href="#plan-bookings">Bookings</a>
+            <ul><li><a href="#plan-machines">Machines</a></li></ul>
+          </li>
+        </ul>
+      </nav>
+      <div class="solid-side-handle" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="plan-outline" aria-label="Outline width"></div>
+    </aside>
+    <div class="solid-sides-main">
+      <article class="solid-prose guide-sides-text">
+        <h4 id="plan-programme">Programme</h4>
+        <p>Welcome in the main hall, then tours of the wood and print workshops in groups of eight, every half hour. Drinks on the roof to close.</p>
+        <h4 id="plan-bookings">Bookings</h4>
+        <p>Book a machine in the planner. Bookings start on the hour and last at most two hours, so everyone gets a turn on the opening day.</p>
+        <h4 id="plan-machines">Machines</h4>
+        <p>The laser cutter and the 3D printers are in the print workshop; the table saw is in the wood workshop and needs an introduction first.</p>
+      </article>
+    </div>
+    <aside class="solid-side solid-side-end" id="plan-notes" aria-labelledby="plan-notes-title" style="--solid-side-size: 11rem">
+      <header class="solid-side-header">
+        <h3 class="solid-side-title" id="plan-notes-title">notes</h3>
+        <button type="button" class="solid-side-close" data-solid-side-close aria-label="Close notes"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg></button>
+      </header>
+      <div class="solid-side-content">
+        <p><strong>Ada</strong><br>Ask the neighbours about parking.</p>
+        <p><strong>Sam</strong><br>Glasses ordered.</p>
+      </div>
+      <div class="solid-side-handle" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="plan-notes" aria-label="Notes width"></div>
+    </aside>
+  </div>
+  <nav class="solid-command-bar solid-app-bar" aria-label="Opening plan">
+    <button type="button" class="solid-command" data-solid-side-toggle aria-controls="plan-outline" aria-expanded="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#list"></use></svg>outline</button>
+    <button type="button" class="solid-command" data-solid-side-toggle aria-controls="plan-notes" aria-expanded="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#message-square"></use></svg>notes</button>
+  </nav>
+</div>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="guide-sides"&gt;
+  &lt;div class="solid-sides"&gt;
+    &lt;aside class="solid-side solid-side-start" id="plan-outline" aria-labelledby="plan-outline-title" style="--solid-side-size: 11rem"&gt;
+      &lt;header class="solid-side-header"&gt;
+        &lt;h3 class="solid-side-title" id="plan-outline-title"&gt;outline&lt;/h3&gt;
+        &lt;button type="button" class="solid-side-close" data-solid-side-close aria-label="Close outline"&gt;&lt;svg class="ds-icon ds-icon-feather" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#x"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;/header&gt;
+      &lt;nav class="solid-side-content" aria-label="Outline"&gt;
+        &lt;ul class="solid-side-links"&gt;
+          &lt;li&gt;&lt;a href="#plan-programme" aria-current="true"&gt;Programme&lt;/a&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;a href="#plan-bookings"&gt;Bookings&lt;/a&gt;
+            &lt;ul&gt;&lt;li&gt;&lt;a href="#plan-machines"&gt;Machines&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+          &lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/nav&gt;
+      &lt;div class="solid-side-handle" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="plan-outline" aria-label="Outline width"&gt;&lt;/div&gt;
+    &lt;/aside&gt;
+    &lt;div class="solid-sides-main"&gt;
+      &lt;article class="solid-prose guide-sides-text"&gt;
+        &lt;h4 id="plan-programme"&gt;Programme&lt;/h4&gt;
+        &lt;p&gt;Welcome in the main hall, then tours of the wood and print workshops in groups of eight, every half hour. Drinks on the roof to close.&lt;/p&gt;
+        &lt;h4 id="plan-bookings"&gt;Bookings&lt;/h4&gt;
+        &lt;p&gt;Book a machine in the planner. Bookings start on the hour and last at most two hours, so everyone gets a turn on the opening day.&lt;/p&gt;
+        &lt;h4 id="plan-machines"&gt;Machines&lt;/h4&gt;
+        &lt;p&gt;The laser cutter and the 3D printers are in the print workshop; the table saw is in the wood workshop and needs an introduction first.&lt;/p&gt;
+      &lt;/article&gt;
+    &lt;/div&gt;
+    &lt;aside class="solid-side solid-side-end" id="plan-notes" aria-labelledby="plan-notes-title" style="--solid-side-size: 11rem"&gt;
+      &lt;header class="solid-side-header"&gt;
+        &lt;h3 class="solid-side-title" id="plan-notes-title"&gt;notes&lt;/h3&gt;
+        &lt;button type="button" class="solid-side-close" data-solid-side-close aria-label="Close notes"&gt;&lt;svg class="ds-icon ds-icon-feather" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#x"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;/header&gt;
+      &lt;div class="solid-side-content"&gt;
+        &lt;p&gt;&lt;strong&gt;Ada&lt;/strong&gt;&lt;br&gt;Ask the neighbours about parking.&lt;/p&gt;
+        &lt;p&gt;&lt;strong&gt;Sam&lt;/strong&gt;&lt;br&gt;Glasses ordered.&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class="solid-side-handle" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="plan-notes" aria-label="Notes width"&gt;&lt;/div&gt;
+    &lt;/aside&gt;
+  &lt;/div&gt;
+  &lt;nav class="solid-command-bar solid-app-bar" aria-label="Opening plan"&gt;
+    &lt;button type="button" class="solid-command" data-solid-side-toggle aria-controls="plan-outline" aria-expanded="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#list"&gt;&lt;/use&gt;&lt;/svg&gt;outline&lt;/button&gt;
+    &lt;button type="button" class="solid-command" data-solid-side-toggle aria-controls="plan-notes" aria-expanded="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#message-square"&gt;&lt;/use&gt;&lt;/svg&gt;notes&lt;/button&gt;
+  &lt;/nav&gt;
 &lt;/div&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="jump-index">
