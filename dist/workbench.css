@@ -136,108 +136,110 @@
    * accent as text on the page (--solid-accent-text) follows from the theme:
    * darker on a light page, lighter on a dark one. Apply solid-accent-<name> to
    * the themed element or an ancestor such as <html> to change the whole
-   * theme, or to one item, such as a home screen tile, to colour only that. */
-  .solid-accent-blue,
+   * theme, or to one item, such as a home screen tile, to colour only that.
+   * The class is doubled so an element's own colour outranks one chosen on
+   * an ancestor, such as a swatch with its own colour on a themed page. */
+  .solid-accent-blue.solid-accent-blue,
   :where(.solid-accent-blue) .solid-theme {
     --solid-accent: light-dark(#0050ef, #1ba1e2);
     --solid-on-accent: light-dark(#ffffff, #000000);
   }
-  .solid-accent-lime,
+  .solid-accent-lime.solid-accent-lime,
   :where(.solid-accent-lime) .solid-theme {
     --solid-accent: #a4c400;
     --solid-on-accent: #000000;
   }
-  .solid-accent-green,
+  .solid-accent-green.solid-accent-green,
   :where(.solid-accent-green) .solid-theme {
     --solid-accent: #60a917;
     --solid-on-accent: #000000;
   }
-  .solid-accent-emerald,
+  .solid-accent-emerald.solid-accent-emerald,
   :where(.solid-accent-emerald) .solid-theme {
     --solid-accent: #008a00;
     --solid-on-accent: #000000;
   }
-  .solid-accent-teal,
+  .solid-accent-teal.solid-accent-teal,
   :where(.solid-accent-teal) .solid-theme {
     --solid-accent: #00aba9;
     --solid-on-accent: #000000;
   }
-  .solid-accent-cyan,
+  .solid-accent-cyan.solid-accent-cyan,
   :where(.solid-accent-cyan) .solid-theme {
     --solid-accent: #1ba1e2;
     --solid-on-accent: #000000;
   }
-  .solid-accent-cobalt,
+  .solid-accent-cobalt.solid-accent-cobalt,
   :where(.solid-accent-cobalt) .solid-theme {
     --solid-accent: #0050ef;
     --solid-on-accent: #ffffff;
   }
-  .solid-accent-indigo,
+  .solid-accent-indigo.solid-accent-indigo,
   :where(.solid-accent-indigo) .solid-theme {
     --solid-accent: #6a00ff;
     --solid-on-accent: #ffffff;
   }
-  .solid-accent-violet,
+  .solid-accent-violet.solid-accent-violet,
   :where(.solid-accent-violet) .solid-theme {
     --solid-accent: #aa00ff;
     --solid-on-accent: #ffffff;
   }
-  .solid-accent-pink,
+  .solid-accent-pink.solid-accent-pink,
   :where(.solid-accent-pink) .solid-theme {
     --solid-accent: #f472d0;
     --solid-on-accent: #000000;
   }
-  .solid-accent-magenta,
+  .solid-accent-magenta.solid-accent-magenta,
   :where(.solid-accent-magenta) .solid-theme {
     --solid-accent: #d80073;
     --solid-on-accent: #ffffff;
   }
-  .solid-accent-crimson,
+  .solid-accent-crimson.solid-accent-crimson,
   :where(.solid-accent-crimson) .solid-theme {
     --solid-accent: #a20025;
     --solid-on-accent: #ffffff;
   }
-  .solid-accent-red,
+  .solid-accent-red.solid-accent-red,
   :where(.solid-accent-red) .solid-theme {
     --solid-accent: #e51400;
     --solid-on-accent: #ffffff;
   }
-  .solid-accent-orange,
+  .solid-accent-orange.solid-accent-orange,
   :where(.solid-accent-orange) .solid-theme {
     --solid-accent: #fa6800;
     --solid-on-accent: #000000;
   }
-  .solid-accent-amber,
+  .solid-accent-amber.solid-accent-amber,
   :where(.solid-accent-amber) .solid-theme {
     --solid-accent: #f0a30a;
     --solid-on-accent: #000000;
   }
-  .solid-accent-yellow,
+  .solid-accent-yellow.solid-accent-yellow,
   :where(.solid-accent-yellow) .solid-theme {
     --solid-accent: #e3c800;
     --solid-on-accent: #000000;
   }
-  .solid-accent-brown,
+  .solid-accent-brown.solid-accent-brown,
   :where(.solid-accent-brown) .solid-theme {
     --solid-accent: #825a2c;
     --solid-on-accent: #ffffff;
   }
-  .solid-accent-olive,
+  .solid-accent-olive.solid-accent-olive,
   :where(.solid-accent-olive) .solid-theme {
     --solid-accent: #6d8764;
     --solid-on-accent: #000000;
   }
-  .solid-accent-steel,
+  .solid-accent-steel.solid-accent-steel,
   :where(.solid-accent-steel) .solid-theme {
     --solid-accent: #647687;
     --solid-on-accent: #ffffff;
   }
-  .solid-accent-mauve,
+  .solid-accent-mauve.solid-accent-mauve,
   :where(.solid-accent-mauve) .solid-theme {
     --solid-accent: #76608a;
     --solid-on-accent: #ffffff;
   }
-  .solid-accent-taupe,
+  .solid-accent-taupe.solid-accent-taupe,
   :where(.solid-accent-taupe) .solid-theme {
     --solid-accent: #87794e;
     --solid-on-accent: #000000;
@@ -273,6 +275,103 @@
     letter-spacing: -0.01em;
   }
   .solid-caption { color: var(--solid-muted); font-size: 0.9375rem; }
+}
+
+@layer component {
+  /* Breadcrumbs: the way back up, from the top to the parent of the current
+   * place. In a header it takes the place of the context line above the
+   * title, which names the current place. Names keep their own case.
+   *
+   *   <nav class="solid-breadcrumbs" aria-label="Folder location">
+   *     <ol>
+   *       <li><a class="solid-crumb" href="/">pod</a></li>
+   *       <li><a class="solid-crumb" href="/projects/">projects</a></li>
+   *     </ol>
+   *   </nav>
+   *   <h1 class="solid-title">studio</h1>
+   *
+   * Where the title does not name the current place, end with it as
+   * <li><a class="solid-crumb" aria-current="location">studio</a></li>.
+   * A trail that does not fit is cut off at the start, so the nearest
+   * places stay; the optional script puts the cut-off ones in a menu. */
+  .solid-breadcrumbs {
+    min-inline-size: 0;
+    font-family: var(--solid-font);
+    /* The context line's size, so the trail can replace it. */
+    font-size: 0.875rem;
+    font-weight: var(--solid-semibold);
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+  }
+  .solid-breadcrumbs > ol {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+    white-space: nowrap;
+  }
+  /* A spacer after the trail keeps a short trail at the start; once the
+   * trail does not fit, it has no room and the start is cut off. */
+  .solid-breadcrumbs > ol::after {
+    content: "";
+    flex: 1 1 auto;
+    order: 99;
+  }
+  .solid-breadcrumbs li {
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .solid-breadcrumbs li[hidden] {
+    display: none;
+  }
+  /* A slash after each visible place but the last. */
+  .solid-breadcrumbs li:not([hidden]) ~ li::before {
+    content: "/" / "";
+    padding-inline: 0.375rem;
+    color: var(--solid-muted);
+    font-weight: normal;
+  }
+  .solid-crumb,
+  .solid-crumb:is(:link, :visited, :hover, :active) {
+    display: block;
+    max-inline-size: 20ch;
+    /* A taller hit area that keeps the line's height. */
+    margin-block: -0.375rem;
+    padding: 0.375rem 0.125rem;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    color: var(--solid-text);
+    font: inherit;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .solid-crumb:is(a[href], button):hover {
+    text-decoration: underline;
+  }
+  .solid-crumb[aria-current]:not([aria-current='false']) {
+    color: var(--solid-muted);
+    cursor: default;
+  }
+  /* The "…" button for the cut-off places, and its menu. */
+  .solid-crumbs-more .solid-crumb {
+    padding-inline: 0.375rem;
+    letter-spacing: 0.1em;
+  }
+  .solid-breadcrumbs .solid-menu {
+    font-weight: normal;
+    letter-spacing: normal;
+  }
+  .solid-breadcrumbs .solid-menu-item {
+    text-transform: none;
+  }
 }
 
 @layer component {

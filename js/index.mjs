@@ -1,3 +1,4 @@
+import { enhanceBreadcrumbs } from './breadcrumbs.mjs';
 import { enhanceDialog } from './dialog.mjs';
 import { enhanceFilter } from './filter.mjs';
 import { enhanceReveal, enhanceSlider, enhanceValues } from './fields.mjs';
@@ -19,7 +20,7 @@ const enhanced = new WeakSet();
 
 export function init(root = document) {
   enhanceRowMenus(root.ownerDocument || root);
-  for (const element of root.querySelectorAll('[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot, [data-solid-reorder]')) {
+  for (const element of root.querySelectorAll('[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot, [data-solid-reorder], nav.solid-breadcrumbs')) {
     if (enhanced.has(element)) continue;
     if (element.matches('[data-solid-filter]')) enhanceFilter(element);
     if (element.matches('.solid-letter-list')) enhanceLetterList(element);
@@ -33,6 +34,7 @@ export function init(root = document) {
     if (element.matches('form[data-solid-validate]')) enhanceValidation(element);
     if (element.matches('.solid-pivot')) enhancePivot(element);
     if (element.matches('[data-solid-reorder]')) enhanceReorder(element);
+    if (element.matches('nav.solid-breadcrumbs')) enhanceBreadcrumbs(element);
     enhanced.add(element);
   }
 }

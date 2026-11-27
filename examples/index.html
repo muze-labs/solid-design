@@ -35,29 +35,40 @@
     <div class="guide-layout">
       <nav class="guide-index" aria-label="Components">
         <label class="solid-choice guide-one-toggle"><input class="solid-choice-input" type="checkbox" id="guide-one"> One section at a time</label>
-        <a class="guide-index-link" href="#principles">Principles</a><a class="guide-index-link" href="#accents">Colors</a>
+        <a class="guide-index-link" href="#principles">Principles</a><details class="guide-group" name="guide-group"><summary class="guide-group-title">Foundations</summary>
+<a class="guide-index-link" href="#accents">Colors</a>
 <a class="guide-index-link" href="#heading">Headings</a>
 <a class="guide-index-link" href="#button">Buttons</a>
-<a class="guide-index-link" href="#command-bar">Command bar</a>
-<a class="guide-index-link" href="#menu">Menus</a>
-<a class="guide-index-link" href="#toolbar">Floating toolbar</a>
-<a class="guide-index-link" href="#field">Text fields</a>
-<a class="guide-index-link" href="#choices">Choices</a>
-<a class="guide-index-link" href="#form">Forms</a>
-<a class="guide-index-link" href="#grouped-list">Grouped list</a>
+</details>
+<details class="guide-group" name="guide-group"><summary class="guide-group-title">App and navigation</summary>
+<a class="guide-index-link" href="#app">App shell</a>
+<a class="guide-index-link" href="#breadcrumbs">Breadcrumbs</a>
 <a class="guide-index-link" href="#pivot">Tabs</a>
+<a class="guide-index-link" href="#menu">Menus</a>
+<a class="guide-index-link" href="#command-bar">Command bar</a>
+<a class="guide-index-link" href="#list-detail">List and detail</a>
+<a class="guide-index-link" href="#jump-index">Alphabet index</a>
+</details>
+<details class="guide-group" name="guide-group"><summary class="guide-group-title">Lists and collections</summary>
+<a class="guide-index-link" href="#grouped-list">Grouped list</a>
 <a class="guide-index-link" href="#row-actions">Row actions</a>
 <a class="guide-index-link" href="#cards">Cards</a>
 <a class="guide-index-link" href="#strip">Thumbnail strip</a>
 <a class="guide-index-link" href="#reorder">Reordering</a>
-<a class="guide-index-link" href="#jump-index">Alphabet index</a>
-<a class="guide-index-link" href="#list-detail">List and detail</a>
-<a class="guide-index-link" href="#app">App shell</a>
+</details>
+<details class="guide-group" name="guide-group"><summary class="guide-group-title">Input</summary>
+<a class="guide-index-link" href="#field">Text fields</a>
+<a class="guide-index-link" href="#choices">Choices</a>
+<a class="guide-index-link" href="#form">Forms</a>
+<a class="guide-index-link" href="#toolbar">Floating toolbar</a>
+</details>
+<details class="guide-group" name="guide-group"><summary class="guide-group-title">Messages and dialogs</summary>
 <a class="guide-index-link" href="#progress">Progress</a>
 <a class="guide-index-link" href="#toast">Toasts</a>
 <a class="guide-index-link" href="#alert">Alerts</a>
 <a class="guide-index-link" href="#empty">Empty states</a>
-<a class="guide-index-link" href="#panel">Panels and dialogs</a><a class="guide-index-link" href="#examples">Examples</a></nav>
+<a class="guide-index-link" href="#panel">Panels and dialogs</a>
+</details><a class="guide-index-link" href="#examples">Examples</a></nav>
       <div>
         <section class="guide-pattern" id="principles">
           <h2 class="solid-section-title">Design principles</h2>
@@ -143,6 +154,209 @@
   <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;a class="solid-button solid-button-primary" href="contacts.html"&gt;Open contacts&lt;/a&gt;
 &lt;a class="solid-button solid-button-quiet" href="#field"&gt;Fields&lt;/a&gt;</code></pre></details>
 </section>
+<section class="guide-pattern" id="app">
+  <h2 class="solid-section-title">App shell</h2>
+  <p class="guide-description">Give an app its title at the top, the commands for the current view in an application bar at the bottom, and global controls such as account and theme in the top-right corner. The content scrolls as one page; the header keeps only its title once scrolled. Keep two to four commands in the bar and put occasional ones under More, which opens upwards. Add solid-list-detail-page to a list-detail that forms the view.</p>
+  <div class="guide-specimen">
+<iframe class="guide-frame" src="contacts.html" title="Contacts example in the app shell"></iframe>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;body class="solid-theme solid-app"&gt;
+  &lt;div class="solid-app-corner"&gt;
+    &lt;button type="button" class="solid-corner-button" aria-label="Account"&gt;
+      &lt;svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#user"&gt;&lt;/use&gt;&lt;/svg&gt;
+    &lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class="solid-app-scroll"&gt;
+    &lt;header class="solid-app-header"&gt;
+      &lt;p class="solid-context"&gt;Studio address book&lt;/p&gt;
+      &lt;h1 class="solid-title"&gt;people&lt;/h1&gt;
+    &lt;/header&gt;
+    &lt;!-- The view, for example &lt;div class="solid-list-detail solid-list-detail-page"&gt; --&gt;
+  &lt;/div&gt;
+  &lt;nav class="solid-command-bar solid-app-bar" aria-label="People"&gt;
+    &lt;a class="solid-command" href="#letters"&gt;
+      &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#grid"&gt;&lt;/use&gt;&lt;/svg&gt;
+      index
+    &lt;/a&gt;
+    &lt;div class="solid-menu-scope"&gt;
+      &lt;button type="button" class="solid-command solid-menu-trigger" popovertarget="app-more"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-horizontal"&gt;&lt;/use&gt;&lt;/svg&gt;more&lt;/button&gt;
+      &lt;div class="solid-menu" id="app-more" popover&gt;
+        &lt;a class="solid-menu-item" href="settings.html"&gt;Settings&lt;/a&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/nav&gt;
+&lt;/body&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="breadcrumbs">
+  <h2 class="solid-section-title">Breadcrumbs</h2>
+  <p class="guide-description">Show the way back up from a nested place, such as a folder, as a trail of links from the top down to its parent. In a header the trail takes the place of the small label above the title, and the title names the current place. Names keep their own case. A trail that does not fit is cut off at the start, so the nearest places stay; with the optional script the hidden places are listed in a menu behind a … button. Offer an up command as well where people move up often.</p>
+  <div class="guide-specimen">
+<header>
+  <nav class="solid-breadcrumbs" aria-label="Folder location">
+    <ol>
+      <li><a class="solid-crumb" href="#breadcrumbs">sam.example</a></li>
+      <li><a class="solid-crumb" href="#breadcrumbs">Projects</a></li>
+      <li><a class="solid-crumb" href="#breadcrumbs">Werkplaats West</a></li>
+    </ol>
+  </nav>
+  <h3 class="solid-title">studio</h3>
+</header>
+<p class="solid-caption">In a narrow space the trail is cut off at the start:</p>
+<div class="guide-narrow">
+  <nav class="solid-breadcrumbs" aria-label="Document location">
+    <ol>
+      <li><a class="solid-crumb" href="#breadcrumbs">sam.example</a></li>
+      <li><a class="solid-crumb" href="#breadcrumbs">Projects</a></li>
+      <li><a class="solid-crumb" href="#breadcrumbs">Werkplaats West</a></li>
+      <li><a class="solid-crumb" href="#breadcrumbs">Studio</a></li>
+      <li><a class="solid-crumb" aria-current="location">Opening plan.md</a></li>
+    </ol>
+  </nav>
+</div>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;header&gt;
+  &lt;nav class="solid-breadcrumbs" aria-label="Folder location"&gt;
+    &lt;ol&gt;
+      &lt;li&gt;&lt;a class="solid-crumb" href="#breadcrumbs"&gt;sam.example&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a class="solid-crumb" href="#breadcrumbs"&gt;Projects&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a class="solid-crumb" href="#breadcrumbs"&gt;Werkplaats West&lt;/a&gt;&lt;/li&gt;
+    &lt;/ol&gt;
+  &lt;/nav&gt;
+  &lt;h3 class="solid-title"&gt;studio&lt;/h3&gt;
+&lt;/header&gt;
+&lt;p class="solid-caption"&gt;In a narrow space the trail is cut off at the start:&lt;/p&gt;
+&lt;div class="guide-narrow"&gt;
+  &lt;nav class="solid-breadcrumbs" aria-label="Document location"&gt;
+    &lt;ol&gt;
+      &lt;li&gt;&lt;a class="solid-crumb" href="#breadcrumbs"&gt;sam.example&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a class="solid-crumb" href="#breadcrumbs"&gt;Projects&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a class="solid-crumb" href="#breadcrumbs"&gt;Werkplaats West&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a class="solid-crumb" href="#breadcrumbs"&gt;Studio&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a class="solid-crumb" aria-current="location"&gt;Opening plan.md&lt;/a&gt;&lt;/li&gt;
+    &lt;/ol&gt;
+  &lt;/nav&gt;
+&lt;/div&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="pivot">
+  <h2 class="solid-section-title">Tabs</h2>
+  <p class="guide-description">Show views of one subject side by side: switch with the headers, the arrow keys or a sideways swipe on the content. Keep headers to one or two lowercase words and use a few at most. Do not put content in a tab that itself pans sideways, such as a map. Switching tabs does not add to the browser history, so Back leaves the page.</p>
+  <div class="guide-specimen">
+<div class="solid-pivot">
+  <nav class="solid-pivot-headers" aria-label="Settings">
+    <a class="solid-pivot-header" href="#settings-general">general</a>
+    <a class="solid-pivot-header" href="#settings-sync">sync</a>
+    <a class="solid-pivot-header" href="#settings-about">about</a>
+  </nav>
+  <section class="solid-pivot-panel" id="settings-general">
+    <div class="solid-fields">
+      <label class="solid-switch-field">
+        <span class="solid-switch-label">Group people by initial</span>
+        <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
+        <input class="solid-switch" type="checkbox" role="switch" checked>
+      </label>
+      <label class="solid-switch-field">
+        <span class="solid-switch-label">Show organisations in the list</span>
+        <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
+        <input class="solid-switch" type="checkbox" role="switch" checked>
+      </label>
+    </div>
+  </section>
+  <section class="solid-pivot-panel" id="settings-sync">
+    <div class="solid-fields">
+      <label class="solid-switch-field">
+        <span class="solid-switch-label">Keep in step with my pod</span>
+        <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
+        <input class="solid-switch" type="checkbox" role="switch">
+      </label>
+      <div class="solid-field">
+        <label class="solid-label" for="settings-check">Check for changes</label>
+        <select class="solid-control" id="settings-check">
+          <option>When the app opens</option>
+          <option selected>Every 15 minutes</option>
+          <option>Only when I ask</option>
+        </select>
+      </div>
+    </div>
+  </section>
+  <section class="solid-pivot-panel" id="settings-about">
+    <dl class="solid-properties">
+      <div class="solid-property"><dt>Address book</dt><dd>Studio contacts</dd></div>
+      <div class="solid-property"><dt>Stored in</dt><dd>https://studio.example/contacts.ttl</dd></div>
+      <div class="solid-property"><dt>People</dt><dd>16</dd></div>
+    </dl>
+  </section>
+</div>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-pivot"&gt;
+  &lt;nav class="solid-pivot-headers" aria-label="Settings"&gt;
+    &lt;a class="solid-pivot-header" href="#settings-general"&gt;general&lt;/a&gt;
+    &lt;a class="solid-pivot-header" href="#settings-sync"&gt;sync&lt;/a&gt;
+    &lt;a class="solid-pivot-header" href="#settings-about"&gt;about&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;section class="solid-pivot-panel" id="settings-general"&gt;
+    &lt;div class="solid-fields"&gt;
+      &lt;label class="solid-switch-field"&gt;
+        &lt;span class="solid-switch-label"&gt;Group people by initial&lt;/span&gt;
+        &lt;span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"&gt;&lt;/span&gt;
+        &lt;input class="solid-switch" type="checkbox" role="switch" checked&gt;
+      &lt;/label&gt;
+      &lt;label class="solid-switch-field"&gt;
+        &lt;span class="solid-switch-label"&gt;Show organisations in the list&lt;/span&gt;
+        &lt;span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"&gt;&lt;/span&gt;
+        &lt;input class="solid-switch" type="checkbox" role="switch" checked&gt;
+      &lt;/label&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+  &lt;section class="solid-pivot-panel" id="settings-sync"&gt;
+    &lt;div class="solid-fields"&gt;
+      &lt;label class="solid-switch-field"&gt;
+        &lt;span class="solid-switch-label"&gt;Keep in step with my pod&lt;/span&gt;
+        &lt;span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"&gt;&lt;/span&gt;
+        &lt;input class="solid-switch" type="checkbox" role="switch"&gt;
+      &lt;/label&gt;
+      &lt;div class="solid-field"&gt;
+        &lt;label class="solid-label" for="settings-check"&gt;Check for changes&lt;/label&gt;
+        &lt;select class="solid-control" id="settings-check"&gt;
+          &lt;option&gt;When the app opens&lt;/option&gt;
+          &lt;option selected&gt;Every 15 minutes&lt;/option&gt;
+          &lt;option&gt;Only when I ask&lt;/option&gt;
+        &lt;/select&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+  &lt;section class="solid-pivot-panel" id="settings-about"&gt;
+    &lt;dl class="solid-properties"&gt;
+      &lt;div class="solid-property"&gt;&lt;dt&gt;Address book&lt;/dt&gt;&lt;dd&gt;Studio contacts&lt;/dd&gt;&lt;/div&gt;
+      &lt;div class="solid-property"&gt;&lt;dt&gt;Stored in&lt;/dt&gt;&lt;dd&gt;https://studio.example/contacts.ttl&lt;/dd&gt;&lt;/div&gt;
+      &lt;div class="solid-property"&gt;&lt;dt&gt;People&lt;/dt&gt;&lt;dd&gt;16&lt;/dd&gt;&lt;/div&gt;
+    &lt;/dl&gt;
+  &lt;/section&gt;
+&lt;/div&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="menu">
+  <h2 class="solid-section-title">Menus</h2>
+  <p class="guide-description">Open a short list of actions or destinations from a button. Keep to five items of a few words; they display in lowercase. The menu opens below its button, or above it from a bar at the bottom of the screen, and spans the screen on a phone. Escape, an outside click or choosing an item closes it; the optional script adds the arrow keys.</p>
+  <div class="guide-specimen">
+<div class="solid-menu-scope">
+  <button type="button" class="solid-button solid-menu-trigger" popovertarget="guide-menu">Go to</button>
+  <div class="solid-menu" id="guide-menu" popover>
+    <a class="solid-menu-item" href="#field">Fields</a>
+    <a class="solid-menu-item" href="#grouped-list">Grouped list</a>
+    <a class="solid-menu-item" href="#toast" aria-current="true">Toasts</a>
+    <a class="solid-menu-item" href="contacts.html">Contacts example</a>
+  </div>
+</div>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-menu-scope"&gt;
+  &lt;button type="button" class="solid-button solid-menu-trigger" popovertarget="guide-menu"&gt;Go to&lt;/button&gt;
+  &lt;div class="solid-menu" id="guide-menu" popover&gt;
+    &lt;a class="solid-menu-item" href="#field"&gt;Fields&lt;/a&gt;
+    &lt;a class="solid-menu-item" href="#grouped-list"&gt;Grouped list&lt;/a&gt;
+    &lt;a class="solid-menu-item" href="#toast" aria-current="true"&gt;Toasts&lt;/a&gt;
+    &lt;a class="solid-menu-item" href="contacts.html"&gt;Contacts example&lt;/a&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre></details>
+</section>
 <section class="guide-pattern" id="command-bar">
   <h2 class="solid-section-title">Command bar</h2>
   <p class="guide-description">Keep the most frequent actions for the current view visible. Aim for two or three on a phone and no more than four. Put occasional actions under More and search fields in the content pane. Command labels display in lowercase.</p>
@@ -171,83 +385,441 @@
   &lt;/div&gt;
 &lt;/nav&gt;</code></pre></details>
 </section>
-<section class="guide-pattern" id="menu">
-  <h2 class="solid-section-title">Menus</h2>
-  <p class="guide-description">Open a short list of actions or destinations from a button. Keep to five items of a few words; they display in lowercase. The menu opens below its button, or above it from a bar at the bottom of the screen, and spans the screen on a phone. Escape, an outside click or choosing an item closes it; the optional script adds the arrow keys.</p>
+<section class="guide-pattern" id="list-detail">
+  <h2 class="solid-section-title">List and detail</h2>
+  <p class="guide-description">Follow a row to open its detail. On a phone the list and the detail form a strip of two panes: swipe between them, or follow a row and the strip scrolls to its detail. On a wide screen the list stays alongside it. The list and the detail each scroll on their own. Browser Back returns to the previous view.</p>
   <div class="guide-specimen">
-<div class="solid-menu-scope">
-  <button type="button" class="solid-button solid-menu-trigger" popovertarget="guide-menu">Go to</button>
-  <div class="solid-menu" id="guide-menu" popover>
-    <a class="solid-menu-item" href="#field">Fields</a>
-    <a class="solid-menu-item" href="#grouped-list">Grouped list</a>
-    <a class="solid-menu-item" href="#toast" aria-current="true">Toasts</a>
-    <a class="solid-menu-item" href="contacts.html">Contacts example</a>
-  </div>
+<div class="solid-list-detail">
+  <nav class="solid-master" aria-label="Contacts">
+    <a id="contact-row" class="solid-row" href="#contact-card">Ada de Vries</a>
+  </nav>
+  <p class="solid-detail-empty">Choose a contact.</p>
+  <section id="contact-card" class="solid-detail" tabindex="-1" aria-label="Ada de Vries">
+    <h3 class="solid-section-title">Ada de Vries</h3>
+    <p>Designer · Studio Noord</p>
+    <a class="solid-button" href="#contact-row">Back to contacts</a>
+  </section>
 </div>
   </div>
-  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-menu-scope"&gt;
-  &lt;button type="button" class="solid-button solid-menu-trigger" popovertarget="guide-menu"&gt;Go to&lt;/button&gt;
-  &lt;div class="solid-menu" id="guide-menu" popover&gt;
-    &lt;a class="solid-menu-item" href="#field"&gt;Fields&lt;/a&gt;
-    &lt;a class="solid-menu-item" href="#grouped-list"&gt;Grouped list&lt;/a&gt;
-    &lt;a class="solid-menu-item" href="#toast" aria-current="true"&gt;Toasts&lt;/a&gt;
-    &lt;a class="solid-menu-item" href="contacts.html"&gt;Contacts example&lt;/a&gt;
-  &lt;/div&gt;
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-list-detail"&gt;
+  &lt;nav class="solid-master" aria-label="Contacts"&gt;
+    &lt;a id="contact-row" class="solid-row" href="#contact-card"&gt;Ada de Vries&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;p class="solid-detail-empty"&gt;Choose a contact.&lt;/p&gt;
+  &lt;section id="contact-card" class="solid-detail" tabindex="-1" aria-label="Ada de Vries"&gt;
+    &lt;h3 class="solid-section-title"&gt;Ada de Vries&lt;/h3&gt;
+    &lt;p&gt;Designer · Studio Noord&lt;/p&gt;
+    &lt;a class="solid-button" href="#contact-row"&gt;Back to contacts&lt;/a&gt;
+  &lt;/section&gt;
 &lt;/div&gt;</code></pre></details>
 </section>
-<section class="guide-pattern" id="toolbar">
-  <h2 class="solid-section-title">Floating toolbar</h2>
-  <p class="guide-description">Offer commands for a selection, such as formatting, in a small bar that appears above it and stays on screen, also above a phone keyboard. Keep to a few icon commands with accessible names; a pressed command shows the accent. Tab reaches the bar after the text, arrow keys move within it and Escape returns to the text.</p>
+<section class="guide-pattern" id="jump-index">
+  <h2 class="solid-section-title">Alphabet index</h2>
+  <p class="guide-description">Start each group of a long list with its initial as an accent tile. The tile stays at the top while its group scrolls past. Selecting it shows the whole alphabet, with # first for everything else; initials without entries are shown dimmed and are not links. Selecting an initial returns to the list at that group. With the optional script the switch animates as a view transition where the list has its own scrolling area, or scrolls smoothly otherwise; reduced motion keeps the plain jump. Ordinary links and the URL fragment drive it, so touch, keyboard, browser history and pages without scripting work together.</p>
   <div class="guide-specimen">
-<div class="solid-control solid-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-solid-selection-bar="format-bar">
-  <p>Select some of this text to format it. The toolbar appears above the selection, or below it near the top of the screen.</p>
+<div class="solid-letter-list">
+  <p id="index-hint" hidden>Shows all initials</p>
+  <nav class="solid-jump-index" id="index-letters" aria-label="Contacts by initial">
+    <a class="solid-jump" role="link" aria-disabled="true">#</a>
+    <a class="solid-jump" href="#index-a">A</a>
+    <a class="solid-jump" href="#index-b">B</a>
+    <a class="solid-jump" role="link" aria-disabled="true">C</a>
+    <a class="solid-jump" role="link" aria-disabled="true">D</a>
+    <a class="solid-jump" role="link" aria-disabled="true">E</a>
+    <a class="solid-jump" role="link" aria-disabled="true">F</a>
+    <a class="solid-jump" role="link" aria-disabled="true">G</a>
+    <a class="solid-jump" role="link" aria-disabled="true">H</a>
+    <a class="solid-jump" role="link" aria-disabled="true">I</a>
+    <a class="solid-jump" role="link" aria-disabled="true">J</a>
+    <a class="solid-jump" role="link" aria-disabled="true">K</a>
+    <a class="solid-jump" role="link" aria-disabled="true">L</a>
+    <a class="solid-jump" role="link" aria-disabled="true">M</a>
+    <a class="solid-jump" role="link" aria-disabled="true">N</a>
+    <a class="solid-jump" role="link" aria-disabled="true">O</a>
+    <a class="solid-jump" role="link" aria-disabled="true">P</a>
+    <a class="solid-jump" role="link" aria-disabled="true">Q</a>
+    <a class="solid-jump" role="link" aria-disabled="true">R</a>
+    <a class="solid-jump" role="link" aria-disabled="true">S</a>
+    <a class="solid-jump" role="link" aria-disabled="true">T</a>
+    <a class="solid-jump" role="link" aria-disabled="true">U</a>
+    <a class="solid-jump" role="link" aria-disabled="true">V</a>
+    <a class="solid-jump" role="link" aria-disabled="true">W</a>
+    <a class="solid-jump" role="link" aria-disabled="true">X</a>
+    <a class="solid-jump" role="link" aria-disabled="true">Y</a>
+    <a class="solid-jump" role="link" aria-disabled="true">Z</a>
+  </nav>
+  <section aria-labelledby="index-a">
+    <h3 class="solid-group-letter" id="index-a"><a class="solid-jump" href="#index-letters" aria-describedby="index-hint">A</a></h3>
+    <ul class="solid-list">
+      <li><a class="solid-row" href="contacts.html#ada">Ada de Vries</a></li>
+      <li><a class="solid-row" href="contacts.html#amir">Amir Bakker</a></li>
+    </ul>
+  </section>
+  <section aria-labelledby="index-b">
+    <h3 class="solid-group-letter" id="index-b"><a class="solid-jump" href="#index-letters" aria-describedby="index-hint">B</a></h3>
+    <ul class="solid-list">
+      <li><a class="solid-row" href="contacts.html#bea">Bea van Dijk</a></li>
+    </ul>
+  </section>
 </div>
-<div class="solid-floating-bar" id="format-bar" popover="manual" role="toolbar" aria-label="Format text">
-  <button type="button" class="solid-command" data-format="bold" aria-pressed="false" aria-label="Bold"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#bold"></use></svg></button>
-  <button type="button" class="solid-command" data-format="italic" aria-pressed="false" aria-label="Italic"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#italic"></use></svg></button>
-  <button type="button" class="solid-command" data-format="underline" aria-pressed="false" aria-label="Underline"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#underline"></use></svg></button>
-</div>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-letter-list"&gt;
+  &lt;p id="index-hint" hidden&gt;Shows all initials&lt;/p&gt;
+  &lt;nav class="solid-jump-index" id="index-letters" aria-label="Contacts by initial"&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;#&lt;/a&gt;
+    &lt;a class="solid-jump" href="#index-a"&gt;A&lt;/a&gt;
+    &lt;a class="solid-jump" href="#index-b"&gt;B&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;C&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;D&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;E&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;F&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;G&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;H&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;I&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;J&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;K&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;L&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;M&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;N&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;O&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;P&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;Q&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;R&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;S&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;T&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;U&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;V&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;W&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;X&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;Y&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;Z&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;section aria-labelledby="index-a"&gt;
+    &lt;h3 class="solid-group-letter" id="index-a"&gt;&lt;a class="solid-jump" href="#index-letters" aria-describedby="index-hint"&gt;A&lt;/a&gt;&lt;/h3&gt;
+    &lt;ul class="solid-list"&gt;
+      &lt;li&gt;&lt;a class="solid-row" href="contacts.html#ada"&gt;Ada de Vries&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a class="solid-row" href="contacts.html#amir"&gt;Amir Bakker&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/section&gt;
+  &lt;section aria-labelledby="index-b"&gt;
+    &lt;h3 class="solid-group-letter" id="index-b"&gt;&lt;a class="solid-jump" href="#index-letters" aria-describedby="index-hint"&gt;B&lt;/a&gt;&lt;/h3&gt;
+    &lt;ul class="solid-list"&gt;
+      &lt;li&gt;&lt;a class="solid-row" href="contacts.html#bea"&gt;Bea van Dijk&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/section&gt;
+&lt;/div&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="grouped-list">
+  <h2 class="solid-section-title">Grouped list</h2>
+  <p class="guide-description">Lead with the item name in large type. Add one detail when it helps the reader distinguish similar items. Use a letter, date or category as the group heading. It displays in the accent colour and in lowercase.</p>
+  <div class="guide-specimen">
+<section aria-labelledby="studio-group">
+  <h3 class="solid-group-title" id="studio-group">Studio</h3>
+  <ul class="solid-list">
+    <li><a class="solid-row" href="contacts.html#ada">Ada de Vries
+      <span class="solid-row-note">Designer</span></a></li>
+    <li><a class="solid-row" href="contacts.html#bea">Bea van Dijk
+      <span class="solid-row-note">Editor</span></a></li>
+  </ul>
+</section>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;section aria-labelledby="studio-group"&gt;
+  &lt;h3 class="solid-group-title" id="studio-group"&gt;Studio&lt;/h3&gt;
+  &lt;ul class="solid-list"&gt;
+    &lt;li&gt;&lt;a class="solid-row" href="contacts.html#ada"&gt;Ada de Vries
+      &lt;span class="solid-row-note"&gt;Designer&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a class="solid-row" href="contacts.html#bea"&gt;Bea van Dijk
+      &lt;span class="solid-row-note"&gt;Editor&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/section&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="row-actions">
+  <h2 class="solid-section-title">Row actions</h2>
+  <p class="guide-description">Give a row its own actions when people act on items in place, such as downloading or deleting a file. Put one direct action as a button at the end of the row, and the rest in a menu behind more; a long press or right click on the row opens the same menu. Name each button after its item. After a delete, keep a placeholder with undo in the row for a while rather than asking for confirmation first.</p>
+  <div class="guide-specimen">
+<ul class="solid-list" aria-label="Files">
+  <li class="solid-row-item">
+    <a class="solid-row" href="images/report.svg">Annual report.svg<span class="solid-row-note">Image · 640 bytes</span></a>
+    <a class="solid-row-action" href="images/report.svg" download aria-label="Download Annual report.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#download"></use></svg></a>
+    <div class="solid-menu-scope solid-row-actions">
+      <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-report" aria-label="More for Annual report.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
+      <div class="solid-menu" id="file-report" popover>
+        <a class="solid-menu-item" href="images/report.svg">Open</a>
+        <button type="button" class="solid-menu-item" data-file-delete>Delete</button>
+      </div>
+    </div>
+  </li>
+  <li class="solid-row-item">
+    <a class="solid-row" href="images/slides.svg">Studio kick-off.svg<span class="solid-row-note">Image · 233 bytes</span></a>
+    <a class="solid-row-action" href="images/slides.svg" download aria-label="Download Studio kick-off.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#download"></use></svg></a>
+    <div class="solid-menu-scope solid-row-actions">
+      <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-slides" aria-label="More for Studio kick-off.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
+      <div class="solid-menu" id="file-slides" popover>
+        <a class="solid-menu-item" href="images/slides.svg">Open</a>
+        <button type="button" class="solid-menu-item" data-file-delete>Delete</button>
+      </div>
+    </div>
+  </li>
+  <li class="solid-row-item">
+    <a class="solid-row" href="images/letter.svg">Letter to the council.svg<span class="solid-row-note">Image · 600 bytes</span></a>
+    <a class="solid-row-action" href="images/letter.svg" download aria-label="Download Letter to the council.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#download"></use></svg></a>
+    <div class="solid-menu-scope solid-row-actions">
+      <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-letter" aria-label="More for Letter to the council.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
+      <div class="solid-menu" id="file-letter" popover>
+        <a class="solid-menu-item" href="images/letter.svg">Open</a>
+        <button type="button" class="solid-menu-item" data-file-delete>Delete</button>
+      </div>
+    </div>
+  </li>
+</ul>
 <script>
-  // The app owns what each command does; this example uses the browser's editing commands.
-  const formatBar = document.getElementById('format-bar');
-  const showFormats = () => {
-    for (const button of formatBar.querySelectorAll('[data-format]')) {
-      button.setAttribute('aria-pressed', String(document.queryCommandState(button.dataset.format)));
-    }
-  };
-  formatBar.addEventListener('solid-selection', showFormats);
-  formatBar.addEventListener('click', event => {
-    const button = event.target.closest('[data-format]');
+  // The app removes the file; this example only shows the undo placeholder.
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-file-delete]');
     if (!button) return;
-    document.execCommand(button.dataset.format);
-    showFormats();
+    const item = button.closest('.solid-row-item');
+    const name = item.querySelector('.solid-row').firstChild.textContent.trim();
+    SolidWorkbenchDesign.removeWithUndo(item, { text: `${name} deleted` });
   });
 </script>
   </div>
-  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-control solid-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-solid-selection-bar="format-bar"&gt;
-  &lt;p&gt;Select some of this text to format it. The toolbar appears above the selection, or below it near the top of the screen.&lt;/p&gt;
-&lt;/div&gt;
-&lt;div class="solid-floating-bar" id="format-bar" popover="manual" role="toolbar" aria-label="Format text"&gt;
-  &lt;button type="button" class="solid-command" data-format="bold" aria-pressed="false" aria-label="Bold"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#bold"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-  &lt;button type="button" class="solid-command" data-format="italic" aria-pressed="false" aria-label="Italic"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#italic"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-  &lt;button type="button" class="solid-command" data-format="underline" aria-pressed="false" aria-label="Underline"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#underline"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-&lt;/div&gt;
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;ul class="solid-list" aria-label="Files"&gt;
+  &lt;li class="solid-row-item"&gt;
+    &lt;a class="solid-row" href="images/report.svg"&gt;Annual report.svg&lt;span class="solid-row-note"&gt;Image · 640 bytes&lt;/span&gt;&lt;/a&gt;
+    &lt;a class="solid-row-action" href="images/report.svg" download aria-label="Download Annual report.svg"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#download"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/a&gt;
+    &lt;div class="solid-menu-scope solid-row-actions"&gt;
+      &lt;button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-report" aria-label="More for Annual report.svg"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;div class="solid-menu" id="file-report" popover&gt;
+        &lt;a class="solid-menu-item" href="images/report.svg"&gt;Open&lt;/a&gt;
+        &lt;button type="button" class="solid-menu-item" data-file-delete&gt;Delete&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/li&gt;
+  &lt;li class="solid-row-item"&gt;
+    &lt;a class="solid-row" href="images/slides.svg"&gt;Studio kick-off.svg&lt;span class="solid-row-note"&gt;Image · 233 bytes&lt;/span&gt;&lt;/a&gt;
+    &lt;a class="solid-row-action" href="images/slides.svg" download aria-label="Download Studio kick-off.svg"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#download"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/a&gt;
+    &lt;div class="solid-menu-scope solid-row-actions"&gt;
+      &lt;button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-slides" aria-label="More for Studio kick-off.svg"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;div class="solid-menu" id="file-slides" popover&gt;
+        &lt;a class="solid-menu-item" href="images/slides.svg"&gt;Open&lt;/a&gt;
+        &lt;button type="button" class="solid-menu-item" data-file-delete&gt;Delete&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/li&gt;
+  &lt;li class="solid-row-item"&gt;
+    &lt;a class="solid-row" href="images/letter.svg"&gt;Letter to the council.svg&lt;span class="solid-row-note"&gt;Image · 600 bytes&lt;/span&gt;&lt;/a&gt;
+    &lt;a class="solid-row-action" href="images/letter.svg" download aria-label="Download Letter to the council.svg"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#download"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/a&gt;
+    &lt;div class="solid-menu-scope solid-row-actions"&gt;
+      &lt;button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-letter" aria-label="More for Letter to the council.svg"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;div class="solid-menu" id="file-letter" popover&gt;
+        &lt;a class="solid-menu-item" href="images/letter.svg"&gt;Open&lt;/a&gt;
+        &lt;button type="button" class="solid-menu-item" data-file-delete&gt;Delete&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;
 &lt;script&gt;
-  // The app owns what each command does; this example uses the browser's editing commands.
-  const formatBar = document.getElementById('format-bar');
-  const showFormats = () =&gt; {
-    for (const button of formatBar.querySelectorAll('[data-format]')) {
-      button.setAttribute('aria-pressed', String(document.queryCommandState(button.dataset.format)));
-    }
-  };
-  formatBar.addEventListener('solid-selection', showFormats);
-  formatBar.addEventListener('click', event =&gt; {
-    const button = event.target.closest('[data-format]');
+  // The app removes the file; this example only shows the undo placeholder.
+  document.addEventListener('click', event =&gt; {
+    const button = event.target.closest('[data-file-delete]');
     if (!button) return;
-    document.execCommand(button.dataset.format);
-    showFormats();
+    const item = button.closest('.solid-row-item');
+    const name = item.querySelector('.solid-row').firstChild.textContent.trim();
+    SolidWorkbenchDesign.removeWithUndo(item, { text: `${name} deleted` });
   });
 &lt;/script&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="cards">
+  <h2 class="solid-section-title">Cards</h2>
+  <p class="guide-description">Show items that are best recognised by a preview, such as documents, slides and photos. Portrait pages, slides and square photos can share a row: each card keeps its own format and a row lines up at one preview height. Name the item below its preview, with one detail.</p>
+  <div class="guide-specimen">
+<ul class="solid-cards" aria-label="Recent documents">
+  <li class="solid-card-portrait"><a class="solid-card" href="images/report.svg"><img class="solid-card-preview" src="images/report.svg" alt=""><span class="solid-card-title">Annual report</span><span class="solid-card-note">PDF · 12 pages</span></a></li>
+  <li class="solid-card-landscape"><a class="solid-card" href="images/slides.svg"><img class="solid-card-preview" src="images/slides.svg" alt=""><span class="solid-card-title">Studio kick-off</span><span class="solid-card-note">Slides · 18</span></a></li>
+  <li class="solid-card-square"><a class="solid-card" href="images/photo.svg"><img class="solid-card-preview" src="images/photo.svg" alt=""><span class="solid-card-title">Site visit</span><span class="solid-card-note">Photo</span></a></li>
+  <li class="solid-card-portrait"><a class="solid-card" href="images/letter.svg"><img class="solid-card-preview" src="images/letter.svg" alt=""><span class="solid-card-title">Letter to the council</span><span class="solid-card-note">Document · 2 pages</span></a></li>
+  <li class="solid-card-landscape"><a class="solid-card" href="images/chart.svg"><img class="solid-card-preview" src="images/chart.svg" alt=""><span class="solid-card-title">Visitor numbers</span><span class="solid-card-note">Spreadsheet</span></a></li>
+  <li class="solid-card-portrait"><a class="solid-card" href="#cards"><span class="solid-card-preview"></span><span class="solid-card-title">Untitled draft</span><span class="solid-card-note">Document · empty</span></a></li>
+</ul>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;ul class="solid-cards" aria-label="Recent documents"&gt;
+  &lt;li class="solid-card-portrait"&gt;&lt;a class="solid-card" href="images/report.svg"&gt;&lt;img class="solid-card-preview" src="images/report.svg" alt=""&gt;&lt;span class="solid-card-title"&gt;Annual report&lt;/span&gt;&lt;span class="solid-card-note"&gt;PDF · 12 pages&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li class="solid-card-landscape"&gt;&lt;a class="solid-card" href="images/slides.svg"&gt;&lt;img class="solid-card-preview" src="images/slides.svg" alt=""&gt;&lt;span class="solid-card-title"&gt;Studio kick-off&lt;/span&gt;&lt;span class="solid-card-note"&gt;Slides · 18&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li class="solid-card-square"&gt;&lt;a class="solid-card" href="images/photo.svg"&gt;&lt;img class="solid-card-preview" src="images/photo.svg" alt=""&gt;&lt;span class="solid-card-title"&gt;Site visit&lt;/span&gt;&lt;span class="solid-card-note"&gt;Photo&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li class="solid-card-portrait"&gt;&lt;a class="solid-card" href="images/letter.svg"&gt;&lt;img class="solid-card-preview" src="images/letter.svg" alt=""&gt;&lt;span class="solid-card-title"&gt;Letter to the council&lt;/span&gt;&lt;span class="solid-card-note"&gt;Document · 2 pages&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li class="solid-card-landscape"&gt;&lt;a class="solid-card" href="images/chart.svg"&gt;&lt;img class="solid-card-preview" src="images/chart.svg" alt=""&gt;&lt;span class="solid-card-title"&gt;Visitor numbers&lt;/span&gt;&lt;span class="solid-card-note"&gt;Spreadsheet&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li class="solid-card-portrait"&gt;&lt;a class="solid-card" href="#cards"&gt;&lt;span class="solid-card-preview"&gt;&lt;/span&gt;&lt;span class="solid-card-title"&gt;Untitled draft&lt;/span&gt;&lt;span class="solid-card-note"&gt;Document · empty&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="strip">
+  <h2 class="solid-section-title">Thumbnail strip</h2>
+  <p class="guide-description">Show the parts of a sequence, such as slides or pages, as numbered previews with the current one marked. Use a vertical strip in a side panel and a horizontal one where height is short. The numbers follow the order when items move.</p>
+  <div class="guide-specimen">
+<p><button type="button" class="solid-button" data-solid-reorder-toggle aria-controls="example-slides" aria-pressed="false">Reorder</button></p>
+<ol class="solid-strip solid-card-landscape" id="example-slides" data-solid-reorder aria-label="Slides">
+  <li class="solid-reorder-item">
+    <button type="button" class="solid-thumb" aria-current="true"><img class="solid-thumb-preview" src="images/slides.svg" alt=""><span class="solid-thumb-title">Studio kick-off</span></button>
+    <div class="solid-reorder-controls">
+      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Studio kick-off up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
+      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Studio kick-off down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
+      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
+    </div>
+  </li>
+  <li class="solid-reorder-item">
+    <button type="button" class="solid-thumb"><img class="solid-thumb-preview" src="images/chart.svg" alt=""><span class="solid-thumb-title">Visitor numbers</span></button>
+    <div class="solid-reorder-controls">
+      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Visitor numbers up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
+      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Visitor numbers down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
+      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
+    </div>
+  </li>
+  <li class="solid-reorder-item">
+    <button type="button" class="solid-thumb"><img class="solid-thumb-preview" src="images/photo.svg" alt=""><span class="solid-thumb-title">Site visit</span></button>
+    <div class="solid-reorder-controls">
+      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Site visit up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
+      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Site visit down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
+      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
+    </div>
+  </li>
+  <li class="solid-reorder-item">
+    <button type="button" class="solid-thumb"><img class="solid-thumb-preview" src="images/slides.svg" alt=""><span class="solid-thumb-title">Next steps</span></button>
+    <div class="solid-reorder-controls">
+      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Next steps up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
+      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Next steps down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
+      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
+    </div>
+  </li>
+</ol>
+<script>
+  // The app shows the chosen slide; this example only marks it.
+  document.getElementById('example-slides').addEventListener('click', event => {
+    const thumb = event.target.closest('.solid-thumb');
+    if (!thumb) return;
+    for (const each of event.currentTarget.querySelectorAll('.solid-thumb')) each.removeAttribute('aria-current');
+    thumb.setAttribute('aria-current', 'true');
+  });
+</script>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;p&gt;&lt;button type="button" class="solid-button" data-solid-reorder-toggle aria-controls="example-slides" aria-pressed="false"&gt;Reorder&lt;/button&gt;&lt;/p&gt;
+&lt;ol class="solid-strip solid-card-landscape" id="example-slides" data-solid-reorder aria-label="Slides"&gt;
+  &lt;li class="solid-reorder-item"&gt;
+    &lt;button type="button" class="solid-thumb" aria-current="true"&gt;&lt;img class="solid-thumb-preview" src="images/slides.svg" alt=""&gt;&lt;span class="solid-thumb-title"&gt;Studio kick-off&lt;/span&gt;&lt;/button&gt;
+    &lt;div class="solid-reorder-controls"&gt;
+      &lt;button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Studio kick-off up"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Studio kick-off down"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;span class="solid-drag-handle" aria-hidden="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#menu"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/li&gt;
+  &lt;li class="solid-reorder-item"&gt;
+    &lt;button type="button" class="solid-thumb"&gt;&lt;img class="solid-thumb-preview" src="images/chart.svg" alt=""&gt;&lt;span class="solid-thumb-title"&gt;Visitor numbers&lt;/span&gt;&lt;/button&gt;
+    &lt;div class="solid-reorder-controls"&gt;
+      &lt;button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Visitor numbers up"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Visitor numbers down"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;span class="solid-drag-handle" aria-hidden="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#menu"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/li&gt;
+  &lt;li class="solid-reorder-item"&gt;
+    &lt;button type="button" class="solid-thumb"&gt;&lt;img class="solid-thumb-preview" src="images/photo.svg" alt=""&gt;&lt;span class="solid-thumb-title"&gt;Site visit&lt;/span&gt;&lt;/button&gt;
+    &lt;div class="solid-reorder-controls"&gt;
+      &lt;button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Site visit up"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Site visit down"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;span class="solid-drag-handle" aria-hidden="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#menu"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/li&gt;
+  &lt;li class="solid-reorder-item"&gt;
+    &lt;button type="button" class="solid-thumb"&gt;&lt;img class="solid-thumb-preview" src="images/slides.svg" alt=""&gt;&lt;span class="solid-thumb-title"&gt;Next steps&lt;/span&gt;&lt;/button&gt;
+    &lt;div class="solid-reorder-controls"&gt;
+      &lt;button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Next steps up"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Next steps down"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;span class="solid-drag-handle" aria-hidden="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#menu"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/li&gt;
+&lt;/ol&gt;
+&lt;script&gt;
+  // The app shows the chosen slide; this example only marks it.
+  document.getElementById('example-slides').addEventListener('click', event =&gt; {
+    const thumb = event.target.closest('.solid-thumb');
+    if (!thumb) return;
+    for (const each of event.currentTarget.querySelectorAll('.solid-thumb')) each.removeAttribute('aria-current');
+    thumb.setAttribute('aria-current', 'true');
+  });
+&lt;/script&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="reorder">
+  <h2 class="solid-section-title">Reordering</h2>
+  <p class="guide-description">Let people change an order in a separate reorder mode, so that taps and swipes keep their usual meaning; any button can switch it, for example in a toolbar. In that mode each item has buttons to move it up or down, which also work with a keyboard and a screen reader, and a handle to drag it. The new position is announced, and the app stores the order.</p>
+  <div class="guide-specimen">
+<p><button type="button" class="solid-button" data-solid-reorder-toggle aria-controls="pinned-apps" aria-pressed="false">Reorder</button></p>
+<ul class="solid-list" id="pinned-apps" data-solid-reorder aria-label="Pinned apps">
+  <li class="solid-reorder-item">
+    <a class="solid-row" href="contacts.html">Contacts<span class="solid-row-note">People and groups</span></a>
+    <div class="solid-reorder-controls">
+      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Contacts up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
+      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Contacts down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
+      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
+    </div>
+  </li>
+  <li class="solid-reorder-item">
+    <a class="solid-row" href="#reorder">Files<span class="solid-row-note">Folders on your pod</span></a>
+    <div class="solid-reorder-controls">
+      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Files up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
+      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Files down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
+      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
+    </div>
+  </li>
+  <li class="solid-reorder-item">
+    <a class="solid-row" href="#reorder">Notebook<span class="solid-row-note">Notes and drafts</span></a>
+    <div class="solid-reorder-controls">
+      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Notebook up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
+      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Notebook down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
+      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
+    </div>
+  </li>
+  <li class="solid-reorder-item">
+    <a class="solid-row" href="#reorder">Presenter<span class="solid-row-note">Slides</span></a>
+    <div class="solid-reorder-controls">
+      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Presenter up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
+      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Presenter down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
+      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
+    </div>
+  </li>
+</ul>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;p&gt;&lt;button type="button" class="solid-button" data-solid-reorder-toggle aria-controls="pinned-apps" aria-pressed="false"&gt;Reorder&lt;/button&gt;&lt;/p&gt;
+&lt;ul class="solid-list" id="pinned-apps" data-solid-reorder aria-label="Pinned apps"&gt;
+  &lt;li class="solid-reorder-item"&gt;
+    &lt;a class="solid-row" href="contacts.html"&gt;Contacts&lt;span class="solid-row-note"&gt;People and groups&lt;/span&gt;&lt;/a&gt;
+    &lt;div class="solid-reorder-controls"&gt;
+      &lt;button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Contacts up"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Contacts down"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;span class="solid-drag-handle" aria-hidden="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#menu"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/li&gt;
+  &lt;li class="solid-reorder-item"&gt;
+    &lt;a class="solid-row" href="#reorder"&gt;Files&lt;span class="solid-row-note"&gt;Folders on your pod&lt;/span&gt;&lt;/a&gt;
+    &lt;div class="solid-reorder-controls"&gt;
+      &lt;button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Files up"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Files down"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;span class="solid-drag-handle" aria-hidden="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#menu"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/li&gt;
+  &lt;li class="solid-reorder-item"&gt;
+    &lt;a class="solid-row" href="#reorder"&gt;Notebook&lt;span class="solid-row-note"&gt;Notes and drafts&lt;/span&gt;&lt;/a&gt;
+    &lt;div class="solid-reorder-controls"&gt;
+      &lt;button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Notebook up"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Notebook down"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;span class="solid-drag-handle" aria-hidden="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#menu"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/li&gt;
+  &lt;li class="solid-reorder-item"&gt;
+    &lt;a class="solid-row" href="#reorder"&gt;Presenter&lt;span class="solid-row-note"&gt;Slides&lt;/span&gt;&lt;/a&gt;
+    &lt;div class="solid-reorder-controls"&gt;
+      &lt;button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Presenter up"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Presenter down"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;span class="solid-drag-handle" aria-hidden="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#menu"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/span&gt;
+    &lt;/div&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="field">
   <h2 class="solid-section-title">Text fields</h2>
@@ -555,570 +1127,59 @@
   });
 &lt;/script&gt;</code></pre></details>
 </section>
-<section class="guide-pattern" id="grouped-list">
-  <h2 class="solid-section-title">Grouped list</h2>
-  <p class="guide-description">Lead with the item name in large type. Add one detail when it helps the reader distinguish similar items. Use a letter, date or category as the group heading. It displays in the accent colour and in lowercase.</p>
+<section class="guide-pattern" id="toolbar">
+  <h2 class="solid-section-title">Floating toolbar</h2>
+  <p class="guide-description">Offer commands for a selection, such as formatting, in a small bar that appears above it and stays on screen, also above a phone keyboard. Keep to a few icon commands with accessible names; a pressed command shows the accent. Tab reaches the bar after the text, arrow keys move within it and Escape returns to the text.</p>
   <div class="guide-specimen">
-<section aria-labelledby="studio-group">
-  <h3 class="solid-group-title" id="studio-group">Studio</h3>
-  <ul class="solid-list">
-    <li><a class="solid-row" href="contacts.html#ada">Ada de Vries
-      <span class="solid-row-note">Designer</span></a></li>
-    <li><a class="solid-row" href="contacts.html#bea">Bea van Dijk
-      <span class="solid-row-note">Editor</span></a></li>
-  </ul>
-</section>
-  </div>
-  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;section aria-labelledby="studio-group"&gt;
-  &lt;h3 class="solid-group-title" id="studio-group"&gt;Studio&lt;/h3&gt;
-  &lt;ul class="solid-list"&gt;
-    &lt;li&gt;&lt;a class="solid-row" href="contacts.html#ada"&gt;Ada de Vries
-      &lt;span class="solid-row-note"&gt;Designer&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
-    &lt;li&gt;&lt;a class="solid-row" href="contacts.html#bea"&gt;Bea van Dijk
-      &lt;span class="solid-row-note"&gt;Editor&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
-  &lt;/ul&gt;
-&lt;/section&gt;</code></pre></details>
-</section>
-<section class="guide-pattern" id="pivot">
-  <h2 class="solid-section-title">Tabs</h2>
-  <p class="guide-description">Show views of one subject side by side: switch with the headers, the arrow keys or a sideways swipe on the content. Keep headers to one or two lowercase words and use a few at most. Do not put content in a tab that itself pans sideways, such as a map. Switching tabs does not add to the browser history, so Back leaves the page.</p>
-  <div class="guide-specimen">
-<div class="solid-pivot">
-  <nav class="solid-pivot-headers" aria-label="Settings">
-    <a class="solid-pivot-header" href="#settings-general">general</a>
-    <a class="solid-pivot-header" href="#settings-sync">sync</a>
-    <a class="solid-pivot-header" href="#settings-about">about</a>
-  </nav>
-  <section class="solid-pivot-panel" id="settings-general">
-    <div class="solid-fields">
-      <label class="solid-switch-field">
-        <span class="solid-switch-label">Group people by initial</span>
-        <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
-        <input class="solid-switch" type="checkbox" role="switch" checked>
-      </label>
-      <label class="solid-switch-field">
-        <span class="solid-switch-label">Show organisations in the list</span>
-        <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
-        <input class="solid-switch" type="checkbox" role="switch" checked>
-      </label>
-    </div>
-  </section>
-  <section class="solid-pivot-panel" id="settings-sync">
-    <div class="solid-fields">
-      <label class="solid-switch-field">
-        <span class="solid-switch-label">Keep in step with my pod</span>
-        <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
-        <input class="solid-switch" type="checkbox" role="switch">
-      </label>
-      <div class="solid-field">
-        <label class="solid-label" for="settings-check">Check for changes</label>
-        <select class="solid-control" id="settings-check">
-          <option>When the app opens</option>
-          <option selected>Every 15 minutes</option>
-          <option>Only when I ask</option>
-        </select>
-      </div>
-    </div>
-  </section>
-  <section class="solid-pivot-panel" id="settings-about">
-    <dl class="solid-properties">
-      <div class="solid-property"><dt>Address book</dt><dd>Studio contacts</dd></div>
-      <div class="solid-property"><dt>Stored in</dt><dd>https://studio.example/contacts.ttl</dd></div>
-      <div class="solid-property"><dt>People</dt><dd>16</dd></div>
-    </dl>
-  </section>
+<div class="solid-control solid-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-solid-selection-bar="format-bar">
+  <p>Select some of this text to format it. The toolbar appears above the selection, or below it near the top of the screen.</p>
 </div>
-  </div>
-  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-pivot"&gt;
-  &lt;nav class="solid-pivot-headers" aria-label="Settings"&gt;
-    &lt;a class="solid-pivot-header" href="#settings-general"&gt;general&lt;/a&gt;
-    &lt;a class="solid-pivot-header" href="#settings-sync"&gt;sync&lt;/a&gt;
-    &lt;a class="solid-pivot-header" href="#settings-about"&gt;about&lt;/a&gt;
-  &lt;/nav&gt;
-  &lt;section class="solid-pivot-panel" id="settings-general"&gt;
-    &lt;div class="solid-fields"&gt;
-      &lt;label class="solid-switch-field"&gt;
-        &lt;span class="solid-switch-label"&gt;Group people by initial&lt;/span&gt;
-        &lt;span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"&gt;&lt;/span&gt;
-        &lt;input class="solid-switch" type="checkbox" role="switch" checked&gt;
-      &lt;/label&gt;
-      &lt;label class="solid-switch-field"&gt;
-        &lt;span class="solid-switch-label"&gt;Show organisations in the list&lt;/span&gt;
-        &lt;span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"&gt;&lt;/span&gt;
-        &lt;input class="solid-switch" type="checkbox" role="switch" checked&gt;
-      &lt;/label&gt;
-    &lt;/div&gt;
-  &lt;/section&gt;
-  &lt;section class="solid-pivot-panel" id="settings-sync"&gt;
-    &lt;div class="solid-fields"&gt;
-      &lt;label class="solid-switch-field"&gt;
-        &lt;span class="solid-switch-label"&gt;Keep in step with my pod&lt;/span&gt;
-        &lt;span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"&gt;&lt;/span&gt;
-        &lt;input class="solid-switch" type="checkbox" role="switch"&gt;
-      &lt;/label&gt;
-      &lt;div class="solid-field"&gt;
-        &lt;label class="solid-label" for="settings-check"&gt;Check for changes&lt;/label&gt;
-        &lt;select class="solid-control" id="settings-check"&gt;
-          &lt;option&gt;When the app opens&lt;/option&gt;
-          &lt;option selected&gt;Every 15 minutes&lt;/option&gt;
-          &lt;option&gt;Only when I ask&lt;/option&gt;
-        &lt;/select&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-  &lt;/section&gt;
-  &lt;section class="solid-pivot-panel" id="settings-about"&gt;
-    &lt;dl class="solid-properties"&gt;
-      &lt;div class="solid-property"&gt;&lt;dt&gt;Address book&lt;/dt&gt;&lt;dd&gt;Studio contacts&lt;/dd&gt;&lt;/div&gt;
-      &lt;div class="solid-property"&gt;&lt;dt&gt;Stored in&lt;/dt&gt;&lt;dd&gt;https://studio.example/contacts.ttl&lt;/dd&gt;&lt;/div&gt;
-      &lt;div class="solid-property"&gt;&lt;dt&gt;People&lt;/dt&gt;&lt;dd&gt;16&lt;/dd&gt;&lt;/div&gt;
-    &lt;/dl&gt;
-  &lt;/section&gt;
-&lt;/div&gt;</code></pre></details>
-</section>
-<section class="guide-pattern" id="row-actions">
-  <h2 class="solid-section-title">Row actions</h2>
-  <p class="guide-description">Give a row its own actions when people act on items in place, such as downloading or deleting a file. Put one direct action as a button at the end of the row, and the rest in a menu behind more; a long press or right click on the row opens the same menu. Name each button after its item. After a delete, keep a placeholder with undo in the row for a while rather than asking for confirmation first.</p>
-  <div class="guide-specimen">
-<ul class="solid-list" aria-label="Files">
-  <li class="solid-row-item">
-    <a class="solid-row" href="images/report.svg">Annual report.svg<span class="solid-row-note">Image · 640 bytes</span></a>
-    <a class="solid-row-action" href="images/report.svg" download aria-label="Download Annual report.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#download"></use></svg></a>
-    <div class="solid-menu-scope solid-row-actions">
-      <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-report" aria-label="More for Annual report.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
-      <div class="solid-menu" id="file-report" popover>
-        <a class="solid-menu-item" href="images/report.svg">Open</a>
-        <button type="button" class="solid-menu-item" data-file-delete>Delete</button>
-      </div>
-    </div>
-  </li>
-  <li class="solid-row-item">
-    <a class="solid-row" href="images/slides.svg">Studio kick-off.svg<span class="solid-row-note">Image · 233 bytes</span></a>
-    <a class="solid-row-action" href="images/slides.svg" download aria-label="Download Studio kick-off.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#download"></use></svg></a>
-    <div class="solid-menu-scope solid-row-actions">
-      <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-slides" aria-label="More for Studio kick-off.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
-      <div class="solid-menu" id="file-slides" popover>
-        <a class="solid-menu-item" href="images/slides.svg">Open</a>
-        <button type="button" class="solid-menu-item" data-file-delete>Delete</button>
-      </div>
-    </div>
-  </li>
-  <li class="solid-row-item">
-    <a class="solid-row" href="images/letter.svg">Letter to the council.svg<span class="solid-row-note">Image · 600 bytes</span></a>
-    <a class="solid-row-action" href="images/letter.svg" download aria-label="Download Letter to the council.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#download"></use></svg></a>
-    <div class="solid-menu-scope solid-row-actions">
-      <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-letter" aria-label="More for Letter to the council.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
-      <div class="solid-menu" id="file-letter" popover>
-        <a class="solid-menu-item" href="images/letter.svg">Open</a>
-        <button type="button" class="solid-menu-item" data-file-delete>Delete</button>
-      </div>
-    </div>
-  </li>
-</ul>
+<div class="solid-floating-bar" id="format-bar" popover="manual" role="toolbar" aria-label="Format text">
+  <button type="button" class="solid-command" data-format="bold" aria-pressed="false" aria-label="Bold"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#bold"></use></svg></button>
+  <button type="button" class="solid-command" data-format="italic" aria-pressed="false" aria-label="Italic"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#italic"></use></svg></button>
+  <button type="button" class="solid-command" data-format="underline" aria-pressed="false" aria-label="Underline"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#underline"></use></svg></button>
+</div>
 <script>
-  // The app removes the file; this example only shows the undo placeholder.
-  document.addEventListener('click', event => {
-    const button = event.target.closest('[data-file-delete]');
+  // The app owns what each command does; this example uses the browser's editing commands.
+  const formatBar = document.getElementById('format-bar');
+  const showFormats = () => {
+    for (const button of formatBar.querySelectorAll('[data-format]')) {
+      button.setAttribute('aria-pressed', String(document.queryCommandState(button.dataset.format)));
+    }
+  };
+  formatBar.addEventListener('solid-selection', showFormats);
+  formatBar.addEventListener('click', event => {
+    const button = event.target.closest('[data-format]');
     if (!button) return;
-    const item = button.closest('.solid-row-item');
-    const name = item.querySelector('.solid-row').firstChild.textContent.trim();
-    SolidWorkbenchDesign.removeWithUndo(item, { text: `${name} deleted` });
+    document.execCommand(button.dataset.format);
+    showFormats();
   });
 </script>
   </div>
-  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;ul class="solid-list" aria-label="Files"&gt;
-  &lt;li class="solid-row-item"&gt;
-    &lt;a class="solid-row" href="images/report.svg"&gt;Annual report.svg&lt;span class="solid-row-note"&gt;Image · 640 bytes&lt;/span&gt;&lt;/a&gt;
-    &lt;a class="solid-row-action" href="images/report.svg" download aria-label="Download Annual report.svg"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#download"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/a&gt;
-    &lt;div class="solid-menu-scope solid-row-actions"&gt;
-      &lt;button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-report" aria-label="More for Annual report.svg"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;div class="solid-menu" id="file-report" popover&gt;
-        &lt;a class="solid-menu-item" href="images/report.svg"&gt;Open&lt;/a&gt;
-        &lt;button type="button" class="solid-menu-item" data-file-delete&gt;Delete&lt;/button&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-  &lt;/li&gt;
-  &lt;li class="solid-row-item"&gt;
-    &lt;a class="solid-row" href="images/slides.svg"&gt;Studio kick-off.svg&lt;span class="solid-row-note"&gt;Image · 233 bytes&lt;/span&gt;&lt;/a&gt;
-    &lt;a class="solid-row-action" href="images/slides.svg" download aria-label="Download Studio kick-off.svg"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#download"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/a&gt;
-    &lt;div class="solid-menu-scope solid-row-actions"&gt;
-      &lt;button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-slides" aria-label="More for Studio kick-off.svg"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;div class="solid-menu" id="file-slides" popover&gt;
-        &lt;a class="solid-menu-item" href="images/slides.svg"&gt;Open&lt;/a&gt;
-        &lt;button type="button" class="solid-menu-item" data-file-delete&gt;Delete&lt;/button&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-  &lt;/li&gt;
-  &lt;li class="solid-row-item"&gt;
-    &lt;a class="solid-row" href="images/letter.svg"&gt;Letter to the council.svg&lt;span class="solid-row-note"&gt;Image · 600 bytes&lt;/span&gt;&lt;/a&gt;
-    &lt;a class="solid-row-action" href="images/letter.svg" download aria-label="Download Letter to the council.svg"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#download"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/a&gt;
-    &lt;div class="solid-menu-scope solid-row-actions"&gt;
-      &lt;button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-letter" aria-label="More for Letter to the council.svg"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;div class="solid-menu" id="file-letter" popover&gt;
-        &lt;a class="solid-menu-item" href="images/letter.svg"&gt;Open&lt;/a&gt;
-        &lt;button type="button" class="solid-menu-item" data-file-delete&gt;Delete&lt;/button&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-  &lt;/li&gt;
-&lt;/ul&gt;
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-control solid-textarea" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Note" data-solid-selection-bar="format-bar"&gt;
+  &lt;p&gt;Select some of this text to format it. The toolbar appears above the selection, or below it near the top of the screen.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class="solid-floating-bar" id="format-bar" popover="manual" role="toolbar" aria-label="Format text"&gt;
+  &lt;button type="button" class="solid-command" data-format="bold" aria-pressed="false" aria-label="Bold"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#bold"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" class="solid-command" data-format="italic" aria-pressed="false" aria-label="Italic"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#italic"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;button type="button" class="solid-command" data-format="underline" aria-pressed="false" aria-label="Underline"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#underline"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+&lt;/div&gt;
 &lt;script&gt;
-  // The app removes the file; this example only shows the undo placeholder.
-  document.addEventListener('click', event =&gt; {
-    const button = event.target.closest('[data-file-delete]');
+  // The app owns what each command does; this example uses the browser's editing commands.
+  const formatBar = document.getElementById('format-bar');
+  const showFormats = () =&gt; {
+    for (const button of formatBar.querySelectorAll('[data-format]')) {
+      button.setAttribute('aria-pressed', String(document.queryCommandState(button.dataset.format)));
+    }
+  };
+  formatBar.addEventListener('solid-selection', showFormats);
+  formatBar.addEventListener('click', event =&gt; {
+    const button = event.target.closest('[data-format]');
     if (!button) return;
-    const item = button.closest('.solid-row-item');
-    const name = item.querySelector('.solid-row').firstChild.textContent.trim();
-    SolidWorkbenchDesign.removeWithUndo(item, { text: `${name} deleted` });
+    document.execCommand(button.dataset.format);
+    showFormats();
   });
 &lt;/script&gt;</code></pre></details>
-</section>
-<section class="guide-pattern" id="cards">
-  <h2 class="solid-section-title">Cards</h2>
-  <p class="guide-description">Show items that are best recognised by a preview, such as documents, slides and photos. Portrait pages, slides and square photos can share a row: each card keeps its own format and a row lines up at one preview height. Name the item below its preview, with one detail.</p>
-  <div class="guide-specimen">
-<ul class="solid-cards" aria-label="Recent documents">
-  <li class="solid-card-portrait"><a class="solid-card" href="images/report.svg"><img class="solid-card-preview" src="images/report.svg" alt=""><span class="solid-card-title">Annual report</span><span class="solid-card-note">PDF · 12 pages</span></a></li>
-  <li class="solid-card-landscape"><a class="solid-card" href="images/slides.svg"><img class="solid-card-preview" src="images/slides.svg" alt=""><span class="solid-card-title">Studio kick-off</span><span class="solid-card-note">Slides · 18</span></a></li>
-  <li class="solid-card-square"><a class="solid-card" href="images/photo.svg"><img class="solid-card-preview" src="images/photo.svg" alt=""><span class="solid-card-title">Site visit</span><span class="solid-card-note">Photo</span></a></li>
-  <li class="solid-card-portrait"><a class="solid-card" href="images/letter.svg"><img class="solid-card-preview" src="images/letter.svg" alt=""><span class="solid-card-title">Letter to the council</span><span class="solid-card-note">Document · 2 pages</span></a></li>
-  <li class="solid-card-landscape"><a class="solid-card" href="images/chart.svg"><img class="solid-card-preview" src="images/chart.svg" alt=""><span class="solid-card-title">Visitor numbers</span><span class="solid-card-note">Spreadsheet</span></a></li>
-  <li class="solid-card-portrait"><a class="solid-card" href="#cards"><span class="solid-card-preview"></span><span class="solid-card-title">Untitled draft</span><span class="solid-card-note">Document · empty</span></a></li>
-</ul>
-  </div>
-  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;ul class="solid-cards" aria-label="Recent documents"&gt;
-  &lt;li class="solid-card-portrait"&gt;&lt;a class="solid-card" href="images/report.svg"&gt;&lt;img class="solid-card-preview" src="images/report.svg" alt=""&gt;&lt;span class="solid-card-title"&gt;Annual report&lt;/span&gt;&lt;span class="solid-card-note"&gt;PDF · 12 pages&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
-  &lt;li class="solid-card-landscape"&gt;&lt;a class="solid-card" href="images/slides.svg"&gt;&lt;img class="solid-card-preview" src="images/slides.svg" alt=""&gt;&lt;span class="solid-card-title"&gt;Studio kick-off&lt;/span&gt;&lt;span class="solid-card-note"&gt;Slides · 18&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
-  &lt;li class="solid-card-square"&gt;&lt;a class="solid-card" href="images/photo.svg"&gt;&lt;img class="solid-card-preview" src="images/photo.svg" alt=""&gt;&lt;span class="solid-card-title"&gt;Site visit&lt;/span&gt;&lt;span class="solid-card-note"&gt;Photo&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
-  &lt;li class="solid-card-portrait"&gt;&lt;a class="solid-card" href="images/letter.svg"&gt;&lt;img class="solid-card-preview" src="images/letter.svg" alt=""&gt;&lt;span class="solid-card-title"&gt;Letter to the council&lt;/span&gt;&lt;span class="solid-card-note"&gt;Document · 2 pages&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
-  &lt;li class="solid-card-landscape"&gt;&lt;a class="solid-card" href="images/chart.svg"&gt;&lt;img class="solid-card-preview" src="images/chart.svg" alt=""&gt;&lt;span class="solid-card-title"&gt;Visitor numbers&lt;/span&gt;&lt;span class="solid-card-note"&gt;Spreadsheet&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
-  &lt;li class="solid-card-portrait"&gt;&lt;a class="solid-card" href="#cards"&gt;&lt;span class="solid-card-preview"&gt;&lt;/span&gt;&lt;span class="solid-card-title"&gt;Untitled draft&lt;/span&gt;&lt;span class="solid-card-note"&gt;Document · empty&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;</code></pre></details>
-</section>
-<section class="guide-pattern" id="strip">
-  <h2 class="solid-section-title">Thumbnail strip</h2>
-  <p class="guide-description">Show the parts of a sequence, such as slides or pages, as numbered previews with the current one marked. Use a vertical strip in a side panel and a horizontal one where height is short. The numbers follow the order when items move.</p>
-  <div class="guide-specimen">
-<p><button type="button" class="solid-button" data-solid-reorder-toggle aria-controls="example-slides" aria-pressed="false">Reorder</button></p>
-<ol class="solid-strip solid-card-landscape" id="example-slides" data-solid-reorder aria-label="Slides">
-  <li class="solid-reorder-item">
-    <button type="button" class="solid-thumb" aria-current="true"><img class="solid-thumb-preview" src="images/slides.svg" alt=""><span class="solid-thumb-title">Studio kick-off</span></button>
-    <div class="solid-reorder-controls">
-      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Studio kick-off up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
-      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Studio kick-off down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
-      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
-    </div>
-  </li>
-  <li class="solid-reorder-item">
-    <button type="button" class="solid-thumb"><img class="solid-thumb-preview" src="images/chart.svg" alt=""><span class="solid-thumb-title">Visitor numbers</span></button>
-    <div class="solid-reorder-controls">
-      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Visitor numbers up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
-      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Visitor numbers down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
-      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
-    </div>
-  </li>
-  <li class="solid-reorder-item">
-    <button type="button" class="solid-thumb"><img class="solid-thumb-preview" src="images/photo.svg" alt=""><span class="solid-thumb-title">Site visit</span></button>
-    <div class="solid-reorder-controls">
-      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Site visit up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
-      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Site visit down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
-      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
-    </div>
-  </li>
-  <li class="solid-reorder-item">
-    <button type="button" class="solid-thumb"><img class="solid-thumb-preview" src="images/slides.svg" alt=""><span class="solid-thumb-title">Next steps</span></button>
-    <div class="solid-reorder-controls">
-      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Next steps up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
-      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Next steps down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
-      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
-    </div>
-  </li>
-</ol>
-<script>
-  // The app shows the chosen slide; this example only marks it.
-  document.getElementById('example-slides').addEventListener('click', event => {
-    const thumb = event.target.closest('.solid-thumb');
-    if (!thumb) return;
-    for (const each of event.currentTarget.querySelectorAll('.solid-thumb')) each.removeAttribute('aria-current');
-    thumb.setAttribute('aria-current', 'true');
-  });
-</script>
-  </div>
-  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;p&gt;&lt;button type="button" class="solid-button" data-solid-reorder-toggle aria-controls="example-slides" aria-pressed="false"&gt;Reorder&lt;/button&gt;&lt;/p&gt;
-&lt;ol class="solid-strip solid-card-landscape" id="example-slides" data-solid-reorder aria-label="Slides"&gt;
-  &lt;li class="solid-reorder-item"&gt;
-    &lt;button type="button" class="solid-thumb" aria-current="true"&gt;&lt;img class="solid-thumb-preview" src="images/slides.svg" alt=""&gt;&lt;span class="solid-thumb-title"&gt;Studio kick-off&lt;/span&gt;&lt;/button&gt;
-    &lt;div class="solid-reorder-controls"&gt;
-      &lt;button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Studio kick-off up"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Studio kick-off down"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;span class="solid-drag-handle" aria-hidden="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#menu"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/span&gt;
-    &lt;/div&gt;
-  &lt;/li&gt;
-  &lt;li class="solid-reorder-item"&gt;
-    &lt;button type="button" class="solid-thumb"&gt;&lt;img class="solid-thumb-preview" src="images/chart.svg" alt=""&gt;&lt;span class="solid-thumb-title"&gt;Visitor numbers&lt;/span&gt;&lt;/button&gt;
-    &lt;div class="solid-reorder-controls"&gt;
-      &lt;button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Visitor numbers up"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Visitor numbers down"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;span class="solid-drag-handle" aria-hidden="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#menu"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/span&gt;
-    &lt;/div&gt;
-  &lt;/li&gt;
-  &lt;li class="solid-reorder-item"&gt;
-    &lt;button type="button" class="solid-thumb"&gt;&lt;img class="solid-thumb-preview" src="images/photo.svg" alt=""&gt;&lt;span class="solid-thumb-title"&gt;Site visit&lt;/span&gt;&lt;/button&gt;
-    &lt;div class="solid-reorder-controls"&gt;
-      &lt;button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Site visit up"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Site visit down"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;span class="solid-drag-handle" aria-hidden="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#menu"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/span&gt;
-    &lt;/div&gt;
-  &lt;/li&gt;
-  &lt;li class="solid-reorder-item"&gt;
-    &lt;button type="button" class="solid-thumb"&gt;&lt;img class="solid-thumb-preview" src="images/slides.svg" alt=""&gt;&lt;span class="solid-thumb-title"&gt;Next steps&lt;/span&gt;&lt;/button&gt;
-    &lt;div class="solid-reorder-controls"&gt;
-      &lt;button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Next steps up"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Next steps down"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;span class="solid-drag-handle" aria-hidden="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#menu"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/span&gt;
-    &lt;/div&gt;
-  &lt;/li&gt;
-&lt;/ol&gt;
-&lt;script&gt;
-  // The app shows the chosen slide; this example only marks it.
-  document.getElementById('example-slides').addEventListener('click', event =&gt; {
-    const thumb = event.target.closest('.solid-thumb');
-    if (!thumb) return;
-    for (const each of event.currentTarget.querySelectorAll('.solid-thumb')) each.removeAttribute('aria-current');
-    thumb.setAttribute('aria-current', 'true');
-  });
-&lt;/script&gt;</code></pre></details>
-</section>
-<section class="guide-pattern" id="reorder">
-  <h2 class="solid-section-title">Reordering</h2>
-  <p class="guide-description">Let people change an order in a separate reorder mode, so that taps and swipes keep their usual meaning; any button can switch it, for example in a toolbar. In that mode each item has buttons to move it up or down, which also work with a keyboard and a screen reader, and a handle to drag it. The new position is announced, and the app stores the order.</p>
-  <div class="guide-specimen">
-<p><button type="button" class="solid-button" data-solid-reorder-toggle aria-controls="pinned-apps" aria-pressed="false">Reorder</button></p>
-<ul class="solid-list" id="pinned-apps" data-solid-reorder aria-label="Pinned apps">
-  <li class="solid-reorder-item">
-    <a class="solid-row" href="contacts.html">Contacts<span class="solid-row-note">People and groups</span></a>
-    <div class="solid-reorder-controls">
-      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Contacts up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
-      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Contacts down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
-      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
-    </div>
-  </li>
-  <li class="solid-reorder-item">
-    <a class="solid-row" href="#reorder">Files<span class="solid-row-note">Folders on your pod</span></a>
-    <div class="solid-reorder-controls">
-      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Files up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
-      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Files down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
-      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
-    </div>
-  </li>
-  <li class="solid-reorder-item">
-    <a class="solid-row" href="#reorder">Notebook<span class="solid-row-note">Notes and drafts</span></a>
-    <div class="solid-reorder-controls">
-      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Notebook up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
-      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Notebook down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
-      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
-    </div>
-  </li>
-  <li class="solid-reorder-item">
-    <a class="solid-row" href="#reorder">Presenter<span class="solid-row-note">Slides</span></a>
-    <div class="solid-reorder-controls">
-      <button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Presenter up"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg></button>
-      <button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Presenter down"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg></button>
-      <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg></span>
-    </div>
-  </li>
-</ul>
-  </div>
-  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;p&gt;&lt;button type="button" class="solid-button" data-solid-reorder-toggle aria-controls="pinned-apps" aria-pressed="false"&gt;Reorder&lt;/button&gt;&lt;/p&gt;
-&lt;ul class="solid-list" id="pinned-apps" data-solid-reorder aria-label="Pinned apps"&gt;
-  &lt;li class="solid-reorder-item"&gt;
-    &lt;a class="solid-row" href="contacts.html"&gt;Contacts&lt;span class="solid-row-note"&gt;People and groups&lt;/span&gt;&lt;/a&gt;
-    &lt;div class="solid-reorder-controls"&gt;
-      &lt;button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Contacts up"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Contacts down"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;span class="solid-drag-handle" aria-hidden="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#menu"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/span&gt;
-    &lt;/div&gt;
-  &lt;/li&gt;
-  &lt;li class="solid-reorder-item"&gt;
-    &lt;a class="solid-row" href="#reorder"&gt;Files&lt;span class="solid-row-note"&gt;Folders on your pod&lt;/span&gt;&lt;/a&gt;
-    &lt;div class="solid-reorder-controls"&gt;
-      &lt;button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Files up"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Files down"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;span class="solid-drag-handle" aria-hidden="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#menu"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/span&gt;
-    &lt;/div&gt;
-  &lt;/li&gt;
-  &lt;li class="solid-reorder-item"&gt;
-    &lt;a class="solid-row" href="#reorder"&gt;Notebook&lt;span class="solid-row-note"&gt;Notes and drafts&lt;/span&gt;&lt;/a&gt;
-    &lt;div class="solid-reorder-controls"&gt;
-      &lt;button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Notebook up"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Notebook down"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;span class="solid-drag-handle" aria-hidden="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#menu"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/span&gt;
-    &lt;/div&gt;
-  &lt;/li&gt;
-  &lt;li class="solid-reorder-item"&gt;
-    &lt;a class="solid-row" href="#reorder"&gt;Presenter&lt;span class="solid-row-note"&gt;Slides&lt;/span&gt;&lt;/a&gt;
-    &lt;div class="solid-reorder-controls"&gt;
-      &lt;button type="button" class="solid-row-action" data-solid-move="-1" aria-label="Move Presenter up"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;button type="button" class="solid-row-action" data-solid-move="1" aria-label="Move Presenter down"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
-      &lt;span class="solid-drag-handle" aria-hidden="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#menu"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/span&gt;
-    &lt;/div&gt;
-  &lt;/li&gt;
-&lt;/ul&gt;</code></pre></details>
-</section>
-<section class="guide-pattern" id="jump-index">
-  <h2 class="solid-section-title">Alphabet index</h2>
-  <p class="guide-description">Start each group of a long list with its initial as an accent tile. The tile stays at the top while its group scrolls past. Selecting it shows the whole alphabet, with # first for everything else; initials without entries are shown dimmed and are not links. Selecting an initial returns to the list at that group. With the optional script the switch animates as a view transition where the list has its own scrolling area, or scrolls smoothly otherwise; reduced motion keeps the plain jump. Ordinary links and the URL fragment drive it, so touch, keyboard, browser history and pages without scripting work together.</p>
-  <div class="guide-specimen">
-<div class="solid-letter-list">
-  <p id="index-hint" hidden>Shows all initials</p>
-  <nav class="solid-jump-index" id="index-letters" aria-label="Contacts by initial">
-    <a class="solid-jump" role="link" aria-disabled="true">#</a>
-    <a class="solid-jump" href="#index-a">A</a>
-    <a class="solid-jump" href="#index-b">B</a>
-    <a class="solid-jump" role="link" aria-disabled="true">C</a>
-    <a class="solid-jump" role="link" aria-disabled="true">D</a>
-    <a class="solid-jump" role="link" aria-disabled="true">E</a>
-    <a class="solid-jump" role="link" aria-disabled="true">F</a>
-    <a class="solid-jump" role="link" aria-disabled="true">G</a>
-    <a class="solid-jump" role="link" aria-disabled="true">H</a>
-    <a class="solid-jump" role="link" aria-disabled="true">I</a>
-    <a class="solid-jump" role="link" aria-disabled="true">J</a>
-    <a class="solid-jump" role="link" aria-disabled="true">K</a>
-    <a class="solid-jump" role="link" aria-disabled="true">L</a>
-    <a class="solid-jump" role="link" aria-disabled="true">M</a>
-    <a class="solid-jump" role="link" aria-disabled="true">N</a>
-    <a class="solid-jump" role="link" aria-disabled="true">O</a>
-    <a class="solid-jump" role="link" aria-disabled="true">P</a>
-    <a class="solid-jump" role="link" aria-disabled="true">Q</a>
-    <a class="solid-jump" role="link" aria-disabled="true">R</a>
-    <a class="solid-jump" role="link" aria-disabled="true">S</a>
-    <a class="solid-jump" role="link" aria-disabled="true">T</a>
-    <a class="solid-jump" role="link" aria-disabled="true">U</a>
-    <a class="solid-jump" role="link" aria-disabled="true">V</a>
-    <a class="solid-jump" role="link" aria-disabled="true">W</a>
-    <a class="solid-jump" role="link" aria-disabled="true">X</a>
-    <a class="solid-jump" role="link" aria-disabled="true">Y</a>
-    <a class="solid-jump" role="link" aria-disabled="true">Z</a>
-  </nav>
-  <section aria-labelledby="index-a">
-    <h3 class="solid-group-letter" id="index-a"><a class="solid-jump" href="#index-letters" aria-describedby="index-hint">A</a></h3>
-    <ul class="solid-list">
-      <li><a class="solid-row" href="contacts.html#ada">Ada de Vries</a></li>
-      <li><a class="solid-row" href="contacts.html#amir">Amir Bakker</a></li>
-    </ul>
-  </section>
-  <section aria-labelledby="index-b">
-    <h3 class="solid-group-letter" id="index-b"><a class="solid-jump" href="#index-letters" aria-describedby="index-hint">B</a></h3>
-    <ul class="solid-list">
-      <li><a class="solid-row" href="contacts.html#bea">Bea van Dijk</a></li>
-    </ul>
-  </section>
-</div>
-  </div>
-  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-letter-list"&gt;
-  &lt;p id="index-hint" hidden&gt;Shows all initials&lt;/p&gt;
-  &lt;nav class="solid-jump-index" id="index-letters" aria-label="Contacts by initial"&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;#&lt;/a&gt;
-    &lt;a class="solid-jump" href="#index-a"&gt;A&lt;/a&gt;
-    &lt;a class="solid-jump" href="#index-b"&gt;B&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;C&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;D&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;E&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;F&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;G&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;H&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;I&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;J&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;K&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;L&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;M&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;N&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;O&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;P&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;Q&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;R&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;S&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;T&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;U&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;V&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;W&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;X&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;Y&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;Z&lt;/a&gt;
-  &lt;/nav&gt;
-  &lt;section aria-labelledby="index-a"&gt;
-    &lt;h3 class="solid-group-letter" id="index-a"&gt;&lt;a class="solid-jump" href="#index-letters" aria-describedby="index-hint"&gt;A&lt;/a&gt;&lt;/h3&gt;
-    &lt;ul class="solid-list"&gt;
-      &lt;li&gt;&lt;a class="solid-row" href="contacts.html#ada"&gt;Ada de Vries&lt;/a&gt;&lt;/li&gt;
-      &lt;li&gt;&lt;a class="solid-row" href="contacts.html#amir"&gt;Amir Bakker&lt;/a&gt;&lt;/li&gt;
-    &lt;/ul&gt;
-  &lt;/section&gt;
-  &lt;section aria-labelledby="index-b"&gt;
-    &lt;h3 class="solid-group-letter" id="index-b"&gt;&lt;a class="solid-jump" href="#index-letters" aria-describedby="index-hint"&gt;B&lt;/a&gt;&lt;/h3&gt;
-    &lt;ul class="solid-list"&gt;
-      &lt;li&gt;&lt;a class="solid-row" href="contacts.html#bea"&gt;Bea van Dijk&lt;/a&gt;&lt;/li&gt;
-    &lt;/ul&gt;
-  &lt;/section&gt;
-&lt;/div&gt;</code></pre></details>
-</section>
-<section class="guide-pattern" id="list-detail">
-  <h2 class="solid-section-title">List and detail</h2>
-  <p class="guide-description">Follow a row to open its detail. On a phone the list and the detail form a strip of two panes: swipe between them, or follow a row and the strip scrolls to its detail. On a wide screen the list stays alongside it. The list and the detail each scroll on their own. Browser Back returns to the previous view.</p>
-  <div class="guide-specimen">
-<div class="solid-list-detail">
-  <nav class="solid-master" aria-label="Contacts">
-    <a id="contact-row" class="solid-row" href="#contact-card">Ada de Vries</a>
-  </nav>
-  <p class="solid-detail-empty">Choose a contact.</p>
-  <section id="contact-card" class="solid-detail" tabindex="-1" aria-label="Ada de Vries">
-    <h3 class="solid-section-title">Ada de Vries</h3>
-    <p>Designer · Studio Noord</p>
-    <a class="solid-button" href="#contact-row">Back to contacts</a>
-  </section>
-</div>
-  </div>
-  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-list-detail"&gt;
-  &lt;nav class="solid-master" aria-label="Contacts"&gt;
-    &lt;a id="contact-row" class="solid-row" href="#contact-card"&gt;Ada de Vries&lt;/a&gt;
-  &lt;/nav&gt;
-  &lt;p class="solid-detail-empty"&gt;Choose a contact.&lt;/p&gt;
-  &lt;section id="contact-card" class="solid-detail" tabindex="-1" aria-label="Ada de Vries"&gt;
-    &lt;h3 class="solid-section-title"&gt;Ada de Vries&lt;/h3&gt;
-    &lt;p&gt;Designer · Studio Noord&lt;/p&gt;
-    &lt;a class="solid-button" href="#contact-row"&gt;Back to contacts&lt;/a&gt;
-  &lt;/section&gt;
-&lt;/div&gt;</code></pre></details>
-</section>
-<section class="guide-pattern" id="app">
-  <h2 class="solid-section-title">App shell</h2>
-  <p class="guide-description">Give an app its title at the top, the commands for the current view in an application bar at the bottom, and global controls such as account and theme in the top-right corner. The content scrolls as one page; the header keeps only its title once scrolled. Keep two to four commands in the bar and put occasional ones under More, which opens upwards. Add solid-list-detail-page to a list-detail that forms the view.</p>
-  <div class="guide-specimen">
-<iframe class="guide-frame" src="contacts.html" title="Contacts example in the app shell"></iframe>
-  </div>
-  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;body class="solid-theme solid-app"&gt;
-  &lt;div class="solid-app-corner"&gt;
-    &lt;button type="button" class="solid-corner-button" aria-label="Account"&gt;
-      &lt;svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#user"&gt;&lt;/use&gt;&lt;/svg&gt;
-    &lt;/button&gt;
-  &lt;/div&gt;
-  &lt;div class="solid-app-scroll"&gt;
-    &lt;header class="solid-app-header"&gt;
-      &lt;p class="solid-context"&gt;Studio address book&lt;/p&gt;
-      &lt;h1 class="solid-title"&gt;people&lt;/h1&gt;
-    &lt;/header&gt;
-    &lt;!-- The view, for example &lt;div class="solid-list-detail solid-list-detail-page"&gt; --&gt;
-  &lt;/div&gt;
-  &lt;nav class="solid-command-bar solid-app-bar" aria-label="People"&gt;
-    &lt;a class="solid-command" href="#letters"&gt;
-      &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#grid"&gt;&lt;/use&gt;&lt;/svg&gt;
-      index
-    &lt;/a&gt;
-    &lt;div class="solid-menu-scope"&gt;
-      &lt;button type="button" class="solid-command solid-menu-trigger" popovertarget="app-more"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-horizontal"&gt;&lt;/use&gt;&lt;/svg&gt;more&lt;/button&gt;
-      &lt;div class="solid-menu" id="app-more" popover&gt;
-        &lt;a class="solid-menu-item" href="settings.html"&gt;Settings&lt;/a&gt;
-      &lt;/div&gt;
-    &lt;/div&gt;
-  &lt;/nav&gt;
-&lt;/body&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="progress">
   <h2 class="solid-section-title">Progress</h2>

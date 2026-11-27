@@ -42,6 +42,9 @@
       if (one && link.hash === `#${current.id}`) link.setAttribute('aria-current', 'true');
       else link.removeAttribute('aria-current');
     }
+    // Open the index group that holds the current section; the others close.
+    const group = links.find(link => link.hash === `#${current.id}`)?.closest('details');
+    if (group && section) group.open = true;
   }
 
   addEventListener('hashchange', () => {

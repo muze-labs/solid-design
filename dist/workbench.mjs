@@ -1,3 +1,89 @@
+// js/menu.mjs
+var enhancedMenus = /* @__PURE__ */ new WeakSet();
+function enhanceMenu(menu) {
+  if (enhancedMenus.has(menu)) return;
+  enhancedMenus.add(menu);
+  const doc = menu.ownerDocument;
+  const items = () => [...menu.querySelectorAll(".solid-menu-item")].filter((item) => !item.matches(":disabled") && item.getClientRects().length);
+  function focusItem(index) {
+    const list = items();
+    if (list.length) list[(index + list.length) % list.length].focus();
+  }
+  menu.addEventListener("click", (event) => {
+    if (event.target.closest(".solid-menu-item") && menu.matches(":popover-open")) menu.hidePopover();
+  });
+  menu.addEventListener("keydown", (event) => {
+    const list = items();
+    const index = list.indexOf(doc.activeElement);
+    const moves = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: list.length - 1 };
+    if (!(event.key in moves)) return;
+    event.preventDefault();
+    focusItem(index === -1 && event.key === "ArrowUp" ? -1 : moves[event.key]);
+  });
+  for (const trigger of doc.querySelectorAll(`[popovertarget="${CSS.escape(menu.id)}"]`)) {
+    trigger.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      event.preventDefault();
+      if (!menu.matches(":popover-open")) menu.showPopover();
+      focusItem(event.key === "ArrowDown" ? 0 : -1);
+    });
+  }
+}
+
+// js/breadcrumbs.mjs
+var menus = 0;
+function enhanceBreadcrumbs(nav) {
+  const doc = nav.ownerDocument;
+  const win = doc.defaultView;
+  const list = nav.querySelector(":scope > ol");
+  if (!list) return;
+  const places = [...list.children];
+  if (places.length < 2) return;
+  const more = doc.createElement("li");
+  more.className = "solid-crumbs-more";
+  more.hidden = true;
+  const scope = doc.createElement("div");
+  scope.className = "solid-menu-scope";
+  const button = doc.createElement("button");
+  button.type = "button";
+  button.className = "solid-crumb solid-menu-trigger";
+  button.textContent = "\u2026";
+  button.setAttribute("aria-label", "Earlier places");
+  const menu = doc.createElement("div");
+  menu.className = "solid-menu";
+  menu.id = `solid-crumbs-menu-${++menus}`;
+  menu.popover = "auto";
+  button.setAttribute("popovertarget", menu.id);
+  scope.append(button, menu);
+  more.append(scope);
+  list.prepend(more);
+  enhanceMenu(menu);
+  function fit() {
+    list.style.justifyContent = "flex-start";
+    for (const place of places) place.hidden = false;
+    more.hidden = true;
+    const hidden = [];
+    if (list.scrollWidth > list.clientWidth) {
+      more.hidden = false;
+      for (const place of places.slice(0, -1)) {
+        if (list.scrollWidth <= list.clientWidth) break;
+        place.hidden = true;
+        hidden.push(place);
+      }
+    }
+    list.style.justifyContent = "";
+    menu.replaceChildren(...hidden.map((place) => {
+      const crumb = place.querySelector(".solid-crumb");
+      const item = crumb.cloneNode(true);
+      item.className = "solid-menu-item";
+      item.removeAttribute("id");
+      return item;
+    }));
+  }
+  new win.ResizeObserver(fit).observe(nav);
+  fit();
+}
+
 // js/dialog.mjs
 var closing = /* @__PURE__ */ new WeakMap();
 function enhanceDialog(dialog) {
@@ -237,35 +323,6 @@ function enhanceListDetail(layout) {
   });
   win.addEventListener("hashchange", select);
   select();
-}
-
-// js/menu.mjs
-function enhanceMenu(menu) {
-  const doc = menu.ownerDocument;
-  const items = () => [...menu.querySelectorAll(".solid-menu-item")].filter((item) => !item.matches(":disabled") && item.getClientRects().length);
-  function focusItem(index) {
-    const list = items();
-    if (list.length) list[(index + list.length) % list.length].focus();
-  }
-  menu.addEventListener("click", (event) => {
-    if (event.target.closest(".solid-menu-item") && menu.matches(":popover-open")) menu.hidePopover();
-  });
-  menu.addEventListener("keydown", (event) => {
-    const list = items();
-    const index = list.indexOf(doc.activeElement);
-    const moves = { ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: list.length - 1 };
-    if (!(event.key in moves)) return;
-    event.preventDefault();
-    focusItem(index === -1 && event.key === "ArrowUp" ? -1 : moves[event.key]);
-  });
-  for (const trigger of doc.querySelectorAll(`[popovertarget="${CSS.escape(menu.id)}"]`)) {
-    trigger.addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-      event.preventDefault();
-      if (!menu.matches(":popover-open")) menu.showPopover();
-      focusItem(event.key === "ArrowDown" ? 0 : -1);
-    });
-  }
 }
 
 // js/pivot.mjs
@@ -872,7 +929,7 @@ function notify(text, { title = "", document: doc = globalThis.document } = {}) 
 var enhanced = /* @__PURE__ */ new WeakSet();
 function init(root = document) {
   enhanceRowMenus(root.ownerDocument || root);
-  for (const element of root.querySelectorAll("[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot, [data-solid-reorder]")) {
+  for (const element of root.querySelectorAll("[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot, [data-solid-reorder], nav.solid-breadcrumbs")) {
     if (enhanced.has(element)) continue;
     if (element.matches("[data-solid-filter]")) enhanceFilter(element);
     if (element.matches(".solid-letter-list")) enhanceLetterList(element);
@@ -886,6 +943,7 @@ function init(root = document) {
     if (element.matches("form[data-solid-validate]")) enhanceValidation(element);
     if (element.matches(".solid-pivot")) enhancePivot(element);
     if (element.matches("[data-solid-reorder]")) enhanceReorder(element);
+    if (element.matches("nav.solid-breadcrumbs")) enhanceBreadcrumbs(element);
     enhanced.add(element);
   }
 }
@@ -1022,7 +1080,103 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     white-space: nowrap;
   }
 }
-`, "solid-accents": "@layer theme {\n  /* Accent colours: a palette of twenty, plus the default blue. Each sets the\n   * colour as a fill and the black or white text that reads best on it. The\n   * accent as text on the page (--solid-accent-text) follows from the theme:\n   * darker on a light page, lighter on a dark one. Apply solid-accent-<name> to\n   * the themed element or an ancestor such as <html> to change the whole\n   * theme, or to one item, such as a home screen tile, to colour only that. */\n  .solid-accent-blue,\n  :where(.solid-accent-blue) .solid-theme {\n    --solid-accent: light-dark(#0050ef, #1ba1e2);\n    --solid-on-accent: light-dark(#ffffff, #000000);\n  }\n  .solid-accent-lime,\n  :where(.solid-accent-lime) .solid-theme {\n    --solid-accent: #a4c400;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-green,\n  :where(.solid-accent-green) .solid-theme {\n    --solid-accent: #60a917;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-emerald,\n  :where(.solid-accent-emerald) .solid-theme {\n    --solid-accent: #008a00;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-teal,\n  :where(.solid-accent-teal) .solid-theme {\n    --solid-accent: #00aba9;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-cyan,\n  :where(.solid-accent-cyan) .solid-theme {\n    --solid-accent: #1ba1e2;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-cobalt,\n  :where(.solid-accent-cobalt) .solid-theme {\n    --solid-accent: #0050ef;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-indigo,\n  :where(.solid-accent-indigo) .solid-theme {\n    --solid-accent: #6a00ff;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-violet,\n  :where(.solid-accent-violet) .solid-theme {\n    --solid-accent: #aa00ff;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-pink,\n  :where(.solid-accent-pink) .solid-theme {\n    --solid-accent: #f472d0;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-magenta,\n  :where(.solid-accent-magenta) .solid-theme {\n    --solid-accent: #d80073;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-crimson,\n  :where(.solid-accent-crimson) .solid-theme {\n    --solid-accent: #a20025;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-red,\n  :where(.solid-accent-red) .solid-theme {\n    --solid-accent: #e51400;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-orange,\n  :where(.solid-accent-orange) .solid-theme {\n    --solid-accent: #fa6800;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-amber,\n  :where(.solid-accent-amber) .solid-theme {\n    --solid-accent: #f0a30a;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-yellow,\n  :where(.solid-accent-yellow) .solid-theme {\n    --solid-accent: #e3c800;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-brown,\n  :where(.solid-accent-brown) .solid-theme {\n    --solid-accent: #825a2c;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-olive,\n  :where(.solid-accent-olive) .solid-theme {\n    --solid-accent: #6d8764;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-steel,\n  :where(.solid-accent-steel) .solid-theme {\n    --solid-accent: #647687;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-mauve,\n  :where(.solid-accent-mauve) .solid-theme {\n    --solid-accent: #76608a;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-taupe,\n  :where(.solid-accent-taupe) .solid-theme {\n    --solid-accent: #87794e;\n    --solid-on-accent: #000000;\n  }\n}\n", "solid-heading": "@layer component {\n  /* An uppercase application title above a large, light page title. */\n  .solid-context, .solid-title, .solid-section-title, .solid-caption {\n    margin: 0;\n    font-family: var(--solid-font);\n    overflow-wrap: anywhere;\n  }\n  .solid-context {\n    font-size: 0.875rem;\n    font-weight: var(--solid-semibold);\n    line-height: 1.5;\n    letter-spacing: 0.04em;\n    text-transform: uppercase;\n    color: var(--solid-text);\n  }\n  .solid-title {\n    margin-inline-start: -0.04em;\n    font-size: var(--solid-title-size);\n    font-weight: var(--solid-light);\n    line-height: 1.05;\n    letter-spacing: -0.02em;\n  }\n  .solid-section-title {\n    font-size: clamp(1.75rem, 3.5vw, 2.5rem);\n    font-weight: var(--solid-light);\n    line-height: 1.15;\n    letter-spacing: -0.01em;\n  }\n  .solid-caption { color: var(--solid-muted); font-size: 0.9375rem; }\n}\n", "solid-button": "@layer component {\n  /* Buttons are outlined in the text colour and fill with the accent while pressed. */\n  .solid-button {\n    box-sizing: border-box;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 0.5rem;\n    min-block-size: var(--solid-target);\n    min-inline-size: var(--solid-target);\n    padding: 0.4375rem 1.25rem;\n    margin: 0;\n    border: var(--solid-stroke) solid var(--solid-text);\n    border-radius: var(--solid-radius);\n    background: transparent;\n    color: var(--solid-text);\n    font: inherit;\n    font-size: 1rem;\n    font-weight: var(--solid-semibold);\n    line-height: 1.4;\n    text-transform: none;\n    text-decoration: none;\n    cursor: pointer;\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-button-primary {\n    border-color: var(--solid-accent);\n    background: var(--solid-accent);\n    color: var(--solid-on-accent);\n  }\n  .solid-button-quiet {\n    border-color: transparent;\n  }\n  .solid-button:hover {\n    background: var(--solid-selected);\n  }\n  /* Hover moves the fill away from its text colour, so the text stays readable. */\n  .solid-button-primary:hover {\n    background: color-mix(in srgb, var(--solid-accent) 85%, oklch(from var(--solid-on-accent) calc(1 - l) 0 0));\n  }\n  .solid-button[aria-expanded='true'] {\n    background: var(--solid-selected);\n  }\n  .solid-button[aria-pressed='true'],\n  .solid-button:active {\n    border-color: var(--solid-accent);\n    background: var(--solid-accent);\n    color: var(--solid-on-accent);\n  }\n  .solid-button:active {\n    scale: var(--solid-press);\n  }\n  .solid-button:disabled {\n    opacity: 0.4;\n    cursor: default;\n    pointer-events: none;\n  }\n  @media (forced-colors: active) {\n    .solid-button { border-color: ButtonText; }\n  }\n}\n", "solid-command-bar": '@layer component {\n  /* An application bar: flat chrome with lowercase commands. */\n  .solid-command-bar {\n    display: flex;\n    align-items: center;\n    flex-wrap: wrap;\n    gap: 0;\n    padding: 0 0.5rem;\n    background: var(--solid-chrome);\n    color: var(--solid-text);\n  }\n  /* A bar can stack icon and label by setting --solid-command-flow: column. */\n  .solid-command {\n    display: inline-flex;\n    flex-direction: var(--solid-command-flow, row);\n    gap: 0.125rem 0.5rem;\n    justify-content: center;\n    align-items: center;\n    box-sizing: border-box;\n    min-block-size: var(--solid-target);\n    min-inline-size: var(--solid-target);\n    padding: 0.375rem 0.875rem;\n    margin: 0;\n    border: 0;\n    border-radius: 0;\n    background: transparent;\n    color: inherit;\n    font: inherit;\n    font-size: var(--solid-command-size, 1rem);\n    line-height: 1.2;\n    text-decoration: none;\n    text-transform: lowercase;\n    cursor: pointer;\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-command:hover {\n    background: var(--solid-selected);\n  }\n  .solid-command[aria-current="page"],\n  .solid-command[aria-pressed="true"] {\n    color: var(--solid-accent-text);\n    box-shadow: inset 0 -3px var(--solid-accent-text);\n  }\n  .solid-command:active {\n    scale: var(--solid-press);\n  }\n  /* Sizes a Feather icon (ds-icon ds-icon-feather) inside a command. */\n  .solid-command-icon {\n    flex: none;\n    inline-size: 1.5rem;\n    block-size: 1.5rem;\n  }\n  /* A menu (solid-menu-scope) in a command bar sits at its end. */\n  .solid-command-bar > .solid-menu-scope {\n    margin-inline-start: auto;\n  }\n}\n', "solid-menu": `@layer component {
+`, "solid-accents": "@layer theme {\n  /* Accent colours: a palette of twenty, plus the default blue. Each sets the\n   * colour as a fill and the black or white text that reads best on it. The\n   * accent as text on the page (--solid-accent-text) follows from the theme:\n   * darker on a light page, lighter on a dark one. Apply solid-accent-<name> to\n   * the themed element or an ancestor such as <html> to change the whole\n   * theme, or to one item, such as a home screen tile, to colour only that.\n   * The class is doubled so an element's own colour outranks one chosen on\n   * an ancestor, such as a swatch with its own colour on a themed page. */\n  .solid-accent-blue.solid-accent-blue,\n  :where(.solid-accent-blue) .solid-theme {\n    --solid-accent: light-dark(#0050ef, #1ba1e2);\n    --solid-on-accent: light-dark(#ffffff, #000000);\n  }\n  .solid-accent-lime.solid-accent-lime,\n  :where(.solid-accent-lime) .solid-theme {\n    --solid-accent: #a4c400;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-green.solid-accent-green,\n  :where(.solid-accent-green) .solid-theme {\n    --solid-accent: #60a917;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-emerald.solid-accent-emerald,\n  :where(.solid-accent-emerald) .solid-theme {\n    --solid-accent: #008a00;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-teal.solid-accent-teal,\n  :where(.solid-accent-teal) .solid-theme {\n    --solid-accent: #00aba9;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-cyan.solid-accent-cyan,\n  :where(.solid-accent-cyan) .solid-theme {\n    --solid-accent: #1ba1e2;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-cobalt.solid-accent-cobalt,\n  :where(.solid-accent-cobalt) .solid-theme {\n    --solid-accent: #0050ef;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-indigo.solid-accent-indigo,\n  :where(.solid-accent-indigo) .solid-theme {\n    --solid-accent: #6a00ff;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-violet.solid-accent-violet,\n  :where(.solid-accent-violet) .solid-theme {\n    --solid-accent: #aa00ff;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-pink.solid-accent-pink,\n  :where(.solid-accent-pink) .solid-theme {\n    --solid-accent: #f472d0;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-magenta.solid-accent-magenta,\n  :where(.solid-accent-magenta) .solid-theme {\n    --solid-accent: #d80073;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-crimson.solid-accent-crimson,\n  :where(.solid-accent-crimson) .solid-theme {\n    --solid-accent: #a20025;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-red.solid-accent-red,\n  :where(.solid-accent-red) .solid-theme {\n    --solid-accent: #e51400;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-orange.solid-accent-orange,\n  :where(.solid-accent-orange) .solid-theme {\n    --solid-accent: #fa6800;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-amber.solid-accent-amber,\n  :where(.solid-accent-amber) .solid-theme {\n    --solid-accent: #f0a30a;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-yellow.solid-accent-yellow,\n  :where(.solid-accent-yellow) .solid-theme {\n    --solid-accent: #e3c800;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-brown.solid-accent-brown,\n  :where(.solid-accent-brown) .solid-theme {\n    --solid-accent: #825a2c;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-olive.solid-accent-olive,\n  :where(.solid-accent-olive) .solid-theme {\n    --solid-accent: #6d8764;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-steel.solid-accent-steel,\n  :where(.solid-accent-steel) .solid-theme {\n    --solid-accent: #647687;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-mauve.solid-accent-mauve,\n  :where(.solid-accent-mauve) .solid-theme {\n    --solid-accent: #76608a;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-taupe.solid-accent-taupe,\n  :where(.solid-accent-taupe) .solid-theme {\n    --solid-accent: #87794e;\n    --solid-on-accent: #000000;\n  }\n}\n", "solid-heading": "@layer component {\n  /* An uppercase application title above a large, light page title. */\n  .solid-context, .solid-title, .solid-section-title, .solid-caption {\n    margin: 0;\n    font-family: var(--solid-font);\n    overflow-wrap: anywhere;\n  }\n  .solid-context {\n    font-size: 0.875rem;\n    font-weight: var(--solid-semibold);\n    line-height: 1.5;\n    letter-spacing: 0.04em;\n    text-transform: uppercase;\n    color: var(--solid-text);\n  }\n  .solid-title {\n    margin-inline-start: -0.04em;\n    font-size: var(--solid-title-size);\n    font-weight: var(--solid-light);\n    line-height: 1.05;\n    letter-spacing: -0.02em;\n  }\n  .solid-section-title {\n    font-size: clamp(1.75rem, 3.5vw, 2.5rem);\n    font-weight: var(--solid-light);\n    line-height: 1.15;\n    letter-spacing: -0.01em;\n  }\n  .solid-caption { color: var(--solid-muted); font-size: 0.9375rem; }\n}\n", "solid-breadcrumbs": `@layer component {
+  /* Breadcrumbs: the way back up, from the top to the parent of the current
+   * place. In a header it takes the place of the context line above the
+   * title, which names the current place. Names keep their own case.
+   *
+   *   <nav class="solid-breadcrumbs" aria-label="Folder location">
+   *     <ol>
+   *       <li><a class="solid-crumb" href="/">pod</a></li>
+   *       <li><a class="solid-crumb" href="/projects/">projects</a></li>
+   *     </ol>
+   *   </nav>
+   *   <h1 class="solid-title">studio</h1>
+   *
+   * Where the title does not name the current place, end with it as
+   * <li><a class="solid-crumb" aria-current="location">studio</a></li>.
+   * A trail that does not fit is cut off at the start, so the nearest
+   * places stay; the optional script puts the cut-off ones in a menu. */
+  .solid-breadcrumbs {
+    min-inline-size: 0;
+    font-family: var(--solid-font);
+    /* The context line's size, so the trail can replace it. */
+    font-size: 0.875rem;
+    font-weight: var(--solid-semibold);
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+  }
+  .solid-breadcrumbs > ol {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    list-style: none;
+    white-space: nowrap;
+  }
+  /* A spacer after the trail keeps a short trail at the start; once the
+   * trail does not fit, it has no room and the start is cut off. */
+  .solid-breadcrumbs > ol::after {
+    content: "";
+    flex: 1 1 auto;
+    order: 99;
+  }
+  .solid-breadcrumbs li {
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .solid-breadcrumbs li[hidden] {
+    display: none;
+  }
+  /* A slash after each visible place but the last. */
+  .solid-breadcrumbs li:not([hidden]) ~ li::before {
+    content: "/" / "";
+    padding-inline: 0.375rem;
+    color: var(--solid-muted);
+    font-weight: normal;
+  }
+  .solid-crumb,
+  .solid-crumb:is(:link, :visited, :hover, :active) {
+    display: block;
+    max-inline-size: 20ch;
+    /* A taller hit area that keeps the line's height. */
+    margin-block: -0.375rem;
+    padding: 0.375rem 0.125rem;
+    overflow: hidden;
+    border: 0;
+    background: transparent;
+    color: var(--solid-text);
+    font: inherit;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .solid-crumb:is(a[href], button):hover {
+    text-decoration: underline;
+  }
+  .solid-crumb[aria-current]:not([aria-current='false']) {
+    color: var(--solid-muted);
+    cursor: default;
+  }
+  /* The "\u2026" button for the cut-off places, and its menu. */
+  .solid-crumbs-more .solid-crumb {
+    padding-inline: 0.375rem;
+    letter-spacing: 0.1em;
+  }
+  .solid-breadcrumbs .solid-menu {
+    font-weight: normal;
+    letter-spacing: normal;
+  }
+  .solid-breadcrumbs .solid-menu-item {
+    text-transform: none;
+  }
+}
+`, "solid-button": "@layer component {\n  /* Buttons are outlined in the text colour and fill with the accent while pressed. */\n  .solid-button {\n    box-sizing: border-box;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 0.5rem;\n    min-block-size: var(--solid-target);\n    min-inline-size: var(--solid-target);\n    padding: 0.4375rem 1.25rem;\n    margin: 0;\n    border: var(--solid-stroke) solid var(--solid-text);\n    border-radius: var(--solid-radius);\n    background: transparent;\n    color: var(--solid-text);\n    font: inherit;\n    font-size: 1rem;\n    font-weight: var(--solid-semibold);\n    line-height: 1.4;\n    text-transform: none;\n    text-decoration: none;\n    cursor: pointer;\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-button-primary {\n    border-color: var(--solid-accent);\n    background: var(--solid-accent);\n    color: var(--solid-on-accent);\n  }\n  .solid-button-quiet {\n    border-color: transparent;\n  }\n  .solid-button:hover {\n    background: var(--solid-selected);\n  }\n  /* Hover moves the fill away from its text colour, so the text stays readable. */\n  .solid-button-primary:hover {\n    background: color-mix(in srgb, var(--solid-accent) 85%, oklch(from var(--solid-on-accent) calc(1 - l) 0 0));\n  }\n  .solid-button[aria-expanded='true'] {\n    background: var(--solid-selected);\n  }\n  .solid-button[aria-pressed='true'],\n  .solid-button:active {\n    border-color: var(--solid-accent);\n    background: var(--solid-accent);\n    color: var(--solid-on-accent);\n  }\n  .solid-button:active {\n    scale: var(--solid-press);\n  }\n  .solid-button:disabled {\n    opacity: 0.4;\n    cursor: default;\n    pointer-events: none;\n  }\n  @media (forced-colors: active) {\n    .solid-button { border-color: ButtonText; }\n  }\n}\n", "solid-command-bar": '@layer component {\n  /* An application bar: flat chrome with lowercase commands. */\n  .solid-command-bar {\n    display: flex;\n    align-items: center;\n    flex-wrap: wrap;\n    gap: 0;\n    padding: 0 0.5rem;\n    background: var(--solid-chrome);\n    color: var(--solid-text);\n  }\n  /* A bar can stack icon and label by setting --solid-command-flow: column. */\n  .solid-command {\n    display: inline-flex;\n    flex-direction: var(--solid-command-flow, row);\n    gap: 0.125rem 0.5rem;\n    justify-content: center;\n    align-items: center;\n    box-sizing: border-box;\n    min-block-size: var(--solid-target);\n    min-inline-size: var(--solid-target);\n    padding: 0.375rem 0.875rem;\n    margin: 0;\n    border: 0;\n    border-radius: 0;\n    background: transparent;\n    color: inherit;\n    font: inherit;\n    font-size: var(--solid-command-size, 1rem);\n    line-height: 1.2;\n    text-decoration: none;\n    text-transform: lowercase;\n    cursor: pointer;\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-command:hover {\n    background: var(--solid-selected);\n  }\n  .solid-command[aria-current="page"],\n  .solid-command[aria-pressed="true"] {\n    color: var(--solid-accent-text);\n    box-shadow: inset 0 -3px var(--solid-accent-text);\n  }\n  .solid-command:active {\n    scale: var(--solid-press);\n  }\n  /* Sizes a Feather icon (ds-icon ds-icon-feather) inside a command. */\n  .solid-command-icon {\n    flex: none;\n    inline-size: 1.5rem;\n    block-size: 1.5rem;\n  }\n  /* A menu (solid-menu-scope) in a command bar sits at its end. */\n  .solid-command-bar > .solid-menu-scope {\n    margin-inline-start: auto;\n  }\n}\n', "solid-menu": `@layer component {
   /* An anchored menu: a native popover opened by its button with popovertarget.
    * It sits below the button and flips above it when there is no room, so the
    * same menu opens upwards from an application bar at the bottom. Items are

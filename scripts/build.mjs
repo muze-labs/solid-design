@@ -10,6 +10,7 @@ await mkdir('dist', { recursive: true });
 const components = [
   ['accents', 'Colors', 'Choose an accent colour by adding solid-accent-<name> to the themed element or to <html>. Filled controls keep the colour itself, with black or white text on it. Links, headings and other accent text use a darker shade on a light page and a lighter one on a dark page, so they stay readable. Select one here to use it in all examples; the choice is remembered, like the light/dark switch.'],
   ['heading', 'Headings', 'Put the app or context in a small uppercase label above a large, light page title. Write collection titles in lowercase. On detail pages, give the person or document name the strongest type.'],
+  ['breadcrumbs', 'Breadcrumbs', 'Show the way back up from a nested place, such as a folder, as a trail of links from the top down to its parent. In a header the trail takes the place of the small label above the title, and the title names the current place. Names keep their own case. A trail that does not fit is cut off at the start, so the nearest places stay; with the optional script the hidden places are listed in a menu behind a … button. Offer an up command as well where people move up often.'],
   ['button', 'Buttons', 'Use a filled button for the main action and outlined buttons for the rest. Show one or two at a time, labelled with one or two words, usually a verb. Use a link for a destination and a button for a command. Both share the same target size.'],
   ['command-bar', 'Command bar', 'Keep the most frequent actions for the current view visible. Aim for two or three on a phone and no more than four. Put occasional actions under More and search fields in the content pane. Command labels display in lowercase.'],
   ['menu', 'Menus', 'Open a short list of actions or destinations from a button. Keep to five items of a few words; they display in lowercase. The menu opens below its button, or above it from a bar at the bottom of the screen, and spans the screen on a phone. Escape, an outside click or choosing an item closes it; the optional script adds the arrow keys.'],
@@ -52,13 +53,33 @@ for (const [format, filename] of [['esm', 'workbench.mjs'], ['iife', 'workbench.
 const foundation = ['layers', 'reset', 'fonts', 'colors', 'space', 'typography', 'icons', 'forms', 'buttons'];
 await writeFile('examples/theds.css', foundation.map(name => theds.css[name]).join('\n'));
 const escapeHTML = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+// The guide's index groups, which also set the order of its sections. The
+// stylesheet keeps the component order above.
+const groups = [
+  ['Foundations', ['accents', 'heading', 'button']],
+  ['App and navigation', ['app', 'breadcrumbs', 'pivot', 'menu', 'command-bar', 'list-detail', 'jump-index']],
+  ['Lists and collections', ['grouped-list', 'row-actions', 'cards', 'strip', 'reorder']],
+  ['Input', ['field', 'choices', 'form', 'toolbar']],
+  ['Messages and dialogs', ['progress', 'toast', 'alert', 'empty', 'panel']]
+];
+const grouped = groups.flatMap(([, ids]) => ids);
+for (const [id] of components) {
+  if (grouped.filter(each => each === id).length !== 1) throw new Error(`Put ${id} in exactly one guide group`);
+}
+if (grouped.length !== components.length) throw new Error('A guide group names an unknown component');
+
 const index = [];
 const sections = [];
-for (const [id, title, description] of components) {
+for (const [group, ids] of groups) {
+  const links = ids.map(id => `<a class="guide-index-link" href="#${id}">${components.find(([each]) => each === id)[1]}</a>`);
+  index.push(`<details class="guide-group" name="guide-group"><summary class="guide-group-title">${group}</summary>\n${links.join('\n')}\n</details>`);
+}
+for (const id of grouped) {
+  const [, title, description] = components.find(([each]) => each === id);
   const html = (await readFile(`examples/parts/${id}.html`, 'utf8')).trim();
   // A pattern that cannot run inside the guide page shows a demo instead of its markup.
   const live = (await readFile(`examples/parts/${id}.demo.html`, 'utf8').catch(() => html)).trim();
-  index.push(`<a class="guide-index-link" href="#${id}">${title}</a>`);
   sections.push(`<section class="guide-pattern" id="${id}">
   <h2 class="solid-section-title">${title}</h2>
   <p class="guide-description">${escapeHTML(description)}</p>

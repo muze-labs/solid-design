@@ -2,7 +2,12 @@
 // popover, moves focus back to its button and handles Escape and Tab. Arrow
 // Down on the button opens the menu at its first item; Arrow Up at its last.
 // Inside, Arrow Up and Down move through the items and wrap; Home and End jump.
+const enhancedMenus = new WeakSet();
+
 export function enhanceMenu(menu) {
+  // Menus made by other scripts (breadcrumbs) may already be set up.
+  if (enhancedMenus.has(menu)) return;
+  enhancedMenus.add(menu);
   const doc = menu.ownerDocument;
   const items = () => [...menu.querySelectorAll('.solid-menu-item')]
     .filter(item => !item.matches(':disabled') && item.getClientRects().length);
