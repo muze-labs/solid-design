@@ -21,6 +21,17 @@
   .solid-jump:hover {
     background: color-mix(in srgb, var(--solid-accent) 85%, oklch(from var(--solid-on-accent) calc(1 - l) 0 0));
   }
+  /* An initial without entries: shown, so the alphabet stays complete, but
+   * dimmed and not a link (role="link" aria-disabled="true", no href). */
+  .solid-jump[aria-disabled='true'],
+  .solid-jump[aria-disabled='true']:hover {
+    background: var(--solid-chrome);
+    color: var(--solid-muted);
+    cursor: default;
+  }
+  .solid-jump[aria-disabled='true']:active {
+    scale: none;
+  }
   .solid-jump:active {
     scale: var(--solid-press);
   }
@@ -45,9 +56,18 @@
   .solid-group-letter:focus {
     outline: none;
   }
+  /* The index of a letter list shows the whole alphabet, "#" first for
+   * everything else, as square tiles filling the width. */
   .solid-letter-list > .solid-jump-index {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+    gap: 0.375rem;
     padding-block: 0.75rem;
     scroll-margin-block-start: var(--solid-sticky-top);
+  }
+  .solid-letter-list > .solid-jump-index > .solid-jump {
+    aspect-ratio: 1;
+    font-size: 1.75rem;
   }
   .solid-letter-list > .solid-jump-index:not(:target) {
     display: none;
@@ -59,4 +79,33 @@
   @media (forced-colors: active) {
     .solid-jump { border: 1px solid LinkText; }
   }
+}
+
+/* Switching between a letter list and its index with a view transition (set
+ * up by the script): the list steps back as the index comes forward, and the
+ * other way round when an initial is chosen. Entering reverses the leaving
+ * motion, so it decelerates. The transition belongs to <html>, outside the
+ * theme element, so the motion values carry their defaults as fallbacks. */
+@layer component {
+  @keyframes solid-letters-back {
+    to { opacity: 0; scale: 0.9; }
+  }
+  @keyframes solid-letters-front {
+    to { opacity: 0; scale: 1.1; }
+  }
+  :root[data-solid-letters]::view-transition-old(solid-letter-list),
+  :root[data-solid-letters]::view-transition-new(solid-letter-list) {
+    animation-duration: var(--solid-duration-exit, 0.175s);
+    animation-timing-function: var(--solid-ease-exit, cubic-bezier(0.4, 0, 1, 1));
+    animation-fill-mode: both;
+    mix-blend-mode: normal;
+  }
+  :root[data-solid-letters]::view-transition-new(solid-letter-list) {
+    animation-duration: var(--solid-duration, 0.25s);
+    animation-direction: reverse;
+  }
+  :root[data-solid-letters='index']::view-transition-old(solid-letter-list) { animation-name: solid-letters-back; }
+  :root[data-solid-letters='index']::view-transition-new(solid-letter-list) { animation-name: solid-letters-front; }
+  :root[data-solid-letters='list']::view-transition-old(solid-letter-list) { animation-name: solid-letters-front; }
+  :root[data-solid-letters='list']::view-transition-new(solid-letter-list) { animation-name: solid-letters-back; }
 }

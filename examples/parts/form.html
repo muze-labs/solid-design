@@ -11,12 +11,19 @@
         <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
       </button>
     </div>
-    <form class="solid-app-scroll" id="edit-form" method="dialog">
+    <form class="solid-app-scroll" id="edit-form" method="dialog" data-solid-validate>
       <header class="solid-app-header">
         <p class="solid-context">Edit contact</p>
         <h3 class="solid-title" id="edit-title">Ada de Vries</h3>
       </header>
       <div class="solid-app-content">
+        <div class="solid-alert solid-alert-error" data-solid-error-summary hidden>
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Check these fields</p>
+            <ul class="solid-error-summary-list"></ul>
+          </div>
+        </div>
         <fieldset class="solid-form-group">
           <legend class="solid-form-title">Name</legend>
           <div class="solid-field-row">

@@ -24,6 +24,9 @@ export function enhanceFilter(list) {
     }
     const index = list.querySelector('.solid-jump-index');
     if (index) index.hidden = Boolean(query);
+    // An empty state in the list shows when a search finds nothing.
+    const empty = list.querySelector('[data-solid-empty]');
+    if (empty) empty.hidden = !query || count > 0;
     const feedback = field.querySelector('[data-solid-results]') || list.querySelector('[data-solid-results]');
     if (feedback) feedback.textContent = query ? `${count} ${count === 1 ? 'match' : 'matches'}` : '';
   }

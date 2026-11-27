@@ -51,6 +51,8 @@
 <a class="guide-index-link" href="#app">App shell</a>
 <a class="guide-index-link" href="#progress">Progress</a>
 <a class="guide-index-link" href="#toast">Toasts</a>
+<a class="guide-index-link" href="#alert">Alerts</a>
+<a class="guide-index-link" href="#empty">Empty states</a>
 <a class="guide-index-link" href="#panel">Panels and dialogs</a><a class="guide-index-link" href="#examples">Examples</a></nav>
       <div>
         <section class="guide-pattern" id="principles">
@@ -399,7 +401,7 @@
 </section>
 <section class="guide-pattern" id="form">
   <h2 class="solid-section-title">Forms</h2>
-  <p class="guide-description">Group a longer form under short headings. An edit form keeps save and cancel in the application bar; settings apply as soon as they change and need no save. Let people add and remove repeated values, such as email addresses. Show a record as labelled values when it is not being edited.</p>
+  <p class="guide-description">Group a longer form under short headings. An edit form keeps save and cancel in the application bar; settings apply as soon as they change and need no save. Let people add and remove repeated values, such as email addresses. Show a record as labelled values when it is not being edited. After a failed save, a summary at the top links to each field that needs attention.</p>
   <div class="guide-specimen">
 <dl class="solid-properties">
   <div class="solid-property"><dt>Email</dt><dd><a href="mailto:ada@example.org">ada@example.org</a></dd></div>
@@ -414,12 +416,19 @@
         <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
       </button>
     </div>
-    <form class="solid-app-scroll" id="edit-form" method="dialog">
+    <form class="solid-app-scroll" id="edit-form" method="dialog" data-solid-validate>
       <header class="solid-app-header">
         <p class="solid-context">Edit contact</p>
         <h3 class="solid-title" id="edit-title">Ada de Vries</h3>
       </header>
       <div class="solid-app-content">
+        <div class="solid-alert solid-alert-error" data-solid-error-summary hidden>
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Check these fields</p>
+            <ul class="solid-error-summary-list"></ul>
+          </div>
+        </div>
         <fieldset class="solid-form-group">
           <legend class="solid-form-title">Name</legend>
           <div class="solid-field-row">
@@ -481,12 +490,19 @@
         &lt;svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#x"&gt;&lt;/use&gt;&lt;/svg&gt;
       &lt;/button&gt;
     &lt;/div&gt;
-    &lt;form class="solid-app-scroll" id="edit-form" method="dialog"&gt;
+    &lt;form class="solid-app-scroll" id="edit-form" method="dialog" data-solid-validate&gt;
       &lt;header class="solid-app-header"&gt;
         &lt;p class="solid-context"&gt;Edit contact&lt;/p&gt;
         &lt;h3 class="solid-title" id="edit-title"&gt;Ada de Vries&lt;/h3&gt;
       &lt;/header&gt;
       &lt;div class="solid-app-content"&gt;
+        &lt;div class="solid-alert solid-alert-error" data-solid-error-summary hidden&gt;
+          &lt;svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#alert-circle"&gt;&lt;/use&gt;&lt;/svg&gt;
+          &lt;div class="solid-alert-body"&gt;
+            &lt;p class="solid-alert-title"&gt;Check these fields&lt;/p&gt;
+            &lt;ul class="solid-error-summary-list"&gt;&lt;/ul&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
         &lt;fieldset class="solid-form-group"&gt;
           &lt;legend class="solid-form-title"&gt;Name&lt;/legend&gt;
           &lt;div class="solid-field-row"&gt;
@@ -583,13 +599,38 @@
 </section>
 <section class="guide-pattern" id="jump-index">
   <h2 class="solid-section-title">Alphabet index</h2>
-  <p class="guide-description">Start each group of a long list with its initial as an accent tile. The tile stays at the top while its group scrolls past. Selecting it shows all initials; selecting one returns to the list at that group, with a short scroll when the optional script runs and reduced motion is off. Ordinary links and the URL fragment drive it, so touch, keyboard, browser history and pages without scripting work together.</p>
+  <p class="guide-description">Start each group of a long list with its initial as an accent tile. The tile stays at the top while its group scrolls past. Selecting it shows the whole alphabet, with # first for everything else; initials without entries are shown dimmed and are not links. Selecting an initial returns to the list at that group. With the optional script the switch animates as a view transition where the list has its own scrolling area, or scrolls smoothly otherwise; reduced motion keeps the plain jump. Ordinary links and the URL fragment drive it, so touch, keyboard, browser history and pages without scripting work together.</p>
   <div class="guide-specimen">
 <div class="solid-letter-list">
   <p id="index-hint" hidden>Shows all initials</p>
   <nav class="solid-jump-index" id="index-letters" aria-label="Contacts by initial">
+    <a class="solid-jump" role="link" aria-disabled="true">#</a>
     <a class="solid-jump" href="#index-a">A</a>
     <a class="solid-jump" href="#index-b">B</a>
+    <a class="solid-jump" role="link" aria-disabled="true">C</a>
+    <a class="solid-jump" role="link" aria-disabled="true">D</a>
+    <a class="solid-jump" role="link" aria-disabled="true">E</a>
+    <a class="solid-jump" role="link" aria-disabled="true">F</a>
+    <a class="solid-jump" role="link" aria-disabled="true">G</a>
+    <a class="solid-jump" role="link" aria-disabled="true">H</a>
+    <a class="solid-jump" role="link" aria-disabled="true">I</a>
+    <a class="solid-jump" role="link" aria-disabled="true">J</a>
+    <a class="solid-jump" role="link" aria-disabled="true">K</a>
+    <a class="solid-jump" role="link" aria-disabled="true">L</a>
+    <a class="solid-jump" role="link" aria-disabled="true">M</a>
+    <a class="solid-jump" role="link" aria-disabled="true">N</a>
+    <a class="solid-jump" role="link" aria-disabled="true">O</a>
+    <a class="solid-jump" role="link" aria-disabled="true">P</a>
+    <a class="solid-jump" role="link" aria-disabled="true">Q</a>
+    <a class="solid-jump" role="link" aria-disabled="true">R</a>
+    <a class="solid-jump" role="link" aria-disabled="true">S</a>
+    <a class="solid-jump" role="link" aria-disabled="true">T</a>
+    <a class="solid-jump" role="link" aria-disabled="true">U</a>
+    <a class="solid-jump" role="link" aria-disabled="true">V</a>
+    <a class="solid-jump" role="link" aria-disabled="true">W</a>
+    <a class="solid-jump" role="link" aria-disabled="true">X</a>
+    <a class="solid-jump" role="link" aria-disabled="true">Y</a>
+    <a class="solid-jump" role="link" aria-disabled="true">Z</a>
   </nav>
   <section aria-labelledby="index-a">
     <h3 class="solid-group-letter" id="index-a"><a class="solid-jump" href="#index-letters" aria-describedby="index-hint">A</a></h3>
@@ -609,8 +650,33 @@
   <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-letter-list"&gt;
   &lt;p id="index-hint" hidden&gt;Shows all initials&lt;/p&gt;
   &lt;nav class="solid-jump-index" id="index-letters" aria-label="Contacts by initial"&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;#&lt;/a&gt;
     &lt;a class="solid-jump" href="#index-a"&gt;A&lt;/a&gt;
     &lt;a class="solid-jump" href="#index-b"&gt;B&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;C&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;D&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;E&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;F&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;G&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;H&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;I&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;J&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;K&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;L&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;M&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;N&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;O&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;P&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;Q&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;R&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;S&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;T&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;U&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;V&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;W&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;X&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;Y&lt;/a&gt;
+    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;Z&lt;/a&gt;
   &lt;/nav&gt;
   &lt;section aria-labelledby="index-a"&gt;
     &lt;h3 class="solid-group-letter" id="index-a"&gt;&lt;a class="solid-jump" href="#index-letters" aria-describedby="index-hint"&gt;A&lt;/a&gt;&lt;/h3&gt;
@@ -746,6 +812,92 @@
   });
 &lt;/script&gt;</code></pre></details>
 </section>
+<section class="guide-pattern" id="alert">
+  <h2 class="solid-section-title">Alerts</h2>
+  <p class="guide-description">Keep a message where the problem or the task is, for as long as it matters: an error with a way to try again, a warning such as working offline, or work in progress. Say what happened and what the reader can do, and keep their work. The icon and the title carry the meaning, not only the colour. Announce an alert that appears or changes: role="alert" for an error that needs attention now, role="status" otherwise.</p>
+  <div class="guide-specimen">
+<div class="solid-fields">
+  <div class="solid-alert solid-alert-error">
+    <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+    <div class="solid-alert-body">
+      <p class="solid-alert-title">Contacts not saved to your pod</p>
+      <p class="solid-alert-text">Your pod did not answer. Your changes are kept on this device.</p>
+    </div>
+    <div class="solid-alert-actions"><button type="button" class="solid-button">Try again</button></div>
+  </div>
+  <div class="solid-alert solid-alert-warning">
+    <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-triangle"></use></svg>
+    <div class="solid-alert-body">
+      <p class="solid-alert-title">Working offline</p>
+      <p class="solid-alert-text">You can keep editing. Changes are saved to your pod when you are back online.</p>
+    </div>
+  </div>
+  <div class="solid-alert">
+    <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#info"></use></svg>
+    <div class="solid-alert-body">
+      <p class="solid-alert-title" id="sync-title">syncing contacts…</p>
+      <p class="solid-alert-text">12 of 48 checked.</p>
+    </div>
+    <div class="solid-progress" role="progressbar" aria-labelledby="sync-title"><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span></div>
+  </div>
+  <div class="solid-alert solid-alert-success">
+    <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#check-circle"></use></svg>
+    <div class="solid-alert-body">
+      <p class="solid-alert-title">Connected to your pod</p>
+      <p class="solid-alert-text">Contacts are kept in step from now on.</p>
+    </div>
+  </div>
+</div>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-fields"&gt;
+  &lt;div class="solid-alert solid-alert-error"&gt;
+    &lt;svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#alert-circle"&gt;&lt;/use&gt;&lt;/svg&gt;
+    &lt;div class="solid-alert-body"&gt;
+      &lt;p class="solid-alert-title"&gt;Contacts not saved to your pod&lt;/p&gt;
+      &lt;p class="solid-alert-text"&gt;Your pod did not answer. Your changes are kept on this device.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div class="solid-alert-actions"&gt;&lt;button type="button" class="solid-button"&gt;Try again&lt;/button&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="solid-alert solid-alert-warning"&gt;
+    &lt;svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#alert-triangle"&gt;&lt;/use&gt;&lt;/svg&gt;
+    &lt;div class="solid-alert-body"&gt;
+      &lt;p class="solid-alert-title"&gt;Working offline&lt;/p&gt;
+      &lt;p class="solid-alert-text"&gt;You can keep editing. Changes are saved to your pod when you are back online.&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="solid-alert"&gt;
+    &lt;svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#info"&gt;&lt;/use&gt;&lt;/svg&gt;
+    &lt;div class="solid-alert-body"&gt;
+      &lt;p class="solid-alert-title" id="sync-title"&gt;syncing contacts…&lt;/p&gt;
+      &lt;p class="solid-alert-text"&gt;12 of 48 checked.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div class="solid-progress" role="progressbar" aria-labelledby="sync-title"&gt;&lt;span class="solid-progress-dot"&gt;&lt;/span&gt;&lt;span class="solid-progress-dot"&gt;&lt;/span&gt;&lt;span class="solid-progress-dot"&gt;&lt;/span&gt;&lt;span class="solid-progress-dot"&gt;&lt;/span&gt;&lt;span class="solid-progress-dot"&gt;&lt;/span&gt;&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="solid-alert solid-alert-success"&gt;
+    &lt;svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#check-circle"&gt;&lt;/use&gt;&lt;/svg&gt;
+    &lt;div class="solid-alert-body"&gt;
+      &lt;p class="solid-alert-title"&gt;Connected to your pod&lt;/p&gt;
+      &lt;p class="solid-alert-text"&gt;Contacts are kept in step from now on.&lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="empty">
+  <h2 class="solid-section-title">Empty states</h2>
+  <p class="guide-description">When a list or view has nothing to show, say so in a short lowercase line, explain why if that helps, and offer the action that fills it. A search that finds nothing suggests what to try instead.</p>
+  <div class="guide-specimen">
+<div class="solid-empty">
+  <p class="solid-empty-title">no contacts yet</p>
+  <p class="solid-empty-text">Add the people you work with, or import them from your phone.</p>
+  <a class="solid-button solid-button-primary" href="#form">Add a contact</a>
+</div>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-empty"&gt;
+  &lt;p class="solid-empty-title"&gt;no contacts yet&lt;/p&gt;
+  &lt;p class="solid-empty-text"&gt;Add the people you work with, or import them from your phone.&lt;/p&gt;
+  &lt;a class="solid-button solid-button-primary" href="#form"&gt;Add a contact&lt;/a&gt;
+&lt;/div&gt;</code></pre></details>
+</section>
 <section class="guide-pattern" id="panel">
   <h2 class="solid-section-title">Panels and dialogs</h2>
   <p class="guide-description">Keep the heading and dismissal on the light or dark surface and the controls on the second tone. Dock a persistent panel at the content edge. Use a modal dialog for a decision that must finish before the task continues. A dialog keeps the page surface throughout. On a phone it spans the top of the screen. A dialog is built like a page: the same header with a smaller title, its close button in the slanted corner and its commands in bars at the bottom. A short one fits its content; a list dialog such as a picker has a fixed height and fills a phone screen. Choosing a picker row closes it with that value.</p>
@@ -799,10 +951,33 @@
       <section class="solid-letter-list solid-app-content" id="picker-list" data-solid-filter aria-label="Contacts">
         <p id="picker-hint" hidden>Shows all initials</p>
         <nav class="solid-jump-index" id="picker-letters" aria-label="Contacts by initial">
+          <a class="solid-jump" role="link" aria-disabled="true">#</a>
           <a class="solid-jump" href="#picker-a">A</a>
           <a class="solid-jump" href="#picker-b">B</a>
+          <a class="solid-jump" role="link" aria-disabled="true">C</a>
           <a class="solid-jump" href="#picker-d">D</a>
+          <a class="solid-jump" role="link" aria-disabled="true">E</a>
+          <a class="solid-jump" role="link" aria-disabled="true">F</a>
+          <a class="solid-jump" role="link" aria-disabled="true">G</a>
+          <a class="solid-jump" role="link" aria-disabled="true">H</a>
+          <a class="solid-jump" role="link" aria-disabled="true">I</a>
+          <a class="solid-jump" role="link" aria-disabled="true">J</a>
+          <a class="solid-jump" role="link" aria-disabled="true">K</a>
+          <a class="solid-jump" role="link" aria-disabled="true">L</a>
+          <a class="solid-jump" role="link" aria-disabled="true">M</a>
+          <a class="solid-jump" role="link" aria-disabled="true">N</a>
+          <a class="solid-jump" role="link" aria-disabled="true">O</a>
+          <a class="solid-jump" role="link" aria-disabled="true">P</a>
+          <a class="solid-jump" role="link" aria-disabled="true">Q</a>
+          <a class="solid-jump" role="link" aria-disabled="true">R</a>
           <a class="solid-jump" href="#picker-s">S</a>
+          <a class="solid-jump" role="link" aria-disabled="true">T</a>
+          <a class="solid-jump" role="link" aria-disabled="true">U</a>
+          <a class="solid-jump" role="link" aria-disabled="true">V</a>
+          <a class="solid-jump" role="link" aria-disabled="true">W</a>
+          <a class="solid-jump" role="link" aria-disabled="true">X</a>
+          <a class="solid-jump" role="link" aria-disabled="true">Y</a>
+          <a class="solid-jump" role="link" aria-disabled="true">Z</a>
         </nav>
         <section data-solid-group aria-labelledby="picker-a">
           <h4 class="solid-group-letter" id="picker-a"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">A</a></h4>
@@ -902,10 +1077,33 @@
       &lt;section class="solid-letter-list solid-app-content" id="picker-list" data-solid-filter aria-label="Contacts"&gt;
         &lt;p id="picker-hint" hidden&gt;Shows all initials&lt;/p&gt;
         &lt;nav class="solid-jump-index" id="picker-letters" aria-label="Contacts by initial"&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;#&lt;/a&gt;
           &lt;a class="solid-jump" href="#picker-a"&gt;A&lt;/a&gt;
           &lt;a class="solid-jump" href="#picker-b"&gt;B&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;C&lt;/a&gt;
           &lt;a class="solid-jump" href="#picker-d"&gt;D&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;E&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;F&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;G&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;H&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;I&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;J&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;K&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;L&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;M&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;N&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;O&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;P&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;Q&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;R&lt;/a&gt;
           &lt;a class="solid-jump" href="#picker-s"&gt;S&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;T&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;U&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;V&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;W&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;X&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;Y&lt;/a&gt;
+          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;Z&lt;/a&gt;
         &lt;/nav&gt;
         &lt;section data-solid-group aria-labelledby="picker-a"&gt;
           &lt;h4 class="solid-group-letter" id="picker-a"&gt;&lt;a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint"&gt;A&lt;/a&gt;&lt;/h4&gt;

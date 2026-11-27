@@ -29,14 +29,40 @@
       <section class="solid-master solid-letter-list" id="people" data-solid-filter aria-label="People in this collection">
         <p id="letters-hint" hidden>Shows all initials</p>
         <nav class="solid-jump-index" id="letters" aria-label="Jump to initial">
+          <a class="solid-jump" href="#group-other">#</a>
           <a class="solid-jump" href="#group-a">A</a>
           <a class="solid-jump" href="#group-b">B</a>
+          <a class="solid-jump" role="link" aria-disabled="true">C</a>
           <a class="solid-jump" href="#group-d">D</a>
+          <a class="solid-jump" role="link" aria-disabled="true">E</a>
+          <a class="solid-jump" role="link" aria-disabled="true">F</a>
+          <a class="solid-jump" role="link" aria-disabled="true">G</a>
+          <a class="solid-jump" role="link" aria-disabled="true">H</a>
+          <a class="solid-jump" role="link" aria-disabled="true">I</a>
           <a class="solid-jump" href="#group-j">J</a>
+          <a class="solid-jump" role="link" aria-disabled="true">K</a>
+          <a class="solid-jump" role="link" aria-disabled="true">L</a>
           <a class="solid-jump" href="#group-m">M</a>
+          <a class="solid-jump" role="link" aria-disabled="true">N</a>
+          <a class="solid-jump" role="link" aria-disabled="true">O</a>
+          <a class="solid-jump" role="link" aria-disabled="true">P</a>
+          <a class="solid-jump" role="link" aria-disabled="true">Q</a>
+          <a class="solid-jump" role="link" aria-disabled="true">R</a>
           <a class="solid-jump" href="#group-s">S</a>
+          <a class="solid-jump" role="link" aria-disabled="true">T</a>
+          <a class="solid-jump" role="link" aria-disabled="true">U</a>
           <a class="solid-jump" href="#group-v">V</a>
+          <a class="solid-jump" role="link" aria-disabled="true">W</a>
+          <a class="solid-jump" role="link" aria-disabled="true">X</a>
+          <a class="solid-jump" role="link" aria-disabled="true">Y</a>
+          <a class="solid-jump" role="link" aria-disabled="true">Z</a>
         </nav>
+        <section data-solid-group aria-labelledby="group-other">
+          <h2 class="solid-group-letter" id="group-other" tabindex="-1"><a class="solid-jump" href="#letters" aria-describedby="letters-hint">#</a></h2>
+          <ul class="solid-list">
+            <li><a id="row-print-lab" class="solid-row" href="#print-lab">3D Print Lab<span class="solid-row-note">Werkplaats West</span></a></li>
+          </ul>
+        </section>
         <section data-solid-group aria-labelledby="group-a">
           <h2 class="solid-group-letter" id="group-a" tabindex="-1"><a class="solid-jump" href="#letters" aria-describedby="letters-hint">A</a></h2>
           <ul class="solid-list">
@@ -87,8 +113,18 @@
             <li><a id="row-vince" class="solid-row" href="#vince">Vince Kok<span class="solid-row-note">Studio Noord</span></a></li>
           </ul>
         </section>
+        <div class="solid-empty" data-solid-empty hidden>
+          <p class="solid-empty-title">no one found</p>
+          <p class="solid-empty-text">Check the spelling, or search for part of a name or organisation.</p>
+        </div>
       </section>
       <p class="solid-detail-empty">Choose a person to view their contact details.</p>
+      <article class="solid-detail" tabindex="-1" id="print-lab" aria-labelledby="name-print-lab">
+        <p class="solid-context">Contact</p>
+        <h2 class="solid-section-title" id="name-print-lab">3D Print Lab</h2>
+        <p>Supplier<br>Werkplaats West</p>
+        <a class="solid-button" href="#row-print-lab">Back to people</a>
+      </article>
       <article class="solid-detail" tabindex="-1" id="ada" aria-labelledby="name-ada">
         <p class="solid-context">Contact</p>
         <h2 class="solid-section-title" id="name-ada">Ada de Vries</h2>

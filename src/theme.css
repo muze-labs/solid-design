@@ -45,6 +45,8 @@
     );
     --solid-selected: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.14));
     --solid-error: light-dark(#c50f00, #ff5c4d);
+    --solid-warning: light-dark(#8a5c02, #f0a30a);
+    --solid-success: light-dark(#037702, #60a917);
     --solid-focus: var(--solid-text);
 
     /* Text boxes stay light in both modes and turn white while editing. */

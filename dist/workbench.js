@@ -117,6 +117,8 @@ var SolidWorkbenchDesign = (() => {
       }
       const index = list.querySelector(".solid-jump-index");
       if (index) index.hidden = Boolean(query);
+      const empty = list.querySelector("[data-solid-empty]");
+      if (empty) empty.hidden = !query || count > 0;
       const feedback = field.querySelector("[data-solid-results]") || list.querySelector("[data-solid-results]");
       if (feedback) feedback.textContent = query ? `${count} ${count === 1 ? "match" : "matches"}` : "";
     }
@@ -192,14 +194,38 @@ var SolidWorkbenchDesign = (() => {
     const doc = list.ownerDocument;
     const win = doc.defaultView;
     const reduceMotion = win.matchMedia("(prefers-reduced-motion: reduce)");
+    const index = list.querySelector(":scope > .solid-jump-index");
+    if (!index) return;
+    function transition(hash, target, direction, box) {
+      const root = doc.documentElement;
+      box.style.viewTransitionName = "solid-letter-list";
+      root.dataset.solidLetters = direction;
+      const switching = doc.startViewTransition(() => {
+        win.location.hash = hash;
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+      });
+      switching.finished.finally(() => {
+        box.style.viewTransitionName = "";
+        delete root.dataset.solidLetters;
+      });
+    }
     list.addEventListener("click", (event) => {
-      const link = event.target.closest('.solid-jump-index a[href^="#"]');
+      const link = event.target.closest('a[href^="#"]');
       if (!link || reduceMotion.matches || !isPlainClick(event)) return;
+      const toIndex = link.hash === `#${index.id}`;
+      const toGroup = index.contains(link);
+      if (!toIndex && !toGroup) return;
       const target = doc.getElementById(decodeURIComponent(link.hash.slice(1)));
       if (!target) return;
-      event.preventDefault();
-      navigateKeepingScroll(win, link.hash, scroller(list));
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+      const box = scroller(list);
+      if (doc.startViewTransition && box !== doc.scrollingElement) {
+        event.preventDefault();
+        transition(link.hash, target, toIndex ? "index" : "list", box);
+      } else if (toGroup) {
+        event.preventDefault();
+        navigateKeepingScroll(win, link.hash, box);
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     });
   }
 
@@ -344,6 +370,84 @@ var SolidWorkbenchDesign = (() => {
     bar.style.left = `${Math.round(left)}px`;
   }
 
+  // js/validate.mjs
+  var generated = 0;
+  function enhanceValidation(form) {
+    const doc = form.ownerDocument;
+    const summary = form.querySelector("[data-solid-error-summary]");
+    const list = summary?.querySelector(".solid-error-summary-list");
+    const errors = /* @__PURE__ */ new WeakMap();
+    form.noValidate = true;
+    const idOf = (element) => element.id || (element.id = `solid-field-${++generated}`);
+    function labelOf(field) {
+      const label = field.labels?.[0];
+      if (!label) return field.getAttribute("aria-label") || field.name;
+      const copy = label.cloneNode(true);
+      for (const note of copy.querySelectorAll(".solid-label-note")) note.remove();
+      return copy.textContent.trim();
+    }
+    function showError(field) {
+      field.setAttribute("aria-invalid", "true");
+      let error = errors.get(field);
+      if (!error) {
+        error = doc.createElement("p");
+        error.className = "solid-error";
+        error.id = `${idOf(field)}-error`;
+        (field.closest(".solid-input-group, .solid-value-row") || field).after(error);
+        field.setAttribute("aria-describedby", `${field.getAttribute("aria-describedby") || ""} ${error.id}`.trim());
+        errors.set(field, error);
+      }
+      error.textContent = field.validationMessage;
+      error.hidden = false;
+    }
+    function clearError(field) {
+      field.removeAttribute("aria-invalid");
+      const error = errors.get(field);
+      if (error) error.hidden = true;
+      list?.querySelector(`a[href="#${CSS.escape(field.id)}"]`)?.closest("li").remove();
+      if (summary && list && !list.children.length) summary.hidden = true;
+    }
+    form.addEventListener("submit", (event) => {
+      if (event.submitter?.formNoValidate) return;
+      const fields = [...form.elements].filter((element) => element.willValidate);
+      const invalid = fields.filter((field) => !field.validity.valid);
+      for (const field of fields) {
+        if (invalid.includes(field)) showError(field);
+        else if (field.getAttribute("aria-invalid") === "true") clearError(field);
+      }
+      if (!invalid.length) return;
+      event.preventDefault();
+      if (!summary || !list) {
+        invalid[0].focus();
+        return;
+      }
+      list.replaceChildren(...invalid.map((field) => {
+        const item = doc.createElement("li");
+        const link = doc.createElement("a");
+        link.href = `#${idOf(field)}`;
+        link.textContent = `${labelOf(field)}: ${field.validationMessage}`;
+        item.append(link);
+        return item;
+      }));
+      summary.hidden = false;
+      summary.tabIndex = -1;
+      summary.focus();
+    });
+    const recheck = (event) => {
+      const field = event.target;
+      if (field.getAttribute?.("aria-invalid") === "true" && field.validity?.valid) clearError(field);
+    };
+    form.addEventListener("input", recheck);
+    form.addEventListener("change", recheck);
+    summary?.addEventListener("click", (event) => {
+      const link = event.target.closest('a[href^="#"]');
+      const field = link && doc.getElementById(decodeURIComponent(link.hash.slice(1)));
+      if (!field) return;
+      event.preventDefault();
+      field.focus();
+    });
+  }
+
   // js/toast.mjs
   var DURATION = 1e4;
   var hosts = /* @__PURE__ */ new WeakMap();
@@ -438,7 +542,7 @@ var SolidWorkbenchDesign = (() => {
   // js/index.mjs
   var enhanced = /* @__PURE__ */ new WeakSet();
   function init(root = document) {
-    for (const element of root.querySelectorAll("[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values]")) {
+    for (const element of root.querySelectorAll("[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate]")) {
       if (enhanced.has(element)) continue;
       if (element.matches("[data-solid-filter]")) enhanceFilter(element);
       if (element.matches(".solid-letter-list")) enhanceLetterList(element);
@@ -449,6 +553,7 @@ var SolidWorkbenchDesign = (() => {
       if (element.matches("[data-solid-reveal]")) enhanceReveal(element);
       if (element.matches("input.solid-slider")) enhanceSlider(element);
       if (element.matches("[data-solid-values]")) enhanceValues(element);
+      if (element.matches("form[data-solid-validate]")) enhanceValidation(element);
       enhanced.add(element);
     }
   }
@@ -501,6 +606,8 @@ var SolidWorkbenchDesign = (() => {
     );
     --solid-selected: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.14));
     --solid-error: light-dark(#c50f00, #ff5c4d);
+    --solid-warning: light-dark(#8a5c02, #f0a30a);
+    --solid-success: light-dark(#037702, #60a917);
     --solid-focus: var(--solid-text);
 
     /* Text boxes stay light in both modes and turn white while editing. */
@@ -1047,7 +1154,118 @@ var SolidWorkbenchDesign = (() => {
     overflow-wrap: anywhere;
   }
 }
-`, "solid-jump-index": "@layer component {\n  /* Accent tiles with the letter in the lower corner. */\n  .solid-jump-index { display: flex; flex-wrap: wrap; gap: 0.375rem; }\n  .solid-jump {\n    box-sizing: border-box;\n    display: inline-flex;\n    align-items: flex-end;\n    justify-content: flex-start;\n    min-inline-size: 3rem;\n    min-block-size: 3rem;\n    padding: 0.125rem 0.375rem;\n    background: var(--solid-accent);\n    color: var(--solid-on-accent);\n    font-size: 1.625rem;\n    font-weight: var(--solid-light);\n    line-height: 1;\n    text-decoration: none;\n    text-transform: lowercase;\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-jump:hover {\n    background: color-mix(in srgb, var(--solid-accent) 85%, oklch(from var(--solid-on-accent) calc(1 - l) 0 0));\n  }\n  .solid-jump:active {\n    scale: var(--solid-press);\n  }\n\n  /* A list grouped by initial. Each group heading holds its initial as a tile\n   * that stays at the top while the group scrolls past. The tile links to the\n   * alphabet index. While the index is the URL target it replaces the list;\n   * choosing an initial targets that group and brings the list back. */\n  .solid-group-letter {\n    position: sticky;\n    inset-block-start: var(--solid-sticky-top);\n    z-index: 1;\n    display: flex;\n    inline-size: fit-content;\n    /* No bottom margin: a sticky box keeps its margin inside its group, which\n     * would let the group's last row show below the tile as it leaves. */\n    margin: 0.75rem 0 0;\n    font: inherit;\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n  /* A group heading only takes focus as a link target; its tile link shows focus. */\n  .solid-group-letter:focus {\n    outline: none;\n  }\n  .solid-letter-list > .solid-jump-index {\n    padding-block: 0.75rem;\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n  .solid-letter-list > .solid-jump-index:not(:target) {\n    display: none;\n  }\n  .solid-letter-list:has(> .solid-jump-index:target) > :not(.solid-jump-index) {\n    display: none;\n  }\n\n  @media (forced-colors: active) {\n    .solid-jump { border: 1px solid LinkText; }\n  }\n}\n", "solid-list-detail": "@layer component {\n  /* A list and its detail. On a narrow layout they form a horizontal strip of\n   * two panes: swipe between them, or follow a row's link and the strip scrolls\n   * to its detail. On a wide layout they sit side by side. Either way each pane\n   * scrolls vertically on its own.\n   *\n   * The layout is at most as tall as the viewport. Give it a height (for example\n   * as a flex item filling the app below its header) to make it fill exactly\n   * that space. Its own container query cannot restyle it, so the strip settings\n   * stay on in the wide layout, where the panes fit and nothing scrolls. */\n  .solid-list-detail {\n    container: solid-list-detail / inline-size;\n    display: flex;\n    gap: var(--solid-gap);\n    max-block-size: var(--solid-list-detail-height, 100dvh);\n    overflow-x: auto;\n    overflow-y: hidden;\n    overscroll-behavior-x: contain;\n    scroll-snap-type: x mandatory;\n    scrollbar-width: none;\n  }\n  @media (prefers-reduced-motion: no-preference) {\n    .solid-list-detail { scroll-behavior: smooth; }\n  }\n  .solid-master, .solid-detail, .solid-detail-empty {\n    box-sizing: border-box;\n    flex: 0 0 100%;\n    min-inline-size: 0;\n    margin: 0;\n    /* Room for focus outlines at the sides of the scrolling pane. No block\n     * padding, so sticky content meets the top edge exactly. */\n    padding-inline: 0.25rem;\n    overflow-y: auto;\n    scroll-snap-align: start;\n  }\n  .solid-detail { display: none; }\n  .solid-detail:target {\n    display: block;\n    animation: solid-enter var(--solid-duration) var(--solid-ease);\n  }\n  /* The detail takes focus so reading continues there, but it is not a control\n   * and Tab cannot reach it, so it shows no focus outline. */\n  .solid-detail:focus {\n    outline: none;\n  }\n  .solid-detail-empty { color: var(--solid-muted); }\n  .solid-list-detail:has(> .solid-detail:target) > .solid-detail-empty { display: none; }\n\n  /* Inside .solid-app-scroll the app scrolls the list and, on a narrow layout,\n   * the strip. The detail sticks below the app header and scrolls on its own\n   * when it is longer than the space left. */\n  .solid-list-detail-page {\n    overflow: visible;\n    max-block-size: none;\n    scroll-snap-type: none;\n  }\n  .solid-list-detail-page > .solid-master,\n  .solid-list-detail-page > .solid-detail,\n  .solid-list-detail-page > .solid-detail-empty {\n    padding-inline: var(--solid-inset);\n  }\n  .solid-list-detail-page > .solid-master {\n    overflow: visible;\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n  .solid-list-detail-page > .solid-detail,\n  .solid-list-detail-page > .solid-detail-empty {\n    position: sticky;\n    inset-block-start: var(--solid-sticky-top);\n    align-self: flex-start;\n    max-block-size: calc(100cqb - var(--solid-sticky-top));\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n\n  @container solid-list-detail (min-width: 40rem) {\n    .solid-master { flex: 2 1 0; }\n    .solid-detail, .solid-detail-empty { flex: 3 1 0; }\n  }\n}\n", "solid-app": `@layer component {
+`, "solid-jump-index": `@layer component {
+  /* Accent tiles with the letter in the lower corner. */
+  .solid-jump-index { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+  .solid-jump {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    min-inline-size: 3rem;
+    min-block-size: 3rem;
+    padding: 0.125rem 0.375rem;
+    background: var(--solid-accent);
+    color: var(--solid-on-accent);
+    font-size: 1.625rem;
+    font-weight: var(--solid-light);
+    line-height: 1;
+    text-decoration: none;
+    text-transform: lowercase;
+    transition: scale var(--solid-duration) var(--solid-ease);
+  }
+  .solid-jump:hover {
+    background: color-mix(in srgb, var(--solid-accent) 85%, oklch(from var(--solid-on-accent) calc(1 - l) 0 0));
+  }
+  /* An initial without entries: shown, so the alphabet stays complete, but
+   * dimmed and not a link (role="link" aria-disabled="true", no href). */
+  .solid-jump[aria-disabled='true'],
+  .solid-jump[aria-disabled='true']:hover {
+    background: var(--solid-chrome);
+    color: var(--solid-muted);
+    cursor: default;
+  }
+  .solid-jump[aria-disabled='true']:active {
+    scale: none;
+  }
+  .solid-jump:active {
+    scale: var(--solid-press);
+  }
+
+  /* A list grouped by initial. Each group heading holds its initial as a tile
+   * that stays at the top while the group scrolls past. The tile links to the
+   * alphabet index. While the index is the URL target it replaces the list;
+   * choosing an initial targets that group and brings the list back. */
+  .solid-group-letter {
+    position: sticky;
+    inset-block-start: var(--solid-sticky-top);
+    z-index: 1;
+    display: flex;
+    inline-size: fit-content;
+    /* No bottom margin: a sticky box keeps its margin inside its group, which
+     * would let the group's last row show below the tile as it leaves. */
+    margin: 0.75rem 0 0;
+    font: inherit;
+    scroll-margin-block-start: var(--solid-sticky-top);
+  }
+  /* A group heading only takes focus as a link target; its tile link shows focus. */
+  .solid-group-letter:focus {
+    outline: none;
+  }
+  /* The index of a letter list shows the whole alphabet, "#" first for
+   * everything else, as square tiles filling the width. */
+  .solid-letter-list > .solid-jump-index {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(3.5rem, 1fr));
+    gap: 0.375rem;
+    padding-block: 0.75rem;
+    scroll-margin-block-start: var(--solid-sticky-top);
+  }
+  .solid-letter-list > .solid-jump-index > .solid-jump {
+    aspect-ratio: 1;
+    font-size: 1.75rem;
+  }
+  .solid-letter-list > .solid-jump-index:not(:target) {
+    display: none;
+  }
+  .solid-letter-list:has(> .solid-jump-index:target) > :not(.solid-jump-index) {
+    display: none;
+  }
+
+  @media (forced-colors: active) {
+    .solid-jump { border: 1px solid LinkText; }
+  }
+}
+
+/* Switching between a letter list and its index with a view transition (set
+ * up by the script): the list steps back as the index comes forward, and the
+ * other way round when an initial is chosen. Entering reverses the leaving
+ * motion, so it decelerates. The transition belongs to <html>, outside the
+ * theme element, so the motion values carry their defaults as fallbacks. */
+@layer component {
+  @keyframes solid-letters-back {
+    to { opacity: 0; scale: 0.9; }
+  }
+  @keyframes solid-letters-front {
+    to { opacity: 0; scale: 1.1; }
+  }
+  :root[data-solid-letters]::view-transition-old(solid-letter-list),
+  :root[data-solid-letters]::view-transition-new(solid-letter-list) {
+    animation-duration: var(--solid-duration-exit, 0.175s);
+    animation-timing-function: var(--solid-ease-exit, cubic-bezier(0.4, 0, 1, 1));
+    animation-fill-mode: both;
+    mix-blend-mode: normal;
+  }
+  :root[data-solid-letters]::view-transition-new(solid-letter-list) {
+    animation-duration: var(--solid-duration, 0.25s);
+    animation-direction: reverse;
+  }
+  :root[data-solid-letters='index']::view-transition-old(solid-letter-list) { animation-name: solid-letters-back; }
+  :root[data-solid-letters='index']::view-transition-new(solid-letter-list) { animation-name: solid-letters-front; }
+  :root[data-solid-letters='list']::view-transition-old(solid-letter-list) { animation-name: solid-letters-front; }
+  :root[data-solid-letters='list']::view-transition-new(solid-letter-list) { animation-name: solid-letters-back; }
+}
+`, "solid-list-detail": "@layer component {\n  /* A list and its detail. On a narrow layout they form a horizontal strip of\n   * two panes: swipe between them, or follow a row's link and the strip scrolls\n   * to its detail. On a wide layout they sit side by side. Either way each pane\n   * scrolls vertically on its own.\n   *\n   * The layout is at most as tall as the viewport. Give it a height (for example\n   * as a flex item filling the app below its header) to make it fill exactly\n   * that space. Its own container query cannot restyle it, so the strip settings\n   * stay on in the wide layout, where the panes fit and nothing scrolls. */\n  .solid-list-detail {\n    container: solid-list-detail / inline-size;\n    display: flex;\n    gap: var(--solid-gap);\n    max-block-size: var(--solid-list-detail-height, 100dvh);\n    overflow-x: auto;\n    overflow-y: hidden;\n    overscroll-behavior-x: contain;\n    scroll-snap-type: x mandatory;\n    scrollbar-width: none;\n  }\n  @media (prefers-reduced-motion: no-preference) {\n    .solid-list-detail { scroll-behavior: smooth; }\n  }\n  .solid-master, .solid-detail, .solid-detail-empty {\n    box-sizing: border-box;\n    flex: 0 0 100%;\n    min-inline-size: 0;\n    margin: 0;\n    /* Room for focus outlines at the sides of the scrolling pane. No block\n     * padding, so sticky content meets the top edge exactly. */\n    padding-inline: 0.25rem;\n    overflow-y: auto;\n    scroll-snap-align: start;\n  }\n  .solid-detail { display: none; }\n  .solid-detail:target {\n    display: block;\n    animation: solid-enter var(--solid-duration) var(--solid-ease);\n  }\n  /* The detail takes focus so reading continues there, but it is not a control\n   * and Tab cannot reach it, so it shows no focus outline. */\n  .solid-detail:focus {\n    outline: none;\n  }\n  .solid-detail-empty { color: var(--solid-muted); }\n  .solid-list-detail:has(> .solid-detail:target) > .solid-detail-empty { display: none; }\n\n  /* Inside .solid-app-scroll the app scrolls the list and, on a narrow layout,\n   * the strip. The detail sticks below the app header and scrolls on its own\n   * when it is longer than the space left. */\n  .solid-list-detail-page {\n    overflow: visible;\n    max-block-size: none;\n    scroll-snap-type: none;\n  }\n  .solid-list-detail-page > .solid-master,\n  .solid-list-detail-page > .solid-detail,\n  .solid-list-detail-page > .solid-detail-empty {\n    padding-inline: var(--solid-inset);\n  }\n  .solid-list-detail-page > .solid-master {\n    overflow: visible;\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n  .solid-list-detail-page > .solid-detail,\n  .solid-list-detail-page > .solid-detail-empty {\n    position: sticky;\n    inset-block-start: var(--solid-sticky-top);\n    align-self: flex-start;\n    max-block-size: calc(100cqb - var(--solid-sticky-top));\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n\n  @container solid-list-detail (min-width: 40rem) {\n    .solid-master { flex: 2 1 0; }\n    .solid-detail, .solid-detail-empty { flex: 3 1 0; }\n  }\n}\n", "solid-app": `@layer component {
   /* App shell. The title sits at the top,
    * the view's commands in an application bar at the bottom, and global
    * controls (account, connection, theme) in a corner at the top right.
@@ -1231,6 +1449,6 @@ var SolidWorkbenchDesign = (() => {
     }
   }
 }
-`, "solid-progress": '@layer component {\n  /* Progress. For work of unknown length,\n   * dots in the accent colour run across: in quickly, together through the\n   * middle, out quickly. For work of known length, a native <progress> shows a\n   * thin bar. Label either one with what is happening, in the -ing form while it\n   * runs ("connecting\u2026") and the past form when it stops ("paused", "canceled").\n   * Put important progress at the top of its view, for example as the first\n   * child of solid-app.\n   *\n   *   <div class="solid-progress" role="progressbar" aria-label="Connecting">\n   *     <span class="solid-progress-dot"></span> (five times)\n   *   </div>\n   *   <progress class="solid-progress-bar" value="40" max="100"></progress> */\n  .solid-progress {\n    container-type: inline-size;\n    position: relative;\n    display: block;\n    block-size: 4px;\n    overflow: hidden;\n    color: var(--solid-accent-text);\n  }\n  .solid-progress:dir(rtl) {\n    scale: -1 1;\n  }\n  .solid-progress-dot {\n    position: absolute;\n    inset: 0 auto auto 0;\n    inline-size: 4px;\n    block-size: 4px;\n    background: currentColor;\n    opacity: 0;\n    animation: solid-progress-dot 3.5s infinite;\n    animation-delay: calc(var(--solid-dot, 0) * 0.12s);\n  }\n  .solid-progress-dot:nth-child(2) { --solid-dot: 1; }\n  .solid-progress-dot:nth-child(3) { --solid-dot: 2; }\n  .solid-progress-dot:nth-child(4) { --solid-dot: 3; }\n  .solid-progress-dot:nth-child(5) { --solid-dot: 4; }\n  @keyframes solid-progress-dot {\n    0% { translate: 0; opacity: 1; animation-timing-function: var(--solid-ease); }\n    30% { translate: 40cqi; animation-timing-function: linear; }\n    55% { translate: 60cqi; animation-timing-function: var(--solid-ease-exit); }\n    85% { translate: 100cqi; opacity: 1; }\n    86%, 100% { translate: 100cqi; opacity: 0; }\n  }\n  @media (prefers-reduced-motion: reduce) {\n    /* Hold the dots in the middle and let them pulse instead of run. */\n    .solid-progress-dot {\n      translate: calc(50cqi + (var(--solid-dot, 0) - 2) * 12px);\n      animation: solid-progress-pulse 2s infinite alternate;\n      animation-delay: calc(var(--solid-dot, 0) * 0.2s);\n    }\n  }\n  @keyframes solid-progress-pulse {\n    from { opacity: 0.25; }\n    to { opacity: 1; }\n  }\n\n  .solid-progress-bar {\n    appearance: none;\n    display: block;\n    inline-size: 100%;\n    block-size: 4px;\n    margin: 0;\n    border: 0;\n    background: var(--solid-chrome);\n    color: var(--solid-accent-text);\n  }\n  .solid-progress-bar::-webkit-progress-bar {\n    background: var(--solid-chrome);\n  }\n  .solid-progress-bar::-webkit-progress-value {\n    background: var(--solid-accent-text);\n    transition: inline-size var(--solid-duration) var(--solid-ease);\n  }\n  .solid-progress-bar::-moz-progress-bar {\n    background: var(--solid-accent-text);\n  }\n  @media (forced-colors: active) {\n    .solid-progress-dot { background: CanvasText; }\n    .solid-progress-bar { border: 1px solid CanvasText; }\n  }\n}\n', "solid-toast": "@layer component {\n  /* A toast: a short notice at the top of the screen, in a\n   * quiet card with an accent stripe. It sits at the top right, below the app\n   * corner (--solid-toast-top), and fades in. It stays ten seconds (longer while\n   * pointed at or focused). Use it sparingly, for a confirmation the reader can\n   * safely miss. Keep errors and anything to act on in the page. Show one with\n   * notify() from the script. --solid-toast-available-width can keep room free\n   * beside it, for example for a floating button. */\n  .solid-toasts {\n    position: fixed;\n    inset: var(--solid-toast-top, 4rem) auto auto;\n    inset-inline-end: 1rem;\n    inline-size: min(26rem, var(--solid-toast-available-width, calc(100vw - 2rem)));\n    block-size: auto;\n    margin: 0;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    overflow: visible;\n    pointer-events: none;\n  }\n  .solid-toast {\n    display: flex;\n    align-items: flex-start;\n    gap: 0.5rem;\n    box-sizing: border-box;\n    padding: 0.5rem 0.25rem 0.5rem 0.75rem;\n    border-inline-start: 4px solid var(--solid-accent-text);\n    background: var(--solid-chrome);\n    color: var(--solid-text);\n    box-shadow: var(--solid-popup-elevation);\n    pointer-events: auto;\n    transition-property: opacity, translate;\n    transition-duration: var(--solid-duration);\n    transition-timing-function: var(--solid-ease);\n  }\n  @starting-style {\n    .solid-toast {\n      opacity: 0;\n      translate: 0 -0.5rem;\n    }\n  }\n  .solid-toast[data-solid-closing] {\n    opacity: 0;\n    translate: 0 -0.5rem;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  .solid-toast-body {\n    flex: 1;\n    min-inline-size: 0;\n    align-self: center;\n    overflow-wrap: anywhere;\n  }\n  .solid-toast-title {\n    margin: 0;\n    font-weight: var(--solid-semibold);\n  }\n  .solid-toast-text {\n    margin: 0;\n  }\n  .solid-toast-dismiss {\n    display: inline-grid;\n    place-items: center;\n    flex: none;\n    min-inline-size: var(--solid-target);\n    min-block-size: var(--solid-target);\n    margin: -0.25rem 0;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    color: inherit;\n    cursor: pointer;\n  }\n  .solid-toast-dismiss:hover {\n    background: var(--solid-selected);\n  }\n  .solid-toast-dismiss:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: -3px;\n  }\n  @media (forced-colors: active) {\n    .solid-toast { border: 1px solid CanvasText; border-inline-start-width: 4px; }\n  }\n}\n", "solid-panel": "@layer component {\n  /* Flat two-tone panels: the heading on the page surface, controls on chrome. */\n  .solid-panel,\n  .solid-form-dialog {\n    box-sizing: border-box;\n    padding: 0;\n    border: 1px solid var(--solid-divider);\n    border-radius: var(--solid-radius);\n    background: var(--solid-chrome);\n    color: var(--solid-text);\n    font: inherit;\n    min-inline-size: 0;\n  }\n  .solid-panel {\n    container-type: inline-size;\n  }\n  .solid-panel-floating {\n    margin: 1rem;\n    box-shadow: var(--solid-elevation);\n  }\n  .solid-panel-docked {\n    margin: 0;\n    border-inline: 0;\n    border-block-end: 0;\n    box-shadow: none;\n  }\n  .solid-panel-header {\n    display: flex;\n    align-items: stretch;\n    gap: 0.5rem;\n    min-block-size: 3.625rem;\n    padding-inline-start: var(--solid-inset);\n    background: var(--solid-surface);\n    border-block-end: 1px solid var(--solid-divider);\n  }\n  .solid-panel-title {\n    align-self: center;\n    flex: 1;\n    min-inline-size: 0;\n    overflow-wrap: anywhere;\n    margin: 0;\n    padding-block: 0.75rem;\n    font: inherit;\n    font-size: 1.25rem;\n    font-weight: var(--solid-semibold);\n  }\n  .solid-panel-action {\n    align-self: center;\n  }\n  .solid-panel-content {\n    display: grid;\n    gap: var(--solid-gap);\n    min-inline-size: 0;\n    padding: var(--solid-inset);\n  }\n  .solid-panel-footer {\n    padding: calc(var(--solid-inset) * 0.5)\n      var(--solid-inset);\n    border-block-start: 1px solid var(--solid-divider);\n    background: var(--solid-surface);\n  }\n  .solid-close {\n    position: relative;\n    isolation: isolate;\n    display: grid;\n    place-items: center;\n    align-self: stretch;\n    flex: none;\n    min-inline-size: 3.375rem;\n    min-block-size: var(--solid-target);\n    margin: 0;\n    padding: 0.5rem 0.5625rem 0.5rem 1.25rem;\n    border: 0;\n    border-radius: 0;\n    background: transparent;\n    color: var(--solid-text);\n    font: inherit;\n    cursor: pointer;\n  }\n  /* Sizes The DS Feather icon (ds-icon ds-icon-feather) inside the close button. */\n  .solid-close-icon {\n    inline-size: 1.75rem;\n    block-size: 1.75rem;\n  }\n  /* Clip the decorative background, not the button or its focus indicator. */\n  .solid-close::before {\n    content: '';\n    position: absolute;\n    inset: 0;\n    z-index: -1;\n    background: var(--solid-close-surface);\n    clip-path: polygon(0 0, 15px 100%, 100% 100%, 100% 0);\n  }\n  .solid-close:dir(rtl)::before {\n    clip-path: polygon(0 0, 0 100%, calc(100% - 15px) 100%, 100% 0);\n  }\n  .solid-close:focus-visible {\n    outline-offset: -3px;\n  }\n  /* A dialog uses the page surface throughout, for header and body alike. It\n   * slides in decelerating and leaves accelerating, as all motion here does.\n   * The optional script plays the leaving transition (data-solid-closing) before\n   * it closes the dialog. Without it, browsers that can keep a closing dialog in\n   * the top layer (overlay) animate it in CSS; others close it at once. */\n  .solid-form-dialog {\n    background: var(--solid-surface);\n    inline-size: min(34rem, calc(100% - 2rem));\n    max-inline-size: calc(100% - 2rem);\n    max-block-size: calc(100dvh - 2rem);\n    margin: auto;\n    overflow: auto;\n    /* Scrolling past the dialog's end does not move the page behind it. */\n    overscroll-behavior: contain;\n    box-shadow: var(--solid-elevation);\n    transition-property: opacity, translate;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  /* On a single surface, the header needs no rule between it and the body. */\n  .solid-form-dialog .solid-panel-header {\n    border-block-end: 0;\n  }\n  /* A dialog built from the app frame (solid-app): the page header with a\n   * smaller title, the close button in the corner and commands in bars at the\n   * bottom. A list dialog has a fixed height; add solid-app-fit to the frame of\n   * a short one. */\n  .solid-frame-dialog {\n    --solid-title-size: clamp(2rem, 6vw, 2.75rem);\n    --solid-app-height: min(36rem, calc(100dvh - 2rem));\n    --solid-app-max-height: calc(100dvh - 2rem);\n    overflow: hidden;\n  }\n  /* While a dialog is modal, the page behind it does not scroll, also when the\n   * wheel is used over a dialog with nothing to scroll. The scrollbar's space\n   * stays, so the page does not shift. */\n  :root:has(.solid-form-dialog:modal) {\n    overflow: hidden;\n    scrollbar-gutter: stable;\n  }\n  .solid-form-dialog:not([open]) {\n    display: none;\n    opacity: 0;\n    translate: 0 1rem;\n  }\n  .solid-form-dialog[open] {\n    display: block;\n    transition-duration: var(--solid-duration);\n    transition-timing-function: var(--solid-ease);\n  }\n  @starting-style {\n    .solid-form-dialog[open] {\n      opacity: 0;\n      translate: 0 1rem;\n    }\n  }\n  .solid-form-dialog[data-solid-closing] {\n    opacity: 0;\n    translate: 0 1rem;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  /* The backdrop fades with exactly the dialog's timing, so neither lingers. */\n  .solid-form-dialog::backdrop {\n    background: #0009;\n    transition-property: background-color;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  .solid-form-dialog[open]::backdrop {\n    transition-duration: var(--solid-duration);\n    transition-timing-function: var(--solid-ease);\n  }\n  .solid-form-dialog:not([open])::backdrop,\n  .solid-form-dialog[data-solid-closing]::backdrop {\n    background: transparent;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  /* Keep a closing dialog rendered, and in the top layer, while it fades out.\n   * Without overlay support it would leave the top layer at once and show in\n   * the page during the fade, so those browsers close it without one. */\n  @supports (overlay: auto) {\n    .solid-form-dialog {\n      transition-property: opacity, translate, display, overlay;\n      transition-behavior: allow-discrete;\n    }\n    .solid-form-dialog::backdrop {\n      transition-property: background-color, display, overlay;\n      transition-behavior: allow-discrete;\n    }\n  }\n  @starting-style {\n    .solid-form-dialog[open]::backdrop {\n      background: transparent;\n    }\n  }\n  /* On a phone, a dialog spans the top of the screen. */\n  @media (max-width: 480px) {\n    .solid-form-dialog {\n      inline-size: 100%;\n      max-inline-size: 100%;\n      max-block-size: 100dvh;\n      margin: 0 0 auto;\n      border-inline: 0;\n      border-block-start: 0;\n    }\n    /* A list dialog takes the whole screen. */\n    .solid-frame-dialog {\n      --solid-app-height: 100dvh;\n      --solid-app-max-height: 100dvh;\n    }\n  }\n}\n\n@layer component {\n  .solid-disclosure {\n    box-sizing: border-box;\n    min-block-size: var(--solid-target);\n    padding: 0.75rem var(--solid-inset);\n    background: var(--solid-surface);\n    color: var(--solid-text);\n    font-weight: var(--solid-semibold);\n    cursor: pointer;\n  }\n}\n" };
+`, "solid-progress": '@layer component {\n  /* Progress. For work of unknown length,\n   * dots in the accent colour run across: in quickly, together through the\n   * middle, out quickly. For work of known length, a native <progress> shows a\n   * thin bar. Label either one with what is happening, in the -ing form while it\n   * runs ("connecting\u2026") and the past form when it stops ("paused", "canceled").\n   * Put important progress at the top of its view, for example as the first\n   * child of solid-app.\n   *\n   *   <div class="solid-progress" role="progressbar" aria-label="Connecting">\n   *     <span class="solid-progress-dot"></span> (five times)\n   *   </div>\n   *   <progress class="solid-progress-bar" value="40" max="100"></progress> */\n  .solid-progress {\n    container-type: inline-size;\n    position: relative;\n    display: block;\n    block-size: 4px;\n    overflow: hidden;\n    color: var(--solid-accent-text);\n  }\n  .solid-progress:dir(rtl) {\n    scale: -1 1;\n  }\n  .solid-progress-dot {\n    position: absolute;\n    inset: 0 auto auto 0;\n    inline-size: 4px;\n    block-size: 4px;\n    background: currentColor;\n    opacity: 0;\n    animation: solid-progress-dot 3.5s infinite;\n    animation-delay: calc(var(--solid-dot, 0) * 0.12s);\n  }\n  .solid-progress-dot:nth-child(2) { --solid-dot: 1; }\n  .solid-progress-dot:nth-child(3) { --solid-dot: 2; }\n  .solid-progress-dot:nth-child(4) { --solid-dot: 3; }\n  .solid-progress-dot:nth-child(5) { --solid-dot: 4; }\n  @keyframes solid-progress-dot {\n    0% { translate: 0; opacity: 1; animation-timing-function: var(--solid-ease); }\n    30% { translate: 40cqi; animation-timing-function: linear; }\n    55% { translate: 60cqi; animation-timing-function: var(--solid-ease-exit); }\n    85% { translate: 100cqi; opacity: 1; }\n    86%, 100% { translate: 100cqi; opacity: 0; }\n  }\n  @media (prefers-reduced-motion: reduce) {\n    /* Hold the dots in the middle and let them pulse instead of run. */\n    .solid-progress-dot {\n      translate: calc(50cqi + (var(--solid-dot, 0) - 2) * 12px);\n      animation: solid-progress-pulse 2s infinite alternate;\n      animation-delay: calc(var(--solid-dot, 0) * 0.2s);\n    }\n  }\n  @keyframes solid-progress-pulse {\n    from { opacity: 0.25; }\n    to { opacity: 1; }\n  }\n\n  .solid-progress-bar {\n    appearance: none;\n    display: block;\n    inline-size: 100%;\n    block-size: 4px;\n    margin: 0;\n    border: 0;\n    background: var(--solid-chrome);\n    color: var(--solid-accent-text);\n  }\n  .solid-progress-bar::-webkit-progress-bar {\n    background: var(--solid-chrome);\n  }\n  .solid-progress-bar::-webkit-progress-value {\n    background: var(--solid-accent-text);\n    transition: inline-size var(--solid-duration) var(--solid-ease);\n  }\n  .solid-progress-bar::-moz-progress-bar {\n    background: var(--solid-accent-text);\n  }\n  @media (forced-colors: active) {\n    .solid-progress-dot { background: CanvasText; }\n    .solid-progress-bar { border: 1px solid CanvasText; }\n  }\n}\n', "solid-toast": "@layer component {\n  /* A toast: a short notice at the top of the screen, in a\n   * quiet card with an accent stripe. It sits at the top right, below the app\n   * corner (--solid-toast-top), and fades in. It stays ten seconds (longer while\n   * pointed at or focused). Use it sparingly, for a confirmation the reader can\n   * safely miss. Keep errors and anything to act on in the page. Show one with\n   * notify() from the script. --solid-toast-available-width can keep room free\n   * beside it, for example for a floating button. */\n  .solid-toasts {\n    position: fixed;\n    inset: var(--solid-toast-top, 4rem) auto auto;\n    inset-inline-end: 1rem;\n    inline-size: min(26rem, var(--solid-toast-available-width, calc(100vw - 2rem)));\n    block-size: auto;\n    margin: 0;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    overflow: visible;\n    pointer-events: none;\n  }\n  .solid-toast {\n    display: flex;\n    align-items: flex-start;\n    gap: 0.5rem;\n    box-sizing: border-box;\n    padding: 0.5rem 0.25rem 0.5rem 0.75rem;\n    border-inline-start: 4px solid var(--solid-accent-text);\n    background: var(--solid-chrome);\n    color: var(--solid-text);\n    box-shadow: var(--solid-popup-elevation);\n    pointer-events: auto;\n    transition-property: opacity, translate;\n    transition-duration: var(--solid-duration);\n    transition-timing-function: var(--solid-ease);\n  }\n  @starting-style {\n    .solid-toast {\n      opacity: 0;\n      translate: 0 -0.5rem;\n    }\n  }\n  .solid-toast[data-solid-closing] {\n    opacity: 0;\n    translate: 0 -0.5rem;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  .solid-toast-body {\n    flex: 1;\n    min-inline-size: 0;\n    align-self: center;\n    overflow-wrap: anywhere;\n  }\n  .solid-toast-title {\n    margin: 0;\n    font-weight: var(--solid-semibold);\n  }\n  .solid-toast-text {\n    margin: 0;\n  }\n  .solid-toast-dismiss {\n    display: inline-grid;\n    place-items: center;\n    flex: none;\n    min-inline-size: var(--solid-target);\n    min-block-size: var(--solid-target);\n    margin: -0.25rem 0;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    color: inherit;\n    cursor: pointer;\n  }\n  .solid-toast-dismiss:hover {\n    background: var(--solid-selected);\n  }\n  .solid-toast-dismiss:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: -3px;\n  }\n  @media (forced-colors: active) {\n    .solid-toast { border: 1px solid CanvasText; border-inline-start-width: 4px; }\n  }\n}\n", "solid-alert": '@layer component {\n  /* An alert: a message kept where the problem or the task is, for as long as\n   * it matters. A stripe and an icon in its colour mark the kind: an error, a\n   * warning (such as working offline), a success, or information, which may\n   * hold progress dots while work runs. The title says the same without colour.\n   *\n   *   <div class="solid-alert solid-alert-error" role="alert">\n   *     <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true">\u2026</svg>\n   *     <div class="solid-alert-body">\n   *       <p class="solid-alert-title">Contacts not saved</p>\n   *       <p class="solid-alert-text">Your pod could not be reached.</p>\n   *     </div>\n   *     <div class="solid-alert-actions">\u2026buttons\u2026</div>\n   *   </div>\n   *\n   * Announce an alert that appears or changes: role="alert" for an error that\n   * needs attention now, role="status" otherwise, on an element that exists\n   * before its content changes. */\n  .solid-alert {\n    --solid-alert-color: var(--solid-accent-text);\n    box-sizing: border-box;\n    display: flex;\n    flex-wrap: wrap;\n    align-items: flex-start;\n    gap: 0.5rem 0.75rem;\n    margin: 0;\n    padding: 0.75rem var(--solid-inset) 0.75rem 0.75rem;\n    border-inline-start: 4px solid var(--solid-alert-color);\n    background: var(--solid-chrome);\n    color: var(--solid-text);\n  }\n  .solid-alert-error { --solid-alert-color: var(--solid-error); }\n  .solid-alert-warning { --solid-alert-color: var(--solid-warning); }\n  .solid-alert-success { --solid-alert-color: var(--solid-success); }\n  .solid-alert-icon {\n    flex: none;\n    inline-size: 1.5rem;\n    block-size: 1.5rem;\n    color: var(--solid-alert-color);\n  }\n  .solid-alert-body {\n    flex: 1 1 14rem;\n    min-inline-size: 0;\n    overflow-wrap: anywhere;\n  }\n  .solid-alert-title {\n    margin: 0;\n    font-weight: var(--solid-semibold);\n  }\n  .solid-alert-text {\n    margin: 0;\n  }\n  .solid-alert-actions {\n    display: flex;\n    flex-wrap: wrap;\n    gap: 0.5rem;\n    align-self: center;\n  }\n  /* Progress dots run along the bottom of an alert about work in progress. */\n  .solid-alert > .solid-progress {\n    flex: 1 0 100%;\n  }\n  /* An alert can take focus (an error summary does) so reading continues\n   * there, but it is not a control and Tab cannot reach it: no focus outline. */\n  .solid-alert:focus {\n    outline: none;\n  }\n\n  /* An error summary: an error alert at the top of a form, listing the fields\n   * that need attention as links to them. The optional script fills it after a\n   * failed save and moves focus to it. */\n  .solid-error-summary-list {\n    margin: 0.25rem 0 0;\n    padding-inline-start: 1.25rem;\n  }\n  .solid-error-summary-list > li {\n    margin: 0.125rem 0;\n  }\n  @media (forced-colors: active) {\n    .solid-alert { border: 1px solid CanvasText; border-inline-start-width: 4px; }\n  }\n}\n', "solid-empty": "@layer component {\n  /* An empty state: what a list or view would show, and how to fill it. A short\n   * lowercase line, an explanation if it helps, and the action that fills it. */\n  .solid-empty {\n    display: grid;\n    gap: 0.5rem;\n    justify-items: start;\n    padding-block: 1.5rem;\n    color: var(--solid-muted);\n  }\n  .solid-empty-title {\n    margin: 0;\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: 1.25;\n  }\n  .solid-empty-text {\n    max-inline-size: 40ch;\n    margin: 0;\n  }\n  .solid-empty > .solid-button {\n    margin-block-start: 0.5rem;\n  }\n}\n", "solid-panel": "@layer component {\n  /* Flat two-tone panels: the heading on the page surface, controls on chrome. */\n  .solid-panel,\n  .solid-form-dialog {\n    box-sizing: border-box;\n    padding: 0;\n    border: 1px solid var(--solid-divider);\n    border-radius: var(--solid-radius);\n    background: var(--solid-chrome);\n    color: var(--solid-text);\n    font: inherit;\n    min-inline-size: 0;\n  }\n  .solid-panel {\n    container-type: inline-size;\n  }\n  .solid-panel-floating {\n    margin: 1rem;\n    box-shadow: var(--solid-elevation);\n  }\n  .solid-panel-docked {\n    margin: 0;\n    border-inline: 0;\n    border-block-end: 0;\n    box-shadow: none;\n  }\n  .solid-panel-header {\n    display: flex;\n    align-items: stretch;\n    gap: 0.5rem;\n    min-block-size: 3.625rem;\n    padding-inline-start: var(--solid-inset);\n    background: var(--solid-surface);\n    border-block-end: 1px solid var(--solid-divider);\n  }\n  .solid-panel-title {\n    align-self: center;\n    flex: 1;\n    min-inline-size: 0;\n    overflow-wrap: anywhere;\n    margin: 0;\n    padding-block: 0.75rem;\n    font: inherit;\n    font-size: 1.25rem;\n    font-weight: var(--solid-semibold);\n  }\n  .solid-panel-action {\n    align-self: center;\n  }\n  .solid-panel-content {\n    display: grid;\n    gap: var(--solid-gap);\n    min-inline-size: 0;\n    padding: var(--solid-inset);\n  }\n  .solid-panel-footer {\n    padding: calc(var(--solid-inset) * 0.5)\n      var(--solid-inset);\n    border-block-start: 1px solid var(--solid-divider);\n    background: var(--solid-surface);\n  }\n  .solid-close {\n    position: relative;\n    isolation: isolate;\n    display: grid;\n    place-items: center;\n    align-self: stretch;\n    flex: none;\n    min-inline-size: 3.375rem;\n    min-block-size: var(--solid-target);\n    margin: 0;\n    padding: 0.5rem 0.5625rem 0.5rem 1.25rem;\n    border: 0;\n    border-radius: 0;\n    background: transparent;\n    color: var(--solid-text);\n    font: inherit;\n    cursor: pointer;\n  }\n  /* Sizes The DS Feather icon (ds-icon ds-icon-feather) inside the close button. */\n  .solid-close-icon {\n    inline-size: 1.75rem;\n    block-size: 1.75rem;\n  }\n  /* Clip the decorative background, not the button or its focus indicator. */\n  .solid-close::before {\n    content: '';\n    position: absolute;\n    inset: 0;\n    z-index: -1;\n    background: var(--solid-close-surface);\n    clip-path: polygon(0 0, 15px 100%, 100% 100%, 100% 0);\n  }\n  .solid-close:dir(rtl)::before {\n    clip-path: polygon(0 0, 0 100%, calc(100% - 15px) 100%, 100% 0);\n  }\n  .solid-close:focus-visible {\n    outline-offset: -3px;\n  }\n  /* A dialog uses the page surface throughout, for header and body alike. It\n   * slides in decelerating and leaves accelerating, as all motion here does.\n   * The optional script plays the leaving transition (data-solid-closing) before\n   * it closes the dialog. Without it, browsers that can keep a closing dialog in\n   * the top layer (overlay) animate it in CSS; others close it at once. */\n  .solid-form-dialog {\n    background: var(--solid-surface);\n    inline-size: min(34rem, calc(100% - 2rem));\n    max-inline-size: calc(100% - 2rem);\n    max-block-size: calc(100dvh - 2rem);\n    margin: auto;\n    overflow: auto;\n    /* Scrolling past the dialog's end does not move the page behind it. */\n    overscroll-behavior: contain;\n    box-shadow: var(--solid-elevation);\n    transition-property: opacity, translate;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  /* On a single surface, the header needs no rule between it and the body. */\n  .solid-form-dialog .solid-panel-header {\n    border-block-end: 0;\n  }\n  /* A dialog built from the app frame (solid-app): the page header with a\n   * smaller title, the close button in the corner and commands in bars at the\n   * bottom. A list dialog has a fixed height; add solid-app-fit to the frame of\n   * a short one. */\n  .solid-frame-dialog {\n    --solid-title-size: clamp(2rem, 6vw, 2.75rem);\n    --solid-app-height: min(36rem, calc(100dvh - 2rem));\n    --solid-app-max-height: calc(100dvh - 2rem);\n    overflow: hidden;\n  }\n  /* While a dialog is modal, the page behind it does not scroll, also when the\n   * wheel is used over a dialog with nothing to scroll. The scrollbar's space\n   * stays, so the page does not shift. */\n  :root:has(.solid-form-dialog:modal) {\n    overflow: hidden;\n    scrollbar-gutter: stable;\n  }\n  .solid-form-dialog:not([open]) {\n    display: none;\n    opacity: 0;\n    translate: 0 1rem;\n  }\n  .solid-form-dialog[open] {\n    display: block;\n    transition-duration: var(--solid-duration);\n    transition-timing-function: var(--solid-ease);\n  }\n  @starting-style {\n    .solid-form-dialog[open] {\n      opacity: 0;\n      translate: 0 1rem;\n    }\n  }\n  .solid-form-dialog[data-solid-closing] {\n    opacity: 0;\n    translate: 0 1rem;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  /* The backdrop fades with exactly the dialog's timing, so neither lingers. */\n  .solid-form-dialog::backdrop {\n    background: #0009;\n    transition-property: background-color;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  .solid-form-dialog[open]::backdrop {\n    transition-duration: var(--solid-duration);\n    transition-timing-function: var(--solid-ease);\n  }\n  .solid-form-dialog:not([open])::backdrop,\n  .solid-form-dialog[data-solid-closing]::backdrop {\n    background: transparent;\n    transition-duration: var(--solid-duration-exit);\n    transition-timing-function: var(--solid-ease-exit);\n  }\n  /* Keep a closing dialog rendered, and in the top layer, while it fades out.\n   * Without overlay support it would leave the top layer at once and show in\n   * the page during the fade, so those browsers close it without one. */\n  @supports (overlay: auto) {\n    .solid-form-dialog {\n      transition-property: opacity, translate, display, overlay;\n      transition-behavior: allow-discrete;\n    }\n    .solid-form-dialog::backdrop {\n      transition-property: background-color, display, overlay;\n      transition-behavior: allow-discrete;\n    }\n  }\n  @starting-style {\n    .solid-form-dialog[open]::backdrop {\n      background: transparent;\n    }\n  }\n  /* On a phone, a dialog spans the top of the screen. */\n  @media (max-width: 480px) {\n    .solid-form-dialog {\n      inline-size: 100%;\n      max-inline-size: 100%;\n      max-block-size: 100dvh;\n      margin: 0 0 auto;\n      border-inline: 0;\n      border-block-start: 0;\n    }\n    /* A list dialog takes the whole screen. */\n    .solid-frame-dialog {\n      --solid-app-height: 100dvh;\n      --solid-app-max-height: 100dvh;\n    }\n  }\n}\n\n@layer component {\n  .solid-disclosure {\n    box-sizing: border-box;\n    min-block-size: var(--solid-target);\n    padding: 0.75rem var(--solid-inset);\n    background: var(--solid-surface);\n    color: var(--solid-text);\n    font-weight: var(--solid-semibold);\n    cursor: pointer;\n  }\n}\n" };
   return __toCommonJS(stdin_exports);
 })();
