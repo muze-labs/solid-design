@@ -1,0 +1,30 @@
+<div class="solid-fields">
+  <label class="solid-switch-field">
+    <span class="solid-switch-label">Show section headings</span>
+    <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
+    <input class="solid-switch" type="checkbox" role="switch" checked>
+  </label>
+  <label class="solid-choice">
+    <input class="solid-choice-input" type="checkbox" checked>
+    Keep a copy on this device
+  </label>
+  <fieldset class="solid-choices">
+    <legend class="solid-legend">Sort people by</legend>
+    <label class="solid-choice"><input class="solid-choice-input" type="radio" name="choice-sort" checked> First name</label>
+    <label class="solid-choice"><input class="solid-choice-input" type="radio" name="choice-sort"> Last name</label>
+    <label class="solid-choice"><input class="solid-choice-input" type="radio" name="choice-sort"> Organisation</label>
+  </fieldset>
+  <div class="solid-field">
+    <label class="solid-label" for="choice-size">Text size</label>
+    <span class="solid-slider-value"><output for="choice-size">100</output>%</span>
+    <input class="solid-slider" id="choice-size" type="range" min="80" max="200" step="10" value="100">
+  </div>
+  <fieldset class="solid-choices">
+    <legend class="solid-legend">Groups for Ada de Vries</legend>
+    <ul class="solid-checklist">
+      <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" name="group" value="studio" checked><span class="solid-check-text">Studio<span class="solid-row-note">12 people</span></span></label></li>
+      <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" name="group" value="clients"><span class="solid-check-text">Clients<span class="solid-row-note">31 people</span></span></label></li>
+      <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" name="group" value="family" checked><span class="solid-check-text">Family<span class="solid-row-note">6 people</span></span></label></li>
+    </ul>
+  </fieldset>
+</div>

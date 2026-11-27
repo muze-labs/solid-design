@@ -1,5 +1,6 @@
 import { enhanceDialog } from './dialog.mjs';
 import { enhanceFilter } from './filter.mjs';
+import { enhanceReveal, enhanceSlider, enhanceValues } from './fields.mjs';
 import { enhanceLetterList } from './letter-list.mjs';
 import { enhanceListDetail } from './list-detail.mjs';
 import { enhanceMenu } from './menu.mjs';
@@ -12,7 +13,7 @@ export { placeFloatingBar } from './selection-bar.mjs';
 const enhanced = new WeakSet();
 
 export function init(root = document) {
-  for (const element of root.querySelectorAll('[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar]')) {
+  for (const element of root.querySelectorAll('[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values]')) {
     if (enhanced.has(element)) continue;
     if (element.matches('[data-solid-filter]')) enhanceFilter(element);
     if (element.matches('.solid-letter-list')) enhanceLetterList(element);
@@ -20,6 +21,9 @@ export function init(root = document) {
     if (element.matches('.solid-menu')) enhanceMenu(element);
     if (element.matches('dialog.solid-form-dialog')) enhanceDialog(element);
     if (element.matches('[data-solid-selection-bar]')) enhanceSelectionBar(element);
+    if (element.matches('[data-solid-reveal]')) enhanceReveal(element);
+    if (element.matches('input.solid-slider')) enhanceSlider(element);
+    if (element.matches('[data-solid-values]')) enhanceValues(element);
     enhanced.add(element);
   }
 }

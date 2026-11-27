@@ -100,7 +100,9 @@
     color: var(--solid-text);
     background: var(--solid-surface);
   }
-  :where(.solid-theme) a { color: var(--solid-accent-text); }
+  /* The DS colours links per state; keep every state in the accent text colour. */
+  :where(.solid-theme) a,
+  :where(.solid-theme) a:is(:link, :visited, :hover, :active) { color: var(--solid-accent-text); }
   :where(.solid-theme) :focus-visible {
     outline: 2px solid var(--solid-focus);
     outline-offset: 2px;

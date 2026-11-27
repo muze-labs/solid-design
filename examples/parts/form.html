@@ -1,0 +1,66 @@
+<dl class="solid-properties">
+  <div class="solid-property"><dt>Email</dt><dd><a href="mailto:ada@example.org">ada@example.org</a></dd></div>
+  <div class="solid-property"><dt>Phone</dt><dd><a href="tel:+31201234567">+31 20 123 4567</a></dd></div>
+  <div class="solid-property"><dt>Organisation</dt><dd>Studio Noord</dd></div>
+</dl>
+<button type="button" class="solid-button" commandfor="edit-contact" command="show-modal">Edit contact</button>
+<dialog id="edit-contact" class="solid-form-dialog solid-frame-dialog" aria-labelledby="edit-title">
+  <div class="solid-app">
+    <div class="solid-app-corner">
+      <button class="solid-corner-button" form="edit-form" value="" formnovalidate aria-label="Close without saving">
+        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+      </button>
+    </div>
+    <form class="solid-app-scroll" id="edit-form" method="dialog">
+      <header class="solid-app-header">
+        <p class="solid-context">Edit contact</p>
+        <h3 class="solid-title" id="edit-title">Ada de Vries</h3>
+      </header>
+      <div class="solid-app-content">
+        <fieldset class="solid-form-group">
+          <legend class="solid-form-title">Name</legend>
+          <div class="solid-field-row">
+            <div class="solid-field">
+              <label class="solid-label" for="edit-first">First name</label>
+              <input class="solid-control" id="edit-first" name="first" value="Ada" autocomplete="given-name" required>
+            </div>
+            <div class="solid-field">
+              <label class="solid-label" for="edit-last">Last name<span class="solid-label-note">optional</span></label>
+              <input class="solid-control" id="edit-last" name="last" value="de Vries" autocomplete="family-name">
+            </div>
+          </div>
+        </fieldset>
+        <fieldset class="solid-form-group" data-solid-values="Email address">
+          <legend class="solid-form-title">Email addresses</legend>
+          <ul class="solid-value-list">
+            <li class="solid-value-row"><input class="solid-control" type="email" name="email" autocomplete="email" value="ada@example.org"><button type="button" class="solid-button solid-button-quiet" data-solid-remove hidden><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg></button></li>
+          </ul>
+          <template><li class="solid-value-row"><input class="solid-control" type="email" name="email" autocomplete="email"><button type="button" class="solid-button solid-button-quiet" data-solid-remove hidden><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg></button></li></template>
+          <button type="button" class="solid-button solid-button-quiet solid-value-add" data-solid-add hidden><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#plus"></use></svg>Add email address</button>
+        </fieldset>
+        <fieldset class="solid-form-group">
+          <legend class="solid-form-title">More</legend>
+          <div class="solid-field">
+            <label class="solid-label" for="edit-photo">Photo<span class="solid-label-note">optional</span></label>
+            <input class="solid-file" id="edit-photo" name="photo" type="file" accept="image/*">
+          </div>
+          <div class="solid-field">
+            <label class="solid-label" for="edit-notes">Notes<span class="solid-label-note">optional</span></label>
+            <textarea class="solid-control solid-textarea" id="edit-notes" name="notes"></textarea>
+          </div>
+        </fieldset>
+      </div>
+    </form>
+    <nav class="solid-command-bar solid-app-bar" aria-label="Edit contact">
+      <button class="solid-command" form="edit-form" value="save"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#check"></use></svg>save</button>
+      <button class="solid-command" form="edit-form" value="" formnovalidate><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>cancel</button>
+    </nav>
+  </div>
+</dialog>
+<script>
+  // Confirm a save; the app would store the contact here.
+  const editContact = document.getElementById('edit-contact');
+  editContact.addEventListener('close', () => {
+    if (editContact.returnValue === 'save') SolidWorkbenchDesign.notify('Ada de Vries is up to date.', { title: 'Contact saved' });
+  });
+</script>

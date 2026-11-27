@@ -1,5 +1,41 @@
-<label class="solid-field">
-  <span class="solid-label">Collection name</span>
-  <input class="solid-control" value="Studio contacts" aria-describedby="name-hint">
-  <span class="solid-hint" id="name-hint">Shown in the collection switcher.</span>
-</label>
+<div class="solid-fields">
+  <div class="solid-field">
+    <label class="solid-label" for="field-name">Collection name</label>
+    <input class="solid-control" id="field-name" value="Studio contacts" aria-describedby="field-name-hint">
+    <p class="solid-hint" id="field-name-hint">Shown in the collection switcher.</p>
+  </div>
+  <div class="solid-field">
+    <label class="solid-label" for="field-email">Email<span class="solid-label-note">optional</span></label>
+    <input class="solid-control" id="field-email" type="email" autocomplete="email" placeholder="name@example.org">
+  </div>
+  <div class="solid-field">
+    <label class="solid-label" for="field-password">Password</label>
+    <div class="solid-input-group">
+      <input class="solid-control" id="field-password" type="password" autocomplete="current-password">
+      <button type="button" class="solid-input-action" data-solid-reveal aria-pressed="false" aria-label="Show password" hidden><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#eye"></use></svg></button>
+    </div>
+  </div>
+  <div class="solid-field-row">
+    <div class="solid-field">
+      <label class="solid-label" for="field-birthday">Birthday<span class="solid-label-note">optional</span></label>
+      <input class="solid-control" id="field-birthday" type="date">
+    </div>
+    <div class="solid-field">
+      <label class="solid-label" for="field-country">Country</label>
+      <select class="solid-control" id="field-country">
+        <option>Belgium</option>
+        <option>Germany</option>
+        <option selected>Netherlands</option>
+      </select>
+    </div>
+  </div>
+  <div class="solid-field">
+    <label class="solid-label" for="field-site">Website</label>
+    <input class="solid-control" id="field-site" type="url" value="example.org" aria-invalid="true" aria-describedby="field-site-error">
+    <p class="solid-error" id="field-site-error">Enter the full address, starting with https://</p>
+  </div>
+  <div class="solid-field">
+    <label class="solid-label" for="field-notes">Notes<span class="solid-label-note">optional</span></label>
+    <textarea class="solid-control solid-textarea" id="field-notes"></textarea>
+  </div>
+</div>

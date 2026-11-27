@@ -109,6 +109,8 @@
     max-block-size: calc(100dvh - 2rem);
     margin: auto;
     overflow: auto;
+    /* Scrolling past the dialog's end does not move the page behind it. */
+    overscroll-behavior: contain;
     box-shadow: var(--solid-elevation);
     transition-property: opacity, translate;
     transition-duration: var(--solid-duration-exit);
@@ -127,6 +129,13 @@
     --solid-app-height: min(36rem, calc(100dvh - 2rem));
     --solid-app-max-height: calc(100dvh - 2rem);
     overflow: hidden;
+  }
+  /* While a dialog is modal, the page behind it does not scroll, also when the
+   * wheel is used over a dialog with nothing to scroll. The scrollbar's space
+   * stays, so the page does not shift. */
+  :root:has(.solid-form-dialog:modal) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
   }
   .solid-form-dialog:not([open]) {
     display: none;

@@ -42,7 +42,7 @@
   /* Plain content in the scrolling area, aligned with the header. */
   .solid-app-content {
     padding-inline: var(--solid-inset);
-    padding-block-end: var(--solid-inset);
+    padding-block: var(--solid-gap) var(--solid-inset);
   }
 
   /* One scroller for both axes, so sticky content works while scrolling down
@@ -54,6 +54,7 @@
     flex: 1;
     min-block-size: 0;
     overflow: auto;
+    overscroll-behavior: contain;
     scroll-snap-type: x mandatory;
   }
   /* A frame sized to its content cannot contain its own size. */
