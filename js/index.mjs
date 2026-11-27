@@ -4,6 +4,7 @@ import { enhanceReveal, enhanceSlider, enhanceValues } from './fields.mjs';
 import { enhanceLetterList } from './letter-list.mjs';
 import { enhanceListDetail } from './list-detail.mjs';
 import { enhanceMenu } from './menu.mjs';
+import { enhancePivot } from './pivot.mjs';
 import { enhanceRowMenus } from './row-actions.mjs';
 import { enhanceSelectionBar } from './selection-bar.mjs';
 import { enhanceValidation } from './validate.mjs';
@@ -17,7 +18,7 @@ const enhanced = new WeakSet();
 
 export function init(root = document) {
   enhanceRowMenus(root.ownerDocument || root);
-  for (const element of root.querySelectorAll('[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate]')) {
+  for (const element of root.querySelectorAll('[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot')) {
     if (enhanced.has(element)) continue;
     if (element.matches('[data-solid-filter]')) enhanceFilter(element);
     if (element.matches('.solid-letter-list')) enhanceLetterList(element);
@@ -29,6 +30,7 @@ export function init(root = document) {
     if (element.matches('input.solid-slider')) enhanceSlider(element);
     if (element.matches('[data-solid-values]')) enhanceValues(element);
     if (element.matches('form[data-solid-validate]')) enhanceValidation(element);
+    if (element.matches('.solid-pivot')) enhancePivot(element);
     enhanced.add(element);
   }
 }

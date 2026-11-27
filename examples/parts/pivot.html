@@ -1,0 +1,45 @@
+<div class="solid-pivot">
+  <nav class="solid-pivot-headers" aria-label="Settings">
+    <a class="solid-pivot-header" href="#settings-general">general</a>
+    <a class="solid-pivot-header" href="#settings-sync">sync</a>
+    <a class="solid-pivot-header" href="#settings-about">about</a>
+  </nav>
+  <section class="solid-pivot-panel" id="settings-general">
+    <div class="solid-fields">
+      <label class="solid-switch-field">
+        <span class="solid-switch-label">Group people by initial</span>
+        <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
+        <input class="solid-switch" type="checkbox" role="switch" checked>
+      </label>
+      <label class="solid-switch-field">
+        <span class="solid-switch-label">Show organisations in the list</span>
+        <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
+        <input class="solid-switch" type="checkbox" role="switch" checked>
+      </label>
+    </div>
+  </section>
+  <section class="solid-pivot-panel" id="settings-sync">
+    <div class="solid-fields">
+      <label class="solid-switch-field">
+        <span class="solid-switch-label">Keep in step with my pod</span>
+        <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
+        <input class="solid-switch" type="checkbox" role="switch">
+      </label>
+      <div class="solid-field">
+        <label class="solid-label" for="settings-check">Check for changes</label>
+        <select class="solid-control" id="settings-check">
+          <option>When the app opens</option>
+          <option selected>Every 15 minutes</option>
+          <option>Only when I ask</option>
+        </select>
+      </div>
+    </div>
+  </section>
+  <section class="solid-pivot-panel" id="settings-about">
+    <dl class="solid-properties">
+      <div class="solid-property"><dt>Address book</dt><dd>Studio contacts</dd></div>
+      <div class="solid-property"><dt>Stored in</dt><dd>https://studio.example/contacts.ttl</dd></div>
+      <div class="solid-property"><dt>People</dt><dd>16</dd></div>
+    </dl>
+  </section>
+</div>

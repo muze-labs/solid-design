@@ -45,6 +45,7 @@
 <a class="guide-index-link" href="#choices">Choices</a>
 <a class="guide-index-link" href="#form">Forms</a>
 <a class="guide-index-link" href="#grouped-list">Grouped list</a>
+<a class="guide-index-link" href="#pivot">Tabs</a>
 <a class="guide-index-link" href="#row-actions">Row actions</a>
 <a class="guide-index-link" href="#cards">Cards</a>
 <a class="guide-index-link" href="#jump-index">Alphabet index</a>
@@ -575,6 +576,102 @@
       &lt;span class="solid-row-note"&gt;Editor&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
   &lt;/ul&gt;
 &lt;/section&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="pivot">
+  <h2 class="solid-section-title">Tabs</h2>
+  <p class="guide-description">Show views of one subject side by side: switch with the headers, the arrow keys or a sideways swipe on the content. Keep headers to one or two lowercase words and use a few at most. Do not put content in a tab that itself pans sideways, such as a map. Switching tabs does not add to the browser history, so Back leaves the page.</p>
+  <div class="guide-specimen">
+<div class="solid-pivot">
+  <nav class="solid-pivot-headers" aria-label="Settings">
+    <a class="solid-pivot-header" href="#settings-general">general</a>
+    <a class="solid-pivot-header" href="#settings-sync">sync</a>
+    <a class="solid-pivot-header" href="#settings-about">about</a>
+  </nav>
+  <section class="solid-pivot-panel" id="settings-general">
+    <div class="solid-fields">
+      <label class="solid-switch-field">
+        <span class="solid-switch-label">Group people by initial</span>
+        <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
+        <input class="solid-switch" type="checkbox" role="switch" checked>
+      </label>
+      <label class="solid-switch-field">
+        <span class="solid-switch-label">Show organisations in the list</span>
+        <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
+        <input class="solid-switch" type="checkbox" role="switch" checked>
+      </label>
+    </div>
+  </section>
+  <section class="solid-pivot-panel" id="settings-sync">
+    <div class="solid-fields">
+      <label class="solid-switch-field">
+        <span class="solid-switch-label">Keep in step with my pod</span>
+        <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
+        <input class="solid-switch" type="checkbox" role="switch">
+      </label>
+      <div class="solid-field">
+        <label class="solid-label" for="settings-check">Check for changes</label>
+        <select class="solid-control" id="settings-check">
+          <option>When the app opens</option>
+          <option selected>Every 15 minutes</option>
+          <option>Only when I ask</option>
+        </select>
+      </div>
+    </div>
+  </section>
+  <section class="solid-pivot-panel" id="settings-about">
+    <dl class="solid-properties">
+      <div class="solid-property"><dt>Address book</dt><dd>Studio contacts</dd></div>
+      <div class="solid-property"><dt>Stored in</dt><dd>https://studio.example/contacts.ttl</dd></div>
+      <div class="solid-property"><dt>People</dt><dd>16</dd></div>
+    </dl>
+  </section>
+</div>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-pivot"&gt;
+  &lt;nav class="solid-pivot-headers" aria-label="Settings"&gt;
+    &lt;a class="solid-pivot-header" href="#settings-general"&gt;general&lt;/a&gt;
+    &lt;a class="solid-pivot-header" href="#settings-sync"&gt;sync&lt;/a&gt;
+    &lt;a class="solid-pivot-header" href="#settings-about"&gt;about&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;section class="solid-pivot-panel" id="settings-general"&gt;
+    &lt;div class="solid-fields"&gt;
+      &lt;label class="solid-switch-field"&gt;
+        &lt;span class="solid-switch-label"&gt;Group people by initial&lt;/span&gt;
+        &lt;span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"&gt;&lt;/span&gt;
+        &lt;input class="solid-switch" type="checkbox" role="switch" checked&gt;
+      &lt;/label&gt;
+      &lt;label class="solid-switch-field"&gt;
+        &lt;span class="solid-switch-label"&gt;Show organisations in the list&lt;/span&gt;
+        &lt;span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"&gt;&lt;/span&gt;
+        &lt;input class="solid-switch" type="checkbox" role="switch" checked&gt;
+      &lt;/label&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+  &lt;section class="solid-pivot-panel" id="settings-sync"&gt;
+    &lt;div class="solid-fields"&gt;
+      &lt;label class="solid-switch-field"&gt;
+        &lt;span class="solid-switch-label"&gt;Keep in step with my pod&lt;/span&gt;
+        &lt;span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"&gt;&lt;/span&gt;
+        &lt;input class="solid-switch" type="checkbox" role="switch"&gt;
+      &lt;/label&gt;
+      &lt;div class="solid-field"&gt;
+        &lt;label class="solid-label" for="settings-check"&gt;Check for changes&lt;/label&gt;
+        &lt;select class="solid-control" id="settings-check"&gt;
+          &lt;option&gt;When the app opens&lt;/option&gt;
+          &lt;option selected&gt;Every 15 minutes&lt;/option&gt;
+          &lt;option&gt;Only when I ask&lt;/option&gt;
+        &lt;/select&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/section&gt;
+  &lt;section class="solid-pivot-panel" id="settings-about"&gt;
+    &lt;dl class="solid-properties"&gt;
+      &lt;div class="solid-property"&gt;&lt;dt&gt;Address book&lt;/dt&gt;&lt;dd&gt;Studio contacts&lt;/dd&gt;&lt;/div&gt;
+      &lt;div class="solid-property"&gt;&lt;dt&gt;Stored in&lt;/dt&gt;&lt;dd&gt;https://studio.example/contacts.ttl&lt;/dd&gt;&lt;/div&gt;
+      &lt;div class="solid-property"&gt;&lt;dt&gt;People&lt;/dt&gt;&lt;dd&gt;16&lt;/dd&gt;&lt;/div&gt;
+    &lt;/dl&gt;
+  &lt;/section&gt;
+&lt;/div&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="row-actions">
   <h2 class="solid-section-title">Row actions</h2>

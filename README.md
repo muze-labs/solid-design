@@ -103,6 +103,10 @@ The [Contacts example](examples/contacts.html) uses the shell.
 
 An edit form is a `solid-frame-dialog`: its `<form method="dialog">` is the scrolling area, and save and cancel are commands in its application bar, linked with `form="…"`; give cancel and the corner's close button `formnovalidate` and an empty value. Settings take effect as soon as they change and need no save.
 
+## Tabs
+
+Tabs show views of one subject side by side. A `solid-pivot` holds a `solid-pivot-headers` nav of `solid-pivot-header` links, one or two lowercase words each, followed by `solid-pivot-panel` sections with matching IDs. Without the script the headers are links: the panel that is, or contains, the URL target shows, otherwise the first. Keep content that pans sideways, such as a map, out of tabs.
+
 ## Row actions
 
 A `solid-row-item` list item holds a row's link (`solid-row`), then its own actions: a `solid-row-action` button or link for one direct action, such as download, and a `solid-row-actions` menu scope with a `solid-row-action solid-menu-trigger` "more" button for the rest. Name each action after its item, such as "Download Annual report". With the script, a right click, the context menu key or a long press on the row opens the same menu, on release, without following the row's link; from the keyboard, focus moves to the first item.
@@ -160,6 +164,7 @@ Call `init(container)` again after inserting a new component inside that contain
 - **Menus.** Arrow Down or Up on a menu button opens the menu at its first or last item; inside, Arrow Up and Down move and wrap, Home and End jump. Choosing an item closes the menu, also for links within the page. The browser handles Escape, outside clicks and returning focus.
 - **Fields.** A `data-solid-reveal` button shows and hides its password. A `solid-slider` fills its track up to the thumb and updates its `<output>`. A `data-solid-values` group adds and removes rows, numbers their accessible names and moves focus to the new row, or to a neighbour after a removal; its buttons appear once the script runs.
 - **Form checking.** A form marked `data-solid-validate` shows field messages and fills its error summary, as described under Alerts and empty states.
+- **Tabs.** The headers become ARIA tabs with one Tab stop, Arrow Left and Right, Home and End. A sideways swipe on the content switches tabs, and the panels slide with a view transition unless motion is reduced. Switching replaces the URL fragment instead of adding history, so Back leaves the page. A panel takes focus itself only when it contains nothing focusable.
 - **Row actions.** Row menus open from a right click, the context menu key or a long press; `removeWithUndo(item, { text, undo, timeout })` keeps an undo placeholder in a removed row's place.
 - **Toasts.** `notify(text, { title })`, also as `SolidWorkbenchDesign.notify` from the classic script.
 - **Floating toolbar.** An editable element with `data-solid-selection-bar` shows its toolbar while text in it is selected and focus is in the text or the toolbar. Pressing its buttons keeps the selection; arrow keys move between them and Escape returns to the text. The toolbar fires `solid-selection` when the selection changes, so the app can update pressed states; the app decides what each command does. `placeFloatingBar(bar, rect)` places a floating bar for other uses.
