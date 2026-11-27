@@ -114,6 +114,18 @@ In a SimplyFlow app, use SimplyFlow's drag and drop: `data-simply-drop` and `dat
 
 On a page without SimplyFlow, mark the list `data-solid-reorder` and use `data-solid-move="-1"` and `"1"` on the move buttons: the script moves items, keeps focus on the button, disables the buttons at the ends, draws an insertion marker while dragging with mouse, pen or touch (Escape cancels), announces the new position and fires `solid-reorder` with `{ item, from, to }`. It leaves SimplyFlow drop targets to SimplyFlow.
 
+## Embedded views
+
+A `solid-view` shows another app or viewer in a `solid-view-frame` iframe that fills it; give the view a height or let a flex or grid parent stretch it. `data-solid-view` holds its state:
+
+- **loading:** the frame is hidden and the `solid-view-loading` part shows progress dots along the top with a short status, such as "loading contacts…".
+- **ready:** the frame fades in.
+- **failed:** a `solid-alert solid-alert-error solid-view-failed` takes the frame's place. Say what failed and offer a way to try again and another way to reach the content.
+
+Without a state the frame simply shows. The script sets loading when the frame's `src` changes and ready once it has loaded; add `data-solid-view-confirm` when the app confirms readiness itself, for example after a handshake with the embedded app. The app sets failed, for example after a timeout. Each state is announced, the hidden frame is inert, and focus that would disappear moves to the view.
+
+The embedded app runs in **embedded mode**: `solid-embedded` on its `<html>` or app frame hides its corner and keeps its header only for assistive technology, since the host shows the account and the place. Its application bar stays.
+
 ## Breadcrumbs
 
 A `solid-breadcrumbs` nav holds an `<ol>` of places, each a `solid-crumb` link, from the top down to the parent of the current place. In a header it replaces the `solid-context` line above the title, at the same size, and the title names the current place. Where nothing else names it, end with the current place as a `solid-crumb` with `aria-current="location"`. Names keep their own case and long ones end in an ellipsis. A trail that does not fit is cut off at the start; the script hides the earliest places and lists them in a menu behind a … button. Offer an up command too where people often move up a level.
@@ -182,6 +194,7 @@ Call `init(container)` again after inserting a new component inside that contain
 - **Filter.** Mark a list container with `data-solid-filter`. Inside it, put a search input in a hidden `data-solid-search` label, mark each group with `data-solid-group`, and supply a `data-solid-results` live status. Filtering matches text in the rows, including secondary labels. The example keeps browsing available before initialization.
 - **Alphabet index.** Inside a `.solid-letter-list`, its index lists the whole alphabet with `#` first; give initials without entries `role="link" aria-disabled="true"` and no `href`, so they show dimmed. With the script, switching between the list and its index is a view transition where the list scrolls in its own area (an app or pane), and choosing an initial lands on its group; elsewhere it scrolls smoothly. Reduced motion, and pages without the script, keep the plain jump.
 - **List and detail.** Place the master and its detail sections directly inside `.solid-list-detail`. With the script, opening a detail keeps the list where it is and only slides the detail pane into view. Give every detail a unique fragment ID and `tabindex="-1"`. Each row links to its detail. Each detail has a plain return link to its row. Browser Back and Forward traverse the actual links. The layout uses the component's own width, so a narrow embedded view gets the phone layout on a wide display too. In the phone layout the list and the detail form a strip of two panes: swipe between them, or follow a row and the strip scrolls smoothly to its detail (instantly with reduced motion). The list and the detail each scroll on their own. The layout is at most as tall as the viewport by default; give it a height, for example as a flex item filling the app below its header, or set `--solid-list-detail-height`. The example uses the page fragment for selection. Apps with an existing hash router can use the visual components and let their router own navigation.
+- **Embedded views.** A new frame address shows the loading state, a loaded frame the ready state (unless the app confirms it), each state is announced, and a hidden frame is inert.
 - **Breadcrumbs.** Places that do not fit move from the start of the trail into a menu behind a … button, rechecked when the trail changes size.
 - **Menus.** Arrow Down or Up on a menu button opens the menu at its first or last item; inside, Arrow Up and Down move and wrap, Home and End jump. Choosing an item closes the menu, also for links within the page. The browser handles Escape, outside clicks and returning focus.
 - **Fields.** A `data-solid-reveal` button shows and hides its password. A `solid-slider` fills its track up to the thumb and updates its `<output>`. A `data-solid-values` group adds and removes rows, numbers their accessible names and moves focus to the new row, or to a neighbour after a removal; its buttons appear once the script runs.

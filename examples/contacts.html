@@ -12,6 +12,8 @@
     if (savedMode && /^(light|dark)$/.test(savedMode)) document.documentElement.classList.add(`ds-${savedMode}mode`);
     const savedAccent = localStorage.getItem('solid-guide-accent');
     if (savedAccent && /^[a-z]+$/.test(savedAccent)) document.documentElement.classList.add(`solid-accent-${savedAccent}`);
+    // Shown inside another app's view (contacts.html?embedded): leave the corner and title to the host.
+    if (new URLSearchParams(location.search).has('embedded')) document.documentElement.classList.add('solid-embedded');
   </script>
 </head>
 <body class="solid-theme solid-app">

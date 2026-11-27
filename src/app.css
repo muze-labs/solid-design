@@ -211,6 +211,26 @@
   @media (forced-colors: active) {
     .solid-app-corner { border: 1px solid CanvasText; }
   }
+  /* Embedded: the app runs inside another app's view (solid-embedded on the
+   * app frame or on <html>). The host shows the account and the place, so
+   * the corner goes and the header stays only for assistive technology,
+   * still naming the view. The application bar stays. */
+  :is(.solid-embedded > .solid-app, .solid-app.solid-embedded) > .solid-app-corner {
+    display: none;
+  }
+  :is(.solid-embedded > .solid-app, .solid-app.solid-embedded) > .solid-app-scroll > .solid-app-header {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :is(.solid-embedded > .solid-app, .solid-app.solid-embedded) > .solid-app-scroll {
+    --solid-sticky-top: 0px;
+  }
   /* On a phone, a corner with the account name is too wide to sit beside the
    * header's context line, so the header starts below it. */
   @media (max-width: 30rem) {

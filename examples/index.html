@@ -42,6 +42,7 @@
 </details>
 <details class="guide-group" name="guide-group"><summary class="guide-group-title">App and navigation</summary>
 <a class="guide-index-link" href="#app">App shell</a>
+<a class="guide-index-link" href="#view">Embedded view</a>
 <a class="guide-index-link" href="#breadcrumbs">Breadcrumbs</a>
 <a class="guide-index-link" href="#pivot">Tabs</a>
 <a class="guide-index-link" href="#menu">Menus</a>
@@ -188,6 +189,88 @@
     &lt;/div&gt;
   &lt;/nav&gt;
 &lt;/body&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="view">
+  <h2 class="solid-section-title">Embedded view</h2>
+  <p class="guide-description">Show another app or viewer inside this one, such as a document preview or an app opened from a launcher, in a frame that fills its area. While it loads, progress dots run along the top with a short status; once ready, the frame fades in. If it fails, say so in an error alert in its place, with a way to try again and another way to reach the content. The embedded app runs in embedded mode: it leaves the corner and the title to the host and keeps its own commands.</p>
+  <div class="guide-specimen">
+<div class="solid-view guide-view" id="contacts-view" data-solid-view="loading">
+  <iframe class="solid-view-frame" title="Contacts"></iframe>
+  <div class="solid-view-loading">
+    <div class="solid-progress" aria-hidden="true"><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span></div>
+    <p class="solid-status">loading contacts…</p>
+  </div>
+  <div class="solid-alert solid-alert-error solid-view-failed">
+    <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+    <div class="solid-alert-body">
+      <p class="solid-alert-title">Contacts could not be shown</p>
+      <p class="solid-alert-text">The app did not answer in time.</p>
+    </div>
+    <div class="solid-alert-actions">
+      <button type="button" class="solid-button" data-view-retry>Try again</button>
+      <a class="solid-button solid-button-quiet" href="contacts.html">Open in its own page</a>
+    </div>
+  </div>
+</div>
+<p class="solid-actions solid-actions-start">
+  <button type="button" class="solid-button" data-view-reload>Reload</button>
+  <button type="button" class="solid-button solid-button-quiet" data-view-fail>Show the failure</button>
+</p>
+<script>
+  // Guide only: open Contacts in embedded mode, a little late so the loading
+  // state shows, and switch to the failure state on request.
+  (() => {
+    const view = document.getElementById('contacts-view');
+    const frame = view.querySelector('.solid-view-frame');
+    const open = () => {
+      view.dataset.solidView = 'loading';
+      setTimeout(() => frame.setAttribute('src', `contacts.html?embedded&load=${Date.now()}`), 1200);
+    };
+    view.querySelector('[data-view-retry]').addEventListener('click', open);
+    document.querySelector('[data-view-reload]').addEventListener('click', open);
+    document.querySelector('[data-view-fail]').addEventListener('click', () => { view.dataset.solidView = 'failed'; });
+    open();
+  })();
+</script>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-view guide-view" id="contacts-view" data-solid-view="loading"&gt;
+  &lt;iframe class="solid-view-frame" title="Contacts"&gt;&lt;/iframe&gt;
+  &lt;div class="solid-view-loading"&gt;
+    &lt;div class="solid-progress" aria-hidden="true"&gt;&lt;span class="solid-progress-dot"&gt;&lt;/span&gt;&lt;span class="solid-progress-dot"&gt;&lt;/span&gt;&lt;span class="solid-progress-dot"&gt;&lt;/span&gt;&lt;span class="solid-progress-dot"&gt;&lt;/span&gt;&lt;span class="solid-progress-dot"&gt;&lt;/span&gt;&lt;/div&gt;
+    &lt;p class="solid-status"&gt;loading contacts…&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div class="solid-alert solid-alert-error solid-view-failed"&gt;
+    &lt;svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#alert-circle"&gt;&lt;/use&gt;&lt;/svg&gt;
+    &lt;div class="solid-alert-body"&gt;
+      &lt;p class="solid-alert-title"&gt;Contacts could not be shown&lt;/p&gt;
+      &lt;p class="solid-alert-text"&gt;The app did not answer in time.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div class="solid-alert-actions"&gt;
+      &lt;button type="button" class="solid-button" data-view-retry&gt;Try again&lt;/button&gt;
+      &lt;a class="solid-button solid-button-quiet" href="contacts.html"&gt;Open in its own page&lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;p class="solid-actions solid-actions-start"&gt;
+  &lt;button type="button" class="solid-button" data-view-reload&gt;Reload&lt;/button&gt;
+  &lt;button type="button" class="solid-button solid-button-quiet" data-view-fail&gt;Show the failure&lt;/button&gt;
+&lt;/p&gt;
+&lt;script&gt;
+  // Guide only: open Contacts in embedded mode, a little late so the loading
+  // state shows, and switch to the failure state on request.
+  (() =&gt; {
+    const view = document.getElementById('contacts-view');
+    const frame = view.querySelector('.solid-view-frame');
+    const open = () =&gt; {
+      view.dataset.solidView = 'loading';
+      setTimeout(() =&gt; frame.setAttribute('src', `contacts.html?embedded&amp;load=${Date.now()}`), 1200);
+    };
+    view.querySelector('[data-view-retry]').addEventListener('click', open);
+    document.querySelector('[data-view-reload]').addEventListener('click', open);
+    document.querySelector('[data-view-fail]').addEventListener('click', () =&gt; { view.dataset.solidView = 'failed'; });
+    open();
+  })();
+&lt;/script&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="breadcrumbs">
   <h2 class="solid-section-title">Breadcrumbs</h2>
