@@ -4,16 +4,19 @@ import { enhanceReveal, enhanceSlider, enhanceValues } from './fields.mjs';
 import { enhanceLetterList } from './letter-list.mjs';
 import { enhanceListDetail } from './list-detail.mjs';
 import { enhanceMenu } from './menu.mjs';
+import { enhanceRowMenus } from './row-actions.mjs';
 import { enhanceSelectionBar } from './selection-bar.mjs';
 import { enhanceValidation } from './validate.mjs';
 
 export { notify } from './toast.mjs';
 export { closeDialog } from './dialog.mjs';
 export { placeFloatingBar } from './selection-bar.mjs';
+export { removeWithUndo } from './row-actions.mjs';
 
 const enhanced = new WeakSet();
 
 export function init(root = document) {
+  enhanceRowMenus(root.ownerDocument || root);
   for (const element of root.querySelectorAll('[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate]')) {
     if (enhanced.has(element)) continue;
     if (element.matches('[data-solid-filter]')) enhanceFilter(element);

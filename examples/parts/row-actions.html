@@ -1,0 +1,45 @@
+<ul class="solid-list" aria-label="Files">
+  <li class="solid-row-item">
+    <a class="solid-row" href="images/report.svg">Annual report.svg<span class="solid-row-note">Image · 640 bytes</span></a>
+    <a class="solid-row-action" href="images/report.svg" download aria-label="Download Annual report.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#download"></use></svg></a>
+    <div class="solid-menu-scope solid-row-actions">
+      <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-report" aria-label="More for Annual report.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
+      <div class="solid-menu" id="file-report" popover>
+        <a class="solid-menu-item" href="images/report.svg">Open</a>
+        <button type="button" class="solid-menu-item" data-file-delete>Delete</button>
+      </div>
+    </div>
+  </li>
+  <li class="solid-row-item">
+    <a class="solid-row" href="images/slides.svg">Studio kick-off.svg<span class="solid-row-note">Image · 233 bytes</span></a>
+    <a class="solid-row-action" href="images/slides.svg" download aria-label="Download Studio kick-off.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#download"></use></svg></a>
+    <div class="solid-menu-scope solid-row-actions">
+      <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-slides" aria-label="More for Studio kick-off.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
+      <div class="solid-menu" id="file-slides" popover>
+        <a class="solid-menu-item" href="images/slides.svg">Open</a>
+        <button type="button" class="solid-menu-item" data-file-delete>Delete</button>
+      </div>
+    </div>
+  </li>
+  <li class="solid-row-item">
+    <a class="solid-row" href="images/letter.svg">Letter to the council.svg<span class="solid-row-note">Image · 600 bytes</span></a>
+    <a class="solid-row-action" href="images/letter.svg" download aria-label="Download Letter to the council.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#download"></use></svg></a>
+    <div class="solid-menu-scope solid-row-actions">
+      <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="file-letter" aria-label="More for Letter to the council.svg"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
+      <div class="solid-menu" id="file-letter" popover>
+        <a class="solid-menu-item" href="images/letter.svg">Open</a>
+        <button type="button" class="solid-menu-item" data-file-delete>Delete</button>
+      </div>
+    </div>
+  </li>
+</ul>
+<script>
+  // The app removes the file; this example only shows the undo placeholder.
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-file-delete]');
+    if (!button) return;
+    const item = button.closest('.solid-row-item');
+    const name = item.querySelector('.solid-row').firstChild.textContent.trim();
+    SolidWorkbenchDesign.removeWithUndo(item, { text: `${name} deleted` });
+  });
+</script>

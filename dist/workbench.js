@@ -24,7 +24,8 @@ var SolidWorkbenchDesign = (() => {
     css: () => css,
     init: () => init,
     notify: () => notify,
-    placeFloatingBar: () => placeFloatingBar
+    placeFloatingBar: () => placeFloatingBar,
+    removeWithUndo: () => removeWithUndo
   });
 
   // js/dialog.mjs
@@ -109,7 +110,8 @@ var SolidWorkbenchDesign = (() => {
       for (const group of list.querySelectorAll("[data-solid-group]")) {
         let matches = 0;
         for (const item of group.querySelectorAll(".solid-list > li")) {
-          item.hidden = !item.textContent.toLocaleLowerCase().includes(query);
+          const text = (item.querySelector(".solid-row") || item).textContent;
+          item.hidden = !text.toLocaleLowerCase().includes(query);
           if (!item.hidden) matches++;
         }
         group.hidden = matches === 0;
@@ -294,6 +296,132 @@ var SolidWorkbenchDesign = (() => {
         focusItem(event.key === "ArrowDown" ? 0 : -1);
       });
     }
+  }
+
+  // js/row-actions.mjs
+  var LONG_PRESS = 500;
+  var wired = /* @__PURE__ */ new WeakSet();
+  function enhanceRowMenus(doc) {
+    if (wired.has(doc)) return;
+    wired.add(doc);
+    let press = null;
+    let suppressClick = false;
+    const rowOf = (target) => target.closest?.(".solid-row-item");
+    const menuOf = (item) => item?.querySelector(".solid-menu[popover]");
+    function open(item, focusFirst) {
+      const menu = menuOf(item);
+      if (!menu || menu.matches(":popover-open")) return;
+      menu.showPopover();
+      if (focusFirst) menu.querySelector(".solid-menu-item:not(:disabled)")?.focus();
+    }
+    const cancel = () => {
+      if (press) clearTimeout(press.timer);
+      press = null;
+    };
+    doc.addEventListener("contextmenu", (event) => {
+      const item = rowOf(event.target);
+      if (!menuOf(item) || event.target.closest(".solid-menu")) return;
+      event.preventDefault();
+      if (press?.long) return;
+      if (event.buttons) {
+        doc.addEventListener("pointerup", () => setTimeout(() => open(item, false)), { once: true });
+      } else {
+        open(item, !event.pointerType);
+      }
+    });
+    doc.addEventListener("pointerdown", (event) => {
+      suppressClick = false;
+      if (event.pointerType !== "touch") return;
+      const item = rowOf(event.target);
+      if (!menuOf(item) || event.target.closest(".solid-menu, .solid-row-action")) return;
+      const current = {
+        item,
+        long: false,
+        start: { x: event.clientX, y: event.clientY },
+        timer: setTimeout(() => {
+          current.long = true;
+          suppressClick = true;
+        }, LONG_PRESS)
+      };
+      press = current;
+    });
+    doc.addEventListener("pointermove", (event) => {
+      if (press && !press.long && Math.hypot(event.clientX - press.start.x, event.clientY - press.start.y) > 10) cancel();
+    });
+    doc.addEventListener("pointerup", () => {
+      if (press?.long) {
+        const { item } = press;
+        setTimeout(() => open(item, false));
+      }
+      cancel();
+    });
+    doc.addEventListener("pointercancel", cancel);
+    doc.addEventListener("click", (event) => {
+      if (!suppressClick) return;
+      suppressClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }, true);
+  }
+  var removals = 0;
+  function removeWithUndo(item, { text, undo = "undo", timeout = 1e4 } = {}) {
+    const doc = item.ownerDocument;
+    return new Promise((resolve) => {
+      const original = [...item.childNodes];
+      const placeholder = doc.createElement("div");
+      placeholder.className = "solid-row-removed";
+      const note = doc.createElement("span");
+      note.className = "solid-row-removed-text";
+      note.id = `solid-removed-${++removals}`;
+      note.textContent = text;
+      const button = doc.createElement("button");
+      button.type = "button";
+      button.className = "solid-button solid-button-quiet";
+      button.textContent = undo;
+      button.setAttribute("aria-describedby", note.id);
+      placeholder.append(note, button);
+      item.replaceChildren(placeholder);
+      button.focus();
+      let remaining = timeout;
+      let started = 0;
+      let timer = 0;
+      let settled = false;
+      const run = () => {
+        if (timer || settled) return;
+        started = Date.now();
+        timer = setTimeout(commit, remaining);
+      };
+      const pause = () => {
+        if (!timer) return;
+        clearTimeout(timer);
+        timer = 0;
+        remaining = Math.max(2e3, remaining - (Date.now() - started));
+      };
+      function restore() {
+        settled = true;
+        pause();
+        item.replaceChildren(...original);
+        item.querySelector("a[href], button")?.focus();
+        resolve(true);
+      }
+      function commit() {
+        settled = true;
+        timer = 0;
+        const hadFocus = item.contains(doc.activeElement);
+        const next = item.nextElementSibling || item.previousElementSibling;
+        item.remove();
+        if (hadFocus) next?.querySelector("a[href], button")?.focus();
+        resolve(false);
+      }
+      button.addEventListener("click", restore);
+      placeholder.addEventListener("pointerenter", pause);
+      placeholder.addEventListener("pointerleave", run);
+      placeholder.addEventListener("focusin", pause);
+      placeholder.addEventListener("focusout", (event) => {
+        if (!placeholder.contains(event.relatedTarget)) run();
+      });
+      if (!placeholder.contains(doc.activeElement)) run();
+    });
   }
 
   // js/selection-bar.mjs
@@ -542,6 +670,7 @@ var SolidWorkbenchDesign = (() => {
   // js/index.mjs
   var enhanced = /* @__PURE__ */ new WeakSet();
   function init(root = document) {
+    enhanceRowMenus(root.ownerDocument || root);
     for (const element of root.querySelectorAll("[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate]")) {
       if (enhanced.has(element)) continue;
       if (element.matches("[data-solid-filter]")) enhanceFilter(element);
@@ -1043,6 +1172,10 @@ var SolidWorkbenchDesign = (() => {
     gap: 0.75rem;
     margin: 0;
   }
+  /* Actions that follow content, such as those of an open item. */
+  .solid-actions-start {
+    justify-content: flex-start;
+  }
 }
 
 @layer component {
@@ -1052,7 +1185,75 @@ var SolidWorkbenchDesign = (() => {
     outline-offset: 2px;
   }
 }
-`, "solid-choices": '@layer component {\n  /* An on/off switch for a setting that takes effect at once: its label above,\n   * the current state ("on" or "off", from data-on and data-off so they can be\n   * translated) and the switch below. The input is a native checkbox with\n   * role="switch"; the drawing uses backgrounds only.\n   *\n   *   <label class="solid-switch-field">\n   *     <span class="solid-switch-label">Show section headings</span>\n   *     <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>\n   *     <input class="solid-switch" type="checkbox" role="switch" checked>\n   *   </label> */\n  .solid-switch-field {\n    display: grid;\n    grid-template-columns: minmax(0, 1fr) auto;\n    align-items: center;\n    gap: 0 0.75rem;\n    margin: 0;\n    cursor: pointer;\n  }\n  .solid-switch-label {\n    grid-column: 1 / -1;\n    font-size: 0.9375rem;\n    color: var(--solid-muted);\n  }\n  .solid-switch-state {\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: var(--solid-target);\n  }\n  .solid-switch-state::before {\n    content: attr(data-off);\n  }\n  .solid-switch-field:has(.solid-switch:checked) .solid-switch-state::before {\n    content: attr(data-on);\n  }\n  .solid-switch {\n    appearance: none;\n    box-sizing: border-box;\n    flex: none;\n    inline-size: 3.5rem;\n    block-size: 1.75rem;\n    margin: 0;\n    border: var(--solid-stroke) solid var(--solid-text);\n    background-color: transparent;\n    /* The thumb: a bar in the text colour at the start, or the end when on. */\n    background-image: linear-gradient(var(--solid-text) 0 0);\n    background-repeat: no-repeat;\n    background-size: 0.875rem 100%;\n    background-position: left center;\n    cursor: pointer;\n    transition:\n      background-position var(--solid-duration) var(--solid-ease),\n      background-color var(--solid-duration) var(--solid-ease);\n  }\n  .solid-switch:dir(rtl) {\n    background-position: right center;\n  }\n  .solid-switch:checked {\n    border-color: var(--solid-accent-text);\n    background-color: var(--solid-accent);\n    background-image: linear-gradient(var(--solid-on-accent) 0 0);\n    background-position: right center;\n  }\n  .solid-switch:checked:dir(rtl) {\n    background-position: left center;\n  }\n  .solid-switch:disabled,\n  .solid-switch-field:has(.solid-switch:disabled) {\n    opacity: 0.4;\n    cursor: default;\n  }\n  @media (forced-colors: active) {\n    .solid-switch { appearance: auto; }\n  }\n\n  /* A slider for a value on a range where an approximate value is fine. Show\n   * the value next to it (an <output>); the finger hides the thumb. The script\n   * fills the track up to the thumb in browsers that do not do so themselves. */\n  .solid-slider {\n    appearance: none;\n    display: block;\n    inline-size: 100%;\n    block-size: var(--solid-target);\n    margin: 0;\n    padding: 0;\n    border: 0;\n    outline: none;\n    background: transparent;\n    cursor: pointer;\n  }\n  .solid-slider:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n  .solid-slider::-webkit-slider-runnable-track {\n    block-size: 0.75rem;\n    background: linear-gradient(to right, var(--solid-accent-text) var(--solid-value, 0%), var(--solid-chrome) 0);\n  }\n  .solid-slider:dir(rtl)::-webkit-slider-runnable-track {\n    background: linear-gradient(to left, var(--solid-accent-text) var(--solid-value, 0%), var(--solid-chrome) 0);\n  }\n  .solid-slider::-webkit-slider-thumb {\n    appearance: none;\n    inline-size: 0.75rem;\n    block-size: 1.75rem;\n    margin-block-start: -0.5rem;\n    border: 0;\n    border-radius: 0;\n    background: var(--solid-text);\n  }\n  .solid-slider::-moz-range-track {\n    block-size: 0.75rem;\n    background: var(--solid-chrome);\n  }\n  .solid-slider::-moz-range-progress {\n    block-size: 0.75rem;\n    background: var(--solid-accent-text);\n  }\n  .solid-slider::-moz-range-thumb {\n    inline-size: 0.75rem;\n    block-size: 1.75rem;\n    border: 0;\n    border-radius: 0;\n    background: var(--solid-text);\n  }\n  .solid-slider:disabled {\n    opacity: 0.4;\n    cursor: default;\n  }\n  .solid-slider-value {\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n  }\n\n  /* A checklist: choose several items from a list, each row with a checkbox,\n   * its name and an optional detail. */\n  .solid-checklist {\n    margin: 0;\n    padding: 0;\n    list-style: none;\n  }\n  .solid-checklist > li {\n    margin: 0;\n  }\n  .solid-check-row {\n    display: flex;\n    align-items: center;\n    gap: 0.75rem;\n    min-block-size: var(--solid-target);\n    padding: 0.375rem 0.5rem;\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: 1.25;\n    cursor: pointer;\n  }\n  .solid-check-row:hover {\n    background: var(--solid-selected);\n  }\n  .solid-check-text {\n    display: grid;\n    min-inline-size: 0;\n    overflow-wrap: anywhere;\n  }\n}\n', "solid-form": "@layer component {\n  /* A group of related fields in a longer form, under a short heading. */\n  .solid-form-group {\n    display: grid;\n    gap: var(--solid-gap);\n    min-inline-size: 0;\n    margin: 0;\n    padding: 0;\n    border: 0;\n  }\n  .solid-form-group + .solid-form-group {\n    margin-block-start: calc(var(--solid-gap) * 1.5);\n  }\n  .solid-form-title {\n    margin: 0 0 0.25rem;\n    padding: 0;\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: 1.25;\n  }\n\n  /* Repeated values, such as several email addresses. The script adds and\n   * removes rows from a <template>; without it the rows are plain fields. */\n  .solid-value-list {\n    display: grid;\n    gap: 0.5rem;\n    margin: 0;\n    padding: 0;\n    list-style: none;\n  }\n  .solid-value-row {\n    display: flex;\n    align-items: center;\n    gap: 0.25rem;\n    margin: 0;\n  }\n  .solid-value-row > .solid-control {\n    flex: 1;\n  }\n  .solid-value-add {\n    justify-self: start;\n  }\n\n  /* Choose files: the native file field, with its button drawn like ours. */\n  .solid-file {\n    display: block;\n    inline-size: auto;\n    max-inline-size: 100%;\n    block-size: auto;\n    margin: 0;\n    padding: 0;\n    border: 0;\n    outline: none;\n    background: none;\n    font: inherit;\n    color: var(--solid-muted);\n  }\n  .solid-file:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n  .solid-file::file-selector-button {\n    min-block-size: var(--solid-target);\n    margin-inline-end: 0.75rem;\n    padding: 0.4375rem 1.25rem;\n    border: var(--solid-stroke) solid var(--solid-text);\n    border-radius: 0;\n    background: transparent;\n    color: var(--solid-text);\n    font: inherit;\n    font-weight: var(--solid-semibold);\n    cursor: pointer;\n  }\n  .solid-file:hover::file-selector-button {\n    background: var(--solid-selected);\n  }\n\n  /* Labelled values: a record shown rather than edited. Each label sits above\n   * its value, in the quieter label style of the form. */\n  .solid-properties {\n    display: grid;\n    gap: 0.75rem;\n    margin: 0;\n  }\n  .solid-property {\n    display: grid;\n    gap: 0.125rem;\n    min-inline-size: 0;\n  }\n  .solid-property > dt {\n    font-size: 0.9375rem;\n    color: var(--solid-muted);\n  }\n  .solid-property > dd {\n    margin: 0;\n    font-size: 1.125rem;\n    overflow-wrap: anywhere;\n  }\n}\n", "solid-grouped-list": '@layer component {\n  /* Group headings in the accent colour; rows lead with large light type. */\n  .solid-group-title {\n    margin: 1.25rem 0 0.25rem;\n    font: var(--solid-light) 1.75rem/1.2 var(--solid-font);\n    color: var(--solid-accent-text);\n    text-transform: lowercase;\n  }\n  .solid-list { list-style: none; margin: 0; padding: 0; }\n  .solid-list > li { margin: 0; }\n  /* A row is a link to its detail, or a button in a picker. */\n  .solid-row {\n    box-sizing: border-box;\n    display: grid;\n    inline-size: 100%;\n    margin: 0;\n    border: 0;\n    background: transparent;\n    font: inherit;\n    text-align: start;\n    cursor: pointer;\n    align-content: center;\n    gap: 0.125rem;\n    min-block-size: var(--solid-target);\n    padding: 0.5rem 0.75rem;\n    color: inherit;\n    text-decoration: none;\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: 1.25;\n    overflow-wrap: anywhere;\n    /* Land below a sticky header and group initial when targeted. */\n    scroll-margin-block-start: calc(var(--solid-sticky-top) + 3rem);\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-row:hover {\n    background: var(--solid-selected);\n  }\n  .solid-row:active {\n    scale: var(--solid-press);\n  }\n  .solid-row[aria-current="true"] {\n    color: var(--solid-accent-text);\n    box-shadow: inset 4px 0 var(--solid-accent-text);\n  }\n  .solid-row-note {\n    font-size: 0.9375rem;\n    font-weight: 400;\n    color: var(--solid-muted);\n  }\n  @media (forced-colors: active) {\n    .solid-row[aria-current="true"] { outline: 2px solid Highlight; }\n  }\n}\n', "solid-cards": `@layer component {
+`, "solid-choices": '@layer component {\n  /* An on/off switch for a setting that takes effect at once: its label above,\n   * the current state ("on" or "off", from data-on and data-off so they can be\n   * translated) and the switch below. The input is a native checkbox with\n   * role="switch"; the drawing uses backgrounds only.\n   *\n   *   <label class="solid-switch-field">\n   *     <span class="solid-switch-label">Show section headings</span>\n   *     <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>\n   *     <input class="solid-switch" type="checkbox" role="switch" checked>\n   *   </label> */\n  .solid-switch-field {\n    display: grid;\n    grid-template-columns: minmax(0, 1fr) auto;\n    align-items: center;\n    gap: 0 0.75rem;\n    margin: 0;\n    cursor: pointer;\n  }\n  .solid-switch-label {\n    grid-column: 1 / -1;\n    font-size: 0.9375rem;\n    color: var(--solid-muted);\n  }\n  .solid-switch-state {\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: var(--solid-target);\n  }\n  .solid-switch-state::before {\n    content: attr(data-off);\n  }\n  .solid-switch-field:has(.solid-switch:checked) .solid-switch-state::before {\n    content: attr(data-on);\n  }\n  .solid-switch {\n    appearance: none;\n    box-sizing: border-box;\n    flex: none;\n    inline-size: 3.5rem;\n    block-size: 1.75rem;\n    margin: 0;\n    border: var(--solid-stroke) solid var(--solid-text);\n    background-color: transparent;\n    /* The thumb: a bar in the text colour at the start, or the end when on. */\n    background-image: linear-gradient(var(--solid-text) 0 0);\n    background-repeat: no-repeat;\n    background-size: 0.875rem 100%;\n    background-position: left center;\n    cursor: pointer;\n    transition:\n      background-position var(--solid-duration) var(--solid-ease),\n      background-color var(--solid-duration) var(--solid-ease);\n  }\n  .solid-switch:dir(rtl) {\n    background-position: right center;\n  }\n  .solid-switch:checked {\n    border-color: var(--solid-accent-text);\n    background-color: var(--solid-accent);\n    background-image: linear-gradient(var(--solid-on-accent) 0 0);\n    background-position: right center;\n  }\n  .solid-switch:checked:dir(rtl) {\n    background-position: left center;\n  }\n  .solid-switch:disabled,\n  .solid-switch-field:has(.solid-switch:disabled) {\n    opacity: 0.4;\n    cursor: default;\n  }\n  @media (forced-colors: active) {\n    .solid-switch { appearance: auto; }\n  }\n\n  /* A slider for a value on a range where an approximate value is fine. Show\n   * the value next to it (an <output>); the finger hides the thumb. The script\n   * fills the track up to the thumb in browsers that do not do so themselves. */\n  .solid-slider {\n    appearance: none;\n    display: block;\n    inline-size: 100%;\n    block-size: var(--solid-target);\n    margin: 0;\n    padding: 0;\n    border: 0;\n    outline: none;\n    background: transparent;\n    cursor: pointer;\n  }\n  .solid-slider:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n  .solid-slider::-webkit-slider-runnable-track {\n    block-size: 0.75rem;\n    background: linear-gradient(to right, var(--solid-accent-text) var(--solid-value, 0%), var(--solid-chrome) 0);\n  }\n  .solid-slider:dir(rtl)::-webkit-slider-runnable-track {\n    background: linear-gradient(to left, var(--solid-accent-text) var(--solid-value, 0%), var(--solid-chrome) 0);\n  }\n  .solid-slider::-webkit-slider-thumb {\n    appearance: none;\n    inline-size: 0.75rem;\n    block-size: 1.75rem;\n    margin-block-start: -0.5rem;\n    border: 0;\n    border-radius: 0;\n    background: var(--solid-text);\n  }\n  .solid-slider::-moz-range-track {\n    block-size: 0.75rem;\n    background: var(--solid-chrome);\n  }\n  .solid-slider::-moz-range-progress {\n    block-size: 0.75rem;\n    background: var(--solid-accent-text);\n  }\n  .solid-slider::-moz-range-thumb {\n    inline-size: 0.75rem;\n    block-size: 1.75rem;\n    border: 0;\n    border-radius: 0;\n    background: var(--solid-text);\n  }\n  .solid-slider:disabled {\n    opacity: 0.4;\n    cursor: default;\n  }\n  .solid-slider-value {\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n  }\n\n  /* A checklist: choose several items from a list, each row with a checkbox,\n   * its name and an optional detail. */\n  .solid-checklist {\n    margin: 0;\n    padding: 0;\n    list-style: none;\n  }\n  .solid-checklist > li {\n    margin: 0;\n  }\n  .solid-check-row {\n    display: flex;\n    align-items: center;\n    gap: 0.75rem;\n    min-block-size: var(--solid-target);\n    padding: 0.375rem 0.5rem;\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: 1.25;\n    cursor: pointer;\n  }\n  .solid-check-row:hover {\n    background: var(--solid-selected);\n  }\n  .solid-check-text {\n    display: grid;\n    min-inline-size: 0;\n    overflow-wrap: anywhere;\n  }\n}\n', "solid-form": "@layer component {\n  /* A group of related fields in a longer form, under a short heading. */\n  .solid-form-group {\n    display: grid;\n    gap: var(--solid-gap);\n    min-inline-size: 0;\n    margin: 0;\n    padding: 0;\n    border: 0;\n  }\n  .solid-form-group + .solid-form-group {\n    margin-block-start: calc(var(--solid-gap) * 1.5);\n  }\n  .solid-form-title {\n    margin: 0 0 0.25rem;\n    padding: 0;\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: 1.25;\n  }\n\n  /* Repeated values, such as several email addresses. The script adds and\n   * removes rows from a <template>; without it the rows are plain fields. */\n  .solid-value-list {\n    display: grid;\n    gap: 0.5rem;\n    margin: 0;\n    padding: 0;\n    list-style: none;\n  }\n  .solid-value-row {\n    display: flex;\n    align-items: center;\n    gap: 0.25rem;\n    margin: 0;\n  }\n  .solid-value-row > .solid-control {\n    flex: 1;\n  }\n  .solid-value-add {\n    justify-self: start;\n  }\n\n  /* Choose files: the native file field, with its button drawn like ours. */\n  .solid-file {\n    display: block;\n    inline-size: auto;\n    max-inline-size: 100%;\n    block-size: auto;\n    margin: 0;\n    padding: 0;\n    border: 0;\n    outline: none;\n    background: none;\n    font: inherit;\n    color: var(--solid-muted);\n  }\n  .solid-file:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n  .solid-file::file-selector-button {\n    min-block-size: var(--solid-target);\n    margin-inline-end: 0.75rem;\n    padding: 0.4375rem 1.25rem;\n    border: var(--solid-stroke) solid var(--solid-text);\n    border-radius: 0;\n    background: transparent;\n    color: var(--solid-text);\n    font: inherit;\n    font-weight: var(--solid-semibold);\n    cursor: pointer;\n  }\n  .solid-file:hover::file-selector-button {\n    background: var(--solid-selected);\n  }\n\n  /* Labelled values: a record shown rather than edited. Each label sits above\n   * its value, in the quieter label style of the form. */\n  .solid-properties {\n    display: grid;\n    gap: 0.75rem;\n    margin: 0;\n  }\n  .solid-property {\n    display: grid;\n    gap: 0.125rem;\n    min-inline-size: 0;\n  }\n  .solid-property > dt {\n    font-size: 0.9375rem;\n    color: var(--solid-muted);\n  }\n  .solid-property > dd {\n    margin: 0;\n    font-size: 1.125rem;\n    overflow-wrap: anywhere;\n  }\n}\n", "solid-grouped-list": '@layer component {\n  /* Group headings in the accent colour; rows lead with large light type. */\n  .solid-group-title {\n    margin: 1.25rem 0 0.25rem;\n    font: var(--solid-light) 1.75rem/1.2 var(--solid-font);\n    color: var(--solid-accent-text);\n    text-transform: lowercase;\n  }\n  .solid-list { list-style: none; margin: 0; padding: 0; }\n  .solid-list > li { margin: 0; }\n  /* A row is a link to its detail, or a button in a picker. */\n  .solid-row {\n    box-sizing: border-box;\n    display: grid;\n    inline-size: 100%;\n    margin: 0;\n    border: 0;\n    background: transparent;\n    font: inherit;\n    text-align: start;\n    cursor: pointer;\n    align-content: center;\n    gap: 0.125rem;\n    min-block-size: var(--solid-target);\n    padding: 0.5rem 0.75rem;\n    color: inherit;\n    text-decoration: none;\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: 1.25;\n    overflow-wrap: anywhere;\n    /* Land below a sticky header and group initial when targeted. */\n    scroll-margin-block-start: calc(var(--solid-sticky-top) + 3rem);\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-row:hover {\n    background: var(--solid-selected);\n  }\n  .solid-row:active {\n    scale: var(--solid-press);\n  }\n  .solid-row[aria-current="true"] {\n    color: var(--solid-accent-text);\n    box-shadow: inset 4px 0 var(--solid-accent-text);\n  }\n  .solid-row-note {\n    font-size: 0.9375rem;\n    font-weight: 400;\n    color: var(--solid-muted);\n  }\n  @media (forced-colors: active) {\n    .solid-row[aria-current="true"] { outline: 2px solid Highlight; }\n  }\n}\n', "solid-row-actions": `@layer component {
+  /* A row with its own actions: the row's link, then a button for a direct
+   * action (such as download), a "more" button with a menu of the row's
+   * actions, or both. With the script, a long press or right click on the row
+   * opens the same menu.
+   *
+   *   <li class="solid-row-item">
+   *     <a class="solid-row" href="\u2026">Annual report</a>
+   *     <div class="solid-menu-scope solid-row-actions">
+   *       <button class="solid-row-action solid-menu-trigger" popovertarget="report-actions"
+   *               aria-label="More for Annual report">\u2026icon\u2026</button>
+   *       <div class="solid-menu" id="report-actions" popover>\u2026items\u2026</div>
+   *     </div>
+   *   </li> */
+  .solid-row-item {
+    display: flex;
+    align-items: stretch;
+    margin: 0;
+  }
+  .solid-row-item > .solid-row {
+    flex: 1;
+    min-inline-size: 0;
+  }
+  /* Touch: a long press opens the row's menu, not the browser's link menu. */
+  .solid-row-item:has(.solid-menu) {
+    -webkit-touch-callout: none;
+  }
+  .solid-row-actions {
+    display: flex;
+    flex: none;
+  }
+  .solid-row-action {
+    display: grid;
+    place-items: center;
+    flex: none;
+    min-inline-size: var(--solid-target);
+    min-block-size: var(--solid-target);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--solid-text);
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .solid-row-action:hover {
+    background: var(--solid-selected);
+  }
+  .solid-row-action:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* A removed item, kept in place for a while so it can be undone. */
+  .solid-row-removed {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.75rem;
+    min-block-size: var(--solid-target);
+    padding: 0.25rem 0 0.25rem 0.75rem;
+    color: var(--solid-muted);
+  }
+  .solid-row-removed-text {
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+}
+`, "solid-cards": `@layer component {
   /* Cards: items shown by a preview, such as documents, slides or photos.
    * Cards of different formats share a row at the same preview height, like a
    * justified photo grid: each grows in proportion to its preview's aspect

@@ -16,7 +16,9 @@ export function enhanceFilter(list) {
     for (const group of list.querySelectorAll('[data-solid-group]')) {
       let matches = 0;
       for (const item of group.querySelectorAll('.solid-list > li')) {
-        item.hidden = !item.textContent.toLocaleLowerCase().includes(query);
+        // Match the row itself, not the names in its actions menu.
+        const text = (item.querySelector('.solid-row') || item).textContent;
+        item.hidden = !text.toLocaleLowerCase().includes(query);
         if (!item.hidden) matches++;
       }
       group.hidden = matches === 0;
