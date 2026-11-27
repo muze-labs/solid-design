@@ -1,12 +1,33 @@
-// Guide only: show one section at a time. The index links, and any link to
-// something inside a section, switch to that section. The choice is
-// remembered; a script in <head> applies it before the first paint.
+// Guide only: show one section at a time. The index links, the previous and
+// next links at the end of each section, and any link to something inside a
+// section switch to that section. The choice is remembered; a script in <head>
+// applies it before the first paint.
 (() => {
   const root = document.documentElement.classList;
   const toggle = document.getElementById('guide-one');
   const sections = [...document.querySelectorAll('.guide-pattern')];
   const links = [...document.querySelectorAll('.guide-index-link')];
   let current = sections[0];
+
+  // Previous and next links, shown in one-section mode.
+  sections.forEach((section, index) => {
+    const pager = document.createElement('nav');
+    pager.className = 'guide-pager';
+    pager.setAttribute('aria-label', 'Previous and next section');
+    for (const [other, direction] of [[sections[index - 1], 'previous'], [sections[index + 1], 'next']]) {
+      if (!other) continue;
+      const link = document.createElement('a');
+      link.className = `guide-pager-link guide-pager-${direction}`;
+      link.href = `#${other.id}`;
+      const label = document.createElement('span');
+      label.className = 'guide-pager-label';
+      label.textContent = direction;
+      // The space keeps label and name apart in the link's accessible name.
+      link.append(label, ' ', other.querySelector('h2').textContent.trim());
+      pager.append(link);
+    }
+    section.append(pager);
+  });
 
   const targetOf = hash => {
     const id = decodeURIComponent(hash.slice(1));
