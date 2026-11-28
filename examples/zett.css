@@ -15,8 +15,13 @@
     margin-block: 0.25rem 0.5rem;
   }
 
+  /* Embedded for one file: only its sheet, without the list or the way back. */
+  .zett-just-sheet :is(.solid-master, .solid-detail-empty, [data-zett-back]) {
+    display: none;
+  }
   /* A resource as a sheet: it fills the details pane; the entries scroll
    * between the actions at the top and the toolbar at the bottom. */
+  .zett-just-sheet .solid-list-detail-page > .zett-sheet,
   .solid-list-detail-page > .zett-sheet:is(:target, :has(:target)) {
     display: flex;
     flex-direction: column;

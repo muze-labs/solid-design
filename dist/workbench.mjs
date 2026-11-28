@@ -2317,7 +2317,7 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     color: var(--solid-text);
   }
   /* Before the script marks one, the first header is the current one. */
-  .solid-pivot:not(:has(> .solid-pivot-panel:is(:target, :has(:target)))) .solid-pivot-header:first-child:not([aria-selected]) {
+  .solid-pivot:not(:has(> .solid-pivot-panel:target, > .solid-pivot-panel :target)) .solid-pivot-header:first-child:not([aria-selected]) {
     color: var(--solid-text);
   }
   .solid-pivot-header:focus-visible {
@@ -2336,8 +2336,8 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     outline-offset: 2px;
   }
   /* Show the panel that is or holds the target, otherwise the first. */
-  .solid-pivot:has(> .solid-pivot-panel:is(:target, :has(:target))) > .solid-pivot-panel:not(:target, :has(:target)),
-  .solid-pivot:not(:has(> .solid-pivot-panel:is(:target, :has(:target)))) > .solid-pivot-panel ~ .solid-pivot-panel {
+  .solid-pivot:has(> .solid-pivot-panel:target, > .solid-pivot-panel :target) > .solid-pivot-panel:not(:target, :has(:target)),
+  .solid-pivot:not(:has(> .solid-pivot-panel:target, > .solid-pivot-panel :target)) > .solid-pivot-panel ~ .solid-pivot-panel {
     display: none;
   }
 }

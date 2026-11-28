@@ -1,0 +1,269 @@
+@layer page {
+  /* Example only: Notebook. A notebook fills the details pane: its cells
+   * scroll between the actions at the top and the toolbar at the bottom. */
+  .solid-list-detail-page > .nb-sheet:is(:target, :has(:target)) {
+    display: flex;
+    flex-direction: column;
+    block-size: calc(100cqb - var(--solid-sticky-top) - var(--solid-app-header-start, 1.25rem) - 0.875rem * 1.5 + var(--nb-collapsed, 0px));
+  }
+  /* Room for the page to scroll the header's context line away while a
+   * notebook is open (notebook.js scrolls it along with the notebook); the
+   * notebook grows by as much, so it still ends at the bottom. */
+  .solid-list-detail-page:has(> .nb-sheet:target, > .nb-sheet :target) {
+    margin-block-end: calc(var(--solid-app-header-start, 1.25rem) + 0.875rem * 1.5 - var(--nb-collapsed, 0px));
+  }
+  .nb-sheet > :not(.nb-cells) {
+    flex: none;
+  }
+  .nb-cells {
+    flex: 1 1 auto;
+    min-block-size: 0;
+    overflow-y: auto;
+    margin-inline: calc(-1 * var(--solid-inset));
+    padding: 0 var(--solid-inset) 2rem;
+  }
+  /* The notebook's header scrolls with it. */
+  .nb-head {
+    padding-block-end: 0.5rem;
+  }
+  .nb-head > .solid-context {
+    margin-block-start: 1rem;
+  }
+  /* The list command shows where list and notebook are two panes (a phone). */
+  .nb-sheet > .solid-command-bar > .files-narrow:not(:is(li)) {
+    display: none;
+  }
+  @container solid-list-detail (max-width: 40rem) {
+    .nb-sheet > .solid-command-bar > .files-narrow:not(:is(li)) {
+      display: inline-flex;
+    }
+  }
+  .nb-sheet > .solid-command-bar {
+    margin-inline: calc(-1 * var(--solid-inset));
+  }
+  .nb-status {
+    margin: 0 auto 0 0.75rem;
+    color: var(--solid-muted);
+    font-size: 0.875rem;
+  }
+
+  /* A cell: a quiet gutter with its kind, then what it holds. The cell you
+   * are in, or that a reference led to, is marked at its edge. */
+  .nb-cell {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+    padding-block: 0.375rem;
+    scroll-margin-block: 0.5rem;
+  }
+  .nb-cell > :not(.nb-gutter) {
+    grid-column: 2;
+  }
+  .nb-gutter {
+    grid-row: 1 / span 9;
+    display: flex;
+    justify-content: center;
+    padding-block-start: 0.5rem;
+    box-shadow: inset 0 0 transparent;
+    color: var(--solid-muted);
+    opacity: 0.6;
+  }
+  .nb-gutter > svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+  .nb-cell:focus-within > .nb-gutter,
+  .nb-cell:target > .nb-gutter,
+  .nb-cell:focus > .nb-gutter {
+    box-shadow: inset 3px 0 var(--solid-accent-text);
+    color: var(--solid-accent-text);
+    opacity: 1;
+  }
+  .nb-cell:focus {
+    outline: none;
+  }
+
+  /* Text: prose you type in. An empty one says how to add a cell. */
+  .nb-text {
+    position: relative;
+    outline: none;
+    min-block-size: 1.5rem;
+  }
+  .nb-text > :first-child { margin-block-start: 0.25rem; }
+  .nb-text > :last-child { margin-block-end: 0.25rem; }
+  .nb-text:has(> p:only-child > br:only-child)::before {
+    content: attr(data-placeholder);
+    position: absolute;
+    inset-block-start: 0.25rem;
+    color: var(--solid-muted);
+    pointer-events: none;
+  }
+  /* A reference: the current value of another cell, in the text. */
+  .nb-ref,
+  .nb-ref:is(:link, :visited) {
+    padding: 0 0.3em;
+    background: var(--solid-selected);
+    color: var(--solid-accent-text);
+    font-weight: var(--solid-semibold);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .nb-ref:hover {
+    box-shadow: inset 0 -2px var(--solid-accent-text);
+  }
+
+  /* Values and code read as lines: a name, =, then what it is. */
+  .nb-line {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-inline-size: 0;
+  }
+  .nb-sheet :is(.nb-name, .nb-input) {
+    box-sizing: border-box;
+    inline-size: auto;
+    min-inline-size: 2ch;
+    min-block-size: 2.25rem;
+    margin: 0;
+    padding: 0.25rem 0.375rem;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    field-sizing: content;
+  }
+  .nb-sheet .nb-name {
+    color: var(--solid-accent-text);
+    font-family: ui-monospace, monospace;
+    font-size: 0.9375rem;
+  }
+  .nb-sheet .nb-input {
+    font-size: 1.125rem;
+  }
+  .nb-sheet :is(.nb-name, .nb-input):hover {
+    box-shadow: inset 0 -1px var(--solid-divider);
+  }
+  .nb-sheet :is(.nb-name, .nb-input, .nb-code):focus {
+    background: var(--solid-selected);
+    box-shadow: inset 0 -2px var(--solid-accent-text);
+  }
+  .nb-eq,
+  .nb-type {
+    color: var(--solid-muted);
+  }
+  .nb-type {
+    font-size: 0.8125rem;
+  }
+  .nb-code {
+    margin: 0.25rem 0 0;
+    padding: 0.5rem 0.75rem;
+    outline: none;
+    background: var(--solid-chrome);
+    font-family: ui-monospace, monospace;
+    font-size: 0.9375rem;
+    white-space: pre-wrap;
+  }
+  .nb-result {
+    display: block;
+    padding: 0.25rem 0.75rem;
+    font-size: 1.125rem;
+  }
+  .nb-result::before {
+    content: "→ ";
+    color: var(--solid-muted);
+  }
+  .nb-error {
+    color: var(--solid-error);
+    font-size: 0.9375rem;
+  }
+  /* A run, and a value that just changed. */
+  .nb-running {
+    animation: nb-running 0.6s var(--solid-ease) infinite alternate;
+  }
+  @keyframes nb-running { to { opacity: 0.3; } }
+  .nb-updated {
+    animation: nb-updated 0.9s var(--solid-ease-exit);
+  }
+  @keyframes nb-updated { from { background: color-mix(in srgb, var(--solid-accent) 35%, transparent); } }
+  @media (prefers-reduced-motion: reduce) {
+    .nb-running, .nb-updated { animation: none; }
+  }
+
+  /* A view of a file: where it comes from, the views it has, then the view. */
+  .nb-view-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    padding-block: 0.25rem;
+  }
+  .nb-source-link {
+    font-size: 0.875rem;
+  }
+  .nb-views {
+    display: flex;
+    gap: 0.75rem;
+  }
+  .nb-view-choice {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--solid-muted);
+    font: inherit;
+    font-size: 0.9375rem;
+    text-transform: lowercase;
+    cursor: pointer;
+  }
+  .nb-view-choice[aria-pressed='true'] {
+    color: var(--solid-text);
+    box-shadow: inset 0 -2px var(--solid-accent-text);
+  }
+  .nb-view-body {
+    margin-block-start: 0.25rem;
+  }
+  .nb-frame {
+    block-size: 24rem;
+    outline: 1px solid var(--solid-divider);
+  }
+  .nb-image {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: 22rem;
+    background: var(--solid-chrome);
+  }
+  .nb-pages {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background: var(--solid-chrome);
+  }
+  .nb-pages > img {
+    inline-size: 100%;
+    background: #ffffff;
+  }
+  .nb-agenda {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+  }
+  .nb-source {
+    max-block-size: 18rem;
+    margin: 0;
+    padding: 0.75rem;
+    overflow: auto;
+    background: var(--solid-chrome);
+    font-size: 0.875rem;
+  }
+
+  /* The menus that insert a cell or a reference. Cell names keep their case. */
+  .nb-refs .solid-menu-item {
+    text-transform: none;
+  }
+  .nb-ref-value {
+    margin-inline-start: auto;
+    color: var(--solid-muted);
+    text-transform: none;
+  }
+}

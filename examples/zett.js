@@ -524,6 +524,10 @@
   collapse();
 
   render();
+  // Embedded for one file (a view in Notebook or Files): show just its sheet.
+  // Not by changing the address: a fragment set inside a frame also scrolls
+  // the page around it, such as the notebook, to the frame.
+  if (single && params.has('embedded')) document.documentElement.classList.add('zett-just-sheet');
   walk();
   if (single && params.has('embedded')) document.querySelector('.solid-pane-end [data-zett-resources-command]').hidden = true;
 })();

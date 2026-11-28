@@ -54,6 +54,9 @@
           file('annual-report.ttl', 'data', 1900, 3, { facts: { annotates: 'https://studio.example/Documents/Annual%20report.pdf', notes: 4, highlights: 2 } }),
           file('kick-off.ttl', 'data', 700, 1, { facts: { annotates: 'https://studio.example/Documents/Studio%20kick-off.pdf', notes: 1, highlights: 0 } })
         ]),
+        folder('Notebooks', [
+          file('Holiday costs.ttl', 'data', 2200, 2, { notebook: 'holiday', facts: { notebook: true, cells: 6 } })
+        ]),
         folder('Photos', [
           file('Utrecht.jpg', 'image', 2400000, 20, { preview: 'images/photo.svg' }),
           file('Lake.jpg', 'image', 3100000, 60, { preview: 'images/photo.svg' })
@@ -97,6 +100,10 @@
           ]) }),
           file('Visitors.svg', 'image', 3100, 4, { preview: 'images/chart.svg' })
         ], { modified: daysAgo(0) }),
+        folder('Notebooks', [
+          file('Opening budget.ttl', 'data', 7400, 0, { notebook: 'opening', facts: { notebook: true, cells: 15 } }),
+          file('Kick-off notes.ttl', 'data', 3100, 1, { notebook: 'kickoff', facts: { notebook: true, cells: 5 } })
+        ]),
         folder('Projects', [
           folder('Werkplaats West', [
             file('Floor plan.svg', 'image', 8800, 3, { preview: 'images/chart.svg' }),
@@ -119,6 +126,9 @@
           file('contacts.ttl', 'data', 3300, 4, { title: 'Atelier Zuid team', book: 'atelier', facts: { people: ['Ada de Vries', 'Anouk Smit', 'Daan Mulder', 'Julia Hendriks', 'Sam Jansen'] } }),
           file('agenda.ttl', 'data', 1400, 1, { title: 'Atelier Zuid agenda', facts: { events: ['Monday · Workshop day', 'Wednesday · Client visits', 'Friday 16:00 · Show and tell'] } })
         ]),
+        folder('Notebooks', [
+          file('Rota.ttl', 'data', 1600, 3, { notebook: 'rota', facts: { notebook: true, cells: 4 } })
+        ]),
         file('Schedule.md', 'markdown', 900, 1, { text: '# Schedule\n\n- Monday: workshop day\n- Wednesday: client visits\n- Friday: show and tell at 16:00' })
       ])
     }
@@ -140,7 +150,12 @@
   // text for any text, Zett for any linked data. href: the app's example page.
   const people = n => `${n} ${n === 1 ? 'person' : 'people'}`;
   const APPS = {
-    notebook: { label: 'Notebook', icon: 'book-open', types: ['text/markdown', 'text/plain'], noun: 'Note' },
+    // A Markdown editor is planned; until then Markdown shows as text and rendered.
+    markdown: { label: 'Markdown', icon: 'file-text', types: ['text/markdown', 'text/plain'], noun: 'Text' },
+    notebook: {
+      label: 'Notebook', icon: 'book-open', href: 'notebook.html', types: ['text/turtle'],
+      find: node => node.facts?.notebook ? { noun: 'Notebook', count: node.facts.cells, unit: n => `${n} cells` } : null
+    },
     photos: { label: 'Photos', icon: 'image', types: ['image/*'], noun: 'Image' },
     documents: {
       label: 'Documents', icon: 'file', types: ['application/pdf', 'text/turtle'],

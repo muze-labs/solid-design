@@ -48,7 +48,7 @@
   function opener(node, address) {
     if (viewOf(node, address) === 'zett') return { href: `zett.html?file=${encodeURIComponent(address)}`, label: 'Open in Zett', short: 'Open' };
     const app = F.APPS[viewOf(node, address)];
-    if (app?.href) return { href: app.href, label: `Open in ${app.label}`, short: 'Open' };
+    if (app?.href) return { href: viewOf(node, address) === 'notebook' ? `${app.href}?file=${encodeURIComponent(address)}` : app.href, label: `Open in ${app.label}`, short: 'Open' };
     return { href: node.preview || dataUrl(node, address), label: 'Open' };
   }
 
@@ -83,7 +83,8 @@
 
   function viewContents(view, node, address) {
     const list = items => `<ul>${items.map(item => `<li>${esc(item)}</li>`).join('')}</ul>`;
-    if (view === 'notebook') return node.text ? `<div class="files-preview solid-prose">${markdown(node.text)}</div>` : '<p class="files-preview solid-caption">This note is empty.</p>';
+    if (view === 'notebook') return `<div class="files-preview files-fill">${embedded(`notebook.html?embedded&file=${encodeURIComponent(address)}`, node.name, 'Open it in Notebook instead.')}</div>`;
+    if (view === 'markdown') return node.text ? `<div class="files-preview solid-prose">${markdown(node.text)}</div>` : '<p class="files-preview solid-caption">This note is empty.</p>';
     if (view === 'photos') return node.preview ? `<div class="files-preview"><img src="${esc(node.preview)}" alt="${esc(node.name)}"></div>` : '<p class="files-preview solid-caption">This image could not be shown.</p>';
     if ((view === 'documents' || view === 'presenter') && node.pages) return pdfView(node);
     if (view === 'documents' || view === 'presenter') return node.preview ? `<div class="files-preview files-fill">${embedded(node.preview, node.name, 'Download it to read it in another app.')}</div>` : '<p class="files-preview solid-caption">This document could not be shown.</p>';
