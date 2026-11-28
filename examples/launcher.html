@@ -30,19 +30,24 @@
           <li><button type="button" class="solid-menu-item" commandfor="account-dialog" command="show-modal">connection</button></li>
           <li><button type="button" class="solid-menu-item" commandfor="preferences-dialog" command="show-modal">preferences</button></li>
         </ul>
+        <p class="solid-menu-heading" id="workspaces-heading">workspaces</p>
+        <ul role="list" aria-labelledby="workspaces-heading">
+          <li><button type="button" class="solid-menu-item" data-workspace="studio" aria-current="true">studio</button></li>
+          <li><button type="button" class="solid-menu-item" data-workspace="home">home</button></li>
+        </ul>
       </div>
     </div>
   </div>
   <main class="solid-app-scroll">
     <header class="solid-app-header">
       <p class="solid-context">Solid Workbench</p>
-      <h1 class="solid-title">studio</h1>
+      <h1 class="solid-title" data-workspace-name>studio</h1>
     </header>
     <div class="launcher-frame">
     <button type="button" class="launcher-step" data-launcher-step="-1" aria-controls="screens" aria-label="Previous screen" hidden><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#chevron-left"></use></svg></button>
     <button type="button" class="launcher-step" data-launcher-step="1" aria-controls="screens" aria-label="Next screen" hidden><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#chevron-right"></use></svg></button>
     <div class="launcher" id="screens" aria-label="Home screens">
-      <section class="launcher-screen" aria-label="Screen 1">
+      <section class="launcher-screen" data-workspace="studio" aria-label="Screen 1">
         <ul class="launcher-grid">
           <li><a class="launcher-shortcut" href="contacts.html"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#users"></use></svg></span><span class="launcher-shortcut-label">Contacts</span></a></li>
           <li><a class="launcher-shortcut" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#folder"></use></svg></span><span class="launcher-shortcut-label">Files</span></a></li>
@@ -73,7 +78,7 @@
           </li>
         </ul>
       </section>
-      <section class="launcher-screen" aria-label="Screen 2">
+      <section class="launcher-screen" data-workspace="studio" aria-label="Screen 2">
         <ul class="launcher-grid">
           <li class="launcher-widget launcher-widget-2 solid-accent-crimson">
             <section class="launcher-widget-body" aria-label="Weather">
@@ -89,6 +94,26 @@
           <li><a class="launcher-shortcut" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#clock"></use></svg></span><span class="launcher-shortcut-label">Timer</span></a></li>
           <li><a class="launcher-shortcut" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#book-open"></use></svg></span><span class="launcher-shortcut-label">Notes</span></a></li>
           <li><a class="launcher-shortcut launcher-shortcut-tile solid-accent-amber" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg></span><span class="launcher-shortcut-label">Apps</span></a></li>
+        </ul>
+      </section>
+      <section class="launcher-screen" data-workspace="home" aria-label="Screen 1" hidden>
+        <ul class="launcher-grid">
+          <li><a class="launcher-shortcut" href="contacts.html"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#users"></use></svg></span><span class="launcher-shortcut-label">Contacts</span></a></li>
+          <li><a class="launcher-shortcut launcher-shortcut-tile solid-accent-mauve" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#image"></use></svg></span><span class="launcher-shortcut-label">Photos</span></a></li>
+          <li class="launcher-widget launcher-widget-4 solid-accent-olive">
+            <section class="launcher-widget-body" aria-label="Agenda">
+              <p class="launcher-widget-value">Dinner at Lotte's</p>
+              <p class="launcher-widget-title">Saturday 18:30 · Utrecht</p>
+              <p class="launcher-widget-title">agenda</p>
+            </section>
+            <div class="launcher-widget-controls">
+              <button type="button" class="solid-row-action" aria-label="Options for agenda"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
+              <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#move"></use></svg></span>
+            </div>
+          </li>
+          <li><a class="launcher-shortcut" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#book-open"></use></svg></span><span class="launcher-shortcut-label">Notebook</span></a></li>
+          <li><a class="launcher-shortcut launcher-shortcut-tile solid-accent-crimson" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#music"></use></svg></span><span class="launcher-shortcut-label">Music</span></a></li>
+          <li><a class="launcher-shortcut launcher-shortcut-tile solid-accent-steel" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#settings"></use></svg></span><span class="launcher-shortcut-label">Preferences</span></a></li>
         </ul>
       </section>
     </div>
@@ -126,7 +151,7 @@
       </div>
       <div class="solid-app-scroll">
         <header class="solid-app-header">
-          <p class="solid-context">Studio</p>
+          <p class="solid-context" data-workspace-name>studio</p>
           <h2 class="solid-title" id="preferences-title">preferences</h2>
         </header>
         <div class="solid-app-content solid-fields">

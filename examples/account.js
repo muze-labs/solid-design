@@ -27,3 +27,34 @@
     toggle.querySelector('span').textContent = connected ? 'disconnect' : 'connect';
   });
 })();
+
+// Example pages only: the current workspace, chosen in the corner menu
+// (buttons with data-workspace) and shared by the example pages. A real app
+// reads it from the Workbench. Choosing one marks it current, fills
+// [data-workspace-name] with its name and sends a solid-workspace event, so a
+// page can show that workspace's content.
+(() => {
+  const KEY = 'solid-guide-workspace';
+  const buttons = () => [...document.querySelectorAll('button[data-workspace]')];
+  const current = () => localStorage.getItem(KEY) || 'studio';
+  const name = id => buttons().find(button => button.dataset.workspace === id)?.textContent.trim() || id;
+  function show(id) {
+    for (const button of buttons()) button.setAttribute('aria-current', String(button.dataset.workspace === id));
+    for (const place of document.querySelectorAll('[data-workspace-name]')) place.textContent = name(id);
+  }
+  function choose(id) {
+    show(id);
+    document.dispatchEvent(new CustomEvent('solid-workspace', { detail: { id, name: name(id) } }));
+  }
+  document.addEventListener('click', event => {
+    const button = event.target.closest('button[data-workspace]');
+    if (!button || button.dataset.workspace === current()) return;
+    localStorage.setItem(KEY, button.dataset.workspace);
+    choose(button.dataset.workspace);
+  });
+  // Follow a choice made in another example page.
+  addEventListener('storage', event => {
+    if (event.key === KEY) choose(event.newValue || 'studio');
+  });
+  show(current());
+})();

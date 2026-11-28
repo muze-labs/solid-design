@@ -36,6 +36,11 @@
           <li><button type="button" class="solid-menu-item" commandfor="account-dialog" command="show-modal">connection</button></li>
           <li><button type="button" class="solid-menu-item" commandfor="preferences-dialog" command="show-modal">preferences</button></li>
         </ul>
+        <p class="solid-menu-heading" id="workspaces-heading">workspaces</p>
+        <ul role="list" aria-labelledby="workspaces-heading">
+          <li><button type="button" class="solid-menu-item" data-workspace="studio" aria-current="true">studio</button></li>
+          <li><button type="button" class="solid-menu-item" data-workspace="home">home</button></li>
+        </ul>
       </div>
     </div>
   </div>
@@ -433,7 +438,7 @@
             <input class="solid-switch" data-mode-switch type="checkbox" role="switch">
           </label>
           <fieldset class="solid-choices">
-            <legend class="solid-legend">Address books in the studio workspace</legend>
+            <legend class="solid-legend">Address books in the <span data-workspace-name>studio</span> workspace</legend>
             <ul class="solid-checklist" data-workspace-books></ul>
           </fieldset>
           <div class="solid-field">
@@ -501,7 +506,7 @@
           </div>
           <label class="solid-choice">
             <input class="solid-choice-input" type="checkbox" name="keep">
-            Add to the studio workspace
+            Add to the <span data-workspace-name>studio</span> workspace
           </label>
         </div>
       </form>

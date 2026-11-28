@@ -13,7 +13,14 @@
 // the checkboxes with data-solid-collection. This script keeps them in step
 // with the stored choices and names the address books on each contact.
 (() => {
-  const WORKSPACE = 'studio';
+  // The current workspace, chosen in the corner menu (account.js). Each has
+  // its own address books, filter and place for new contacts.
+  let WORKSPACE = localStorage.getItem('solid-guide-workspace') || 'studio';
+  const DEFAULTS = {
+    studio: { books: ['studio', 'werkplaats', 'atelier'], saveTo: 'studio' },
+    home: { books: ['family'], saveTo: 'family' }
+  };
+  const workspaceName = () => document.querySelector(`button[data-workspace="${WORKSPACE}"]`)?.textContent.trim() || WORKSPACE;
   const BOOKS = {
     studio: { name: 'Studio address book', colour: 'teal', owner: 'yours', home: 'studio' },
     werkplaats: { name: 'Werkplaats West suppliers', colour: 'amber', owner: 'yours', home: 'studio' },
@@ -73,13 +80,17 @@
     try { return JSON.parse(storage.getItem(key)) ?? fallback; } catch { return fallback; }
   };
   const state = {
-    workspace: new Set(read(localStorage, `people-${WORKSPACE}-books`, ['studio', 'werkplaats', 'atelier'])),
-    hidden: new Set(read(localStorage, `people-${WORKSPACE}-hidden`, [])),
     registered: new Set(read(localStorage, 'people-registered', [])),
     session: new Set(read(sessionStorage, 'people-session-books', [])),
-    opened: new Set(read(sessionStorage, 'people-opened', [])),
-    saveTo: localStorage.getItem(`people-${WORKSPACE}-save-to`) || 'studio'
+    opened: new Set(read(sessionStorage, 'people-opened', []))
   };
+  function loadWorkspace() {
+    const defaults = DEFAULTS[WORKSPACE] || { books: [], saveTo: '' };
+    state.workspace = new Set(read(localStorage, `people-${WORKSPACE}-books`, defaults.books));
+    state.hidden = new Set(read(localStorage, `people-${WORKSPACE}-hidden`, []));
+    state.saveTo = localStorage.getItem(`people-${WORKSPACE}-save-to`) || defaults.saveTo;
+  }
+  loadWorkspace();
   function save() {
     localStorage.setItem(`people-${WORKSPACE}-books`, JSON.stringify([...state.workspace]));
     localStorage.setItem(`people-${WORKSPACE}-hidden`, JSON.stringify([...state.hidden]));
@@ -145,7 +156,7 @@
   function renderContext() {
     const ids = ORDER.filter(shown);
     document.querySelector('[data-collection-context]').textContent = ids.length === 1 ? BOOKS[ids[0]].name
-      : `Studio · ${ids.length ? `${ids.length} address books` : 'no address books'}`;
+      : `${workspaceName()} · ${ids.length ? `${ids.length} address books` : 'no address books'}`;
   }
 
   // Each contact names the shown address books it is in.
@@ -325,6 +336,18 @@
 
   renderBooks();
   update();
+
+  // Switching workspace switches context: its own address books and filter.
+  // Address books shown only for now are left behind.
+  document.addEventListener('solid-workspace', event => {
+    state.session.clear();
+    save();
+    WORKSPACE = event.detail.id;
+    loadWorkspace();
+    renderBooks();
+    refilter();
+    update();
+  });
 
   // Choosing another accent, here or in another example page, can move an
   // address book to another colour.

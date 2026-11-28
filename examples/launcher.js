@@ -13,14 +13,14 @@ function enhanceLauncher(home) {
   const reduceMotion = win.matchMedia('(prefers-reduced-motion: reduce)');
   const rtl = () => getComputedStyle(home).direction === 'rtl';
   const step = () => {
-    const screen = home.querySelector('.launcher-screen');
+    const screen = home.querySelector(':scope > .launcher-screen:not([hidden])');
     const gap = parseFloat(getComputedStyle(home).columnGap) || 0;
     return screen ? screen.getBoundingClientRect().width + gap : home.clientWidth;
   };
   // At an end when the first or last screen lines up with the edge that
   // screens snap to (the scroll padding), in either reading direction.
   function update() {
-    const screens = home.querySelectorAll(':scope > .launcher-screen');
+    const screens = home.querySelectorAll(':scope > .launcher-screen:not([hidden])');
     if (!screens.length) return;
     const style = getComputedStyle(home);
     const frame = home.getBoundingClientRect();
@@ -73,4 +73,25 @@ document.querySelectorAll('.launcher').forEach(enhanceLauncher);
       showBackground(choice.value);
     });
   }
+})();
+
+// The workspace: its name titles the page, and only its screens show. The
+// corner menu switches it (account.js); the launcher starts again at its first
+// screen.
+(() => {
+  const home = document.getElementById('screens');
+  function showWorkspace(id, name) {
+    let shown = 0;
+    for (const screen of home.querySelectorAll(':scope > .launcher-screen')) {
+      screen.hidden = screen.dataset.workspace !== id;
+      if (!screen.hidden) screen.setAttribute('aria-label', `Screen ${++shown}`);
+    }
+    document.title = `${name[0].toUpperCase()}${name.slice(1)} · Solid Workbench`;
+    home.scrollTo({ left: 0, behavior: 'instant' });
+    // The step buttons follow the scroll position.
+    home.dispatchEvent(new Event('scroll'));
+  }
+  const current = localStorage.getItem('solid-guide-workspace') || 'studio';
+  showWorkspace(current, document.querySelector(`button[data-workspace="${current}"]`)?.textContent.trim() || current);
+  document.addEventListener('solid-workspace', event => showWorkspace(event.detail.id, event.detail.name));
 })();

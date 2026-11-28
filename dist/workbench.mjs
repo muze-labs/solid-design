@@ -1553,6 +1553,24 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
    *     </ul>
    *   </div>
    *
+   * A menu can hold groups: a list per group, any of them led by a short
+   * lowercase heading that labels its list. Put the everyday commands first
+   * and a set of choices, such as workspaces, after them. Choices of one kind, such
+   * as workspaces, mark the current one with aria-current; use their names
+   * as text, without icons, as on Windows Phone. A line divides each further
+   * group from the one before it.
+   *
+   *   <div class="solid-menu" id="account-menu" popover>
+   *     <ul role="list">
+   *       <li><button class="solid-menu-item">preferences</button></li>
+   *     </ul>
+   *     <p class="solid-menu-heading" id="workspaces-heading">workspaces</p>
+   *     <ul role="list" aria-labelledby="workspaces-heading">
+   *       <li><button class="solid-menu-item" aria-current="true">studio</button></li>
+   *       <li><button class="solid-menu-item">home</button></li>
+   *     </ul>
+   *   </div>
+   *
    * The items stay ordinary links and buttons rather than ARIA menu items, so
    * Tab works as everywhere else. The browser opens and closes the menu:
    * Escape, an outside click or choosing an item closes it and returns focus
@@ -1611,6 +1629,18 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
   .solid-menu li {
     margin: 0;
     padding: 0;
+  }
+  .solid-menu-heading {
+    margin: 0;
+    padding: 0.25rem 1rem 0.125rem;
+    font-size: 0.9375rem;
+    color: var(--solid-muted);
+    text-transform: lowercase;
+  }
+  .solid-menu > ul + :is(ul, .solid-menu-heading) {
+    margin-block-start: 0.5rem;
+    padding-block-start: 0.5rem;
+    border-block-start: 1px solid var(--solid-divider);
   }
   .solid-menu-item {
     display: flex;

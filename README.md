@@ -180,6 +180,7 @@ A menu is a native popover opened by a button with `popovertarget`. Wrap the pai
 
 - **Destinations** go in a `<nav class="solid-menu">` with an `aria-label`, holding a `<ul>` of links.
 - **Commands** go in a `<div class="solid-menu">` holding a `<ul role="list">` of buttons, and links where a command opens something. Safari reads a list without bullets as a list only inside a `<nav>`, hence the role.
+- **Groups.** Give each group its own list. Lead a group with a short lowercase `solid-menu-heading` that labels its list (`aria-labelledby`); a line divides each further group from the one before. Put the everyday commands first and a set of choices after them. Mark the current one of a set of choices, such as workspaces, with `aria-current`; it shows in the accent. Use their names as text, without icons. Show up to three choices, and an item for the full list after them when there are more.
 - **No ARIA menu roles.** The items stay ordinary links and buttons, so Tab works as everywhere else; `role="menu"` would promise arrow-key-only behaviour. The list tells screen readers how many items there are and where they are. The browser handles opening, Escape, outside clicks and returning focus, and the button's `popovertarget` exposes whether the menu is open. Keep the menu right after its button, so Tab reaches it next.
 
 ```html

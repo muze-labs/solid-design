@@ -39,9 +39,11 @@
     color: #ffffff;
     text-shadow: 0 0 1px #000000, 0 1px 4px #000000;
   }
+  /* The screens scroll across the full width of the page; the margin lies
+   * inside their row, so it scrolls with them. */
   .launcher-page > .solid-app-scroll {
     box-sizing: border-box;
-    padding: 0 var(--solid-inset) var(--solid-inset);
+    padding-block-end: var(--solid-inset);
   }
   /* Over the background, the name and status turn white with a dark edge. */
   .launcher-image > .solid-app-corner > :not(.solid-menu-scope) {
@@ -52,11 +54,6 @@
     filter: drop-shadow(0 1px 1px #000000) drop-shadow(0 0 1px #000000);
   }
 
-  /* The header lines up with the screens, inside the page padding. */
-  .launcher-page > .solid-app-scroll > .solid-app-header {
-    margin-inline: calc(-1 * var(--solid-inset));
-  }
-
   .launcher {
     display: flex;
     gap: 1rem;
@@ -65,7 +62,9 @@
     scroll-snap-type: x mandatory;
     /* Swiping and the arrows move between screens. */
     scrollbar-width: none;
-    padding-block: 0.5rem;
+    padding: 0.5rem var(--solid-inset);
+    /* Screens come to rest at the margin, in line with the title. */
+    scroll-padding-inline: var(--solid-inset);
   }
   .launcher-screen {
     box-sizing: border-box;
@@ -204,8 +203,8 @@
     .launcher-widget-controls { opacity: 1; }
   }
 
-  /* Previous and next screen buttons float over the edges of the screens,
-   * halfway down, and are hidden when there is nothing further that way.
+  /* Previous and next screen buttons float over the edges of the page,
+   * halfway down the screens, and are hidden when there is nothing further that way.
    *
    *   <div class="launcher-frame">
    *     <button class="launcher-step" data-launcher-step="-1"
