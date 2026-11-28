@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="theds.css">
   <link rel="stylesheet" href="../dist/workbench.css">
   <link rel="stylesheet" href="guide.css">
+  <link rel="stylesheet" href="files.css">
   <script>
     // Apply saved light/dark and accent choices before the first paint; otherwise follow the system.
     const savedMode = localStorage.getItem('solid-guide-mode');
@@ -75,6 +76,7 @@
 <a class="guide-index-link" href="#alert">Alerts</a>
 <a class="guide-index-link" href="#empty">Empty states</a>
 <a class="guide-index-link" href="#panel">Panels and dialogs</a>
+<a class="guide-index-link" href="#file-picker">File picker</a>
 </details><a class="guide-index-link" href="#examples">Examples</a></nav>
       <div>
         <section class="guide-pattern" id="principles">
@@ -1373,9 +1375,11 @@
 <dialog id="edit-contact" class="solid-form-dialog solid-frame-dialog" aria-labelledby="edit-title">
   <div class="solid-app">
     <div class="solid-app-corner">
-      <button class="solid-corner-button" form="edit-form" value="" formnovalidate aria-label="Close without saving">
-        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
-      </button>
+      <form method="dialog">
+        <button class="solid-corner-button" value="" aria-label="Close without saving">
+          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+      </form>
     </div>
     <form class="solid-app-scroll" id="edit-form" method="dialog" data-solid-validate>
       <header class="solid-app-header">
@@ -1447,9 +1451,11 @@
 &lt;dialog id="edit-contact" class="solid-form-dialog solid-frame-dialog" aria-labelledby="edit-title"&gt;
   &lt;div class="solid-app"&gt;
     &lt;div class="solid-app-corner"&gt;
-      &lt;button class="solid-corner-button" form="edit-form" value="" formnovalidate aria-label="Close without saving"&gt;
-        &lt;svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#x"&gt;&lt;/use&gt;&lt;/svg&gt;
-      &lt;/button&gt;
+      &lt;form method="dialog"&gt;
+        &lt;button class="solid-corner-button" value="" aria-label="Close without saving"&gt;
+          &lt;svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#x"&gt;&lt;/use&gt;&lt;/svg&gt;
+        &lt;/button&gt;
+      &lt;/form&gt;
     &lt;/div&gt;
     &lt;form class="solid-app-scroll" id="edit-form" method="dialog" data-solid-validate&gt;
       &lt;header class="solid-app-header"&gt;
@@ -1825,7 +1831,7 @@
         </div>
       </section>
     </form>
-    <div class="solid-search-bar" data-solid-search hidden>
+    <div class="solid-search-bar" id="picker-search-bar" data-solid-search hidden>
       <div class="solid-search">
         <svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>
         <input class="solid-control solid-search-input" id="picker-search" type="search" autocomplete="off" title="Find a contact" aria-controls="picker-list">
@@ -1834,6 +1840,7 @@
     </div>
     <nav class="solid-command-bar solid-app-bar" aria-label="Picker">
       <a class="solid-command" href="#picker-letters"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg>index</a>
+      <button type="button" class="solid-command" data-solid-search-toggle aria-controls="picker-search-bar" aria-expanded="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>search</button>
       <button type="button" class="solid-command" commandfor="picker-books" command="show-modal"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#filter"></use></svg>filter</button>
       <button class="solid-command" form="picker-choices" value=""><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>cancel</button>
     </nav>
@@ -1979,7 +1986,7 @@
         &lt;/div&gt;
       &lt;/section&gt;
     &lt;/form&gt;
-    &lt;div class="solid-search-bar" data-solid-search hidden&gt;
+    &lt;div class="solid-search-bar" id="picker-search-bar" data-solid-search hidden&gt;
       &lt;div class="solid-search"&gt;
         &lt;svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#search"&gt;&lt;/use&gt;&lt;/svg&gt;
         &lt;input class="solid-control solid-search-input" id="picker-search" type="search" autocomplete="off" title="Find a contact" aria-controls="picker-list"&gt;
@@ -1988,6 +1995,7 @@
     &lt;/div&gt;
     &lt;nav class="solid-command-bar solid-app-bar" aria-label="Picker"&gt;
       &lt;a class="solid-command" href="#picker-letters"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#grid"&gt;&lt;/use&gt;&lt;/svg&gt;index&lt;/a&gt;
+      &lt;button type="button" class="solid-command" data-solid-search-toggle aria-controls="picker-search-bar" aria-expanded="false"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#search"&gt;&lt;/use&gt;&lt;/svg&gt;search&lt;/button&gt;
       &lt;button type="button" class="solid-command" commandfor="picker-books" command="show-modal"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#filter"&gt;&lt;/use&gt;&lt;/svg&gt;filter&lt;/button&gt;
       &lt;button class="solid-command" form="picker-choices" value=""&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#x"&gt;&lt;/use&gt;&lt;/svg&gt;cancel&lt;/button&gt;
     &lt;/nav&gt;
@@ -2024,11 +2032,64 @@
   });
 &lt;/script&gt;</code></pre></details>
 </section>
+<section class="guide-pattern" id="file-picker">
+  <h2 class="solid-section-title">File picker</h2>
+  <p class="guide-description">Let people choose a file, a place to save one, or a folder, from their storage rather than by typing an address. The picker is a list dialog: where you are at the top (the storage pod with a button to switch to another, then the folders as breadcrumbs), folders and files below, and up, new folder and cancel in the bar. Opening a folder shows it in place; choosing a file closes the picker with its address. To open a file, files of another kind are dimmed and say why. To save, a name field sits above the bar, and choosing an existing file takes its name. To choose a folder, files are dimmed and a command in the bar takes the folder you are in. In a storage pod you can only read, nothing can be made or saved.</p>
+  <div class="guide-specimen">
+<p class="solid-actions solid-actions-start">
+  <button type="button" class="solid-button" data-pick="open">Open a file</button>
+  <button type="button" class="solid-button" data-pick="addressbook">Open an address book</button>
+  <button type="button" class="solid-button" data-pick="save">Save as</button>
+  <button type="button" class="solid-button" data-pick="folder">Choose a folder</button>
+</p>
+<p class="solid-caption">Chosen: <output id="picked-file">nothing yet</output></p>
+<script>
+  // Guide only: the example picker (examples/files-data.js) over pretend pods.
+  // An app asks for a file and gets its address back, or null when cancelled.
+  document.addEventListener('click', async event => {
+    const button = event.target.closest('[data-pick]');
+    if (!button) return;
+    const options = {
+      open: { mode: 'open' },
+      addressbook: { mode: 'open', accept: 'addressbook', acceptLabel: 'an address book', start: 'https://studio.example/Contacts/' },
+      save: { mode: 'save', name: 'Untitled.md', start: 'https://studio.example/Documents/' },
+      folder: { mode: 'folder', chooseLabel: 'choose' }
+    }[button.dataset.pick];
+    const address = await SolidFiles.pick(options);
+    document.getElementById('picked-file').value = address || 'nothing (cancelled)';
+  });
+</script>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;p class="solid-actions solid-actions-start"&gt;
+  &lt;button type="button" class="solid-button" data-pick="open"&gt;Open a file&lt;/button&gt;
+  &lt;button type="button" class="solid-button" data-pick="addressbook"&gt;Open an address book&lt;/button&gt;
+  &lt;button type="button" class="solid-button" data-pick="save"&gt;Save as&lt;/button&gt;
+  &lt;button type="button" class="solid-button" data-pick="folder"&gt;Choose a folder&lt;/button&gt;
+&lt;/p&gt;
+&lt;p class="solid-caption"&gt;Chosen: &lt;output id="picked-file"&gt;nothing yet&lt;/output&gt;&lt;/p&gt;
+&lt;script&gt;
+  // Guide only: the example picker (examples/files-data.js) over pretend pods.
+  // An app asks for a file and gets its address back, or null when cancelled.
+  document.addEventListener('click', async event =&gt; {
+    const button = event.target.closest('[data-pick]');
+    if (!button) return;
+    const options = {
+      open: { mode: 'open' },
+      addressbook: { mode: 'open', accept: 'addressbook', acceptLabel: 'an address book', start: 'https://studio.example/Contacts/' },
+      save: { mode: 'save', name: 'Untitled.md', start: 'https://studio.example/Documents/' },
+      folder: { mode: 'folder', chooseLabel: 'choose' }
+    }[button.dataset.pick];
+    const address = await SolidFiles.pick(options);
+    document.getElementById('picked-file').value = address || 'nothing (cancelled)';
+  });
+&lt;/script&gt;</code></pre></details>
+</section>
         <section class="guide-pattern" id="examples">
           <h2 class="solid-section-title">Examples</h2>
           <p class="guide-description">Complete screens built from these components. They follow the light/dark and colour choices made here.</p>
           <ul class="solid-list">
             <li><a class="solid-row" href="contacts.html">Contacts<span class="solid-row-note">An address book in the app shell: a grouped list with sticky initials, list and detail, search and an application bar.</span></a></li>
+            <li><a class="solid-row" href="files.html">Files<span class="solid-row-note">The pod as folders and files: breadcrumbs as the way up, folders and files in two groups, a file's details beside the list, renaming in place, and a file picker that moves files and lets People open address books.</span></a></li>
             <li><a class="solid-row" href="launcher.html">Launcher<span class="solid-row-note">A workspace home screen: shortcuts and widgets on square cells over a background, screens side by side with arrows between them, and the account name, connection status and a menu with preferences in the corner.</span></a></li>
           </ul>
         </section>
@@ -2036,6 +2097,7 @@
     </div>
   </main>
   <script src="../dist/workbench.js"></script>
+  <script src="files-data.js"></script>
   <script>SolidWorkbenchDesign.init();</script>
   <script src="preferences.js"></script>
   <script src="guide.js"></script>

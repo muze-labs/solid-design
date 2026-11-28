@@ -1,0 +1,23 @@
+<p class="solid-actions solid-actions-start">
+  <button type="button" class="solid-button" data-pick="open">Open a file</button>
+  <button type="button" class="solid-button" data-pick="addressbook">Open an address book</button>
+  <button type="button" class="solid-button" data-pick="save">Save as</button>
+  <button type="button" class="solid-button" data-pick="folder">Choose a folder</button>
+</p>
+<p class="solid-caption">Chosen: <output id="picked-file">nothing yet</output></p>
+<script>
+  // Guide only: the example picker (examples/files-data.js) over pretend pods.
+  // An app asks for a file and gets its address back, or null when cancelled.
+  document.addEventListener('click', async event => {
+    const button = event.target.closest('[data-pick]');
+    if (!button) return;
+    const options = {
+      open: { mode: 'open' },
+      addressbook: { mode: 'open', accept: 'addressbook', acceptLabel: 'an address book', start: 'https://studio.example/Contacts/' },
+      save: { mode: 'save', name: 'Untitled.md', start: 'https://studio.example/Documents/' },
+      folder: { mode: 'folder', chooseLabel: 'choose' }
+    }[button.dataset.pick];
+    const address = await SolidFiles.pick(options);
+    document.getElementById('picked-file').value = address || 'nothing (cancelled)';
+  });
+</script>

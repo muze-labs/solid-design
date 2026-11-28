@@ -72,6 +72,48 @@
     scroll-margin-block-start: var(--solid-sticky-top);
   }
 
+  /* Bars per pane. On a page, the list can keep its bars (application bar,
+   * search) at its own end, in .solid-pane-end, and a detail its toolbar at
+   * its start. Each bar is only as wide as its pane and goes where the pane
+   * goes, so bars never stack: not with each other, and not with a view
+   * shown inside the detail that has bars of its own.
+   *
+   *   <section class="solid-master">
+   *     …rows…
+   *     <div class="solid-pane-end">
+   *       <div class="solid-search-bar" …>…</div>
+   *       <nav class="solid-command-bar solid-app-bar">…</nav>
+   *     </div>
+   *   </section>
+   *   <article class="solid-detail" id="…">
+   *     <nav class="solid-command-bar solid-app-bar" aria-label="…">…</nav>
+   *     …
+   *   </article>
+   *
+   * The list fills the height below the header, so its bars sit at the
+   * bottom even when it is short, and stay there while it scrolls. The
+   * detail's toolbar stays at its top while the detail scrolls. */
+  .solid-list-detail-page > .solid-master:has(> .solid-pane-end) {
+    display: flex;
+    flex-direction: column;
+    /* The app's height less the full header: title, context line and padding. */
+    min-block-size: calc(100cqb - var(--solid-sticky-top) - var(--solid-app-header-start, 1.25rem) - 0.875rem * 1.5);
+  }
+  .solid-list-detail-page > .solid-master > .solid-pane-end {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
+    margin-block-start: auto;
+    margin-inline: calc(-1 * var(--solid-inset));
+  }
+  .solid-list-detail-page > .solid-detail > .solid-command-bar:first-child {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    margin-inline: calc(-1 * var(--solid-inset));
+    margin-block-end: var(--solid-gap);
+  }
+
   @container solid-list-detail (min-width: 40rem) {
     .solid-master { flex: 2 1 0; }
     .solid-detail, .solid-detail-empty { flex: 3 1 0; }

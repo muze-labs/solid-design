@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="theds.css">
   <link rel="stylesheet" href="../dist/workbench.css">
   <link rel="stylesheet" href="guide.css">
+  <link rel="stylesheet" href="files.css">
   <script>
     // Apply saved light/dark and accent choices before the first paint; otherwise follow the system.
     const savedMode = localStorage.getItem('solid-guide-mode');
@@ -51,6 +52,7 @@
           <p class="guide-description">Complete screens built from these components. They follow the light/dark and colour choices made here.</p>
           <ul class="solid-list">
             <li><a class="solid-row" href="contacts.html">Contacts<span class="solid-row-note">An address book in the app shell: a grouped list with sticky initials, list and detail, search and an application bar.</span></a></li>
+            <li><a class="solid-row" href="files.html">Files<span class="solid-row-note">The pod as folders and files: breadcrumbs as the way up, folders and files in two groups, a file's details beside the list, renaming in place, and a file picker that moves files and lets People open address books.</span></a></li>
             <li><a class="solid-row" href="launcher.html">Launcher<span class="solid-row-note">A workspace home screen: shortcuts and widgets on square cells over a background, screens side by side with arrows between them, and the account name, connection status and a menu with preferences in the corner.</span></a></li>
           </ul>
         </section>
@@ -58,6 +60,7 @@
     </div>
   </main>
   <script src="../dist/workbench.js"></script>
+  <script src="files-data.js"></script>
   <script>SolidWorkbenchDesign.init();</script>
   <script src="preferences.js"></script>
   <script src="guide.js"></script>

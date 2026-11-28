@@ -36,10 +36,15 @@ const components = [
   ['toast', 'Toasts', 'Confirm something the reader can safely miss with a short notice at the top right, below the corner controls: an optional bold title and one line, on a quiet card with an accent stripe. It stays ten seconds, longer while pointed at or focused, and has a dismiss button. Keep errors and anything to act on in the page itself.'],
   ['alert', 'Alerts', 'Keep a message where the problem or the task is, for as long as it matters: an error with a way to try again, a warning such as working offline, or work in progress. Say what happened and what the reader can do, and keep their work. The icon and the title carry the meaning, not only the colour. Announce an alert that appears or changes: role="alert" for an error that needs attention now, role="status" otherwise.'],
   ['empty', 'Empty states', 'When a list or view has nothing to show, say so in a short lowercase line, explain why if that helps, and offer the action that fills it. A search that finds nothing suggests what to try instead.'],
+  ['file-picker', 'File picker', 'Let people choose a file, a place to save one, or a folder, from their storage rather than by typing an address. The picker is a list dialog: where you are at the top (the storage pod with a button to switch to another, then the folders as breadcrumbs), folders and files below, and up, new folder and cancel in the bar. Opening a folder shows it in place; choosing a file closes the picker with its address. To open a file, files of another kind are dimmed and say why. To save, a name field sits above the bar, and choosing an existing file takes its name. To choose a folder, files are dimmed and a command in the bar takes the folder you are in. In a storage pod you can only read, nothing can be made or saved.'],
   ['panel', 'Panels and dialogs', 'Keep the heading and dismissal on the light or dark surface and the controls on the second tone. Dock a persistent panel at the content edge. Use a modal dialog for a decision that must finish before the task continues. A dialog keeps the page surface throughout. On a phone it spans the top of the screen. A dialog is built like a page: the same header with a smaller title, its close button in the slanted corner and its commands in bars at the bottom. A short one fits its content; a list dialog such as a picker has a fixed height and fills a phone screen. Choosing a picker row closes it with that value. A dialog opened from another one takes its place, like a new page; the first returns when it closes.']
 ];
 const css = {};
+// A guide section built from example code (such as the file picker) has no
+// stylesheet of its own.
+const exampleOnly = new Set(['file-picker']);
 for (const name of ['theme', ...components.map(([id]) => id)]) {
+  if (exampleOnly.has(name)) continue;
   css['solid-' + name] = await readFile(`src/${name}.css`, 'utf8');
 }
 await writeFile('dist/workbench.css', Object.values(css).join('\n'));
@@ -67,7 +72,7 @@ const groups = [
   ['Documents', ['prose', 'title-edit']],
   ['Lists and collections', ['grouped-list', 'collections', 'row-actions', 'cards', 'strip', 'reorder']],
   ['Input', ['field', 'choices', 'form', 'toolbar']],
-  ['Messages and dialogs', ['progress', 'toast', 'alert', 'empty', 'panel']]
+  ['Messages and dialogs', ['progress', 'toast', 'alert', 'empty', 'panel', 'file-picker']]
 ];
 const grouped = groups.flatMap(([, ids]) => ids);
 for (const [id] of components) {

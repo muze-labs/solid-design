@@ -745,12 +745,20 @@
     background: var(--solid-selected);
   }
   .solid-command[aria-current="page"],
-  .solid-command[aria-pressed="true"] {
+  .solid-command[aria-pressed="true"],
+  .solid-command[aria-expanded="true"] {
     color: var(--solid-accent-text);
     box-shadow: inset 0 -3px var(--solid-accent-text);
   }
   .solid-command:active {
     scale: var(--solid-press);
+  }
+  /* A command that does not apply here, such as up in the top folder, stays
+   * in its place, dimmed. A link uses aria-disabled="true". */
+  .solid-command:is(:disabled, [aria-disabled='true']) {
+    opacity: 0.4;
+    cursor: default;
+    pointer-events: none;
   }
   /* Sizes a Feather icon (ds-icon ds-icon-feather) inside a command. */
   .solid-command-icon {
@@ -1535,6 +1543,36 @@
     color: var(--solid-accent-text);
     box-shadow: inset 4px 0 var(--solid-accent-text);
   }
+  /* A row can lead with an icon for its kind, such as a folder or a file
+   * type, where people scan by kind: the icon spans the name and the note.
+   *
+   *   <a class="solid-row" href="…"><svg class="ds-icon ds-icon-feather solid-row-icon"
+   *     aria-hidden="true">…</svg>Opening plan.md<span class="solid-row-note">Markdown · 2 KB</span></a> */
+  .solid-row:has(> .solid-row-icon) {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.875rem;
+  }
+  .solid-row > .solid-row-icon {
+    grid-row: span 2;
+    align-self: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    stroke-width: 1.5;
+  }
+  /* A row that cannot be chosen here, such as a file of another type in a
+   * picker: dimmed, with its note saying why. */
+  .solid-row:disabled,
+  .solid-row[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .solid-row:disabled:hover,
+  .solid-row[aria-disabled='true']:hover {
+    background: transparent;
+  }
+  .solid-row:disabled:active {
+    scale: none;
+  }
   .solid-row-note {
     font-size: 0.9375rem;
     font-weight: 400;
@@ -2218,6 +2256,48 @@
     scroll-margin-block-start: var(--solid-sticky-top);
   }
 
+  /* Bars per pane. On a page, the list can keep its bars (application bar,
+   * search) at its own end, in .solid-pane-end, and a detail its toolbar at
+   * its start. Each bar is only as wide as its pane and goes where the pane
+   * goes, so bars never stack: not with each other, and not with a view
+   * shown inside the detail that has bars of its own.
+   *
+   *   <section class="solid-master">
+   *     …rows…
+   *     <div class="solid-pane-end">
+   *       <div class="solid-search-bar" …>…</div>
+   *       <nav class="solid-command-bar solid-app-bar">…</nav>
+   *     </div>
+   *   </section>
+   *   <article class="solid-detail" id="…">
+   *     <nav class="solid-command-bar solid-app-bar" aria-label="…">…</nav>
+   *     …
+   *   </article>
+   *
+   * The list fills the height below the header, so its bars sit at the
+   * bottom even when it is short, and stay there while it scrolls. The
+   * detail's toolbar stays at its top while the detail scrolls. */
+  .solid-list-detail-page > .solid-master:has(> .solid-pane-end) {
+    display: flex;
+    flex-direction: column;
+    /* The app's height less the full header: title, context line and padding. */
+    min-block-size: calc(100cqb - var(--solid-sticky-top) - var(--solid-app-header-start, 1.25rem) - 0.875rem * 1.5);
+  }
+  .solid-list-detail-page > .solid-master > .solid-pane-end {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
+    margin-block-start: auto;
+    margin-inline: calc(-1 * var(--solid-inset));
+  }
+  .solid-list-detail-page > .solid-detail > .solid-command-bar:first-child {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    margin-inline: calc(-1 * var(--solid-inset));
+    margin-block-end: var(--solid-gap);
+  }
+
   @container solid-list-detail (min-width: 40rem) {
     .solid-master { flex: 2 1 0; }
     .solid-detail, .solid-detail-empty { flex: 3 1 0; }
@@ -2630,8 +2710,14 @@
     clip-path: none;
   }
   /* A lone button, such as a dialog's close button, is the slanted surface
-   * itself, so pointing at it darkens the whole shape, as on the marker. */
-  .solid-app-corner:has(> .solid-corner-button:only-child) {
+   * itself, so pointing at it darkens the whole shape, as on the marker.
+   * In a dialog whose form has text fields, the close button has a form of
+   * its own (<form method="dialog">), so Enter in a field runs the form's own
+   * command, such as save, rather than closing; the form takes no space. */
+  .solid-app-corner > form {
+    display: contents;
+  }
+  .solid-app-corner:has(> .solid-corner-button:only-child, > form:only-child > .solid-corner-button:only-child) {
     padding: 0;
     background: transparent;
     clip-path: none;
@@ -2677,7 +2763,7 @@
   }
   /* After the corner button rules, which it overrides. */
   .solid-corner-marker,
-  .solid-app-corner > .solid-corner-button:only-child {
+  :is(.solid-app-corner > .solid-corner-button, .solid-app-corner > form:only-child > .solid-corner-button):only-child {
     box-sizing: border-box;
     min-block-size: 3.5rem;
     margin-inline-start: 0.5rem;
@@ -2685,15 +2771,15 @@
     background: var(--solid-close-surface);
     clip-path: polygon(0 0, 15px 100%, 100% 100%, 100% 0);
   }
-  .solid-app-corner > .solid-corner-button:only-child {
+  :is(.solid-app-corner > .solid-corner-button, .solid-app-corner > form:only-child > .solid-corner-button):only-child {
     margin-inline-start: 0;
   }
   .solid-corner-marker:dir(rtl),
-  .solid-app-corner > .solid-corner-button:only-child:dir(rtl) {
+  :is(.solid-app-corner > .solid-corner-button, .solid-app-corner > form:only-child > .solid-corner-button):only-child:dir(rtl) {
     clip-path: polygon(0 0, 0 100%, calc(100% - 15px) 100%, 100% 0);
   }
   .solid-corner-marker:is(:hover, [aria-expanded='true']),
-  .solid-app-corner > .solid-corner-button:only-child:hover {
+  :is(.solid-app-corner > .solid-corner-button, .solid-app-corner > form:only-child > .solid-corner-button):only-child:hover {
     background: color-mix(in srgb, var(--solid-close-surface) 80%, var(--solid-text));
   }
   .solid-corner-button:focus-visible,

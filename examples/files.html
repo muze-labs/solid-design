@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Files · Solid Workbench</title>
+  <link rel="stylesheet" href="theds.css">
+  <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="files.css">
+  <script>
+    // Apply saved light/dark and accent choices before the first paint; otherwise follow the system.
+    const savedMode = localStorage.getItem('solid-guide-mode');
+    if (savedMode && /^(light|dark)$/.test(savedMode)) document.documentElement.classList.add(`ds-${savedMode}mode`);
+    const savedAccent = localStorage.getItem('solid-guide-accent');
+    if (savedAccent && /^[a-z]+$/.test(savedAccent)) document.documentElement.classList.add(`solid-accent-${savedAccent}`);
+    // Shown inside another app's view (contacts.html?embedded): leave the corner and title to the host.
+    if (new URLSearchParams(location.search).has('embedded')) document.documentElement.classList.add('solid-embedded');
+  </script>
+</head>
+<body class="solid-theme solid-app">
+  <div class="solid-app-corner">
+    <button type="button" class="solid-corner-name" commandfor="account-dialog" command="show-modal" title="View your profile">Sam Jansen</button>
+    <button type="button" class="solid-corner-button" data-connection-status commandfor="account-dialog" command="show-modal" aria-label="Signed in. Open connection" title="Signed in">
+      <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud"></use></svg>
+    </button>
+    <div class="solid-menu-scope">
+      <button type="button" class="solid-corner-button solid-corner-marker solid-menu-trigger" popovertarget="account-menu" aria-label="Account and preferences" title="Account and preferences">
+        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#user"></use></svg>
+      </button>
+      <div class="solid-menu" id="account-menu" popover>
+        <ul role="list">
+          <li><button type="button" class="solid-menu-item" commandfor="account-dialog" command="show-modal">connection</button></li>
+          <li><button type="button" class="solid-menu-item" commandfor="preferences-dialog" command="show-modal">preferences</button></li>
+        </ul>
+        <p class="solid-menu-heading" id="workspaces-heading">workspaces</p>
+        <ul role="list" aria-labelledby="workspaces-heading">
+          <li><button type="button" class="solid-menu-item" data-workspace="studio" aria-current="true">studio</button></li>
+          <li><button type="button" class="solid-menu-item" data-workspace="home">home</button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="solid-app-scroll">
+    <header class="solid-app-header" data-files-header>
+      <p class="solid-context">Files</p>
+      <h1 class="solid-title">sam.example</h1>
+    </header>
+    <div class="solid-list-detail solid-list-detail-page" data-files-view>
+      <section class="solid-master" id="files" data-solid-filter aria-label="Files in this folder">
+        <div data-files-items></div>
+        <div class="solid-empty" data-solid-empty hidden>
+          <p class="solid-empty-title">nothing found</p>
+          <p class="solid-empty-text">Check the spelling, or search for part of a name.</p>
+        </div>
+        <!-- The list's own bars: at the bottom of the list, as wide as it. -->
+        <div class="solid-pane-end">
+          <div class="solid-search-bar" id="files-search-bar" data-solid-search hidden>
+            <div class="solid-search">
+              <svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>
+              <input class="solid-control solid-search-input" id="files-search" type="search" autocomplete="off" title="Find in this folder" aria-controls="files">
+            </div>
+            <p class="solid-status" data-solid-results role="status"></p>
+          </div>
+          <nav class="solid-command-bar solid-app-bar" aria-label="Files">
+            <a class="solid-command" href="files.html" data-files-up><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg>up</a>
+            <button type="button" class="solid-command" data-files-new><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#folder-plus"></use></svg>new folder</button>
+            <button type="button" class="solid-command" data-files-upload><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#upload"></use></svg>upload</button>
+            <button type="button" class="solid-command" data-solid-search-toggle aria-controls="files-search-bar" aria-expanded="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>search</button>
+            <div class="solid-menu-scope">
+              <button type="button" class="solid-command solid-menu-trigger" popovertarget="files-more"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-horizontal"></use></svg>more</button>
+              <div class="solid-menu" id="files-more" popover>
+                <ul role="list">
+                  <li><button type="button" class="solid-menu-item" data-switch-pod>storage…</button></li>
+                  <li><a class="solid-menu-item" href="index.html">component guide</a></li>
+                </ul>
+              </div>
+            </div>
+          </nav>
+        </div>
+      </section>
+      <p class="solid-detail-empty">Choose a file to see what it is and what you can do with it.</p>
+    </div>
+  </div>
+  <input type="file" multiple hidden data-files-input aria-label="Files to upload">
+
+  <dialog id="account-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="account-title">
+    <form method="dialog" class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <button class="solid-corner-button" aria-label="Close account">
+          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+      </div>
+      <div class="solid-app-scroll">
+        <header class="solid-app-header">
+          <p class="solid-context">Account</p>
+          <h2 class="solid-title" id="account-title">Sam Jansen</h2>
+        </header>
+        <div class="solid-app-content">
+          <p>WebID<br><span class="solid-caption">https://sam.example/profile/card#me</span></p>
+          <p>Connection<br><output class="solid-caption" data-connection-state>Signed in</output></p>
+        </div>
+      </div>
+      <nav class="solid-command-bar solid-app-bar" aria-label="Account">
+        <button type="button" class="solid-command" data-connection-toggle><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud-off"></use></svg><span>disconnect</span></button>
+      </nav>
+    </form>
+  </dialog>
+
+  <dialog id="preferences-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="preferences-title">
+    <form method="dialog" class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <button class="solid-corner-button" aria-label="Close preferences">
+          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+      </div>
+      <div class="solid-app-scroll">
+        <header class="solid-app-header">
+          <p class="solid-context">Files</p>
+          <h2 class="solid-title" id="preferences-title">preferences</h2>
+        </header>
+        <div class="solid-app-content solid-fields">
+          <label class="solid-switch-field">
+            <span class="solid-switch-label">Dark mode</span>
+            <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
+            <input class="solid-switch" data-mode-switch type="checkbox" role="switch">
+          </label>
+          <fieldset class="solid-choices">
+            <legend class="solid-legend">Storage in the <span data-workspace-name>studio</span> workspace</legend>
+            <ul class="solid-checklist" data-pod-links></ul>
+            <p class="solid-caption">Files opens the storage you used last in this workspace. Switch with the button beside its name, or with storage… under more.</p>
+          </fieldset>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="../dist/workbench.js"></script>
+  <script src="files-data.js"></script>
+  <script src="files.js"></script>
+  <script>SolidWorkbenchDesign.init();</script>
+  <script src="preferences.js"></script>
+  <script src="account.js"></script>
+</body>
+</html>

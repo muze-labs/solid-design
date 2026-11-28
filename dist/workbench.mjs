@@ -263,11 +263,39 @@ function enhanceFilter(list) {
     filter();
     scrollIntoViewInline(list);
   });
+  const toggles = field?.id ? [...doc.querySelectorAll(`[data-solid-search-toggle][aria-controls~="${CSS.escape(field.id)}"]`)] : [];
+  function showSearch(open, { focus = true } = {}) {
+    field.hidden = !open;
+    for (const toggle of toggles) toggle.setAttribute("aria-expanded", String(open));
+    if (open) {
+      if (focus) input.focus();
+      scrollIntoViewInline(list);
+    } else if (input.value) {
+      input.value = "";
+      filter();
+    }
+  }
+  for (const toggle of toggles) {
+    toggle.addEventListener("click", () => {
+      const open = field.hidden;
+      showSearch(open);
+      if (!open) toggle.focus();
+    });
+  }
+  if (toggles.length) {
+    input.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || event.isComposing) return;
+      event.preventDefault();
+      showSearch(false);
+      toggles[0].focus();
+    });
+  }
   doc.addEventListener("change", (event) => {
     if (event.target.matches?.(`input[data-solid-collection]${controls}`)) filter();
   });
   list.addEventListener("solid-filter", filter);
-  if (field) field.hidden = false;
+  if (field && !toggles.length) field.hidden = false;
+  if (toggles.length) showSearch(false, { focus: false });
   filter();
 }
 
@@ -1549,7 +1577,72 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     text-transform: none;
   }
 }
-`, "solid-button": "@layer component {\n  /* Buttons are outlined in the text colour and fill with the accent while pressed. */\n  .solid-button {\n    box-sizing: border-box;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 0.5rem;\n    min-block-size: var(--solid-target);\n    min-inline-size: var(--solid-target);\n    padding: 0.4375rem 1.25rem;\n    margin: 0;\n    border: var(--solid-stroke) solid var(--solid-text);\n    border-radius: var(--solid-radius);\n    background: transparent;\n    color: var(--solid-text);\n    font: inherit;\n    font-size: 1rem;\n    font-weight: var(--solid-semibold);\n    line-height: 1.4;\n    text-transform: none;\n    text-decoration: none;\n    cursor: pointer;\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-button-primary {\n    border-color: var(--solid-accent);\n    background: var(--solid-accent);\n    color: var(--solid-on-accent);\n  }\n  .solid-button-quiet {\n    border-color: transparent;\n  }\n  .solid-button:hover {\n    background: var(--solid-selected);\n  }\n  /* Hover moves the fill away from its text colour, so the text stays readable. */\n  .solid-button-primary:hover {\n    background: color-mix(in srgb, var(--solid-accent) 85%, oklch(from var(--solid-on-accent) calc(1 - l) 0 0));\n  }\n  .solid-button[aria-expanded='true'] {\n    background: var(--solid-selected);\n  }\n  .solid-button[aria-pressed='true'],\n  .solid-button:active {\n    border-color: var(--solid-accent);\n    background: var(--solid-accent);\n    color: var(--solid-on-accent);\n  }\n  .solid-button:active {\n    scale: var(--solid-press);\n  }\n  .solid-button:disabled {\n    opacity: 0.4;\n    cursor: default;\n    pointer-events: none;\n  }\n  @media (forced-colors: active) {\n    .solid-button { border-color: ButtonText; }\n  }\n}\n", "solid-command-bar": '@layer component {\n  /* An application bar: flat chrome with lowercase commands. */\n  .solid-command-bar {\n    display: flex;\n    align-items: center;\n    flex-wrap: wrap;\n    gap: 0;\n    padding: 0 0.5rem;\n    background: var(--solid-chrome);\n    color: var(--solid-text);\n  }\n  /* A bar can stack icon and label by setting --solid-command-flow: column. */\n  .solid-command {\n    display: inline-flex;\n    flex-direction: var(--solid-command-flow, row);\n    gap: 0.125rem 0.5rem;\n    justify-content: center;\n    align-items: center;\n    box-sizing: border-box;\n    min-block-size: var(--solid-target);\n    min-inline-size: var(--solid-target);\n    padding: 0.375rem 0.875rem;\n    margin: 0;\n    border: 0;\n    border-radius: 0;\n    background: transparent;\n    color: inherit;\n    font: inherit;\n    font-size: var(--solid-command-size, 1rem);\n    line-height: 1.2;\n    text-decoration: none;\n    text-transform: lowercase;\n    cursor: pointer;\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-command:hover {\n    background: var(--solid-selected);\n  }\n  .solid-command[aria-current="page"],\n  .solid-command[aria-pressed="true"] {\n    color: var(--solid-accent-text);\n    box-shadow: inset 0 -3px var(--solid-accent-text);\n  }\n  .solid-command:active {\n    scale: var(--solid-press);\n  }\n  /* Sizes a Feather icon (ds-icon ds-icon-feather) inside a command. */\n  .solid-command-icon {\n    flex: none;\n    inline-size: 1.5rem;\n    block-size: 1.5rem;\n  }\n  /* A menu (solid-menu-scope) in a command bar sits at its end. */\n  .solid-command-bar > .solid-menu-scope {\n    margin-inline-start: auto;\n  }\n}\n', "solid-menu": `@layer component {
+`, "solid-button": "@layer component {\n  /* Buttons are outlined in the text colour and fill with the accent while pressed. */\n  .solid-button {\n    box-sizing: border-box;\n    display: inline-flex;\n    align-items: center;\n    justify-content: center;\n    gap: 0.5rem;\n    min-block-size: var(--solid-target);\n    min-inline-size: var(--solid-target);\n    padding: 0.4375rem 1.25rem;\n    margin: 0;\n    border: var(--solid-stroke) solid var(--solid-text);\n    border-radius: var(--solid-radius);\n    background: transparent;\n    color: var(--solid-text);\n    font: inherit;\n    font-size: 1rem;\n    font-weight: var(--solid-semibold);\n    line-height: 1.4;\n    text-transform: none;\n    text-decoration: none;\n    cursor: pointer;\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-button-primary {\n    border-color: var(--solid-accent);\n    background: var(--solid-accent);\n    color: var(--solid-on-accent);\n  }\n  .solid-button-quiet {\n    border-color: transparent;\n  }\n  .solid-button:hover {\n    background: var(--solid-selected);\n  }\n  /* Hover moves the fill away from its text colour, so the text stays readable. */\n  .solid-button-primary:hover {\n    background: color-mix(in srgb, var(--solid-accent) 85%, oklch(from var(--solid-on-accent) calc(1 - l) 0 0));\n  }\n  .solid-button[aria-expanded='true'] {\n    background: var(--solid-selected);\n  }\n  .solid-button[aria-pressed='true'],\n  .solid-button:active {\n    border-color: var(--solid-accent);\n    background: var(--solid-accent);\n    color: var(--solid-on-accent);\n  }\n  .solid-button:active {\n    scale: var(--solid-press);\n  }\n  .solid-button:disabled {\n    opacity: 0.4;\n    cursor: default;\n    pointer-events: none;\n  }\n  @media (forced-colors: active) {\n    .solid-button { border-color: ButtonText; }\n  }\n}\n", "solid-command-bar": `@layer component {
+  /* An application bar: flat chrome with lowercase commands. */
+  .solid-command-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 0 0.5rem;
+    background: var(--solid-chrome);
+    color: var(--solid-text);
+  }
+  /* A bar can stack icon and label by setting --solid-command-flow: column. */
+  .solid-command {
+    display: inline-flex;
+    flex-direction: var(--solid-command-flow, row);
+    gap: 0.125rem 0.5rem;
+    justify-content: center;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: var(--solid-target);
+    min-inline-size: var(--solid-target);
+    padding: 0.375rem 0.875rem;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--solid-command-size, 1rem);
+    line-height: 1.2;
+    text-decoration: none;
+    text-transform: lowercase;
+    cursor: pointer;
+    transition: scale var(--solid-duration) var(--solid-ease);
+  }
+  .solid-command:hover {
+    background: var(--solid-selected);
+  }
+  .solid-command[aria-current="page"],
+  .solid-command[aria-pressed="true"],
+  .solid-command[aria-expanded="true"] {
+    color: var(--solid-accent-text);
+    box-shadow: inset 0 -3px var(--solid-accent-text);
+  }
+  .solid-command:active {
+    scale: var(--solid-press);
+  }
+  /* A command that does not apply here, such as up in the top folder, stays
+   * in its place, dimmed. A link uses aria-disabled="true". */
+  .solid-command:is(:disabled, [aria-disabled='true']) {
+    opacity: 0.4;
+    cursor: default;
+    pointer-events: none;
+  }
+  /* Sizes a Feather icon (ds-icon ds-icon-feather) inside a command. */
+  .solid-command-icon {
+    flex: none;
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
+  /* A menu (solid-menu-scope) in a command bar sits at its end. */
+  .solid-command-bar > .solid-menu-scope {
+    margin-inline-start: auto;
+  }
+}
+`, "solid-menu": `@layer component {
   /* An anchored menu: a native popover opened by its button with popovertarget.
    * It sits below the button and flips above it when there is no room, so the
    * same menu opens upwards from an application bar at the bottom. Items are
@@ -2006,7 +2099,91 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     outline-offset: 2px;
   }
 }
-`, "solid-choices": '@layer component {\n  /* An on/off switch for a setting that takes effect at once: its label above,\n   * the current state ("on" or "off", from data-on and data-off so they can be\n   * translated) and the switch below. The input is a native checkbox with\n   * role="switch"; the drawing uses backgrounds only.\n   *\n   *   <label class="solid-switch-field">\n   *     <span class="solid-switch-label">Show section headings</span>\n   *     <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>\n   *     <input class="solid-switch" type="checkbox" role="switch" checked>\n   *   </label> */\n  .solid-switch-field {\n    display: grid;\n    grid-template-columns: minmax(0, 1fr) auto;\n    align-items: center;\n    gap: 0 0.75rem;\n    margin: 0;\n    cursor: pointer;\n  }\n  .solid-switch-label {\n    grid-column: 1 / -1;\n    font-size: 0.9375rem;\n    color: var(--solid-muted);\n  }\n  .solid-switch-state {\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: var(--solid-target);\n  }\n  .solid-switch-state::before {\n    content: attr(data-off);\n  }\n  .solid-switch-field:has(.solid-switch:checked) .solid-switch-state::before {\n    content: attr(data-on);\n  }\n  .solid-switch {\n    appearance: none;\n    box-sizing: border-box;\n    flex: none;\n    inline-size: 3.5rem;\n    block-size: 1.75rem;\n    margin: 0;\n    border: var(--solid-stroke) solid var(--solid-text);\n    background-color: transparent;\n    /* The thumb: a bar in the text colour at the start, or the end when on. */\n    background-image: linear-gradient(var(--solid-text) 0 0);\n    background-repeat: no-repeat;\n    background-size: 0.875rem 100%;\n    background-position: left center;\n    cursor: pointer;\n    transition:\n      background-position var(--solid-duration) var(--solid-ease),\n      background-color var(--solid-duration) var(--solid-ease);\n  }\n  .solid-switch:dir(rtl) {\n    background-position: right center;\n  }\n  .solid-switch:checked {\n    border-color: var(--solid-accent-text);\n    background-color: var(--solid-accent);\n    background-image: linear-gradient(var(--solid-on-accent) 0 0);\n    background-position: right center;\n  }\n  .solid-switch:checked:dir(rtl) {\n    background-position: left center;\n  }\n  .solid-switch:disabled,\n  .solid-switch-field:has(.solid-switch:disabled) {\n    opacity: 0.4;\n    cursor: default;\n  }\n  @media (forced-colors: active) {\n    .solid-switch { appearance: auto; }\n  }\n\n  /* A slider for a value on a range where an approximate value is fine. Show\n   * the value next to it (an <output>); the finger hides the thumb. The script\n   * fills the track up to the thumb in browsers that do not do so themselves. */\n  .solid-slider {\n    appearance: none;\n    display: block;\n    inline-size: 100%;\n    block-size: var(--solid-target);\n    margin: 0;\n    padding: 0;\n    border: 0;\n    outline: none;\n    background: transparent;\n    cursor: pointer;\n  }\n  .solid-slider:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n  .solid-slider::-webkit-slider-runnable-track {\n    block-size: 0.75rem;\n    background: linear-gradient(to right, var(--solid-accent-text) var(--solid-value, 0%), var(--solid-chrome) 0);\n  }\n  .solid-slider:dir(rtl)::-webkit-slider-runnable-track {\n    background: linear-gradient(to left, var(--solid-accent-text) var(--solid-value, 0%), var(--solid-chrome) 0);\n  }\n  .solid-slider::-webkit-slider-thumb {\n    appearance: none;\n    inline-size: 0.75rem;\n    block-size: 1.75rem;\n    margin-block-start: -0.5rem;\n    border: 0;\n    border-radius: 0;\n    background: var(--solid-text);\n  }\n  .solid-slider::-moz-range-track {\n    block-size: 0.75rem;\n    background: var(--solid-chrome);\n  }\n  .solid-slider::-moz-range-progress {\n    block-size: 0.75rem;\n    background: var(--solid-accent-text);\n  }\n  .solid-slider::-moz-range-thumb {\n    inline-size: 0.75rem;\n    block-size: 1.75rem;\n    border: 0;\n    border-radius: 0;\n    background: var(--solid-text);\n  }\n  .solid-slider:disabled {\n    opacity: 0.4;\n    cursor: default;\n  }\n  .solid-slider-value {\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n  }\n\n  /* A checklist: choose several items from a list, each row with a checkbox,\n   * its name and an optional detail. */\n  .solid-checklist {\n    margin: 0;\n    padding: 0;\n    list-style: none;\n  }\n  .solid-checklist > li {\n    margin: 0;\n  }\n  .solid-check-row {\n    display: flex;\n    align-items: center;\n    gap: 0.75rem;\n    margin: 0;\n    min-block-size: var(--solid-target);\n    padding: 0.375rem 0.5rem;\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: 1.25;\n    cursor: pointer;\n  }\n  .solid-check-row:hover {\n    background: var(--solid-selected);\n  }\n  .solid-check-text {\n    display: grid;\n    min-inline-size: 0;\n    overflow-wrap: anywhere;\n  }\n}\n', "solid-form": "@layer component {\n  /* A group of related fields in a longer form, under a short heading. */\n  .solid-form-group {\n    display: grid;\n    gap: var(--solid-gap);\n    min-inline-size: 0;\n    margin: 0;\n    padding: 0;\n    border: 0;\n  }\n  .solid-form-group + .solid-form-group {\n    margin-block-start: calc(var(--solid-gap) * 1.5);\n  }\n  .solid-form-title {\n    margin: 0 0 0.25rem;\n    padding: 0;\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: 1.25;\n  }\n\n  /* Repeated values, such as several email addresses. The script adds and\n   * removes rows from a <template>; without it the rows are plain fields. */\n  .solid-value-list {\n    display: grid;\n    gap: 0.5rem;\n    margin: 0;\n    padding: 0;\n    list-style: none;\n  }\n  .solid-value-row {\n    display: flex;\n    align-items: center;\n    gap: 0.25rem;\n    margin: 0;\n  }\n  .solid-value-row > .solid-control {\n    flex: 1;\n  }\n  .solid-value-add {\n    justify-self: start;\n  }\n\n  /* Choose files: the native file field, with its button drawn like ours. */\n  .solid-file {\n    display: block;\n    inline-size: auto;\n    max-inline-size: 100%;\n    block-size: auto;\n    margin: 0;\n    padding: 0;\n    border: 0;\n    outline: none;\n    background: none;\n    font: inherit;\n    color: var(--solid-muted);\n  }\n  .solid-file:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n  .solid-file::file-selector-button {\n    min-block-size: var(--solid-target);\n    margin-inline-end: 0.75rem;\n    padding: 0.4375rem 1.25rem;\n    border: var(--solid-stroke) solid var(--solid-text);\n    border-radius: 0;\n    background: transparent;\n    color: var(--solid-text);\n    font: inherit;\n    font-weight: var(--solid-semibold);\n    cursor: pointer;\n  }\n  .solid-file:hover::file-selector-button {\n    background: var(--solid-selected);\n  }\n\n  /* Labelled values: a record shown rather than edited. Each label sits above\n   * its value, in the quieter label style of the form. */\n  .solid-properties {\n    display: grid;\n    gap: 0.75rem;\n    margin: 0;\n  }\n  .solid-property {\n    display: grid;\n    gap: 0.125rem;\n    min-inline-size: 0;\n  }\n  .solid-property > dt {\n    font-size: 0.9375rem;\n    color: var(--solid-muted);\n  }\n  .solid-property > dd {\n    margin: 0;\n    font-size: 1.125rem;\n    overflow-wrap: anywhere;\n  }\n}\n", "solid-grouped-list": '@layer component {\n  /* Group headings in the accent colour; rows lead with large light type. */\n  .solid-group-title {\n    margin: 1.25rem 0 0.25rem;\n    font: var(--solid-light) 1.75rem/1.2 var(--solid-font);\n    color: var(--solid-accent-text);\n    text-transform: lowercase;\n  }\n  .solid-list { list-style: none; margin: 0; padding: 0; }\n  .solid-list > li { margin: 0; }\n  /* A row is a link to its detail, or a button in a picker. */\n  .solid-row {\n    box-sizing: border-box;\n    display: grid;\n    inline-size: 100%;\n    margin: 0;\n    border: 0;\n    background: transparent;\n    font: inherit;\n    text-align: start;\n    cursor: pointer;\n    align-content: center;\n    gap: 0.125rem;\n    min-block-size: var(--solid-target);\n    padding: 0.5rem 0.75rem;\n    color: inherit;\n    text-decoration: none;\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: 1.25;\n    overflow-wrap: anywhere;\n    /* Land below a sticky header and group initial when targeted. */\n    scroll-margin-block-start: calc(var(--solid-sticky-top) + 3rem);\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-row:hover {\n    background: var(--solid-selected);\n  }\n  .solid-row:active {\n    scale: var(--solid-press);\n  }\n  .solid-row[aria-current="true"] {\n    color: var(--solid-accent-text);\n    box-shadow: inset 4px 0 var(--solid-accent-text);\n  }\n  .solid-row-note {\n    font-size: 0.9375rem;\n    font-weight: 400;\n    color: var(--solid-muted);\n  }\n  @media (forced-colors: active) {\n    .solid-row[aria-current="true"] { outline: 2px solid Highlight; }\n  }\n}\n', "solid-pivot": `@layer component {
+`, "solid-choices": '@layer component {\n  /* An on/off switch for a setting that takes effect at once: its label above,\n   * the current state ("on" or "off", from data-on and data-off so they can be\n   * translated) and the switch below. The input is a native checkbox with\n   * role="switch"; the drawing uses backgrounds only.\n   *\n   *   <label class="solid-switch-field">\n   *     <span class="solid-switch-label">Show section headings</span>\n   *     <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>\n   *     <input class="solid-switch" type="checkbox" role="switch" checked>\n   *   </label> */\n  .solid-switch-field {\n    display: grid;\n    grid-template-columns: minmax(0, 1fr) auto;\n    align-items: center;\n    gap: 0 0.75rem;\n    margin: 0;\n    cursor: pointer;\n  }\n  .solid-switch-label {\n    grid-column: 1 / -1;\n    font-size: 0.9375rem;\n    color: var(--solid-muted);\n  }\n  .solid-switch-state {\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: var(--solid-target);\n  }\n  .solid-switch-state::before {\n    content: attr(data-off);\n  }\n  .solid-switch-field:has(.solid-switch:checked) .solid-switch-state::before {\n    content: attr(data-on);\n  }\n  .solid-switch {\n    appearance: none;\n    box-sizing: border-box;\n    flex: none;\n    inline-size: 3.5rem;\n    block-size: 1.75rem;\n    margin: 0;\n    border: var(--solid-stroke) solid var(--solid-text);\n    background-color: transparent;\n    /* The thumb: a bar in the text colour at the start, or the end when on. */\n    background-image: linear-gradient(var(--solid-text) 0 0);\n    background-repeat: no-repeat;\n    background-size: 0.875rem 100%;\n    background-position: left center;\n    cursor: pointer;\n    transition:\n      background-position var(--solid-duration) var(--solid-ease),\n      background-color var(--solid-duration) var(--solid-ease);\n  }\n  .solid-switch:dir(rtl) {\n    background-position: right center;\n  }\n  .solid-switch:checked {\n    border-color: var(--solid-accent-text);\n    background-color: var(--solid-accent);\n    background-image: linear-gradient(var(--solid-on-accent) 0 0);\n    background-position: right center;\n  }\n  .solid-switch:checked:dir(rtl) {\n    background-position: left center;\n  }\n  .solid-switch:disabled,\n  .solid-switch-field:has(.solid-switch:disabled) {\n    opacity: 0.4;\n    cursor: default;\n  }\n  @media (forced-colors: active) {\n    .solid-switch { appearance: auto; }\n  }\n\n  /* A slider for a value on a range where an approximate value is fine. Show\n   * the value next to it (an <output>); the finger hides the thumb. The script\n   * fills the track up to the thumb in browsers that do not do so themselves. */\n  .solid-slider {\n    appearance: none;\n    display: block;\n    inline-size: 100%;\n    block-size: var(--solid-target);\n    margin: 0;\n    padding: 0;\n    border: 0;\n    outline: none;\n    background: transparent;\n    cursor: pointer;\n  }\n  .solid-slider:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n  .solid-slider::-webkit-slider-runnable-track {\n    block-size: 0.75rem;\n    background: linear-gradient(to right, var(--solid-accent-text) var(--solid-value, 0%), var(--solid-chrome) 0);\n  }\n  .solid-slider:dir(rtl)::-webkit-slider-runnable-track {\n    background: linear-gradient(to left, var(--solid-accent-text) var(--solid-value, 0%), var(--solid-chrome) 0);\n  }\n  .solid-slider::-webkit-slider-thumb {\n    appearance: none;\n    inline-size: 0.75rem;\n    block-size: 1.75rem;\n    margin-block-start: -0.5rem;\n    border: 0;\n    border-radius: 0;\n    background: var(--solid-text);\n  }\n  .solid-slider::-moz-range-track {\n    block-size: 0.75rem;\n    background: var(--solid-chrome);\n  }\n  .solid-slider::-moz-range-progress {\n    block-size: 0.75rem;\n    background: var(--solid-accent-text);\n  }\n  .solid-slider::-moz-range-thumb {\n    inline-size: 0.75rem;\n    block-size: 1.75rem;\n    border: 0;\n    border-radius: 0;\n    background: var(--solid-text);\n  }\n  .solid-slider:disabled {\n    opacity: 0.4;\n    cursor: default;\n  }\n  .solid-slider-value {\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n  }\n\n  /* A checklist: choose several items from a list, each row with a checkbox,\n   * its name and an optional detail. */\n  .solid-checklist {\n    margin: 0;\n    padding: 0;\n    list-style: none;\n  }\n  .solid-checklist > li {\n    margin: 0;\n  }\n  .solid-check-row {\n    display: flex;\n    align-items: center;\n    gap: 0.75rem;\n    margin: 0;\n    min-block-size: var(--solid-target);\n    padding: 0.375rem 0.5rem;\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: 1.25;\n    cursor: pointer;\n  }\n  .solid-check-row:hover {\n    background: var(--solid-selected);\n  }\n  .solid-check-text {\n    display: grid;\n    min-inline-size: 0;\n    overflow-wrap: anywhere;\n  }\n}\n', "solid-form": "@layer component {\n  /* A group of related fields in a longer form, under a short heading. */\n  .solid-form-group {\n    display: grid;\n    gap: var(--solid-gap);\n    min-inline-size: 0;\n    margin: 0;\n    padding: 0;\n    border: 0;\n  }\n  .solid-form-group + .solid-form-group {\n    margin-block-start: calc(var(--solid-gap) * 1.5);\n  }\n  .solid-form-title {\n    margin: 0 0 0.25rem;\n    padding: 0;\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: 1.25;\n  }\n\n  /* Repeated values, such as several email addresses. The script adds and\n   * removes rows from a <template>; without it the rows are plain fields. */\n  .solid-value-list {\n    display: grid;\n    gap: 0.5rem;\n    margin: 0;\n    padding: 0;\n    list-style: none;\n  }\n  .solid-value-row {\n    display: flex;\n    align-items: center;\n    gap: 0.25rem;\n    margin: 0;\n  }\n  .solid-value-row > .solid-control {\n    flex: 1;\n  }\n  .solid-value-add {\n    justify-self: start;\n  }\n\n  /* Choose files: the native file field, with its button drawn like ours. */\n  .solid-file {\n    display: block;\n    inline-size: auto;\n    max-inline-size: 100%;\n    block-size: auto;\n    margin: 0;\n    padding: 0;\n    border: 0;\n    outline: none;\n    background: none;\n    font: inherit;\n    color: var(--solid-muted);\n  }\n  .solid-file:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n  .solid-file::file-selector-button {\n    min-block-size: var(--solid-target);\n    margin-inline-end: 0.75rem;\n    padding: 0.4375rem 1.25rem;\n    border: var(--solid-stroke) solid var(--solid-text);\n    border-radius: 0;\n    background: transparent;\n    color: var(--solid-text);\n    font: inherit;\n    font-weight: var(--solid-semibold);\n    cursor: pointer;\n  }\n  .solid-file:hover::file-selector-button {\n    background: var(--solid-selected);\n  }\n\n  /* Labelled values: a record shown rather than edited. Each label sits above\n   * its value, in the quieter label style of the form. */\n  .solid-properties {\n    display: grid;\n    gap: 0.75rem;\n    margin: 0;\n  }\n  .solid-property {\n    display: grid;\n    gap: 0.125rem;\n    min-inline-size: 0;\n  }\n  .solid-property > dt {\n    font-size: 0.9375rem;\n    color: var(--solid-muted);\n  }\n  .solid-property > dd {\n    margin: 0;\n    font-size: 1.125rem;\n    overflow-wrap: anywhere;\n  }\n}\n", "solid-grouped-list": `@layer component {
+  /* Group headings in the accent colour; rows lead with large light type. */
+  .solid-group-title {
+    margin: 1.25rem 0 0.25rem;
+    font: var(--solid-light) 1.75rem/1.2 var(--solid-font);
+    color: var(--solid-accent-text);
+    text-transform: lowercase;
+  }
+  .solid-list { list-style: none; margin: 0; padding: 0; }
+  .solid-list > li { margin: 0; }
+  /* A row is a link to its detail, or a button in a picker. */
+  .solid-row {
+    box-sizing: border-box;
+    display: grid;
+    inline-size: 100%;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    align-content: center;
+    gap: 0.125rem;
+    min-block-size: var(--solid-target);
+    padding: 0.5rem 0.75rem;
+    color: inherit;
+    text-decoration: none;
+    font-size: 1.375rem;
+    font-weight: var(--solid-light);
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    /* Land below a sticky header and group initial when targeted. */
+    scroll-margin-block-start: calc(var(--solid-sticky-top) + 3rem);
+    transition: scale var(--solid-duration) var(--solid-ease);
+  }
+  .solid-row:hover {
+    background: var(--solid-selected);
+  }
+  .solid-row:active {
+    scale: var(--solid-press);
+  }
+  .solid-row[aria-current="true"] {
+    color: var(--solid-accent-text);
+    box-shadow: inset 4px 0 var(--solid-accent-text);
+  }
+  /* A row can lead with an icon for its kind, such as a folder or a file
+   * type, where people scan by kind: the icon spans the name and the note.
+   *
+   *   <a class="solid-row" href="\u2026"><svg class="ds-icon ds-icon-feather solid-row-icon"
+   *     aria-hidden="true">\u2026</svg>Opening plan.md<span class="solid-row-note">Markdown \xB7 2 KB</span></a> */
+  .solid-row:has(> .solid-row-icon) {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.875rem;
+  }
+  .solid-row > .solid-row-icon {
+    grid-row: span 2;
+    align-self: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    stroke-width: 1.5;
+  }
+  /* A row that cannot be chosen here, such as a file of another type in a
+   * picker: dimmed, with its note saying why. */
+  .solid-row:disabled,
+  .solid-row[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .solid-row:disabled:hover,
+  .solid-row[aria-disabled='true']:hover {
+    background: transparent;
+  }
+  .solid-row:disabled:active {
+    scale: none;
+  }
+  .solid-row-note {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    color: var(--solid-muted);
+  }
+  @media (forced-colors: active) {
+    .solid-row[aria-current="true"] { outline: 2px solid Highlight; }
+  }
+}
+`, "solid-pivot": `@layer component {
   /* Tabs: views of one subject side by side, switched by their headers or by
    * swiping the content sideways. Headers are one or two lowercase words in
    * large light type; the current one is in full colour.
@@ -2598,7 +2775,128 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
   :root[data-solid-letters='list']::view-transition-old(solid-letter-list) { animation-name: solid-letters-front; }
   :root[data-solid-letters='list']::view-transition-new(solid-letter-list) { animation-name: solid-letters-back; }
 }
-`, "solid-list-detail": "@layer component {\n  /* A list and its detail. On a narrow layout they form a horizontal strip of\n   * two panes: swipe between them, or follow a row's link and the strip scrolls\n   * to its detail. On a wide layout they sit side by side. Either way each pane\n   * scrolls vertically on its own.\n   *\n   * The layout is at most as tall as the viewport. Give it a height (for example\n   * as a flex item filling the app below its header) to make it fill exactly\n   * that space. Its own container query cannot restyle it, so the strip settings\n   * stay on in the wide layout, where the panes fit and nothing scrolls. */\n  .solid-list-detail {\n    container: solid-list-detail / inline-size;\n    display: flex;\n    gap: var(--solid-gap);\n    max-block-size: var(--solid-list-detail-height, 100dvh);\n    overflow-x: auto;\n    overflow-y: hidden;\n    overscroll-behavior-x: contain;\n    scroll-snap-type: x mandatory;\n    scrollbar-width: none;\n  }\n  @media (prefers-reduced-motion: no-preference) {\n    .solid-list-detail { scroll-behavior: smooth; }\n  }\n  .solid-master, .solid-detail, .solid-detail-empty {\n    box-sizing: border-box;\n    flex: 0 0 100%;\n    min-inline-size: 0;\n    margin: 0;\n    /* Room for focus outlines at the sides of the scrolling pane. No block\n     * padding, so sticky content meets the top edge exactly. */\n    padding-inline: 0.25rem;\n    overflow-y: auto;\n    scroll-snap-align: start;\n  }\n  .solid-detail { display: none; }\n  .solid-detail:target {\n    display: block;\n    animation: solid-enter var(--solid-duration) var(--solid-ease);\n  }\n  /* The detail takes focus so reading continues there, but it is not a control\n   * and Tab cannot reach it, so it shows no focus outline. */\n  .solid-detail:focus {\n    outline: none;\n  }\n  .solid-detail-empty { color: var(--solid-muted); }\n  .solid-list-detail:has(> .solid-detail:target) > .solid-detail-empty { display: none; }\n\n  /* Inside .solid-app-scroll the app scrolls the list and, on a narrow layout,\n   * the strip. The detail sticks below the app header and scrolls on its own\n   * when it is longer than the space left. */\n  .solid-list-detail-page {\n    overflow: visible;\n    max-block-size: none;\n    scroll-snap-type: none;\n  }\n  .solid-list-detail-page > .solid-master,\n  .solid-list-detail-page > .solid-detail,\n  .solid-list-detail-page > .solid-detail-empty {\n    padding-inline: var(--solid-inset);\n  }\n  .solid-list-detail-page > .solid-master {\n    overflow: visible;\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n  .solid-list-detail-page > .solid-detail,\n  .solid-list-detail-page > .solid-detail-empty {\n    position: sticky;\n    inset-block-start: var(--solid-sticky-top);\n    align-self: flex-start;\n    max-block-size: calc(100cqb - var(--solid-sticky-top));\n    scroll-margin-block-start: var(--solid-sticky-top);\n  }\n\n  @container solid-list-detail (min-width: 40rem) {\n    .solid-master { flex: 2 1 0; }\n    .solid-detail, .solid-detail-empty { flex: 3 1 0; }\n  }\n}\n", "solid-side-panel": `@layer component {
+`, "solid-list-detail": `@layer component {
+  /* A list and its detail. On a narrow layout they form a horizontal strip of
+   * two panes: swipe between them, or follow a row's link and the strip scrolls
+   * to its detail. On a wide layout they sit side by side. Either way each pane
+   * scrolls vertically on its own.
+   *
+   * The layout is at most as tall as the viewport. Give it a height (for example
+   * as a flex item filling the app below its header) to make it fill exactly
+   * that space. Its own container query cannot restyle it, so the strip settings
+   * stay on in the wide layout, where the panes fit and nothing scrolls. */
+  .solid-list-detail {
+    container: solid-list-detail / inline-size;
+    display: flex;
+    gap: var(--solid-gap);
+    max-block-size: var(--solid-list-detail-height, 100dvh);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .solid-list-detail { scroll-behavior: smooth; }
+  }
+  .solid-master, .solid-detail, .solid-detail-empty {
+    box-sizing: border-box;
+    flex: 0 0 100%;
+    min-inline-size: 0;
+    margin: 0;
+    /* Room for focus outlines at the sides of the scrolling pane. No block
+     * padding, so sticky content meets the top edge exactly. */
+    padding-inline: 0.25rem;
+    overflow-y: auto;
+    scroll-snap-align: start;
+  }
+  .solid-detail { display: none; }
+  .solid-detail:target {
+    display: block;
+    animation: solid-enter var(--solid-duration) var(--solid-ease);
+  }
+  /* The detail takes focus so reading continues there, but it is not a control
+   * and Tab cannot reach it, so it shows no focus outline. */
+  .solid-detail:focus {
+    outline: none;
+  }
+  .solid-detail-empty { color: var(--solid-muted); }
+  .solid-list-detail:has(> .solid-detail:target) > .solid-detail-empty { display: none; }
+
+  /* Inside .solid-app-scroll the app scrolls the list and, on a narrow layout,
+   * the strip. The detail sticks below the app header and scrolls on its own
+   * when it is longer than the space left. */
+  .solid-list-detail-page {
+    overflow: visible;
+    max-block-size: none;
+    scroll-snap-type: none;
+  }
+  .solid-list-detail-page > .solid-master,
+  .solid-list-detail-page > .solid-detail,
+  .solid-list-detail-page > .solid-detail-empty {
+    padding-inline: var(--solid-inset);
+  }
+  .solid-list-detail-page > .solid-master {
+    overflow: visible;
+    scroll-margin-block-start: var(--solid-sticky-top);
+  }
+  .solid-list-detail-page > .solid-detail,
+  .solid-list-detail-page > .solid-detail-empty {
+    position: sticky;
+    inset-block-start: var(--solid-sticky-top);
+    align-self: flex-start;
+    max-block-size: calc(100cqb - var(--solid-sticky-top));
+    scroll-margin-block-start: var(--solid-sticky-top);
+  }
+
+  /* Bars per pane. On a page, the list can keep its bars (application bar,
+   * search) at its own end, in .solid-pane-end, and a detail its toolbar at
+   * its start. Each bar is only as wide as its pane and goes where the pane
+   * goes, so bars never stack: not with each other, and not with a view
+   * shown inside the detail that has bars of its own.
+   *
+   *   <section class="solid-master">
+   *     \u2026rows\u2026
+   *     <div class="solid-pane-end">
+   *       <div class="solid-search-bar" \u2026>\u2026</div>
+   *       <nav class="solid-command-bar solid-app-bar">\u2026</nav>
+   *     </div>
+   *   </section>
+   *   <article class="solid-detail" id="\u2026">
+   *     <nav class="solid-command-bar solid-app-bar" aria-label="\u2026">\u2026</nav>
+   *     \u2026
+   *   </article>
+   *
+   * The list fills the height below the header, so its bars sit at the
+   * bottom even when it is short, and stay there while it scrolls. The
+   * detail's toolbar stays at its top while the detail scrolls. */
+  .solid-list-detail-page > .solid-master:has(> .solid-pane-end) {
+    display: flex;
+    flex-direction: column;
+    /* The app's height less the full header: title, context line and padding. */
+    min-block-size: calc(100cqb - var(--solid-sticky-top) - var(--solid-app-header-start, 1.25rem) - 0.875rem * 1.5);
+  }
+  .solid-list-detail-page > .solid-master > .solid-pane-end {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
+    margin-block-start: auto;
+    margin-inline: calc(-1 * var(--solid-inset));
+  }
+  .solid-list-detail-page > .solid-detail > .solid-command-bar:first-child {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    margin-inline: calc(-1 * var(--solid-inset));
+    margin-block-end: var(--solid-gap);
+  }
+
+  @container solid-list-detail (min-width: 40rem) {
+    .solid-master { flex: 2 1 0; }
+    .solid-detail, .solid-detail-empty { flex: 3 1 0; }
+  }
+}
+`, "solid-side-panel": `@layer component {
   /* Side panels beside the main content, such as an outline at the start and
    * notes at the end. A panel is content, so it sits on the page background
    * like the rest, set apart by a divider and its small uppercase title; the
@@ -3003,8 +3301,14 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     clip-path: none;
   }
   /* A lone button, such as a dialog's close button, is the slanted surface
-   * itself, so pointing at it darkens the whole shape, as on the marker. */
-  .solid-app-corner:has(> .solid-corner-button:only-child) {
+   * itself, so pointing at it darkens the whole shape, as on the marker.
+   * In a dialog whose form has text fields, the close button has a form of
+   * its own (<form method="dialog">), so Enter in a field runs the form's own
+   * command, such as save, rather than closing; the form takes no space. */
+  .solid-app-corner > form {
+    display: contents;
+  }
+  .solid-app-corner:has(> .solid-corner-button:only-child, > form:only-child > .solid-corner-button:only-child) {
     padding: 0;
     background: transparent;
     clip-path: none;
@@ -3050,7 +3354,7 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
   }
   /* After the corner button rules, which it overrides. */
   .solid-corner-marker,
-  .solid-app-corner > .solid-corner-button:only-child {
+  :is(.solid-app-corner > .solid-corner-button, .solid-app-corner > form:only-child > .solid-corner-button):only-child {
     box-sizing: border-box;
     min-block-size: 3.5rem;
     margin-inline-start: 0.5rem;
@@ -3058,15 +3362,15 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     background: var(--solid-close-surface);
     clip-path: polygon(0 0, 15px 100%, 100% 100%, 100% 0);
   }
-  .solid-app-corner > .solid-corner-button:only-child {
+  :is(.solid-app-corner > .solid-corner-button, .solid-app-corner > form:only-child > .solid-corner-button):only-child {
     margin-inline-start: 0;
   }
   .solid-corner-marker:dir(rtl),
-  .solid-app-corner > .solid-corner-button:only-child:dir(rtl) {
+  :is(.solid-app-corner > .solid-corner-button, .solid-app-corner > form:only-child > .solid-corner-button):only-child:dir(rtl) {
     clip-path: polygon(0 0, 0 100%, calc(100% - 15px) 100%, 100% 0);
   }
   .solid-corner-marker:is(:hover, [aria-expanded='true']),
-  .solid-app-corner > .solid-corner-button:only-child:hover {
+  :is(.solid-app-corner > .solid-corner-button, .solid-app-corner > form:only-child > .solid-corner-button):only-child:hover {
     background: color-mix(in srgb, var(--solid-close-surface) 80%, var(--solid-text));
   }
   .solid-corner-button:focus-visible,

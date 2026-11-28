@@ -7,9 +7,11 @@
 <dialog id="edit-contact" class="solid-form-dialog solid-frame-dialog" aria-labelledby="edit-title">
   <div class="solid-app">
     <div class="solid-app-corner">
-      <button class="solid-corner-button" form="edit-form" value="" formnovalidate aria-label="Close without saving">
-        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
-      </button>
+      <form method="dialog">
+        <button class="solid-corner-button" value="" aria-label="Close without saving">
+          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+      </form>
     </div>
     <form class="solid-app-scroll" id="edit-form" method="dialog" data-solid-validate>
       <header class="solid-app-header">

@@ -107,7 +107,7 @@
         </div>
       </section>
     </form>
-    <div class="solid-search-bar" data-solid-search hidden>
+    <div class="solid-search-bar" id="picker-search-bar" data-solid-search hidden>
       <div class="solid-search">
         <svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>
         <input class="solid-control solid-search-input" id="picker-search" type="search" autocomplete="off" title="Find a contact" aria-controls="picker-list">
@@ -116,6 +116,7 @@
     </div>
     <nav class="solid-command-bar solid-app-bar" aria-label="Picker">
       <a class="solid-command" href="#picker-letters"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg>index</a>
+      <button type="button" class="solid-command" data-solid-search-toggle aria-controls="picker-search-bar" aria-expanded="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>search</button>
       <button type="button" class="solid-command" commandfor="picker-books" command="show-modal"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#filter"></use></svg>filter</button>
       <button class="solid-command" form="picker-choices" value=""><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>cancel</button>
     </nav>

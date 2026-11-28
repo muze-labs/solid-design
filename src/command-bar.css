@@ -37,12 +37,20 @@
     background: var(--solid-selected);
   }
   .solid-command[aria-current="page"],
-  .solid-command[aria-pressed="true"] {
+  .solid-command[aria-pressed="true"],
+  .solid-command[aria-expanded="true"] {
     color: var(--solid-accent-text);
     box-shadow: inset 0 -3px var(--solid-accent-text);
   }
   .solid-command:active {
     scale: var(--solid-press);
+  }
+  /* A command that does not apply here, such as up in the top folder, stays
+   * in its place, dimmed. A link uses aria-disabled="true". */
+  .solid-command:is(:disabled, [aria-disabled='true']) {
+    opacity: 0.4;
+    cursor: default;
+    pointer-events: none;
   }
   /* Sizes a Feather icon (ds-icon ds-icon-feather) inside a command. */
   .solid-command-icon {

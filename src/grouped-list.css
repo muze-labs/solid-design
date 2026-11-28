@@ -43,6 +43,36 @@
     color: var(--solid-accent-text);
     box-shadow: inset 4px 0 var(--solid-accent-text);
   }
+  /* A row can lead with an icon for its kind, such as a folder or a file
+   * type, where people scan by kind: the icon spans the name and the note.
+   *
+   *   <a class="solid-row" href="…"><svg class="ds-icon ds-icon-feather solid-row-icon"
+   *     aria-hidden="true">…</svg>Opening plan.md<span class="solid-row-note">Markdown · 2 KB</span></a> */
+  .solid-row:has(> .solid-row-icon) {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.875rem;
+  }
+  .solid-row > .solid-row-icon {
+    grid-row: span 2;
+    align-self: center;
+    inline-size: 1.75rem;
+    block-size: 1.75rem;
+    stroke-width: 1.5;
+  }
+  /* A row that cannot be chosen here, such as a file of another type in a
+   * picker: dimmed, with its note saying why. */
+  .solid-row:disabled,
+  .solid-row[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .solid-row:disabled:hover,
+  .solid-row[aria-disabled='true']:hover {
+    background: transparent;
+  }
+  .solid-row:disabled:active {
+    scale: none;
+  }
   .solid-row-note {
     font-size: 0.9375rem;
     font-weight: 400;

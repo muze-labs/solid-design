@@ -6,6 +6,7 @@
   <title>People · Solid Workbench</title>
   <link rel="stylesheet" href="theds.css">
   <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="files.css">
   <style>
     /* The address books a contact is in, above its buttons. */
     [data-origins]:not(:empty) { margin-block-end: 1.5rem; }
@@ -374,7 +375,7 @@
       </article>
     </div>
   </div>
-  <div class="solid-search-bar" data-solid-search hidden>
+  <div class="solid-search-bar" id="people-search" data-solid-search hidden>
     <div class="solid-search">
       <svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>
       <input class="solid-control solid-search-input" id="contact-search" type="search" autocomplete="off" title="Find a contact" aria-controls="people">
@@ -383,7 +384,7 @@
   </div>
   <nav class="solid-command-bar solid-app-bar" aria-label="People">
     <a class="solid-command" href="#letters"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg>index</a>
-    <a class="solid-command" href="#people"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg>top</a>
+    <button type="button" class="solid-command" data-solid-search-toggle aria-controls="people-search" aria-expanded="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>search</button>
     <button type="button" class="solid-command" commandfor="books-dialog" command="show-modal"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#filter"></use></svg>filter</button>
     <button type="button" class="solid-command" commandfor="new-contact" command="show-modal"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#plus"></use></svg>new</button>
     <div class="solid-menu-scope">
@@ -489,9 +490,11 @@
   <dialog id="open-book" class="solid-form-dialog solid-frame-dialog" aria-labelledby="open-title">
     <div class="solid-app solid-app-fit">
       <div class="solid-app-corner">
-        <button class="solid-corner-button" form="open-form" value="" formnovalidate aria-label="Close without opening">
-          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
-        </button>
+        <form method="dialog">
+          <button class="solid-corner-button" value="" aria-label="Close without opening">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
       </div>
       <form class="solid-app-scroll" id="open-form" method="dialog">
         <header class="solid-app-header">
@@ -504,6 +507,7 @@
             <label class="solid-label" for="open-url">Address of the file</label>
             <input class="solid-control" id="open-url" name="url" type="url" required placeholder="https://events.example/2026/attendees.ttl" value="https://events.example/2026/attendees.ttl">
           </div>
+          <p class="solid-actions solid-actions-start"><button type="button" class="solid-button" data-browse-books>Browse your files…</button></p>
           <label class="solid-choice">
             <input class="solid-choice-input" type="checkbox" name="keep">
             Add to the <span data-workspace-name>studio</span> workspace
@@ -520,9 +524,11 @@
   <dialog id="new-contact" class="solid-form-dialog solid-frame-dialog" aria-labelledby="new-title">
     <div class="solid-app solid-app-fit">
       <div class="solid-app-corner">
-        <button class="solid-corner-button" form="new-form" value="" formnovalidate aria-label="Close without saving">
-          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
-        </button>
+        <form method="dialog">
+          <button class="solid-corner-button" value="" aria-label="Close without saving">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
       </div>
       <form class="solid-app-scroll" id="new-form" method="dialog">
         <header class="solid-app-header">
@@ -558,6 +564,7 @@
   </dialog>
 
   <script src="../dist/workbench.js"></script>
+  <script src="files-data.js"></script>
   <script src="contacts.js"></script>
   <script>SolidWorkbenchDesign.init();</script>
   <script src="preferences.js"></script>

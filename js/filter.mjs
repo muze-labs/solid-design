@@ -14,6 +14,11 @@ import { scrollIntoViewInline } from './scroller.mjs';
 // list gets data-solid-single while only one collection shows.
 // Dispatch a solid-filter event on the list after changing the boxes or
 // items from a script.
+//
+// A search command (data-solid-search-toggle, aria-controls naming the search
+// field's container) keeps the field out of the way until it is wanted: the
+// command opens it and moves focus into it; the command again, or Escape in
+// the field, closes it and clears the search.
 export function enhanceFilter(list) {
   const doc = list.ownerDocument;
   const controls = list.id ? `[aria-controls~="${CSS.escape(list.id)}"]` : ':not(*)';
@@ -105,10 +110,39 @@ export function enhanceFilter(list) {
     // In a narrow list-detail strip, show the list being filtered.
     scrollIntoViewInline(list);
   });
+  const toggles = field?.id ? [...doc.querySelectorAll(`[data-solid-search-toggle][aria-controls~="${CSS.escape(field.id)}"]`)] : [];
+  function showSearch(open, { focus = true } = {}) {
+    field.hidden = !open;
+    for (const toggle of toggles) toggle.setAttribute('aria-expanded', String(open));
+    if (open) {
+      if (focus) input.focus();
+      scrollIntoViewInline(list);
+    } else if (input.value) {
+      input.value = '';
+      filter();
+    }
+  }
+  for (const toggle of toggles) {
+    toggle.addEventListener('click', () => {
+      const open = field.hidden;
+      showSearch(open);
+      if (!open) toggle.focus();
+    });
+  }
+  if (toggles.length) {
+    input.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || event.isComposing) return;
+      // Close the search, not a dialog around it.
+      event.preventDefault();
+      showSearch(false);
+      toggles[0].focus();
+    });
+  }
   doc.addEventListener('change', event => {
     if (event.target.matches?.(`input[data-solid-collection]${controls}`)) filter();
   });
   list.addEventListener('solid-filter', filter);
-  if (field) field.hidden = false;
+  if (field && !toggles.length) field.hidden = false;
+  if (toggles.length) showSearch(false, { focus: false });
   filter();
 }

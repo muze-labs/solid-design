@@ -151,8 +151,14 @@
     clip-path: none;
   }
   /* A lone button, such as a dialog's close button, is the slanted surface
-   * itself, so pointing at it darkens the whole shape, as on the marker. */
-  .solid-app-corner:has(> .solid-corner-button:only-child) {
+   * itself, so pointing at it darkens the whole shape, as on the marker.
+   * In a dialog whose form has text fields, the close button has a form of
+   * its own (<form method="dialog">), so Enter in a field runs the form's own
+   * command, such as save, rather than closing; the form takes no space. */
+  .solid-app-corner > form {
+    display: contents;
+  }
+  .solid-app-corner:has(> .solid-corner-button:only-child, > form:only-child > .solid-corner-button:only-child) {
     padding: 0;
     background: transparent;
     clip-path: none;
@@ -198,7 +204,7 @@
   }
   /* After the corner button rules, which it overrides. */
   .solid-corner-marker,
-  .solid-app-corner > .solid-corner-button:only-child {
+  :is(.solid-app-corner > .solid-corner-button, .solid-app-corner > form:only-child > .solid-corner-button):only-child {
     box-sizing: border-box;
     min-block-size: 3.5rem;
     margin-inline-start: 0.5rem;
@@ -206,15 +212,15 @@
     background: var(--solid-close-surface);
     clip-path: polygon(0 0, 15px 100%, 100% 100%, 100% 0);
   }
-  .solid-app-corner > .solid-corner-button:only-child {
+  :is(.solid-app-corner > .solid-corner-button, .solid-app-corner > form:only-child > .solid-corner-button):only-child {
     margin-inline-start: 0;
   }
   .solid-corner-marker:dir(rtl),
-  .solid-app-corner > .solid-corner-button:only-child:dir(rtl) {
+  :is(.solid-app-corner > .solid-corner-button, .solid-app-corner > form:only-child > .solid-corner-button):only-child:dir(rtl) {
     clip-path: polygon(0 0, 0 100%, calc(100% - 15px) 100%, 100% 0);
   }
   .solid-corner-marker:is(:hover, [aria-expanded='true']),
-  .solid-app-corner > .solid-corner-button:only-child:hover {
+  :is(.solid-app-corner > .solid-corner-button, .solid-app-corner > form:only-child > .solid-corner-button):only-child:hover {
     background: color-mix(in srgb, var(--solid-close-surface) 80%, var(--solid-text));
   }
   .solid-corner-button:focus-visible,

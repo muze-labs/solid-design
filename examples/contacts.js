@@ -22,12 +22,12 @@
   };
   const workspaceName = () => document.querySelector(`button[data-workspace="${WORKSPACE}"]`)?.textContent.trim() || WORKSPACE;
   const BOOKS = {
-    studio: { name: 'Studio address book', colour: 'teal', owner: 'yours', home: 'studio' },
-    werkplaats: { name: 'Werkplaats West suppliers', colour: 'amber', owner: 'yours', home: 'studio' },
-    atelier: { name: 'Atelier Zuid team', colour: 'violet', owner: 'from Julia Hendriks', readOnly: true, home: 'studio' },
-    family: { name: 'Family', colour: 'magenta', owner: 'yours', home: 'home' },
+    studio: { name: 'Studio address book', colour: 'teal', owner: 'yours', home: 'studio', file: 'https://studio.example/Contacts/studio.ttl' },
+    werkplaats: { name: 'Werkplaats West suppliers', colour: 'amber', owner: 'yours', home: 'studio', file: 'https://studio.example/Contacts/werkplaats.ttl' },
+    atelier: { name: 'Atelier Zuid team', colour: 'violet', owner: 'from Julia Hendriks', readOnly: true, home: 'studio', file: 'https://atelier-zuid.example/Team/contacts.ttl' },
+    family: { name: 'Family', colour: 'magenta', owner: 'yours', home: 'home', file: 'https://sam.example/Contacts/family.ttl' },
     // Not registered: known only once opened by its address.
-    conference: { name: 'Conference attendees', colour: 'crimson', owner: 'from events.example', readOnly: true, file: true }
+    conference: { name: 'Conference attendees', colour: 'crimson', owner: 'from events.example', readOnly: true, shared: true }
   };
   const ORDER = Object.keys(BOOKS);
   const list = document.getElementById('people');
@@ -92,6 +92,7 @@
   }
   loadWorkspace();
   function save() {
+    if (only) return;
     localStorage.setItem(`people-${WORKSPACE}-books`, JSON.stringify([...state.workspace]));
     localStorage.setItem(`people-${WORKSPACE}-hidden`, JSON.stringify([...state.hidden]));
     localStorage.setItem('people-registered', JSON.stringify([...state.registered]));
@@ -100,10 +101,13 @@
     sessionStorage.setItem('people-opened', JSON.stringify([...state.opened]));
   }
 
-  const known = id => !BOOKS[id].file || state.workspace.has(id) || state.registered.has(id) || state.opened.has(id);
+  const known = id => !BOOKS[id].shared || state.workspace.has(id) || state.registered.has(id) || state.opened.has(id);
   const groupOf = id => state.workspace.has(id) ? 'workspace'
-    : (!BOOKS[id].file || state.registered.has(id)) ? 'other' : 'opened';
-  const shown = id => known(id) && (state.workspace.has(id) ? !state.hidden.has(id) : state.session.has(id));
+    : (!BOOKS[id].shared || state.registered.has(id)) ? 'other' : 'opened';
+  // Shown inside Files for one address book (?book=family): only that one,
+  // and nothing is remembered.
+  const only = BOOKS[new URLSearchParams(location.search).get('book')] ? new URLSearchParams(location.search).get('book') : null;
+  const shown = id => only ? id === only : known(id) && (state.workspace.has(id) ? !state.hidden.has(id) : state.session.has(id));
   const writable = id => !BOOKS[id].readOnly;
   const entriesIn = id => list.querySelectorAll(`li[data-solid-in~="${id}"]`).length;
   const people = n => `${n} ${n === 1 ? 'person' : 'people'}`;
@@ -199,7 +203,7 @@
         state.workspace.add(id);
         state.hidden.delete(id);
         state.session.delete(id);
-        if (BOOKS[id].file) state.registered.add(id);
+        if (BOOKS[id].shared) state.registered.add(id);
       } else {
         state.workspace.delete(id);
       }
@@ -214,23 +218,33 @@
     }
   });
 
-  // Opening a file by its address. This mock finds the same file whatever
-  // the address: a conference list someone shared.
+  // Opening a file by its address, typed or chosen with the file picker. Your
+  // own address books are found by their file; any other address finds, in
+  // this mock, a conference list someone shared.
   const openDialog = document.getElementById('open-book');
+  const urlField = document.getElementById('open-url');
+  document.querySelector('[data-browse-books]').addEventListener('click', async () => {
+    // Start in the Contacts folder of the storage this workspace uses.
+    const pod = SolidFiles.PODS[SolidFiles.currentPod()].address;
+    const address = await SolidFiles.pick({ mode: 'open', accept: 'addressbook', acceptLabel: 'an address book', start: SolidFiles.find(pod + 'Contacts/') ? pod + 'Contacts/' : pod });
+    if (address) urlField.value = address;
+    urlField.focus();
+  });
   openDialog.addEventListener('close', () => {
     const form = document.getElementById('open-form');
     if (openDialog.returnValue !== 'open') return form.reset();
-    const id = 'conference';
+    const url = urlField.value.trim();
+    const id = ORDER.find(each => BOOKS[each].file === url) || 'conference';
     const keep = form.elements.keep.checked;
     form.reset();
     if (shown(id)) {
       SolidWorkbenchDesign.notify(`${BOOKS[id].name} is already shown.`);
       return;
     }
-    state.opened.add(id);
-    if (keep) {
+    if (BOOKS[id].shared) state.opened.add(id);
+    if (keep || state.workspace.has(id)) {
       state.workspace.add(id);
-      state.registered.add(id);
+      if (BOOKS[id].shared) state.registered.add(id);
       state.hidden.delete(id);
     } else {
       state.session.add(id);
@@ -239,7 +253,7 @@
     renderBooks();
     refilter();
     update();
-    SolidWorkbenchDesign.notify(`${people(entriesIn(id))}${keep ? ', added to the studio workspace' : ''}.`, { title: `${BOOKS[id].name} opened` });
+    SolidWorkbenchDesign.notify(`${people(entriesIn(id))}${keep ? `, added to the ${workspaceName()} workspace` : ''}.`, { title: `${BOOKS[id].name} opened` });
   });
 
   // A new contact goes into the chosen address book.
@@ -336,6 +350,7 @@
 
   renderBooks();
   update();
+  if (only) document.querySelector('.solid-command[commandfor="books-dialog"]').hidden = true;
 
   // Switching workspace switches context: its own address books and filter.
   // Address books shown only for now are left behind.
