@@ -41,7 +41,7 @@
          The search field stays outside it, so Enter there does not close the picker. -->
     <form class="solid-app-scroll" id="picker-choices" method="dialog">
       <header class="solid-app-header">
-        <p class="solid-context">Studio address book</p>
+        <p class="solid-context">Studio · 2 address books</p>
         <h3 class="solid-title" id="picker-title">choose a contact</h3>
       </header>
       <section class="solid-letter-list solid-app-content" id="picker-list" data-solid-filter aria-label="Contacts">
@@ -78,29 +78,33 @@
         <section data-solid-group aria-labelledby="picker-a">
           <h4 class="solid-group-letter" id="picker-a"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">A</a></h4>
           <ul class="solid-list">
-            <li><button class="solid-row" value="Ada de Vries">Ada de Vries<span class="solid-row-note">Studio Noord</span></button></li>
-            <li><button class="solid-row" value="Amir Bakker">Amir Bakker<span class="solid-row-note">Werkplaats West</span></button></li>
+            <li data-solid-in="studio atelier"><button class="solid-row" value="Ada de Vries">Ada de Vries<span class="solid-row-note">Studio Noord</span></button></li>
+            <li data-solid-in="studio"><button class="solid-row" value="Amir Bakker">Amir Bakker<span class="solid-row-note">Werkplaats West</span></button></li>
           </ul>
         </section>
         <section data-solid-group aria-labelledby="picker-b">
           <h4 class="solid-group-letter" id="picker-b"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">B</a></h4>
           <ul class="solid-list">
-            <li><button class="solid-row" value="Bea van Dijk">Bea van Dijk<span class="solid-row-note">Studio Noord</span></button></li>
-            <li><button class="solid-row" value="Bram Visser">Bram Visser<span class="solid-row-note">Werkplaats West</span></button></li>
+            <li data-solid-in="studio"><button class="solid-row" value="Bea van Dijk">Bea van Dijk<span class="solid-row-note">Studio Noord</span></button></li>
+            <li data-solid-in="atelier"><button class="solid-row" value="Bram Visser">Bram Visser<span class="solid-row-note">Werkplaats West</span></button></li>
           </ul>
         </section>
         <section data-solid-group aria-labelledby="picker-d">
           <h4 class="solid-group-letter" id="picker-d"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">D</a></h4>
           <ul class="solid-list">
-            <li><button class="solid-row" value="Daan Mulder">Daan Mulder<span class="solid-row-note">Atelier Zuid</span></button></li>
+            <li data-solid-in="atelier"><button class="solid-row" value="Daan Mulder">Daan Mulder<span class="solid-row-note">Atelier Zuid</span></button></li>
           </ul>
         </section>
         <section data-solid-group aria-labelledby="picker-s">
           <h4 class="solid-group-letter" id="picker-s"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">S</a></h4>
           <ul class="solid-list">
-            <li><button class="solid-row" value="Sam Jansen">Sam Jansen<span class="solid-row-note">Atelier Zuid</span></button></li>
+            <li data-solid-in="atelier"><button class="solid-row" value="Sam Jansen">Sam Jansen<span class="solid-row-note">Atelier Zuid</span></button></li>
           </ul>
         </section>
+        <div class="solid-empty" data-solid-none hidden>
+          <p class="solid-empty-title">no address books shown</p>
+          <p class="solid-empty-text">Choose the address books to pick from under filter.</p>
+        </div>
       </section>
     </form>
     <div class="solid-search-bar" data-solid-search hidden>
@@ -112,9 +116,33 @@
     </div>
     <nav class="solid-command-bar solid-app-bar" aria-label="Picker">
       <a class="solid-command" href="#picker-letters"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg>index</a>
+      <button type="button" class="solid-command" commandfor="picker-books" command="show-modal"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#filter"></use></svg>filter</button>
       <button class="solid-command" form="picker-choices" value=""><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>cancel</button>
     </nav>
   </div>
+</dialog>
+<!-- The picker's filter: the same address books as in People, applied at once. -->
+<dialog id="picker-books" class="solid-form-dialog solid-frame-dialog" aria-labelledby="picker-books-title">
+  <form method="dialog" class="solid-app solid-app-fit">
+    <div class="solid-app-corner">
+      <button class="solid-corner-button" aria-label="Close address books">
+        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+      </button>
+    </div>
+    <div class="solid-app-scroll">
+      <header class="solid-app-header">
+        <p class="solid-context">Choose a contact</p>
+        <h3 class="solid-title" id="picker-books-title">address books</h3>
+      </header>
+      <fieldset class="solid-choices solid-app-content">
+        <legend class="solid-legend">In this workspace</legend>
+        <ul class="solid-checklist">
+          <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" data-solid-collection="studio" data-solid-accent="teal" aria-controls="picker-list" checked><span class="solid-check-text">Studio address book<span class="solid-row-note solid-collection-text solid-accent-teal">yours · 3 people</span></span></label></li>
+          <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" data-solid-collection="atelier" data-solid-accent="violet" aria-controls="picker-list" checked><span class="solid-check-text">Atelier Zuid team<span class="solid-row-note solid-collection-text solid-accent-violet">from Julia Hendriks · read only · 4 people</span></span></label></li>
+        </ul>
+      </fieldset>
+    </div>
+  </form>
 </dialog>
 <script>
   // Show the contact chosen in the picker.

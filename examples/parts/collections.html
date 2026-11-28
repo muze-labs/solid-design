@@ -1,0 +1,33 @@
+<fieldset class="solid-choices">
+  <legend class="solid-legend">Show address books</legend>
+  <ul class="solid-checklist">
+    <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" data-solid-collection="studio" data-solid-accent="teal" aria-controls="merged-people" checked><span class="solid-check-text">Studio address book<span class="solid-row-note solid-collection-text solid-accent-teal">yours · 3 people</span></span></label></li>
+    <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" data-solid-collection="atelier" data-solid-accent="violet" aria-controls="merged-people" checked><span class="solid-check-text">Atelier Zuid team<span class="solid-row-note solid-collection-text solid-accent-violet">from Julia Hendriks · read only · 2 people</span></span></label></li>
+  </ul>
+</fieldset>
+<section class="solid-letter-list" id="merged-people" data-solid-filter aria-label="People in the shown address books">
+  <section data-solid-group aria-labelledby="merged-a">
+    <h3 class="solid-group-letter" id="merged-a">A</h3>
+    <ul class="solid-list">
+      <!-- Both address books refer to the same contact URI: one row, in the colour of the first. -->
+      <li data-solid-in="studio atelier"><a class="solid-row" href="#collections">Ada de Vries<span class="solid-row-note">Studio Noord</span></a></li>
+      <li data-solid-in="atelier"><a class="solid-row" href="#collections">Anouk Smit<span class="solid-row-note">Atelier Zuid</span></a></li>
+    </ul>
+  </section>
+  <section data-solid-group aria-labelledby="merged-b">
+    <h3 class="solid-group-letter" id="merged-b">B</h3>
+    <ul class="solid-list">
+      <li data-solid-in="studio"><a class="solid-row" href="#collections">Bea van Dijk<span class="solid-row-note">Studio Noord</span></a></li>
+    </ul>
+  </section>
+  <div class="solid-empty" data-solid-none hidden>
+    <p class="solid-empty-title">no address books shown</p>
+    <p class="solid-empty-text">Choose one or more address books to see the people in them.</p>
+  </div>
+</section>
+<dl class="solid-properties">
+  <div class="solid-property"><dt>Ada de Vries is in</dt><dd>
+    <span class="solid-collection-text solid-accent-teal">Studio address book</span><br>
+    <span class="solid-collection-text solid-accent-violet">Atelier Zuid team</span>
+  </dd></div>
+</dl>

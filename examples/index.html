@@ -57,6 +57,7 @@
 </details>
 <details class="guide-group" name="guide-group"><summary class="guide-group-title">Lists and collections</summary>
 <a class="guide-index-link" href="#grouped-list">Grouped list</a>
+<a class="guide-index-link" href="#collections">Collections</a>
 <a class="guide-index-link" href="#row-actions">Row actions</a>
 <a class="guide-index-link" href="#cards">Cards</a>
 <a class="guide-index-link" href="#strip">Thumbnail strip</a>
@@ -832,6 +833,78 @@
       &lt;span class="solid-row-note"&gt;Editor&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
   &lt;/ul&gt;
 &lt;/section&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="collections">
+  <h2 class="solid-section-title">Collections</h2>
+  <p class="guide-description">Show the items of several collections, such as address books, as one list, so people deal with contacts rather than files. Colour each collection like a line on a metro map, never in the accent colour: the note of an item takes the colour of the first shown collection it is in. When the same item appears in several collections, show it once, and say so on its detail page, which names the collections in their colours. Offer a filter page with a checkbox per collection: those of this workspace first, then those of other workspaces, then files opened just now. The choice is remembered. While one collection shows, the notes keep their usual grey and the header names it.</p>
+  <div class="guide-specimen">
+<fieldset class="solid-choices">
+  <legend class="solid-legend">Show address books</legend>
+  <ul class="solid-checklist">
+    <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" data-solid-collection="studio" data-solid-accent="teal" aria-controls="merged-people" checked><span class="solid-check-text">Studio address book<span class="solid-row-note solid-collection-text solid-accent-teal">yours · 3 people</span></span></label></li>
+    <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" data-solid-collection="atelier" data-solid-accent="violet" aria-controls="merged-people" checked><span class="solid-check-text">Atelier Zuid team<span class="solid-row-note solid-collection-text solid-accent-violet">from Julia Hendriks · read only · 2 people</span></span></label></li>
+  </ul>
+</fieldset>
+<section class="solid-letter-list" id="merged-people" data-solid-filter aria-label="People in the shown address books">
+  <section data-solid-group aria-labelledby="merged-a">
+    <h3 class="solid-group-letter" id="merged-a">A</h3>
+    <ul class="solid-list">
+      <!-- Both address books refer to the same contact URI: one row, in the colour of the first. -->
+      <li data-solid-in="studio atelier"><a class="solid-row" href="#collections">Ada de Vries<span class="solid-row-note">Studio Noord</span></a></li>
+      <li data-solid-in="atelier"><a class="solid-row" href="#collections">Anouk Smit<span class="solid-row-note">Atelier Zuid</span></a></li>
+    </ul>
+  </section>
+  <section data-solid-group aria-labelledby="merged-b">
+    <h3 class="solid-group-letter" id="merged-b">B</h3>
+    <ul class="solid-list">
+      <li data-solid-in="studio"><a class="solid-row" href="#collections">Bea van Dijk<span class="solid-row-note">Studio Noord</span></a></li>
+    </ul>
+  </section>
+  <div class="solid-empty" data-solid-none hidden>
+    <p class="solid-empty-title">no address books shown</p>
+    <p class="solid-empty-text">Choose one or more address books to see the people in them.</p>
+  </div>
+</section>
+<dl class="solid-properties">
+  <div class="solid-property"><dt>Ada de Vries is in</dt><dd>
+    <span class="solid-collection-text solid-accent-teal">Studio address book</span><br>
+    <span class="solid-collection-text solid-accent-violet">Atelier Zuid team</span>
+  </dd></div>
+</dl>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;fieldset class="solid-choices"&gt;
+  &lt;legend class="solid-legend"&gt;Show address books&lt;/legend&gt;
+  &lt;ul class="solid-checklist"&gt;
+    &lt;li&gt;&lt;label class="solid-check-row"&gt;&lt;input class="solid-choice-input" type="checkbox" data-solid-collection="studio" data-solid-accent="teal" aria-controls="merged-people" checked&gt;&lt;span class="solid-check-text"&gt;Studio address book&lt;span class="solid-row-note solid-collection-text solid-accent-teal"&gt;yours · 3 people&lt;/span&gt;&lt;/span&gt;&lt;/label&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;label class="solid-check-row"&gt;&lt;input class="solid-choice-input" type="checkbox" data-solid-collection="atelier" data-solid-accent="violet" aria-controls="merged-people" checked&gt;&lt;span class="solid-check-text"&gt;Atelier Zuid team&lt;span class="solid-row-note solid-collection-text solid-accent-violet"&gt;from Julia Hendriks · read only · 2 people&lt;/span&gt;&lt;/span&gt;&lt;/label&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/fieldset&gt;
+&lt;section class="solid-letter-list" id="merged-people" data-solid-filter aria-label="People in the shown address books"&gt;
+  &lt;section data-solid-group aria-labelledby="merged-a"&gt;
+    &lt;h3 class="solid-group-letter" id="merged-a"&gt;A&lt;/h3&gt;
+    &lt;ul class="solid-list"&gt;
+      &lt;!-- Both address books refer to the same contact URI: one row, in the colour of the first. --&gt;
+      &lt;li data-solid-in="studio atelier"&gt;&lt;a class="solid-row" href="#collections"&gt;Ada de Vries&lt;span class="solid-row-note"&gt;Studio Noord&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+      &lt;li data-solid-in="atelier"&gt;&lt;a class="solid-row" href="#collections"&gt;Anouk Smit&lt;span class="solid-row-note"&gt;Atelier Zuid&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/section&gt;
+  &lt;section data-solid-group aria-labelledby="merged-b"&gt;
+    &lt;h3 class="solid-group-letter" id="merged-b"&gt;B&lt;/h3&gt;
+    &lt;ul class="solid-list"&gt;
+      &lt;li data-solid-in="studio"&gt;&lt;a class="solid-row" href="#collections"&gt;Bea van Dijk&lt;span class="solid-row-note"&gt;Studio Noord&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/section&gt;
+  &lt;div class="solid-empty" data-solid-none hidden&gt;
+    &lt;p class="solid-empty-title"&gt;no address books shown&lt;/p&gt;
+    &lt;p class="solid-empty-text"&gt;Choose one or more address books to see the people in them.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+&lt;dl class="solid-properties"&gt;
+  &lt;div class="solid-property"&gt;&lt;dt&gt;Ada de Vries is in&lt;/dt&gt;&lt;dd&gt;
+    &lt;span class="solid-collection-text solid-accent-teal"&gt;Studio address book&lt;/span&gt;&lt;br&gt;
+    &lt;span class="solid-collection-text solid-accent-violet"&gt;Atelier Zuid team&lt;/span&gt;
+  &lt;/dd&gt;&lt;/div&gt;
+&lt;/dl&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="row-actions">
   <h2 class="solid-section-title">Row actions</h2>
@@ -1686,7 +1759,7 @@
          The search field stays outside it, so Enter there does not close the picker. -->
     <form class="solid-app-scroll" id="picker-choices" method="dialog">
       <header class="solid-app-header">
-        <p class="solid-context">Studio address book</p>
+        <p class="solid-context">Studio · 2 address books</p>
         <h3 class="solid-title" id="picker-title">choose a contact</h3>
       </header>
       <section class="solid-letter-list solid-app-content" id="picker-list" data-solid-filter aria-label="Contacts">
@@ -1723,29 +1796,33 @@
         <section data-solid-group aria-labelledby="picker-a">
           <h4 class="solid-group-letter" id="picker-a"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">A</a></h4>
           <ul class="solid-list">
-            <li><button class="solid-row" value="Ada de Vries">Ada de Vries<span class="solid-row-note">Studio Noord</span></button></li>
-            <li><button class="solid-row" value="Amir Bakker">Amir Bakker<span class="solid-row-note">Werkplaats West</span></button></li>
+            <li data-solid-in="studio atelier"><button class="solid-row" value="Ada de Vries">Ada de Vries<span class="solid-row-note">Studio Noord</span></button></li>
+            <li data-solid-in="studio"><button class="solid-row" value="Amir Bakker">Amir Bakker<span class="solid-row-note">Werkplaats West</span></button></li>
           </ul>
         </section>
         <section data-solid-group aria-labelledby="picker-b">
           <h4 class="solid-group-letter" id="picker-b"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">B</a></h4>
           <ul class="solid-list">
-            <li><button class="solid-row" value="Bea van Dijk">Bea van Dijk<span class="solid-row-note">Studio Noord</span></button></li>
-            <li><button class="solid-row" value="Bram Visser">Bram Visser<span class="solid-row-note">Werkplaats West</span></button></li>
+            <li data-solid-in="studio"><button class="solid-row" value="Bea van Dijk">Bea van Dijk<span class="solid-row-note">Studio Noord</span></button></li>
+            <li data-solid-in="atelier"><button class="solid-row" value="Bram Visser">Bram Visser<span class="solid-row-note">Werkplaats West</span></button></li>
           </ul>
         </section>
         <section data-solid-group aria-labelledby="picker-d">
           <h4 class="solid-group-letter" id="picker-d"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">D</a></h4>
           <ul class="solid-list">
-            <li><button class="solid-row" value="Daan Mulder">Daan Mulder<span class="solid-row-note">Atelier Zuid</span></button></li>
+            <li data-solid-in="atelier"><button class="solid-row" value="Daan Mulder">Daan Mulder<span class="solid-row-note">Atelier Zuid</span></button></li>
           </ul>
         </section>
         <section data-solid-group aria-labelledby="picker-s">
           <h4 class="solid-group-letter" id="picker-s"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">S</a></h4>
           <ul class="solid-list">
-            <li><button class="solid-row" value="Sam Jansen">Sam Jansen<span class="solid-row-note">Atelier Zuid</span></button></li>
+            <li data-solid-in="atelier"><button class="solid-row" value="Sam Jansen">Sam Jansen<span class="solid-row-note">Atelier Zuid</span></button></li>
           </ul>
         </section>
+        <div class="solid-empty" data-solid-none hidden>
+          <p class="solid-empty-title">no address books shown</p>
+          <p class="solid-empty-text">Choose the address books to pick from under filter.</p>
+        </div>
       </section>
     </form>
     <div class="solid-search-bar" data-solid-search hidden>
@@ -1757,9 +1834,33 @@
     </div>
     <nav class="solid-command-bar solid-app-bar" aria-label="Picker">
       <a class="solid-command" href="#picker-letters"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg>index</a>
+      <button type="button" class="solid-command" commandfor="picker-books" command="show-modal"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#filter"></use></svg>filter</button>
       <button class="solid-command" form="picker-choices" value=""><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>cancel</button>
     </nav>
   </div>
+</dialog>
+<!-- The picker's filter: the same address books as in People, applied at once. -->
+<dialog id="picker-books" class="solid-form-dialog solid-frame-dialog" aria-labelledby="picker-books-title">
+  <form method="dialog" class="solid-app solid-app-fit">
+    <div class="solid-app-corner">
+      <button class="solid-corner-button" aria-label="Close address books">
+        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+      </button>
+    </div>
+    <div class="solid-app-scroll">
+      <header class="solid-app-header">
+        <p class="solid-context">Choose a contact</p>
+        <h3 class="solid-title" id="picker-books-title">address books</h3>
+      </header>
+      <fieldset class="solid-choices solid-app-content">
+        <legend class="solid-legend">In this workspace</legend>
+        <ul class="solid-checklist">
+          <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" data-solid-collection="studio" data-solid-accent="teal" aria-controls="picker-list" checked><span class="solid-check-text">Studio address book<span class="solid-row-note solid-collection-text solid-accent-teal">yours · 3 people</span></span></label></li>
+          <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" data-solid-collection="atelier" data-solid-accent="violet" aria-controls="picker-list" checked><span class="solid-check-text">Atelier Zuid team<span class="solid-row-note solid-collection-text solid-accent-violet">from Julia Hendriks · read only · 4 people</span></span></label></li>
+        </ul>
+      </fieldset>
+    </div>
+  </form>
 </dialog>
 <script>
   // Show the contact chosen in the picker.
@@ -1812,7 +1913,7 @@
          The search field stays outside it, so Enter there does not close the picker. --&gt;
     &lt;form class="solid-app-scroll" id="picker-choices" method="dialog"&gt;
       &lt;header class="solid-app-header"&gt;
-        &lt;p class="solid-context"&gt;Studio address book&lt;/p&gt;
+        &lt;p class="solid-context"&gt;Studio · 2 address books&lt;/p&gt;
         &lt;h3 class="solid-title" id="picker-title"&gt;choose a contact&lt;/h3&gt;
       &lt;/header&gt;
       &lt;section class="solid-letter-list solid-app-content" id="picker-list" data-solid-filter aria-label="Contacts"&gt;
@@ -1849,29 +1950,33 @@
         &lt;section data-solid-group aria-labelledby="picker-a"&gt;
           &lt;h4 class="solid-group-letter" id="picker-a"&gt;&lt;a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint"&gt;A&lt;/a&gt;&lt;/h4&gt;
           &lt;ul class="solid-list"&gt;
-            &lt;li&gt;&lt;button class="solid-row" value="Ada de Vries"&gt;Ada de Vries&lt;span class="solid-row-note"&gt;Studio Noord&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
-            &lt;li&gt;&lt;button class="solid-row" value="Amir Bakker"&gt;Amir Bakker&lt;span class="solid-row-note"&gt;Werkplaats West&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+            &lt;li data-solid-in="studio atelier"&gt;&lt;button class="solid-row" value="Ada de Vries"&gt;Ada de Vries&lt;span class="solid-row-note"&gt;Studio Noord&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+            &lt;li data-solid-in="studio"&gt;&lt;button class="solid-row" value="Amir Bakker"&gt;Amir Bakker&lt;span class="solid-row-note"&gt;Werkplaats West&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
           &lt;/ul&gt;
         &lt;/section&gt;
         &lt;section data-solid-group aria-labelledby="picker-b"&gt;
           &lt;h4 class="solid-group-letter" id="picker-b"&gt;&lt;a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint"&gt;B&lt;/a&gt;&lt;/h4&gt;
           &lt;ul class="solid-list"&gt;
-            &lt;li&gt;&lt;button class="solid-row" value="Bea van Dijk"&gt;Bea van Dijk&lt;span class="solid-row-note"&gt;Studio Noord&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
-            &lt;li&gt;&lt;button class="solid-row" value="Bram Visser"&gt;Bram Visser&lt;span class="solid-row-note"&gt;Werkplaats West&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+            &lt;li data-solid-in="studio"&gt;&lt;button class="solid-row" value="Bea van Dijk"&gt;Bea van Dijk&lt;span class="solid-row-note"&gt;Studio Noord&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+            &lt;li data-solid-in="atelier"&gt;&lt;button class="solid-row" value="Bram Visser"&gt;Bram Visser&lt;span class="solid-row-note"&gt;Werkplaats West&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
           &lt;/ul&gt;
         &lt;/section&gt;
         &lt;section data-solid-group aria-labelledby="picker-d"&gt;
           &lt;h4 class="solid-group-letter" id="picker-d"&gt;&lt;a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint"&gt;D&lt;/a&gt;&lt;/h4&gt;
           &lt;ul class="solid-list"&gt;
-            &lt;li&gt;&lt;button class="solid-row" value="Daan Mulder"&gt;Daan Mulder&lt;span class="solid-row-note"&gt;Atelier Zuid&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+            &lt;li data-solid-in="atelier"&gt;&lt;button class="solid-row" value="Daan Mulder"&gt;Daan Mulder&lt;span class="solid-row-note"&gt;Atelier Zuid&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
           &lt;/ul&gt;
         &lt;/section&gt;
         &lt;section data-solid-group aria-labelledby="picker-s"&gt;
           &lt;h4 class="solid-group-letter" id="picker-s"&gt;&lt;a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint"&gt;S&lt;/a&gt;&lt;/h4&gt;
           &lt;ul class="solid-list"&gt;
-            &lt;li&gt;&lt;button class="solid-row" value="Sam Jansen"&gt;Sam Jansen&lt;span class="solid-row-note"&gt;Atelier Zuid&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+            &lt;li data-solid-in="atelier"&gt;&lt;button class="solid-row" value="Sam Jansen"&gt;Sam Jansen&lt;span class="solid-row-note"&gt;Atelier Zuid&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
           &lt;/ul&gt;
         &lt;/section&gt;
+        &lt;div class="solid-empty" data-solid-none hidden&gt;
+          &lt;p class="solid-empty-title"&gt;no address books shown&lt;/p&gt;
+          &lt;p class="solid-empty-text"&gt;Choose the address books to pick from under filter.&lt;/p&gt;
+        &lt;/div&gt;
       &lt;/section&gt;
     &lt;/form&gt;
     &lt;div class="solid-search-bar" data-solid-search hidden&gt;
@@ -1883,9 +1988,33 @@
     &lt;/div&gt;
     &lt;nav class="solid-command-bar solid-app-bar" aria-label="Picker"&gt;
       &lt;a class="solid-command" href="#picker-letters"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#grid"&gt;&lt;/use&gt;&lt;/svg&gt;index&lt;/a&gt;
+      &lt;button type="button" class="solid-command" commandfor="picker-books" command="show-modal"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#filter"&gt;&lt;/use&gt;&lt;/svg&gt;filter&lt;/button&gt;
       &lt;button class="solid-command" form="picker-choices" value=""&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#x"&gt;&lt;/use&gt;&lt;/svg&gt;cancel&lt;/button&gt;
     &lt;/nav&gt;
   &lt;/div&gt;
+&lt;/dialog&gt;
+&lt;!-- The picker's filter: the same address books as in People, applied at once. --&gt;
+&lt;dialog id="picker-books" class="solid-form-dialog solid-frame-dialog" aria-labelledby="picker-books-title"&gt;
+  &lt;form method="dialog" class="solid-app solid-app-fit"&gt;
+    &lt;div class="solid-app-corner"&gt;
+      &lt;button class="solid-corner-button" aria-label="Close address books"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#x"&gt;&lt;/use&gt;&lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="solid-app-scroll"&gt;
+      &lt;header class="solid-app-header"&gt;
+        &lt;p class="solid-context"&gt;Choose a contact&lt;/p&gt;
+        &lt;h3 class="solid-title" id="picker-books-title"&gt;address books&lt;/h3&gt;
+      &lt;/header&gt;
+      &lt;fieldset class="solid-choices solid-app-content"&gt;
+        &lt;legend class="solid-legend"&gt;In this workspace&lt;/legend&gt;
+        &lt;ul class="solid-checklist"&gt;
+          &lt;li&gt;&lt;label class="solid-check-row"&gt;&lt;input class="solid-choice-input" type="checkbox" data-solid-collection="studio" data-solid-accent="teal" aria-controls="picker-list" checked&gt;&lt;span class="solid-check-text"&gt;Studio address book&lt;span class="solid-row-note solid-collection-text solid-accent-teal"&gt;yours · 3 people&lt;/span&gt;&lt;/span&gt;&lt;/label&gt;&lt;/li&gt;
+          &lt;li&gt;&lt;label class="solid-check-row"&gt;&lt;input class="solid-choice-input" type="checkbox" data-solid-collection="atelier" data-solid-accent="violet" aria-controls="picker-list" checked&gt;&lt;span class="solid-check-text"&gt;Atelier Zuid team&lt;span class="solid-row-note solid-collection-text solid-accent-violet"&gt;from Julia Hendriks · read only · 4 people&lt;/span&gt;&lt;/span&gt;&lt;/label&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/fieldset&gt;
+    &lt;/div&gt;
+  &lt;/form&gt;
 &lt;/dialog&gt;
 &lt;script&gt;
   // Show the contact chosen in the picker.

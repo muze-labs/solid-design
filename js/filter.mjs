@@ -3,41 +3,112 @@ import { scrollIntoViewInline } from './scroller.mjs';
 // A filter owns one grouped list. Its search field sits inside the list, or
 // elsewhere (such as a bar at the bottom of the app) with aria-controls naming
 // the list. Reveal the search field after wiring it up.
+//
+// A list can merge items from several collections, such as address books.
+// Each item names its collections in data-solid-in; checkboxes with
+// data-solid-collection and aria-controls naming the list show or hide a
+// collection. An item shows while one of its collections is checked; a
+// collection without a checked box is not shown. While more than one
+// collection shows, each item's note (.solid-row-note) takes the colour of
+// its first shown collection, named by data-solid-accent on that box; the
+// list gets data-solid-single while only one collection shows.
+// Dispatch a solid-filter event on the list after changing the boxes or
+// items from a script.
 export function enhanceFilter(list) {
   const doc = list.ownerDocument;
+  const controls = list.id ? `[aria-controls~="${CSS.escape(list.id)}"]` : ':not(*)';
   const input = list.querySelector('[data-solid-search] input[type="search"]')
-    || (list.id && doc.querySelector(`[data-solid-search] input[type="search"][aria-controls~="${CSS.escape(list.id)}"]`));
-  if (!input) return;
-  const field = input.closest('[data-solid-search]');
+    || doc.querySelector(`[data-solid-search] input[type="search"]${controls}`);
+  const field = input?.closest('[data-solid-search]');
+
+  const accents = new Map();
+  function shownCollections() {
+    const boxes = [...doc.querySelectorAll(`input[data-solid-collection]${controls}`)];
+    if (!boxes.length) return null;
+    accents.clear();
+    for (const box of boxes) if (box.dataset.solidAccent) accents.set(box.dataset.solidCollection, box.dataset.solidAccent);
+    return new Set(boxes.filter(box => box.checked).map(box => box.dataset.solidCollection));
+  }
+
+  // The note shows where the item comes from while several collections show.
+  function colourNote(item, shown) {
+    const note = item.querySelector('.solid-row-note');
+    if (!note) return;
+    const first = shown && shown.size > 1 && item.dataset.solidIn?.split(/\s+/).find(id => shown.has(id));
+    const accent = first && accents.get(first);
+    for (const name of [...note.classList]) if (name.startsWith('solid-accent-')) note.classList.remove(name);
+    note.classList.toggle('solid-collection-text', Boolean(accent));
+    if (accent) note.classList.add(`solid-accent-${accent}`);
+  }
 
   function filter() {
-    const query = input.value.trim().toLocaleLowerCase();
+    const query = input ? input.value.trim().toLocaleLowerCase() : '';
+    const shown = shownCollections();
+    const inShown = element => !shown || !element.dataset.solidIn
+      || element.dataset.solidIn.split(/\s+/).some(id => shown.has(id));
     let count = 0;
+    let inCollections = 0;
     for (const group of list.querySelectorAll('[data-solid-group]')) {
       let matches = 0;
       for (const item of group.querySelectorAll('.solid-list > li')) {
         // Match the row itself, not the names in its actions menu.
         const text = (item.querySelector('.solid-row') || item).textContent;
-        item.hidden = !text.toLocaleLowerCase().includes(query);
+        const collected = inShown(item);
+        if (collected) inCollections++;
+        item.hidden = !collected || !text.toLocaleLowerCase().includes(query);
+        if (shown) colourNote(item, shown);
         if (!item.hidden) matches++;
       }
       group.hidden = matches === 0;
       count += matches;
     }
+    list.toggleAttribute('data-solid-single', Boolean(shown) && shown.size <= 1);
+
     const index = list.querySelector('.solid-jump-index');
-    if (index) index.hidden = Boolean(query);
-    // An empty state in the list shows when a search finds nothing.
+    if (index) {
+      index.hidden = Boolean(query);
+      if (shown) updateIndex(index);
+    }
+    // An empty state in the list shows when a search finds nothing; another
+    // (data-solid-none) when the shown collections hold nothing.
     const empty = list.querySelector('[data-solid-empty]');
-    if (empty) empty.hidden = !query || count > 0;
-    const feedback = field.querySelector('[data-solid-results]') || list.querySelector('[data-solid-results]');
+    if (empty) empty.hidden = !query || count > 0 || inCollections === 0;
+    const none = list.querySelector('[data-solid-none]');
+    if (none) none.hidden = inCollections > 0;
+    const feedback = field?.querySelector('[data-solid-results]') || list.querySelector('[data-solid-results]');
     if (feedback) feedback.textContent = query ? `${count} ${count === 1 ? 'match' : 'matches'}` : '';
   }
 
-  input.addEventListener('input', () => {
+  // Initials link to their group while it shows and are dimmed otherwise.
+  function updateIndex(index) {
+    const targets = new Map();
+    for (const group of list.querySelectorAll('[data-solid-group]')) {
+      const heading = doc.getElementById(group.getAttribute('aria-labelledby'));
+      if (heading && !group.hidden) targets.set(heading.textContent.trim(), heading.id);
+    }
+    for (const jump of index.querySelectorAll('.solid-jump')) {
+      const id = targets.get(jump.textContent.trim());
+      if (id) {
+        jump.href = `#${id}`;
+        jump.removeAttribute('role');
+        jump.removeAttribute('aria-disabled');
+      } else {
+        jump.removeAttribute('href');
+        jump.setAttribute('role', 'link');
+        jump.setAttribute('aria-disabled', 'true');
+      }
+    }
+  }
+
+  input?.addEventListener('input', () => {
     filter();
     // In a narrow list-detail strip, show the list being filtered.
     scrollIntoViewInline(list);
   });
-  field.hidden = false;
+  doc.addEventListener('change', event => {
+    if (event.target.matches?.(`input[data-solid-collection]${controls}`)) filter();
+  });
+  list.addEventListener('solid-filter', filter);
+  if (field) field.hidden = false;
   filter();
 }

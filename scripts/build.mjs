@@ -22,6 +22,7 @@ const components = [
   ['form', 'Forms', 'Group a longer form under short headings. An edit form keeps save and cancel in the application bar; settings apply as soon as they change and need no save. Let people add and remove repeated values, such as email addresses. Show a record as labelled values when it is not being edited. After a failed save, a summary at the top links to each field that needs attention.'],
   ['grouped-list', 'Grouped list', 'Lead with the item name in large type. Add one detail when it helps the reader distinguish similar items. Use a letter, date or category as the group heading. It displays in the accent colour and in lowercase.'],
   ['pivot', 'Tabs', 'Show views of one subject side by side: switch with the headers, the arrow keys or a sideways swipe on the content. Keep headers to one or two lowercase words and use a few at most. Do not put content in a tab that itself pans sideways, such as a map. Switching tabs does not add to the browser history, so Back leaves the page.'],
+  ['collections', 'Collections', 'Show the items of several collections, such as address books, as one list, so people deal with contacts rather than files. Colour each collection like a line on a metro map, never in the accent colour: the note of an item takes the colour of the first shown collection it is in. When the same item appears in several collections, show it once, and say so on its detail page, which names the collections in their colours. Offer a filter page with a checkbox per collection: those of this workspace first, then those of other workspaces, then files opened just now. The choice is remembered. While one collection shows, the notes keep their usual grey and the header names it.'],
   ['row-actions', 'Row actions', 'Give a row its own actions when people act on items in place, such as downloading or deleting a file. Put one direct action as a button at the end of the row, and the rest in a menu behind more; a long press or right click on the row opens the same menu. Name each button after its item. After a delete, keep a placeholder with undo in the row for a while rather than asking for confirmation first.'],
   ['cards', 'Cards', 'Show items that are best recognised by a preview, such as documents, slides and photos. Portrait pages, slides and square photos can share a row: each card keeps its own format and a row lines up at one preview height. Name the item below its preview, with one detail.'],
   ['strip', 'Thumbnail strip', 'Show the parts of a sequence, such as slides or pages, as numbered previews with the current one marked. Use a vertical strip in a side panel and a horizontal one where height is short. The numbers follow the order when items move.'],
@@ -64,7 +65,7 @@ const groups = [
   ['Foundations', ['accents', 'heading', 'button']],
   ['App and navigation', ['app', 'view', 'breadcrumbs', 'pivot', 'menu', 'command-bar', 'list-detail', 'side-panel', 'jump-index']],
   ['Documents', ['prose', 'title-edit']],
-  ['Lists and collections', ['grouped-list', 'row-actions', 'cards', 'strip', 'reorder']],
+  ['Lists and collections', ['grouped-list', 'collections', 'row-actions', 'cards', 'strip', 'reorder']],
   ['Input', ['field', 'choices', 'form', 'toolbar']],
   ['Messages and dialogs', ['progress', 'toast', 'alert', 'empty', 'panel']]
 ];
