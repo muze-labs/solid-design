@@ -2260,7 +2260,9 @@
    * search) at its own end, in .solid-pane-end, and a detail its toolbar at
    * its start. Each bar is only as wide as its pane and goes where the pane
    * goes, so bars never stack: not with each other, and not with a view
-   * shown inside the detail that has bars of its own.
+   * shown inside the detail that has bars of its own. A detail can start
+   * with a row of buttons (solid-actions) instead of a toolbar; it stays at
+   * the top in the same way.
    *
    *   <section class="solid-master">
    *     …rows…
@@ -2290,12 +2292,17 @@
     margin-block-start: auto;
     margin-inline: calc(-1 * var(--solid-inset));
   }
-  .solid-list-detail-page > .solid-detail > .solid-command-bar:first-child {
+  .solid-list-detail-page > .solid-detail > :is(.solid-command-bar, .solid-actions):first-child {
     position: sticky;
     inset-block-start: 0;
     z-index: 2;
     margin-inline: calc(-1 * var(--solid-inset));
     margin-block-end: var(--solid-gap);
+  }
+  /* A row of buttons covers what scrolls under it, at the pane's own inset. */
+  .solid-list-detail-page > .solid-detail > .solid-actions:first-child {
+    padding: var(--solid-gap) var(--solid-inset);
+    background: var(--solid-surface);
   }
 
   @container solid-list-detail (min-width: 40rem) {

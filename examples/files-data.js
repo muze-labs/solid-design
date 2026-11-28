@@ -30,6 +30,8 @@
   const daysAgo = n => new Date(today.getFullYear(), today.getMonth(), today.getDate() - n, 9 + n % 8, 15).toISOString();
   const folder = (name, children = [], extra = {}) => ({ name, kind: 'folder', children, modified: daysAgo(3), ...extra });
   const file = (name, kind, size, days, extra = {}) => ({ name, kind, size, modified: daysAgo(days), ...extra });
+  // A pretend PDF: its pages, each an image and the text on it.
+  const pages = (images, texts) => texts.map((text, i) => ({ image: `images/${images[i % images.length]}.svg`, text }));
   const turtle = (...lines) => ['@prefix vcard: <http://www.w3.org/2006/vcard/ns#> .', '@prefix dct: <http://purl.org/dc/terms/> .', '', ...lines].join('\n');
 
   const PODS = {
@@ -37,21 +39,30 @@
       label: 'personal', address: 'https://sam.example/', owner: 'yours',
       root: folder('', [
         folder('Contacts', [
-          file('family.ttl', 'addressbook', 2100, 9, { title: 'Family', book: 'family', members: ['Lotte Jansen', 'Tom Jansen', 'Vera de Wit'] }),
-          file('groups.ttl', 'data', 900, 30, { source: turtle('<#family> a vcard:Group ;', '  vcard:fn "Family" ;', '  vcard:hasMember <family.ttl#lotte>, <family.ttl#tom> .') })
+          file('family.ttl', 'data', 2100, 9, { title: 'Family', book: 'family', facts: { people: ['Lotte Jansen', 'Tom Jansen', 'Vera de Wit'] } }),
+          file('groups.ttl', 'data', 900, 30, { facts: { groups: ['Family', 'Neighbours'] } })
         ]),
         folder('Documents', [
           file('Holiday plans.md', 'markdown', 1200, 2, { text: '# Holiday plans\n\nTwo weeks in the summer, somewhere with a lake.\n\n## To arrange\n\n- Book the cottage before March\n- Ask Lotte to look after the plants\n- Renew the passports\n\nTom suggested the Ardennes again. **Decide by the end of January.**' }),
-          file('Tax return 2025.pdf', 'pdf', 214000, 40, { preview: 'images/report.svg' })
+          file('Tax return 2025.pdf', 'pdf', 214000, 40, { preview: 'images/report.svg', pages: pages(['report', 'letter'], [
+            'Tax return 2025. Personal details for Sam Jansen, Utrecht.',
+            'Income from work at the studio and from illustration commissions.',
+            'Deductions: workshop costs, travel to Werkplaats West, professional books.'
+          ]) })
+        ]),
+        folder('Annotations', [
+          file('annual-report.ttl', 'data', 1900, 3, { facts: { annotates: 'https://studio.example/Documents/Annual%20report.pdf', notes: 4, highlights: 2 } }),
+          file('kick-off.ttl', 'data', 700, 1, { facts: { annotates: 'https://studio.example/Documents/Studio%20kick-off.pdf', notes: 1, highlights: 0 } })
         ]),
         folder('Photos', [
           file('Utrecht.jpg', 'image', 2400000, 20, { preview: 'images/photo.svg' }),
           file('Lake.jpg', 'image', 3100000, 60, { preview: 'images/photo.svg' })
         ]),
-        folder('profile', [file('card', 'profile', 3900, 40, { source: turtle('@prefix foaf: <http://xmlns.com/foaf/0.1/> .', '@prefix pim: <http://www.w3.org/ns/pim/space#> .', '', '<#me> a foaf:Person ;', '  foaf:name "Sam Jansen" ;', '  pim:storage <https://sam.example/>, <https://studio.example/> .') })]),
+        folder('profile', [file('card', 'profile', 3900, 40, { facts: { profile: { name: 'Sam Jansen', storage: ['https://sam.example/', 'https://studio.example/'] } }, source: turtle('@prefix foaf: <http://xmlns.com/foaf/0.1/> .', '@prefix pim: <http://www.w3.org/ns/pim/space#> .', '', '<#me> a foaf:Person ;', '  foaf:name "Sam Jansen" ;', '  pim:storage <https://sam.example/>, <https://studio.example/> .') })]),
         folder('public', []),
         folder('settings', [
           file('prefs.ttl', 'data', 700, 14, { source: turtle('<#prefs> dct:title "Preferences" .') }),
+          file('files-index.ttl', 'data', 6100, 0, { index: true }),
           file('publicTypeIndex.ttl', 'data', 1200, 14, { source: turtle('@prefix solid: <http://www.w3.org/ns/solid/terms#> .', '', '<#contacts> a solid:TypeRegistration ;', '  solid:forClass vcard:AddressBook ;', '  solid:instance </Contacts/family.ttl> .') })
         ])
       ])
@@ -60,20 +71,41 @@
       label: 'studio', address: 'https://studio.example/', owner: 'yours',
       root: folder('', [
         folder('Contacts', [
-          file('studio.ttl', 'addressbook', 5400, 0, { title: 'Studio address book', book: 'studio', members: ['Ada de Vries', 'Bea van Dijk', 'Dewi Prins', 'Julia Hendriks', 'Mila Bos', 'Sara Meijer', 'Vince Kok'] }),
-          file('werkplaats.ttl', 'addressbook', 4300, 2, { title: 'Werkplaats West suppliers', book: 'werkplaats', members: ['3D Print Lab', 'Amir Bakker', 'Bram Visser', 'Jesse de Boer', 'Mo Yilmaz', 'Vera de Wit'] })
+          file('studio.ttl', 'data', 5400, 0, { title: 'Studio address book', book: 'studio', facts: { people: ['Ada de Vries', 'Bea van Dijk', 'Dewi Prins', 'Julia Hendriks', 'Mila Bos', 'Sara Meijer', 'Vince Kok'] } }),
+          file('werkplaats.ttl', 'data', 4300, 2, { title: 'Werkplaats West suppliers', book: 'werkplaats', facts: { people: ['3D Print Lab', 'Amir Bakker', 'Bram Visser', 'Jesse de Boer', 'Mo Yilmaz', 'Vera de Wit'] } })
         ]),
         folder('Documents', [
           file('Opening plan.md', 'markdown', 2300, 0, { text: '# Opening plan\n\nWerkplaats West opens on **14 March**. Neighbours, partners and everyone who helped build it are invited to see the space and try the machines.\n\n## Programme\n\n- 10:00 Welcome in the main hall\n- 10:30 Tours of the wood and print workshops, every half hour\n- 12:30 Lunch from the food truck\n- 16:00 Drinks on the roof\n\n## Who does what\n\nWerkplaats West sets up the print lab and the safety corner. Studio Noord brings the posters and the signs. Atelier Zuid runs the tours.\n\nQuestions go to Ada.' }),
-          file('Annual report.pdf', 'pdf', 482000, 12, { preview: 'images/report.svg' }),
-          file('Letter to the council.pdf', 'pdf', 96000, 5, { preview: 'images/letter.svg' }),
-          file('Studio kick-off.pdf', 'slides', 1260000, 1, { preview: 'images/slides.svg' }),
+          file('Annual report.pdf', 'pdf', 482000, 12, { preview: 'images/report.svg', pages: pages(['report', 'chart', 'letter'], [
+            'Annual report. The year of Studio Noord, Werkplaats West and Atelier Zuid.',
+            'Visitors per month. The opening in March brought the most visitors.',
+            'A word from the board: thanks to everyone who helped build the workshop.',
+            'Projects: the print lab, the wood workshop and the summer school.',
+            'Finances: income from courses, rentals and the municipal grant.',
+            'Plans for next year: a second print lab and a longer opening.'
+          ]) }),
+          file('Letter to the council.pdf', 'pdf', 96000, 5, { preview: 'images/letter.svg', pages: pages(['letter'], [
+            'To the municipal council. Request for support of Werkplaats West.',
+            'We ask the council to extend the grant for the opening year.'
+          ]) }),
+          file('Studio kick-off.pdf', 'slides', 1260000, 1, { preview: 'images/slides.svg', pages: pages(['slides', 'chart'], [
+            'Studio kick-off. Welcome, everyone.',
+            'Where we stand: visitors, members, money.',
+            'The opening of Werkplaats West on 14 March.',
+            'Who does what in the coming months.',
+            'Questions?'
+          ]) }),
           file('Visitors.svg', 'image', 3100, 4, { preview: 'images/chart.svg' })
         ], { modified: daysAgo(0) }),
         folder('Projects', [
           folder('Werkplaats West', [
             file('Floor plan.svg', 'image', 8800, 3, { preview: 'images/chart.svg' }),
-            file('Suppliers.ttl', 'addressbook', 1800, 6, { title: 'Project suppliers', members: ['3D Print Lab', 'Bram Visser', 'Houthandel Noord', 'Mo Yilmaz'] }),
+            file('Suppliers.ttl', 'data', 1800, 6, { title: 'Project suppliers', facts: { people: ['3D Print Lab', 'Bram Visser', 'Houthandel Noord', 'Mo Yilmaz'] } }),
+            // Holds both guests and a programme; changed after the index was last updated.
+            file('Opening.ttl', 'data', 2600, 0, { title: 'Opening of Werkplaats West', changedSinceIndex: true, facts: {
+              people: ['Ada de Vries', 'Bram Visser', 'Kim Laan', 'Noor El Amrani'],
+              events: ['14 March 10:00 · Welcome in the main hall', '14 March 10:30 · Tours of the workshops', '14 March 16:00 · Drinks on the roof']
+            } }),
             file('Notes.md', 'markdown', 640, 1, { text: 'Order the plywood before Friday.\n\nAsk Bram about the lighting for the print lab, and whether the extraction fan is in yet.' })
           ]),
           folder('Atelier Zuid', [])
@@ -84,12 +116,122 @@
       label: 'atelier zuid', address: 'https://atelier-zuid.example/', owner: 'shared by Julia Hendriks', readOnly: true,
       root: folder('', [
         folder('Team', [
-          file('contacts.ttl', 'addressbook', 3300, 4, { title: 'Atelier Zuid team', book: 'atelier', members: ['Ada de Vries', 'Anouk Smit', 'Daan Mulder', 'Julia Hendriks', 'Sam Jansen'] })
+          file('contacts.ttl', 'data', 3300, 4, { title: 'Atelier Zuid team', book: 'atelier', facts: { people: ['Ada de Vries', 'Anouk Smit', 'Daan Mulder', 'Julia Hendriks', 'Sam Jansen'] } }),
+          file('agenda.ttl', 'data', 1400, 1, { title: 'Atelier Zuid agenda', facts: { events: ['Monday · Workshop day', 'Wednesday · Client visits', 'Friday 16:00 · Show and tell'] } })
         ]),
         file('Schedule.md', 'markdown', 900, 1, { text: '# Schedule\n\n- Monday: workshop day\n- Wednesday: client visits\n- Friday: show and tell at 16:00' })
       ])
     }
   };
+  // Media types, as the folder listing gives them.
+  function typeOf(node) {
+    if (node.type) return node.type;
+    if (node.kind === 'data' || node.kind === 'profile') return 'text/turtle';
+    const ext = node.name.includes('.') ? node.name.split('.').pop().toLowerCase() : '';
+    return { md: 'text/markdown', txt: 'text/plain', ttl: 'text/turtle', svg: 'image/svg+xml', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', pdf: 'application/pdf', json: 'application/json' }[ext] || 'application/octet-stream';
+  }
+  const textual = type => type.startsWith('text/') || ['image/svg+xml', 'application/json'].includes(type);
+  const typeMatches = (type, patterns) => patterns.some(pattern => pattern === type || (pattern.endsWith('/*') && type.startsWith(pattern.slice(0, -1))));
+
+  // Apps, as their manifests declare them: the media types they open and,
+  // for linked data, the shapes they look for. Matching a shape reads the
+  // file and says what the app finds in it; here the files carry what they
+  // hold (facts) so the example can pretend. Built-in views follow the apps:
+  // text for any text, Zett for any linked data. href: the app's example page.
+  const people = n => `${n} ${n === 1 ? 'person' : 'people'}`;
+  const APPS = {
+    notebook: { label: 'Notebook', icon: 'book-open', types: ['text/markdown', 'text/plain'], noun: 'Note' },
+    photos: { label: 'Photos', icon: 'image', types: ['image/*'], noun: 'Image' },
+    documents: {
+      label: 'Documents', icon: 'file', types: ['application/pdf', 'text/turtle'],
+      find: node => {
+        if (typeOf(node) === 'application/pdf') return { noun: 'Document', specific: false };
+        const facts = node.facts || {};
+        return facts.annotates ? { noun: 'Annotations', count: facts.notes + facts.highlights, unit: () => annotationText(facts) } : null;
+      }
+    },
+    presenter: { label: 'Presenter', icon: 'airplay', types: ['application/pdf'], find: node => node.kind === 'slides' ? { noun: 'Slides' } : null },
+    people: {
+      label: 'People', icon: 'users', href: 'contacts.html', types: ['text/turtle'],
+      find: node => {
+        const facts = node.facts || {};
+        if (facts.people?.length) return { noun: 'Address book', count: facts.people.length, unit: people };
+        if (facts.groups?.length) return { noun: 'Contact groups', count: facts.groups.length, unit: n => `${n} ${n === 1 ? 'group' : 'groups'}` };
+        return null;
+      }
+    },
+    agenda: {
+      label: 'Agenda', icon: 'calendar', types: ['text/turtle'],
+      find: node => node.facts?.events?.length ? { noun: 'Agenda', count: node.facts.events.length, unit: n => `${n} ${n === 1 ? 'event' : 'events'}` } : null
+    },
+    profile: { label: 'Profile', icon: 'user', types: ['text/turtle'], find: node => node.kind === 'profile' ? { noun: 'Profile' } : null }
+  };
+  const VIEWS = {
+    text: { label: 'text', icon: 'file-text' },
+    zett: { label: 'zett', icon: 'edit-3' }
+  };
+  // What each app finds in a file. Apps that recognise the content (a shape)
+  // come before apps that only take the media type; then the most found
+  // first; otherwise manifest order.
+  function match(node) {
+    if (!node || node.kind === 'folder') return [];
+    const type = typeOf(node);
+    return Object.entries(APPS).filter(([, def]) => typeMatches(type, def.types))
+      .map(([app, def]) => ({ app, specific: Boolean(def.find), ...(def.find ? def.find(node) : { noun: def.noun }) }))
+      .map(found => ({ ...found, specific: Boolean(found.specific) }))
+      .filter(found => found.noun)
+      .sort((a, b) => (b.specific - a.specific) || (b.count || 0) - (a.count || 0));
+  }
+  // A file's views: the apps that take it, then text and Zett where they
+  // apply. Linked data uses the index, as matching its shapes reads the file.
+  function views(node, address) {
+    const type = typeOf(node);
+    const apps = type === 'text/turtle' ? ((address && indexEntry(address)?.matches) || match(node)) : match(node);
+    return [...apps.map(found => found.app), ...(textual(type) ? ['text'] : []), ...(type === 'text/turtle' ? ['zett'] : [])];
+  }
+
+  // The files index: what matching found per file, with the file's change
+  // date. It lives in the personal pod (settings/files-index.ttl), with a
+  // copy kept in the browser. A file changed since it was indexed shows as
+  // plain linked data until it is matched again, for example when opened.
+  const podIndex = {};
+  const localCopy = (() => { try { return JSON.parse(localStorage.getItem('files-index')) || null; } catch { return null; } })();
+  function indexEntry(address) {
+    const entry = (localCopy || podIndex)[address];
+    const node = find(address);
+    return entry && node && entry.modified === node.modified ? entry : null;
+  }
+  function indexFile(address, node = find(address)) {
+    if (typeOf(node) !== 'text/turtle') return null;
+    const entry = { modified: node.modified, matches: match(node).map(({ app, noun, count }) => ({ app, noun, count })) };
+    if (node.facts?.annotates) Object.assign(entry, { annotates: node.facts.annotates, notes: node.facts.notes, highlights: node.facts.highlights });
+    podIndex[address] = entry;
+    if (localCopy) localCopy[address] = entry;
+    localStorage.setItem('files-index', JSON.stringify(localCopy || podIndex));
+    return entry;
+  }
+  // Annotations on a file, as the index knows them: from annotation files
+  // anywhere in your storage that point at it.
+  function annotationsOf(address) {
+    const all = { notes: 0, highlights: 0, files: [] };
+    for (const [at, entry] of Object.entries(localCopy || podIndex)) {
+      if (entry.annotates !== address || !indexEntry(at)) continue;
+      all.notes += entry.notes;
+      all.highlights += entry.highlights;
+      all.files.push(at);
+    }
+    return all.files.length ? all : null;
+  }
+  const annotationText = ({ notes, highlights }) => [notes && `${notes} ${notes === 1 ? 'note' : 'notes'}`, highlights && `${highlights} ${highlights === 1 ? 'highlight' : 'highlights'}`].filter(Boolean).join(' and ');
+  function eachFile(callback) {
+    for (const pod of Object.values(PODS)) (function walk(folderAddress, folderNode) {
+      for (const child of folderNode.children) {
+        const address = join(folderAddress, child);
+        if (child.kind === 'folder') walk(address, child); else callback(address, child);
+      }
+    })(pod.address, pod.root);
+  }
+
   // Which pods each workspace links, and which it uses at first.
   const WORKSPACES = { studio: ['studio', 'atelier'], home: ['personal'] };
 
@@ -135,15 +277,41 @@
     if (days === 1) return 'yesterday';
     return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
   }
+  // What a file is, as far as known: for linked data, what the index says
+  // the apps found in it; otherwise its kind.
+  function kindOf(node, address) {
+    if (node.kind !== 'data') return { label: KINDS[node.kind].label, icon: KINDS[node.kind].icon };
+    const found = (address && indexEntry(address)?.matches) || [];
+    if (!found.length) return { label: KINDS.data.label, icon: KINDS.data.icon };
+    const names = found.map((each, i) => i ? each.noun.toLowerCase() : each.noun);
+    const counts = found.map(each => APPS[each.app].find?.(find(address))?.unit?.(each.count)).filter(Boolean);
+    return { label: names.join(' and '), icon: APPS[found[0].app].icon, counts };
+  }
   // The note under a name: what it is, then size or contents, then when.
-  function note(node) {
+  function note(node, address) {
     if (node.kind === 'folder') {
       const n = node.children.length;
       return `${n ? `${n} ${n === 1 ? 'item' : 'items'}` : 'empty'} · ${when(node.modified)}`;
     }
-    return [KINDS[node.kind].label, node.members ? `${node.members.length} people` : size(node.size), when(node.modified)].join(' · ');
+    const kind = kindOf(node, address);
+    const annotated = typeOf(node) === 'application/pdf' && address && annotationsOf(address);
+    return [kind.label, kind.counts?.join(', ') || size(node.size), annotated && annotationText(annotated), when(node.modified)].filter(Boolean).join(' · ');
   }
   const icon = (kind, extra = '') => `<svg class="ds-icon ds-icon-feather${extra}" aria-hidden="true"><use href="/assets/feather-icons.svg#${KINDS[kind]?.icon || kind}"></use></svg>`;
+  const nodeIcon = (node, address, extra = '') => icon(kindOf(node, address).icon, extra);
+
+  // Linked data as text: what the file holds, written out as Turtle.
+  function source(node, address) {
+    if (node.source) return node.source;
+    if (node.index) return turtle('@prefix idx: <https://example.org/files-index#> .', '', ...Object.entries(podIndex).flatMap(([at, entry]) => [`<${at}> idx:modified "${entry.modified}" ;`, `  idx:matches ${entry.matches.map(m => `"${m.app}"`).join(', ') || '()'} .`]));
+    const lines = [];
+    for (const [i, name] of (node.facts?.people || []).entries()) lines.push(`<#p${i + 1}> a vcard:Individual ;`, `  vcard:fn "${name}" .`, '');
+    for (const name of node.facts?.groups || []) lines.push(`<#${name.toLowerCase()}> a vcard:Group ;`, `  vcard:fn "${name}" .`, '');
+    if (node.facts?.events?.length) lines.unshift('@prefix schema: <http://schema.org/> .', '');
+    for (const [i, event] of (node.facts?.events || []).entries()) lines.push(`<#e${i + 1}> a schema:Event ;`, `  schema:name "${event}" .`, '');
+    if (node.title) lines.unshift(`<> dct:title "${node.title}" .`, '');
+    return turtle(...lines);
+  }
   const escape = text => String(text).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
   const folderLink = address => `files.html?folder=${encodeURIComponent(address)}`;
 
@@ -366,20 +534,21 @@
     const saveForm = dialog.querySelector('#file-picker-save');
     const nameInput = dialog.querySelector('#file-picker-name');
     let at = find(start)?.kind === 'folder' ? start : PODS[currentPod()].address;
-    const accepts = node => !accept || [].concat(accept).includes(node.kind);
+    // Accept a kind of file, or an app: the files in which it finds something.
+    const accepts = node => !accept || [].concat(accept).some(each => each === node.kind || match(node).some(found => found.app === each));
 
     function render() {
       header.querySelector('.files-location')?.remove();
       header.insertAdjacentHTML('afterbegin', location(at, { current: true }));
       header.querySelector('.solid-title').textContent = title || TITLES[mode];
       const { folders, files } = list(at);
-      const row = (node, attributes, extraNote = '') => `<li><button class="solid-row" ${attributes}>${icon(node.kind, ' solid-row-icon')}${escape(node.name)}<span class="solid-row-note">${escape(extraNote || note(node))}</span></button></li>`;
+      const row = (node, attributes, extraNote = '') => `<li><button class="solid-row" ${attributes}>${nodeIcon(node, join(at, node), ' solid-row-icon')}${escape(node.name)}<span class="solid-row-note">${escape(extraNote || note(node, join(at, node)))}</span></button></li>`;
       const group = (id, label, rows) => rows.length ? `<section data-solid-group aria-labelledby="${id}"><h4 class="solid-group-title" id="${id}">${label}</h4><ul class="solid-list">${rows.join('')}</ul></section>` : '';
       const fileRows = files.map(node => {
         if (mode === 'folder') return row(node, 'type="button" disabled');
         if (mode === 'save') return row(node, `type="button" data-picker-name="${escape(node.name)}"`);
         return accepts(node) ? row(node, `value="${escape(join(at, node))}"`)
-          : row(node, 'type="button" disabled', `${KINDS[node.kind].label}, not ${acceptLabel || 'this kind of file'}`);
+          : row(node, 'type="button" disabled', `${kindOf(node, join(at, node)).label}, not ${acceptLabel || 'this kind of file'}`);
       });
       items.innerHTML = group('file-picker-folders', 'folders', folders.map(node => row(node, `type="button" data-picker-folder="${escape(join(at, node))}"`)))
         + group('file-picker-files', 'files', fileRows)
@@ -439,8 +608,15 @@
     }, { once: true }));
   }
 
+  // The index as it was last built, for every linked data file but the one
+  // changed since.
+  eachFile((address, node) => {
+    if (typeOf(node) === 'text/turtle' && !node.changedSinceIndex && !indexEntry(address)) indexFile(address, node);
+  });
+
   window.SolidFiles = {
-    KINDS, PODS, podOf, find, isRoot, list, join, parentOf, nameOf, readOnly, note, icon, escape, folderLink, location,
+    KINDS, APPS, VIEWS, typeOf, textual, views, PODS, podOf, find, isRoot, list, join, parentOf, nameOf, readOnly, note, icon, nodeIcon, kindOf, source,
+    match, indexEntry, indexFile, eachFile, annotationsOf, annotationText, escape, folderLink, location,
     add, remove, move, kindOfName, size, when, askName, choosePod, pick,
     workspace, linkedPods, setLinked, currentPod, useWorkspacePod
   };

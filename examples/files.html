@@ -57,8 +57,12 @@
           <div class="solid-search-bar" id="files-search-bar" data-solid-search hidden>
             <div class="solid-search">
               <svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>
-              <input class="solid-control solid-search-input" id="files-search" type="search" autocomplete="off" title="Find in this folder" aria-controls="files">
+              <input class="solid-control solid-search-input" id="files-search" type="search" autocomplete="off" title="Find files" aria-controls="files">
             </div>
+            <select class="solid-control files-scope" aria-label="Search in" data-files-scope>
+              <option value="folder">this folder</option>
+              <option value="pod">all of studio</option>
+            </select>
             <p class="solid-status" data-solid-results role="status"></p>
           </div>
           <nav class="solid-command-bar solid-app-bar" aria-label="Files">
@@ -129,6 +133,11 @@
             <ul class="solid-checklist" data-pod-links></ul>
             <p class="solid-caption">Files opens the storage you used last in this workspace. Switch with the button beside its name, or with storage… under more.</p>
           </fieldset>
+          <div class="solid-field">
+            <p class="solid-label">Files index</p>
+            <p class="solid-caption" data-index-status></p>
+            <p class="solid-actions solid-actions-start"><button type="button" class="solid-button" data-index-update>Update the index</button></p>
+          </div>
         </div>
       </div>
     </form>

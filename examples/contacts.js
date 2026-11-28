@@ -226,7 +226,7 @@
   document.querySelector('[data-browse-books]').addEventListener('click', async () => {
     // Start in the Contacts folder of the storage this workspace uses.
     const pod = SolidFiles.PODS[SolidFiles.currentPod()].address;
-    const address = await SolidFiles.pick({ mode: 'open', accept: 'addressbook', acceptLabel: 'an address book', start: SolidFiles.find(pod + 'Contacts/') ? pod + 'Contacts/' : pod });
+    const address = await SolidFiles.pick({ mode: 'open', accept: 'people', acceptLabel: 'an address book', start: SolidFiles.find(pod + 'Contacts/') ? pod + 'Contacts/' : pod });
     if (address) urlField.value = address;
     urlField.focus();
   });
