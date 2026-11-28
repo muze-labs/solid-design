@@ -180,6 +180,18 @@
     box.innerHTML = html;
     const remove = article.querySelector('[data-contact-delete]');
     if (remove) remove.disabled = !mine.length;
+    // Lines from one address book: hidden while it is, and in its colour
+    // where the card combines several.
+    for (const part of article.querySelectorAll('li[data-in], .solid-property[data-in]')) {
+      part.hidden = !part.dataset.in.split(/\s+/).some(shown);
+    }
+    for (const part of article.querySelectorAll('.solid-row-note[data-in], dt[data-in]')) {
+      const book = part.dataset.in;
+      const colour = ids.length > 1 && shown(book);
+      part.className = part.className.replace(/\s*solid-(collection-text|accent-\S+)/g, '');
+      if (colour) part.classList.add('solid-collection-text', `solid-accent-${BOOKS[book].colour}`);
+      part.title = colour ? `From ${BOOKS[book].name}` : '';
+    }
   }
 
   function update() {
@@ -256,49 +268,91 @@
     SolidWorkbenchDesign.notify(`${people(entriesIn(id))}${keep ? `, added to the ${workspaceName()} workspace` : ''}.`, { title: `${BOOKS[id].name} opened` });
   });
 
-  // A new contact goes into the chosen address book.
+  // A new contact goes into the chosen address book: a person, or an
+  // organisation. A person's organisation is a link to its record; a name
+  // no record has yet adds one, in the same address book.
+  const C = window.SolidContacts;
+  const Cards = window.SolidContactCards;
   const newDialog = document.getElementById('new-contact');
+  const newForm = document.getElementById('new-form');
   let added = 0;
-  newDialog.addEventListener('close', () => {
-    const form = document.getElementById('new-form');
-    if (newDialog.returnValue !== 'save') return form.reset();
-    const book = form.elements.book.value;
-    const name = [form.elements.first.value, form.elements.last.value].map(part => part.trim()).filter(Boolean).join(' ');
-    const org = form.elements.org.value.trim();
-    form.reset();
-    const id = `new-${++added}`;
-    const letter = /^[a-z]/i.test(name) ? name[0].toUpperCase() : '#';
-    const groupId = letter === '#' ? 'group-other' : `group-${letter.toLowerCase()}`;
+  const organisations = () => C.CONTACTS.filter(contact => contact.type === 'organisation');
+  function fillOrganisations() {
+    newForm.querySelector('[data-organisations]').innerHTML = organisations().map(each => `<option value="${escape(each.name)}"></option>`).join('');
+  }
+  function showKind() {
+    const kind = newForm.elements.kind.value;
+    for (const part of newForm.querySelectorAll('[data-new-for]')) {
+      part.hidden = part.dataset.newFor !== kind;
+      for (const field of part.querySelectorAll('input')) field.disabled = part.hidden;
+    }
+  }
+  newForm.addEventListener('change', event => { if (event.target.name === 'kind') showKind(); });
+  newForm.elements.org.addEventListener('input', () => {
+    const name = newForm.elements.org.value.trim();
+    const known = organisations().find(each => each.name.toLowerCase() === name.toLowerCase());
+    newForm.querySelector('[data-org-hint]').textContent = !name ? 'Links to its record; a new name adds one.'
+      : known ? `Links to ${known.name}.` : `Adds ${name} as a new organisation.`;
+  });
+  newDialog.addEventListener('toggle', () => { if (newDialog.open) { fillOrganisations(); showKind(); } });
+
+  function insert(contact) {
+    C.CONTACTS.push(contact);
+    C.byId[contact.id] = contact;
+    const letter = Cards.letterOf(contact.name);
+    const groupId = Cards.groupId(letter);
     let group = list.querySelector(`[aria-labelledby="${groupId}"]`);
     if (!group) {
-      group = document.createElement('section');
-      group.dataset.solidGroup = '';
-      group.setAttribute('aria-labelledby', groupId);
-      group.innerHTML = `<h2 class="solid-group-letter" id="${groupId}" tabindex="-1"><a class="solid-jump" href="#letters" aria-describedby="letters-hint">${letter}</a></h2><ul class="solid-list"></ul>`;
       const groups = [...list.querySelectorAll('[data-solid-group]')];
       // # comes first, then the initials in order.
       const after = groupId === 'group-other' ? groups[0]
         : groups.find(each => each.getAttribute('aria-labelledby') !== 'group-other' && each.getAttribute('aria-labelledby') > groupId);
-      list.insertBefore(group, after || list.querySelector('[data-solid-empty]'));
+      (after || list.querySelector('[data-solid-empty]')).insertAdjacentHTML('beforebegin', Cards.groupHTML(letter, ''));
+      group = list.querySelector(`[aria-labelledby="${groupId}"]`);
+      const jump = list.querySelector(`#letters .solid-jump:nth-child(${letter === '#' ? 1 : letter.charCodeAt(0) - 63})`);
+      jump?.removeAttribute('role');
+      jump?.removeAttribute('aria-disabled');
+      jump?.setAttribute('href', `#${groupId}`);
     }
-    const item = document.createElement('li');
-    item.dataset.solidIn = book;
-    item.innerHTML = `<a id="row-${id}" class="solid-row" href="#${id}">${escape(name)}<span class="solid-row-note">${escape(org)}</span></a>`;
     const rows = group.querySelector('.solid-list');
-    const before = [...rows.children].find(each => each.querySelector('.solid-row').firstChild.textContent.localeCompare(name) > 0);
-    rows.insertBefore(item, before || null);
-    const article = document.createElement('article');
-    article.className = 'solid-detail';
-    article.tabIndex = -1;
-    article.id = id;
-    article.setAttribute('aria-labelledby', `name-${id}`);
-    article.innerHTML = `<p class="solid-context">Contact</p><h2 class="solid-section-title" id="name-${id}">${escape(name)}</h2>${org ? `<p>${escape(org)}</p>` : ''}<div data-origins></div><p class="solid-actions solid-actions-start"><a class="solid-button" href="#row-${id}">Back to people</a> <button type="button" class="solid-button" data-contact-delete="${id}">Delete</button></p>`;
-    list.parentElement.append(article);
+    const before = [...rows.children].find(each => each.querySelector('.solid-row').dataset.name.localeCompare(contact.name) > 0);
+    (before || rows.appendChild(document.createElement('template'))).insertAdjacentHTML('beforebegin', Cards.row(contact));
+    rows.querySelector(':scope > template')?.remove();
+    list.parentElement.insertAdjacentHTML('beforeend', Cards.card(contact));
+    SolidWorkbenchDesign.init(document.getElementById(contact.id));
+  }
+
+  newDialog.addEventListener('close', () => {
+    if (newDialog.returnValue !== 'save') return newForm.reset();
+    const book = newForm.elements.book.value;
+    const kind = newForm.elements.kind.value;
+    const notes = [];
+    let contact;
+    if (kind === 'organisation') {
+      contact = { id: `new-${++added}`, type: 'organisation', name: newForm.elements.name.value.trim(), kind: newForm.elements.orgKind.value.trim(), in: [book] };
+    } else {
+      const orgName = newForm.elements.org.value.trim();
+      let organisation = orgName && organisations().find(each => each.name.toLowerCase() === orgName.toLowerCase());
+      if (orgName && !organisation) {
+        organisation = { id: `new-${++added}`, type: 'organisation', name: orgName, in: [book] };
+        insert(organisation);
+        notes.push(`${orgName} added as an organisation.`);
+      }
+      const name = [newForm.elements.first.value, newForm.elements.last.value].map(part => part.trim()).filter(Boolean).join(' ');
+      contact = { id: `new-${++added}`, type: 'person', name, role: newForm.elements.role.value.trim(), organisation: organisation?.id || null, in: [book] };
+    }
+    newForm.reset();
+    insert(contact);
     renderBooks();
     refilter();
     update();
-    location.hash = `#${id}`;
-    SolidWorkbenchDesign.notify(`Saved to ${BOOKS[book].name}.`, { title: name });
+    location.hash = `#${contact.id}`;
+    SolidWorkbenchDesign.notify(`Saved to ${BOOKS[book].name}. ${notes.join(' ')}`.trim(), { title: contact.name });
+  });
+
+  // Editing is the next design step.
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-contact-edit]')) SolidWorkbenchDesign.notify('Editing a contact is designed next.', { title: 'Not in this example yet' });
   });
 
   // Deleting removes the contact's entries from the shown address books you
@@ -310,7 +364,7 @@
     const id = button.dataset.contactDelete;
     const row = document.getElementById(`row-${id}`);
     const item = row.closest('li');
-    const name = row.firstChild.textContent.trim();
+    const name = row.dataset.name;
     const ids = item.dataset.solidIn.split(/\s+/);
     const removed = ids.filter(each => shown(each) && writable(each));
     const kept = ids.filter(each => !removed.includes(each));

@@ -1,0 +1,83 @@
+@layer page {
+  /* Example only: the People example's contact cards (contacts-cards.js). */
+
+  /* The address books a contact is in, at the end of the card. */
+  [data-origins]:not(:empty) { margin-block: 1.5rem; }
+  [data-origins] .solid-caption { margin-block-start: 0.25rem; }
+
+  /* The card's head: the picture, square as on a tile, beside the name. */
+  .contact-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: end;
+    gap: 1rem;
+    margin-block: 0.5rem 1rem;
+  }
+  .contact-picture {
+    box-sizing: border-box;
+    display: grid;
+    place-items: center;
+    inline-size: 6.5rem;
+    block-size: 6.5rem;
+    object-fit: cover;
+    background: var(--solid-chrome);
+    color: var(--solid-text);
+    font-size: 2.5rem;
+    font-weight: var(--solid-light);
+    line-height: 1;
+  }
+  .contact-picture::before {
+    content: attr(data-initials);
+  }
+  .contact-picture-plain {
+    background: var(--solid-close-surface);
+  }
+  .contact-names {
+    min-inline-size: 0;
+  }
+  .contact-names > .solid-section-title {
+    margin-block: 0;
+  }
+  .contact-role,
+  .contact-pronouns {
+    margin: 0.25rem 0 0;
+  }
+  .contact-pronouns {
+    color: var(--solid-muted);
+    font-size: 0.9375rem;
+  }
+
+  /* Rows that act: the verb, and what it uses below it, as on a phone. */
+  .contact-actions {
+    margin-block-end: 1rem;
+  }
+  .contact-actions .solid-row {
+    font-size: 1.25rem;
+  }
+
+  /* Sections: a quiet heading, then lines of property and value. */
+  .contact-section {
+    margin-block: 1.25rem;
+  }
+  .contact-heading {
+    margin: 0 0 0.5rem;
+    color: var(--solid-muted);
+    font-size: 1rem;
+    font-weight: 400;
+    text-transform: lowercase;
+  }
+  .contact-section .solid-property > dt {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .contact-where {
+    margin-inline-start: 0.5rem;
+    color: var(--solid-muted);
+    font-size: 0.875rem;
+  }
+  /* The address book a line comes from, on a combined card: its colour. */
+  .contact-card .solid-collection-text {
+    color: var(--solid-accent-text);
+  }
+}

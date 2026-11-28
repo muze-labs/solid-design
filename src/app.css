@@ -24,7 +24,9 @@
    * comes from --solid-app-height; solid-app-fit sizes it to its content. */
   .solid-app {
     --solid-app-header-start: 1.25rem;
-    --solid-app-header-end: 0.5rem;
+    /* The title's descenders reach about 0.11em below its line box; 2px more
+     * keeps them clear of what scrolls under the stuck header. */
+    --solid-app-header-end: calc(var(--solid-title-size) * 0.11 + 2px);
     position: relative;
     display: flex;
     flex-direction: column;

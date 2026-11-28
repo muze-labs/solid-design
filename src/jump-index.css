@@ -56,6 +56,15 @@
   .solid-group-letter:focus {
     outline: none;
   }
+  /* Rows with pictures (solid-row-picture): tiles and pictures form one
+   * column, with the same gap between all of them (half above, half below
+   * each row's picture). */
+  [data-solid-group]:has(> .solid-list .solid-row-picture) > .solid-group-letter {
+    margin-block-start: 0.3125rem;
+  }
+  .solid-group-letter + .solid-list:has(.solid-row-picture) {
+    padding-block-start: 0.3125rem;
+  }
   /* The index of a letter list shows the whole alphabet, "#" first for
    * everything else, as square tiles filling the width. */
   .solid-letter-list > .solid-jump-index {

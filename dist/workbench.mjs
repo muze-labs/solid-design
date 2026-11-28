@@ -2369,6 +2369,57 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     block-size: 1.75rem;
     stroke-width: 1.5;
   }
+  /* A row can lead with a picture instead, such as a person's photo: square,
+   * as tiles are. Where there is none, give initials (data-initials, kept out
+   * of the row's text so search does not find them) on grey: these are not
+   * buttons. solid-row-picture-plain is a second grey, for things that are
+   * not people, such as organisations.
+   *
+   * The picture lines up with the list's edge, so in a letter list the
+   * pictures stand in one column with the initial tiles, the same size, with
+   * the same gap between all of them: 0.625rem, a little more than between
+   * the tiles of the index, as rows carry two lines of text.
+   *
+   *   <a class="solid-row" href="\u2026"><img class="solid-row-picture" src="\u2026" alt="">Ada de Vries
+   *     <span class="solid-row-note">Studio Noord</span></a>
+   *   <a class="solid-row" href="\u2026"><span class="solid-row-picture" data-initials="BV"
+   *     aria-hidden="true"></span>Bea van Dijk<span class="solid-row-note">\u2026</span></a> */
+  .solid-row:has(> .solid-row-picture) {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.875rem;
+    row-gap: 0;
+    padding-block: 0.3125rem;
+    padding-inline-start: 0;
+    line-height: 1.2;
+  }
+  .solid-row:has(> .solid-row-picture) > .solid-row-note {
+    line-height: 1.35;
+  }
+  .solid-row > .solid-row-picture {
+    box-sizing: border-box;
+    grid-row: span 2;
+    align-self: center;
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    block-size: 3rem;
+    object-fit: cover;
+    background: var(--solid-chrome);
+    color: var(--solid-text);
+    font-size: 1.125rem;
+    font-weight: var(--solid-light);
+    line-height: 1;
+  }
+  .solid-row > .solid-row-picture::before {
+    content: attr(data-initials);
+  }
+  .solid-row > .solid-row-picture-plain {
+    background: var(--solid-close-surface);
+  }
+  /* The current row is marked at the picture's edge, where the row starts. */
+  .solid-row[aria-current='true'] > .solid-row-picture {
+    border-inline-start: 4px solid var(--solid-accent-text);
+  }
   /* A row that cannot be chosen here, such as a file of another type in a
    * picker: dimmed, with its note saying why. */
   .solid-row:disabled,
@@ -2931,6 +2982,15 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
   .solid-group-letter:focus {
     outline: none;
   }
+  /* Rows with pictures (solid-row-picture): tiles and pictures form one
+   * column, with the same gap between all of them (half above, half below
+   * each row's picture). */
+  [data-solid-group]:has(> .solid-list .solid-row-picture) > .solid-group-letter {
+    margin-block-start: 0.3125rem;
+  }
+  .solid-group-letter + .solid-list:has(.solid-row-picture) {
+    padding-block-start: 0.3125rem;
+  }
   /* The index of a letter list shows the whole alphabet, "#" first for
    * everything else, as square tiles filling the width. */
   .solid-letter-list > .solid-jump-index {
@@ -3392,7 +3452,9 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
    * comes from --solid-app-height; solid-app-fit sizes it to its content. */
   .solid-app {
     --solid-app-header-start: 1.25rem;
-    --solid-app-header-end: 0.5rem;
+    /* The title's descenders reach about 0.11em below its line box; 2px more
+     * keeps them clear of what scrolls under the stuck header. */
+    --solid-app-header-end: calc(var(--solid-title-size) * 0.11 + 2px);
     position: relative;
     display: flex;
     flex-direction: column;

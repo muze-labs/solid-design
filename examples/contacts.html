@@ -7,11 +7,7 @@
   <link rel="stylesheet" href="theds.css">
   <link rel="stylesheet" href="../dist/workbench.css">
   <link rel="stylesheet" href="files.css">
-  <style>
-    /* The address books a contact is in, above its buttons. */
-    [data-origins]:not(:empty) { margin-block-end: 1.5rem; }
-    [data-origins] .solid-caption { margin-block-start: 0.25rem; }
-  </style>
+  <link rel="stylesheet" href="contacts.css">
   <script>
     // Apply saved light/dark and accent choices before the first paint; otherwise follow the system.
     const savedMode = localStorage.getItem('solid-guide-mode');
@@ -53,115 +49,7 @@
     <div class="solid-list-detail solid-list-detail-page">
       <section class="solid-master solid-letter-list" id="people" data-solid-filter aria-label="People in the shown address books">
         <p id="letters-hint" hidden>Shows all initials</p>
-        <nav class="solid-jump-index" id="letters" aria-label="Jump to initial">
-          <a class="solid-jump" href="#group-other">#</a>
-          <a class="solid-jump" href="#group-a">A</a>
-          <a class="solid-jump" href="#group-b">B</a>
-          <a class="solid-jump" role="link" aria-disabled="true">C</a>
-          <a class="solid-jump" href="#group-d">D</a>
-          <a class="solid-jump" role="link" aria-disabled="true">E</a>
-          <a class="solid-jump" role="link" aria-disabled="true">F</a>
-          <a class="solid-jump" role="link" aria-disabled="true">G</a>
-          <a class="solid-jump" role="link" aria-disabled="true">H</a>
-          <a class="solid-jump" role="link" aria-disabled="true">I</a>
-          <a class="solid-jump" href="#group-j">J</a>
-          <a class="solid-jump" href="#group-k">K</a>
-          <a class="solid-jump" href="#group-l">L</a>
-          <a class="solid-jump" href="#group-m">M</a>
-          <a class="solid-jump" href="#group-n">N</a>
-          <a class="solid-jump" role="link" aria-disabled="true">O</a>
-          <a class="solid-jump" role="link" aria-disabled="true">P</a>
-          <a class="solid-jump" role="link" aria-disabled="true">Q</a>
-          <a class="solid-jump" role="link" aria-disabled="true">R</a>
-          <a class="solid-jump" href="#group-s">S</a>
-          <a class="solid-jump" href="#group-t">T</a>
-          <a class="solid-jump" role="link" aria-disabled="true">U</a>
-          <a class="solid-jump" href="#group-v">V</a>
-          <a class="solid-jump" role="link" aria-disabled="true">W</a>
-          <a class="solid-jump" role="link" aria-disabled="true">X</a>
-          <a class="solid-jump" role="link" aria-disabled="true">Y</a>
-          <a class="solid-jump" role="link" aria-disabled="true">Z</a>
-        </nav>
-        <section data-solid-group aria-labelledby="group-other">
-          <h2 class="solid-group-letter" id="group-other" tabindex="-1"><a class="solid-jump" href="#letters" aria-describedby="letters-hint">#</a></h2>
-          <ul class="solid-list">
-            <li data-solid-in="werkplaats"><a id="row-print-lab" class="solid-row" href="#print-lab">3D Print Lab<span class="solid-row-note">Werkplaats West</span></a></li>
-          </ul>
-        </section>
-        <section data-solid-group aria-labelledby="group-a">
-          <h2 class="solid-group-letter" id="group-a" tabindex="-1"><a class="solid-jump" href="#letters" aria-describedby="letters-hint">A</a></h2>
-          <ul class="solid-list">
-            <li data-solid-in="studio atelier"><a id="row-ada" class="solid-row" href="#ada">Ada de Vries<span class="solid-row-note">Studio Noord</span></a></li>
-            <li data-solid-in="werkplaats"><a id="row-amir" class="solid-row" href="#amir">Amir Bakker<span class="solid-row-note">Werkplaats West</span></a></li>
-            <li data-solid-in="atelier"><a id="row-anouk" class="solid-row" href="#anouk">Anouk Smit<span class="solid-row-note">Atelier Zuid</span></a></li>
-          </ul>
-        </section>
-        <section data-solid-group aria-labelledby="group-b">
-          <h2 class="solid-group-letter" id="group-b" tabindex="-1"><a class="solid-jump" href="#letters" aria-describedby="letters-hint">B</a></h2>
-          <ul class="solid-list">
-            <li data-solid-in="studio"><a id="row-bea" class="solid-row" href="#bea">Bea van Dijk<span class="solid-row-note">Studio Noord</span></a></li>
-            <li data-solid-in="werkplaats"><a id="row-bram" class="solid-row" href="#bram">Bram Visser<span class="solid-row-note">Werkplaats West</span></a></li>
-          </ul>
-        </section>
-        <section data-solid-group aria-labelledby="group-d">
-          <h2 class="solid-group-letter" id="group-d" tabindex="-1"><a class="solid-jump" href="#letters" aria-describedby="letters-hint">D</a></h2>
-          <ul class="solid-list">
-            <li data-solid-in="atelier"><a id="row-daan" class="solid-row" href="#daan">Daan Mulder<span class="solid-row-note">Atelier Zuid</span></a></li>
-            <li data-solid-in="studio"><a id="row-dewi" class="solid-row" href="#dewi">Dewi Prins<span class="solid-row-note">Studio Noord</span></a></li>
-          </ul>
-        </section>
-        <section data-solid-group aria-labelledby="group-j">
-          <h2 class="solid-group-letter" id="group-j" tabindex="-1"><a class="solid-jump" href="#letters" aria-describedby="letters-hint">J</a></h2>
-          <ul class="solid-list">
-            <li data-solid-in="werkplaats"><a id="row-jesse" class="solid-row" href="#jesse">Jesse de Boer<span class="solid-row-note">Werkplaats West</span></a></li>
-            <li data-solid-in="studio atelier"><a id="row-julia" class="solid-row" href="#julia">Julia Hendriks<span class="solid-row-note">Atelier Zuid</span></a></li>
-          </ul>
-        </section>
-        <section data-solid-group aria-labelledby="group-k">
-          <h2 class="solid-group-letter" id="group-k" tabindex="-1"><a class="solid-jump" href="#letters" aria-describedby="letters-hint">K</a></h2>
-          <ul class="solid-list">
-            <li data-solid-in="conference"><a id="row-kim" class="solid-row" href="#kim">Kim Laan<span class="solid-row-note">Design Week</span></a></li>
-          </ul>
-        </section>
-        <section data-solid-group aria-labelledby="group-l">
-          <h2 class="solid-group-letter" id="group-l" tabindex="-1"><a class="solid-jump" href="#letters" aria-describedby="letters-hint">L</a></h2>
-          <ul class="solid-list">
-            <li data-solid-in="family"><a id="row-lotte" class="solid-row" href="#lotte">Lotte Jansen<span class="solid-row-note">Utrecht</span></a></li>
-          </ul>
-        </section>
-        <section data-solid-group aria-labelledby="group-m">
-          <h2 class="solid-group-letter" id="group-m" tabindex="-1"><a class="solid-jump" href="#letters" aria-describedby="letters-hint">M</a></h2>
-          <ul class="solid-list">
-            <li data-solid-in="studio"><a id="row-mila" class="solid-row" href="#mila">Mila Bos<span class="solid-row-note">Studio Noord</span></a></li>
-            <li data-solid-in="werkplaats"><a id="row-mo" class="solid-row" href="#mo">Mo Yilmaz<span class="solid-row-note">Werkplaats West</span></a></li>
-          </ul>
-        </section>
-        <section data-solid-group aria-labelledby="group-n">
-          <h2 class="solid-group-letter" id="group-n" tabindex="-1"><a class="solid-jump" href="#letters" aria-describedby="letters-hint">N</a></h2>
-          <ul class="solid-list">
-            <li data-solid-in="conference"><a id="row-noor" class="solid-row" href="#noor">Noor El Amrani<span class="solid-row-note">Design Week</span></a></li>
-          </ul>
-        </section>
-        <section data-solid-group aria-labelledby="group-s">
-          <h2 class="solid-group-letter" id="group-s" tabindex="-1"><a class="solid-jump" href="#letters" aria-describedby="letters-hint">S</a></h2>
-          <ul class="solid-list">
-            <li data-solid-in="atelier"><a id="row-sam" class="solid-row" href="#sam">Sam Jansen<span class="solid-row-note">Atelier Zuid</span></a></li>
-            <li data-solid-in="studio"><a id="row-sara" class="solid-row" href="#sara">Sara Meijer<span class="solid-row-note">Studio Noord</span></a></li>
-          </ul>
-        </section>
-        <section data-solid-group aria-labelledby="group-t">
-          <h2 class="solid-group-letter" id="group-t" tabindex="-1"><a class="solid-jump" href="#letters" aria-describedby="letters-hint">T</a></h2>
-          <ul class="solid-list">
-            <li data-solid-in="family"><a id="row-tom" class="solid-row" href="#tom">Tom Jansen<span class="solid-row-note">Utrecht</span></a></li>
-          </ul>
-        </section>
-        <section data-solid-group aria-labelledby="group-v">
-          <h2 class="solid-group-letter" id="group-v" tabindex="-1"><a class="solid-jump" href="#letters" aria-describedby="letters-hint">V</a></h2>
-          <ul class="solid-list">
-            <li data-solid-in="werkplaats family"><a id="row-vera" class="solid-row" href="#vera">Vera de Wit<span class="solid-row-note">Werkplaats West</span></a></li>
-            <li data-solid-in="studio conference"><a id="row-vince" class="solid-row" href="#vince">Vince Kok<span class="solid-row-note">Studio Noord</span></a></li>
-          </ul>
-        </section>
+        <nav class="solid-jump-index" id="letters" aria-label="Jump to initial"></nav>
         <div class="solid-empty" data-solid-empty hidden>
           <p class="solid-empty-title">no one found</p>
           <p class="solid-empty-text">Check the spelling, or search for part of a name or organisation.</p>
@@ -173,206 +61,6 @@
         </div>
       </section>
       <p class="solid-detail-empty">Choose a person to view their contact details.</p>
-      <article class="solid-detail" tabindex="-1" id="print-lab" aria-labelledby="name-print-lab">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-print-lab">3D Print Lab</h2>
-        <p>Supplier<br>Werkplaats West</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-print-lab">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="print-lab">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="ada" aria-labelledby="name-ada" data-combine="uri">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-ada">Ada de Vries</h2>
-        <p>Designer<br>Studio Noord</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-ada">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="ada">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="amir" aria-labelledby="name-amir">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-amir">Amir Bakker</h2>
-        <p>Developer<br>Werkplaats West</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-amir">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="amir">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="anouk" aria-labelledby="name-anouk">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-anouk">Anouk Smit</h2>
-        <p>Producer<br>Atelier Zuid</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-anouk">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="anouk">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="bea" aria-labelledby="name-bea">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-bea">Bea van Dijk</h2>
-        <p>Editor<br>Studio Noord</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-bea">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="bea">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="bram" aria-labelledby="name-bram">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-bram">Bram Visser</h2>
-        <p>Photographer<br>Werkplaats West</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-bram">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="bram">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="daan" aria-labelledby="name-daan">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-daan">Daan Mulder</h2>
-        <p>Architect<br>Atelier Zuid</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-daan">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="daan">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="dewi" aria-labelledby="name-dewi">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-dewi">Dewi Prins</h2>
-        <p>Translator<br>Studio Noord</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-dewi">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="dewi">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="jesse" aria-labelledby="name-jesse">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-jesse">Jesse de Boer</h2>
-        <p>Sound designer<br>Werkplaats West</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-jesse">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="jesse">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="julia" aria-labelledby="name-julia" data-combine="webid:https://julia.example/profile/card#me">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-julia">Julia Hendriks</h2>
-        <p>Copywriter<br>Atelier Zuid</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-julia">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="julia">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="kim" aria-labelledby="name-kim">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-kim">Kim Laan</h2>
-        <p>Speaker<br>Design Week</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-kim">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="kim">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="lotte" aria-labelledby="name-lotte">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-lotte">Lotte Jansen</h2>
-        <p>Sister<br>Utrecht</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-lotte">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="lotte">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="mila" aria-labelledby="name-mila">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-mila">Mila Bos</h2>
-        <p>Researcher<br>Studio Noord</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-mila">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="mila">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="mo" aria-labelledby="name-mo">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-mo">Mo Yilmaz</h2>
-        <p>Engineer<br>Werkplaats West</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-mo">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="mo">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="noor" aria-labelledby="name-noor">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-noor">Noor El Amrani</h2>
-        <p>Organiser<br>Design Week</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-noor">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="noor">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="sam" aria-labelledby="name-sam">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-sam">Sam Jansen</h2>
-        <p>Illustrator<br>Atelier Zuid</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-sam">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="sam">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="sara" aria-labelledby="name-sara">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-sara">Sara Meijer</h2>
-        <p>Strategist<br>Studio Noord</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-sara">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="sara">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="tom" aria-labelledby="name-tom">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-tom">Tom Jansen</h2>
-        <p>Father<br>Utrecht</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-tom">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="tom">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="vera" aria-labelledby="name-vera" data-combine="webid:https://vera.example/#me">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-vera">Vera de Wit</h2>
-        <p>Project lead<br>Werkplaats West</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-vera">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="vera">Delete</button>
-        </p>
-      </article>
-      <article class="solid-detail" tabindex="-1" id="vince" aria-labelledby="name-vince" data-combine="webid:https://vince.example/profile#me">
-        <p class="solid-context">Contact</p>
-        <h2 class="solid-section-title" id="name-vince">Vince Kok</h2>
-        <p>Animator<br>Studio Noord</p>
-        <div data-origins></div>
-        <p class="solid-actions solid-actions-start">
-          <a class="solid-button" href="#row-vince">Back to people</a>
-          <button type="button" class="solid-button" data-contact-delete="vince">Delete</button>
-        </p>
-      </article>
     </div>
   </div>
   <div class="solid-search-bar" id="people-search" data-solid-search hidden>
@@ -536,7 +224,12 @@
           <h2 class="solid-title" id="new-title">new contact</h2>
         </header>
         <div class="solid-app-content solid-fields">
-          <div class="solid-field-row">
+          <fieldset class="solid-choices">
+            <legend class="solid-legend">A new</legend>
+            <label class="solid-choice"><input class="solid-choice-input" type="radio" name="kind" value="person" checked> person</label>
+            <label class="solid-choice"><input class="solid-choice-input" type="radio" name="kind" value="organisation"> organisation</label>
+          </fieldset>
+          <div class="solid-field-row" data-new-for="person">
             <div class="solid-field">
               <label class="solid-label" for="new-first">First name</label>
               <input class="solid-control" id="new-first" name="first" autocomplete="off" required>
@@ -546,9 +239,25 @@
               <input class="solid-control" id="new-last" name="last" autocomplete="off">
             </div>
           </div>
-          <div class="solid-field">
-            <label class="solid-label" for="new-org">Organisation<span class="solid-label-note">optional</span></label>
-            <input class="solid-control" id="new-org" name="org" autocomplete="off">
+          <div class="solid-field" data-new-for="organisation" hidden>
+            <label class="solid-label" for="new-name">Name</label>
+            <input class="solid-control" id="new-name" name="name" autocomplete="off" required disabled>
+          </div>
+          <div class="solid-field-row" data-new-for="person">
+            <div class="solid-field">
+              <label class="solid-label" for="new-role">Role<span class="solid-label-note">optional</span></label>
+              <input class="solid-control" id="new-role" name="role" autocomplete="off">
+            </div>
+            <div class="solid-field">
+              <label class="solid-label" for="new-org">Organisation<span class="solid-label-note">optional</span></label>
+              <input class="solid-control" id="new-org" name="org" autocomplete="off" list="known-organisations" aria-describedby="new-org-hint">
+              <datalist id="known-organisations" data-organisations></datalist>
+              <p class="solid-hint" id="new-org-hint" data-org-hint>Links to its record; a new name adds one.</p>
+            </div>
+          </div>
+          <div class="solid-field" data-new-for="organisation" hidden>
+            <label class="solid-label" for="new-kind">What kind<span class="solid-label-note">optional</span></label>
+            <input class="solid-control" id="new-kind" name="orgKind" autocomplete="off" placeholder="such as workshop or supplier" disabled>
           </div>
           <div class="solid-field">
             <label class="solid-label" for="new-book">Save to</label>
@@ -565,6 +274,9 @@
 
   <script src="../dist/workbench.js"></script>
   <script src="files-data.js"></script>
+  <script src="zett-data.js"></script>
+  <script src="contacts-data.js"></script>
+  <script src="contacts-cards.js"></script>
   <script src="contacts.js"></script>
   <script>SolidWorkbenchDesign.init();</script>
   <script src="preferences.js"></script>
