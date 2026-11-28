@@ -75,6 +75,16 @@
         label: 'People'
       }) })
     },
+    'agenda/event': {
+      reads: show => [show.item],
+      draw: (show, [event]) => ({ label: `${event.name}, ${event.start || ''}`, html: shell('agenda-event', {
+        small: `${icon('calendar')}`,
+        main: `<span class="solid-embed-value">${esc(event.name)}</span>
+          <span class="solid-embed-text">${esc([event.start, event.place].filter(Boolean).join(' · '))}</span>
+          ${event.description ? `<span class="solid-embed-text solid-embed-more">${esc(event.description)}</span>` : ''}`,
+        label: 'Agenda'
+      }) })
+    },
     'photos/photo': {
       reads: show => [show.source],
       draw: (show, [file]) => ({ label: file.name, html: shell('photos-photo', { image: file.preview, cover: true, label: file.name }) })
@@ -84,6 +94,15 @@
       draw: (show, [file]) => ({ label: file.name, html: shell('documents-cover', {
         image: file.preview, cover: true,
         main: file.pages ? `<span class="solid-embed-text solid-embed-pages">${file.pages} pages</span>` : '',
+        label: file.name
+      }) })
+    },
+    'presenter/slides': {
+      reads: show => [show.source],
+      draw: (show, [file]) => ({ label: file.name, html: shell('presenter-slides', {
+        image: file.preview, cover: true,
+        small: icon('airplay'),
+        main: `<span class="solid-embed-text">${icon('play')} ${file.pages ? `${file.pages} slides` : 'slides'}</span>`,
         label: file.name
       }) })
     },

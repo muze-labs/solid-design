@@ -46,23 +46,25 @@
     person('ada', 'Ada de Vries', 'Designer', 'studio-noord', ['studio', 'atelier'], {
       combine: 'uri', photo: 'images/people/ada.svg', pronouns: 'she/her', birthday: '14 May',
       emails: [['work', 'ada@studio.example']], phones: [['mobile', '+31 6 2143 8790', 'atelier']], websites: ['https://ada.example/'],
-      more: [['foaf:knows', 'bram'], ['schema:memberOf', 'https://studio.example/Projects/Werkplaats%20West/Opening.ttl#welcome', 'organiser of'], ['schema:knowsLanguage', 'Dutch, English, Italian']]
+      more: [['foaf:knows', 'bram'], ['schema:memberOf', 'https://studio.example/Projects/Werkplaats%20West/Opening.ttl#welcome', 'organiser of'], ['schema:knowsLanguage', 'Dutch'], ['schema:knowsLanguage', 'English'], ['schema:knowsLanguage', 'Italian']]
     }),
     person('amir', 'Amir Bakker', 'Developer', 'werkplaats-west', ['werkplaats'], { emails: [['work', 'amir@werkplaats.example']] }),
     person('anouk', 'Anouk Smit', 'Producer', 'atelier-zuid', ['atelier'], { phones: [['work', '+31 43 456 7890']] }),
     person('bea', 'Bea van Dijk', 'Editor', 'studio-noord', ['studio'], { emails: [['work', 'bea@studio.example']] }),
     person('bram', 'Bram Visser', 'Photographer', 'werkplaats-west', ['werkplaats'], {
       photo: 'images/people/bram.svg', emails: [['work', 'bram@werkplaats.example']], phones: [['mobile', '+31 6 5566 7788']],
-      websites: ['https://bramvisser.example/']
+      websites: ['https://bramvisser.example/'],
+      more: [['schema:workExample', 'https://sam.example/Photos/Utrecht.jpg', 'work'], ['ex:organiserOf', 'https://studio.example/Projects/Werkplaats%20West/Opening.ttl#tours', 'organiser of']]
     }),
     person('daan', 'Daan Mulder', 'Architect', 'atelier-zuid', ['atelier']),
     person('dewi', 'Dewi Prins', 'Translator', 'studio-noord', ['studio'], { pronouns: 'they/them', emails: [['work', 'dewi@studio.example']] }),
     person('jesse', 'Jesse de Boer', 'Sound designer', 'werkplaats-west', ['werkplaats']),
     person('julia', 'Julia Hendriks', 'Copywriter', 'atelier-zuid', ['studio', 'atelier'], {
       combine: 'webid', webid: 'https://julia.example/profile/card#me', photo: 'images/people/julia.svg',
-      emails: [['work', 'julia@atelier-zuid.example'], ['home', 'julia@hendriks.example', 'studio']], phones: [['work', '+31 43 456 7891']]
+      emails: [['work', 'julia@atelier-zuid.example'], ['home', 'julia@hendriks.example', 'studio']], phones: [['work', '+31 43 456 7891']],
+      more: [['ex:keeps', 'https://atelier-zuid.example/Team/agenda.ttl', 'keeps the agenda']]
     }),
-    person('kim', 'Kim Laan', 'Speaker', 'design-week', ['conference']),
+    person('kim', 'Kim Laan', 'Speaker', 'design-week', ['conference'], { more: [['ex:attends', 'https://studio.example/Projects/Werkplaats%20West/Opening.ttl#welcome', 'attends']] }),
     person('lotte', 'Lotte Jansen', 'Sister', null, ['family'], {
       photo: 'images/people/lotte.svg', phones: [['mobile', '+31 6 1122 3344']], birthday: '2 February',
       address: { street: 'Lange Nieuwstraat 40', city: 'Utrecht', country: 'Netherlands' }
@@ -70,7 +72,8 @@
     person('mila', 'Mila Bos', 'Researcher', 'studio-noord', ['studio']),
     person('mo', 'Mo Yilmaz', 'Engineer', 'werkplaats-west', ['werkplaats'], {
       photo: 'images/people/mo.svg', phones: [['mobile', '+31 6 9988 7766']],
-      sameAs: ['https://studio.example/Projects/Werkplaats%20West/Suppliers.ttl#p4']
+      sameAs: ['https://studio.example/Projects/Werkplaats%20West/Suppliers.ttl#p4'],
+      more: [['ex:worksOn', 'https://studio.example/Projects/Werkplaats%20West/Floor%20plan.svg', 'works on']]
     }),
     person('noor', 'Noor El Amrani', 'Organiser', 'design-week', ['conference'], { emails: [['work', 'noor@events.example']] }),
     person('sam', 'Sam Jansen', 'Illustrator', 'atelier-zuid', ['atelier'], { webid: 'https://sam.example/profile/card#me', me: true }),
@@ -79,7 +82,8 @@
     person('vera', 'Vera de Wit', 'Project lead', 'werkplaats-west', ['werkplaats', 'family'], {
       combine: 'webid', webid: 'https://vera.example/#me',
       emails: [['work', 'vera@werkplaats.example'], ['home', 'vera@dewit.example', 'family']],
-      birthday: ['30 August', 'family'], note: ['Friend of the family.', 'family']
+      birthday: ['30 August', 'family'], note: ['Friend of the family.', 'family'],
+      more: [['ex:leads', 'https://studio.example/Projects/Werkplaats%20West/', 'leads'], ['schema:author', 'https://studio.example/Documents/Annual%20report.pdf', 'wrote']]
     }),
     person('vince', 'Vince Kok', 'Animator', 'studio-noord', ['studio', 'conference'], {
       combine: 'webid', webid: 'https://vince.example/profile#me', emails: [['work', 'vince@studio.example']],

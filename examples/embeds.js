@@ -26,6 +26,8 @@
 //   SolidEmbeds.EMBEDS                 the embeds, by 'app/name'
 //   SolidEmbeds.forFile(node, address) the embeds that can show a file
 //   SolidEmbeds.forView(view)          the embed for a Files view, if any
+//   SolidEmbeds.embedsFor(address)     the embeds whose shape fits what it points at
+//   SolidEmbeds.forValue(address, { except: ['people'] })  the first, apps left out
 //   SolidEmbeds.frame(embed, { source, item })  the HTML of a frame
 //   SolidEmbeds.watch(root)            load the frames in root, in turn
 (() => {
@@ -49,17 +51,74 @@
     'photos/photo': { app: 'Photos', label: 'photo', icon: 'image', shows: 'file', sizes: SIZES, size: 'medium', href: ({ source }) => files(source) },
     'documents/cover': { app: 'Documents', label: 'document', icon: 'file', shows: 'file', sizes: ['medium', 'wide', 'large'], size: 'medium', href: ({ source }) => files(source) },
     'notebook/value': { app: 'Notebook', label: 'value', icon: 'hash', shows: 'item', sizes: ['small', 'medium', 'wide'], size: 'medium', href: ({ source, item }) => `notebook.html?file=${encodeURIComponent(source)}#nb-${notebookId(source)}-${item}` },
+    'agenda/event': { app: 'Agenda', label: 'event', icon: 'calendar', shows: 'item', sizes: ['small', 'medium', 'wide'], size: 'small', href: ({ item }) => `zett.html?file=${encodeURIComponent(item.split('#')[0])}` },
+    'presenter/slides': { app: 'Presenter', label: 'slides', icon: 'airplay', shows: 'file', sizes: ['medium', 'wide', 'large'], size: 'medium', href: ({ source }) => files(source) },
     'files/folder': { app: 'Files', label: 'folder', icon: 'folder', shows: 'file', sizes: ['medium', 'wide', 'large'], size: 'wide', href: ({ source }) => `files.html?folder=${encodeURIComponent(source)}` },
     'clock/time': { app: 'Clock', label: 'clock', icon: 'clock', shows: 'app', sizes: ['small', 'medium', 'wide'], size: 'medium', href: () => '#screens' },
     'weather/today': { app: 'Weather', label: 'weather', icon: 'sun', shows: 'app', sizes: ['small', 'medium', 'wide'], size: 'medium', href: () => '#screens' }
   };
 
+  // Shapes: what data an embed can show, as its manifest declares it, or
+  // else its app's manifest (the media types the app takes). A real host
+  // matches SHACL shapes against the data; these are the same idea, small:
+  //
+  //   node       one thing in a file: its class, and the properties it must have
+  //   resource   a file holding things of a class (an agenda, an address book)
+  //   file       a file of these media types
+  //   container  a folder
+  const SHAPES = {
+    'agenda/event': { node: { class: 'schema:Event', requires: ['schema:name', 'schema:startDate'] } },
+    'agenda/next': { resource: { contains: 'schema:Event' } },
+    'people/person': { node: { class: 'vcard:Individual', requires: ['vcard:fn'] } },
+    'people/book': { resource: { contains: 'vcard:Individual' } },
+    // Documents also opens annotations (Turtle); its cover only shows PDFs.
+    'documents/cover': { file: { types: ['application/pdf'] } },
+    'files/folder': { container: true }
+    // photos/photo and presenter/slides: none of their own; their apps take
+    // image/* and application/pdf.
+  };
+  const APP_OF = { 'photos/photo': 'photos', 'documents/cover': 'documents', 'presenter/slides': 'presenter' };
+  const shapeOf = name => SHAPES[name] || (F.APPS[APP_OF[name]] && { file: { types: F.APPS[APP_OF[name]].types } });
+  const typeMatches = (type, patterns) => patterns.some(pattern => pattern === type || (pattern.endsWith('/*') && type.startsWith(pattern.slice(0, -1))));
+
+  // Whether what an address points at fits a shape.
+  function fits(shape, address) {
+    const [resource, fragment] = address.split('#');
+    if (shape.node) {
+      if (!fragment) return false;
+      Z?.subjectsOf(resource);
+      const subject = Z?.find(address)?.subject;
+      return Boolean(subject) && subject.type === shape.node.class
+        && (shape.node.requires || []).every(term => subject.props.some(([each]) => each === term));
+    }
+    if (fragment) return false;
+    const node = F.find(address);
+    if (!node) return false;
+    if (shape.container) return node.kind === 'folder';
+    if (shape.file) return node.kind !== 'folder' && typeMatches(F.typeOf(node), shape.file.types);
+    if (shape.resource) return node.kind !== 'folder' && F.typeOf(node) === 'text/turtle' && (Z?.subjectsOf(address) || []).some(subject => subject.type === shape.resource.contains);
+    return false;
+  }
+  // The embeds that can show what an address points at, most specific
+  // first: one thing, then what a file holds, then the file, then a folder.
+  const ORDER = ['node', 'resource', 'file', 'container'];
+  function embedsFor(address) {
+    if (!/^https?:/.test(address || '')) return [];
+    return Object.keys(EMBEDS).filter(name => shapeOf(name) && fits(shapeOf(name), address))
+      .sort((a, b) => ORDER.indexOf(Object.keys(shapeOf(a))[0]) - ORDER.indexOf(Object.keys(shapeOf(b))[0]));
+  }
+  // The first, as { embed, source, item }: one thing is the item, a file or
+  // folder the source.
+  function forValue(address, { except = [] } = {}) {
+    const embed = embedsFor(address).find(name => !except.some(app => name.startsWith(`${app}/`)));
+    if (!embed) return null;
+    return address.includes('#') ? { embed, source: '', item: address } : { embed, source: address, item: '' };
+  }
+  // The embeds that can show a file or folder: for pinning it.
+  const forFile = (node, address) => embedsFor(address);
+  // The embed for a view a notebook shows.
   const BY_VIEW = { agenda: 'agenda/next', people: 'people/book', photos: 'photos/photo', documents: 'documents/cover', presenter: 'documents/cover' };
   const forView = view => BY_VIEW[view] || null;
-  function forFile(node, address) {
-    if (node?.kind === 'folder') return ['files/folder'];
-    return [...new Set(F.views(node, address).map(forView).filter(Boolean))];
-  }
 
   const fileName = address => decodeURIComponent(address.replace(/\/$/, '').split('/').pop());
   // What the host calls the frame while the embed cannot say: the file's
@@ -67,7 +126,7 @@
   function titleOf(name, source, item) {
     const def = EMBEDS[name];
     if (def.shows === 'app') return def.app;
-    if (name === 'people/person') return Z?.find(item) ? Z.nameOf(Z.find(item).subject) : fileName(item);
+    if (name === 'people/person' || name === 'agenda/event') return Z?.find(item) ? Z.nameOf(Z.find(item).subject) : fileName(item);
     if (name === 'notebook/value') return item;
     const node = F.find(source);
     return node?.kind === 'folder' ? F.nameOf(source) : node?.title || fileName(source);
@@ -134,7 +193,7 @@
       const found = Z?.find(address);
       if (!found) return null;
       const value = term => Z.valueOf(found.subject, term);
-      return { kind: 'subject', name: Z.nameOf(found.subject), role: value('vcard:role'), organisation: value('vcard:organization-name'), email: value('vcard:hasEmail')?.replace(/^mailto:/, '') };
+      return { kind: 'subject', type: found.subject.type, name: Z.nameOf(found.subject), role: value('vcard:role'), organisation: value('vcard:organization-name'), email: value('vcard:hasEmail')?.replace(/^mailto:/, ''), start: value('schema:startDate'), place: value('schema:location'), description: value('schema:description') };
     }
     const node = F.find(address);
     if (!node) return null;
@@ -244,5 +303,5 @@
   new MutationObserver(relook).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', relook);
 
-  window.SolidEmbeds = { EMBEDS, SIZES, forFile, forView, frame, watch };
+  window.SolidEmbeds = { EMBEDS, SHAPES, SIZES, forFile, forView, forValue, embedsFor, frame, watch };
 })();

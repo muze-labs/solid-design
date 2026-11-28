@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="theds.css">
   <link rel="stylesheet" href="../dist/workbench.css">
   <link rel="stylesheet" href="files.css">
+  <link rel="stylesheet" href="embeds.css">
   <link rel="stylesheet" href="contacts.css">
   <script>
     // Apply saved light/dark and accent choices before the first paint; otherwise follow the system.
@@ -74,6 +75,7 @@
     <a class="solid-command" href="#letters"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg>index</a>
     <button type="button" class="solid-command" data-solid-search-toggle aria-controls="people-search" aria-expanded="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>search</button>
     <button type="button" class="solid-command" commandfor="books-dialog" command="show-modal"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#filter"></use></svg>filter</button>
+    <button type="button" class="solid-command" data-contacts-editing aria-pressed="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#edit-2"></use></svg>edit</button>
     <button type="button" class="solid-command" commandfor="new-contact" command="show-modal"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#plus"></use></svg>new</button>
     <div class="solid-menu-scope">
       <button type="button" class="solid-command solid-menu-trigger" popovertarget="contacts-more"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-horizontal"></use></svg>more</button>
@@ -246,7 +248,7 @@
           <div class="solid-field-row" data-new-for="person">
             <div class="solid-field">
               <label class="solid-label" for="new-role">Role<span class="solid-label-note">optional</span></label>
-              <input class="solid-control" id="new-role" name="role" autocomplete="off">
+              <input class="solid-control" id="new-role" name="role" autocomplete="off" list="contact-roles">
             </div>
             <div class="solid-field">
               <label class="solid-label" for="new-org">Organisation<span class="solid-label-note">optional</span></label>
@@ -257,7 +259,7 @@
           </div>
           <div class="solid-field" data-new-for="organisation" hidden>
             <label class="solid-label" for="new-kind">What kind<span class="solid-label-note">optional</span></label>
-            <input class="solid-control" id="new-kind" name="orgKind" autocomplete="off" placeholder="such as workshop or supplier" disabled>
+            <input class="solid-control" id="new-kind" name="orgKind" autocomplete="off" placeholder="such as workshop or supplier" list="contact-kinds" disabled>
           </div>
           <div class="solid-field">
             <label class="solid-label" for="new-book">Save to</label>
@@ -276,8 +278,10 @@
   <script src="files-data.js"></script>
   <script src="zett-data.js"></script>
   <script src="contacts-data.js"></script>
+  <script src="embeds.js"></script>
   <script src="contacts-cards.js"></script>
   <script src="contacts.js"></script>
+  <script src="contacts-edit.js"></script>
   <script>SolidWorkbenchDesign.init();</script>
   <script src="preferences.js"></script>
   <script src="account.js"></script>

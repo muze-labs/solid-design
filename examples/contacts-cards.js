@@ -62,7 +62,7 @@
   const section = (title, body) => body ? `<section class="contact-section" aria-label="${esc(title)}"><h3 class="contact-heading">${esc(title)}</h3>${body}</section>` : '';
 
   // A linked value: a contact opens its card; a subject Zett knows opens in
-  // Zett; any other address is a link.
+  // Zett; any other address is a link. A file is named by its name.
   function linked(value) {
     if (C.byId[value]) return `<a href="#${esc(value)}">${esc(C.byId[value].name)}</a>`;
     if (/^https?:/.test(value)) {
@@ -70,10 +70,50 @@
       Z?.subjectsOf(resource);
       const found = Z?.find(value);
       return found ? `<a href="zett.html?file=${encodeURIComponent(resource)}">${esc(Z.nameOf(found.subject))}</a><span class="contact-where">${esc(decodeURIComponent(resource.split('/').pop()))}</span>`
+        : window.SolidFiles?.find(value) ? `<a href="files.html?folder=${encodeURIComponent(value.replace(/[^/]*$/, ''))}">${esc(window.SolidFiles.find(value).title || window.SolidFiles.nameOf(value))}</a>`
         : `<a href="${esc(value)}" target="_blank" rel="noopener">${esc(value.replace(/^https?:\/\//, ''))}</a>`;
     }
     return esc(value);
   }
+  // What People cannot show itself (an event, a photo, a document, a folder)
+  // another app may: if the shape of one of its embeds fits what the value
+  // points at, that embed shows under the value,
+  // at its usual size, as low as a card allows. People keeps its own view for
+  // people.
+  //
+  // Where more than one app fits, a choice above the embed says which shows
+  // it. The choice is remembered for that set of apps, so it holds for every
+  // value they all fit, as a view chosen in Files holds for its kind of file.
+  const E = window.SolidEmbeds;
+  const HEIGHTS = { small: 'small', medium: 'medium', wide: 'medium', large: 'medium' };
+  const choices = () => { try { return JSON.parse(localStorage.getItem('people-embed-choices')) || {}; } catch { return {}; } };
+  const candidatesFor = value => !C.byId[value] && E ? E.embedsFor(value).filter(name => !name.startsWith('people/')) : [];
+  function embedded(value) {
+    const candidates = candidatesFor(value);
+    if (!candidates.length) return '';
+    const key = candidates.join(' ');
+    const chosen = candidates.includes(choices()[key]) ? choices()[key] : candidates[0];
+    return `<div class="contact-embed-block" data-embed-value="${esc(value)}">
+      ${candidates.length > 1 ? `<span class="contact-embed-choices" role="group" aria-label="Show with">${candidates.map(name => `<button type="button" class="contact-embed-choice" data-embed-choice="${esc(name)}" aria-pressed="${name === chosen}">${esc(E.EMBEDS[name].app.toLowerCase())}</button>`).join('')}</span>` : ''}
+      <div class="contact-embed" data-size="${HEIGHTS[E.EMBEDS[chosen].size]}">${E.frame(chosen, value.includes('#') ? { item: value } : { source: value })}</div>
+    </div>`;
+  }
+  // Choosing another app: this embed changes, and the others with the same
+  // choice follow.
+  document.addEventListener('click', event => {
+    const choice = event.target.closest('[data-embed-choice]');
+    if (!choice) return;
+    const block = choice.closest('[data-embed-value]');
+    const key = candidatesFor(block.dataset.embedValue).join(' ');
+    localStorage.setItem('people-embed-choices', JSON.stringify({ ...choices(), [key]: choice.dataset.embedChoice }));
+    for (const each of document.querySelectorAll('[data-embed-value]')) {
+      if (candidatesFor(each.dataset.embedValue).join(' ') !== key) continue;
+      if (each.querySelector('[aria-pressed="true"]')?.dataset.embedChoice === choice.dataset.embedChoice) continue;
+      each.outerHTML = embedded(each.dataset.embedValue);
+    }
+    E.watch(document);
+    document.querySelector(`[data-embed-value="${CSS.escape(block.dataset.embedValue)}"] [data-embed-choice="${CSS.escape(choice.dataset.embedChoice)}"]`)?.focus();
+  });
   const termLabel = term => Z?.TERMS[term] || term.split(/[:#/]/).pop().replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
 
   function card(contact) {
@@ -84,7 +124,14 @@
       contact.note && line('note', esc(valueOf(contact.note)), { book: bookOf(contact.note) })
     ].filter(Boolean).join('');
     const people = !isPerson ? C.peopleAt(contact.id) : [];
-    const more = (contact.more || []).map(([term, value, label, book]) => line(label || termLabel(term), linked(value), { term, book })).join('');
+    // Values of the same property, from the same address book, show
+    // together: one line, the values side by side.
+    const together = [];
+    for (const [term, value, label, book] of contact.more || []) {
+      const same = together.find(each => each.term === term && each.label === label && each.book === book);
+      if (same) same.values.push(value); else together.push({ term, label, book, values: [value] });
+    }
+    const more = together.map(({ term, label, book, values }) => line(label || termLabel(term), values.map(linked).join('<span class="contact-and">, </span>') + values.map(embedded).join(''), { term, book })).join('');
     const links = (contact.sameAs || []).map(address => line('same as', linked(address), { term: 'owl:sameAs' })).join('');
     const combine = contact.combine === 'uri' ? 'uri' : contact.combine === 'webid' ? `webid:${contact.webid}` : '';
     return `<article class="solid-detail contact-card" tabindex="-1" id="${esc(contact.id)}" aria-labelledby="name-${esc(contact.id)}"${combine ? ` data-combine="${esc(combine)}"` : ''}>
@@ -136,8 +183,9 @@
       : `<a class="solid-jump" role="link" aria-disabled="true">${letter}</a>`).join('');
     master.querySelector('[data-solid-empty]').insertAdjacentHTML('beforebegin', groups.map(([letter, contacts]) => groupHTML(letter, contacts.map(row).join(''))).join(''));
     master.parentElement.insertAdjacentHTML('beforeend', sorted.map(card).join(''));
+    E?.watch(master.parentElement);
   }
   render();
 
-  window.SolidContactCards = { row, card, groupHTML, groupId, letterOf };
+  window.SolidContactCards = { row, card, groupHTML, groupId, letterOf, embedded };
 })();

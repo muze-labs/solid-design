@@ -180,6 +180,11 @@
     box.innerHTML = html;
     const remove = article.querySelector('[data-contact-delete]');
     if (remove) remove.disabled = !mine.length;
+    const change = article.querySelector('[data-contact-edit]');
+    if (change) {
+      change.disabled = !mine.length;
+      change.title = mine.length ? '' : 'Shared with you to read';
+    }
     // Lines from one address book: hidden while it is, and in its colour
     // where the card combines several.
     for (const part of article.querySelectorAll('li[data-in], .solid-property[data-in]')) {
@@ -299,6 +304,12 @@
   function insert(contact) {
     C.CONTACTS.push(contact);
     C.byId[contact.id] = contact;
+    insertRow(contact);
+    list.parentElement.insertAdjacentHTML('beforeend', Cards.card(contact));
+    SolidWorkbenchDesign.init(document.getElementById(contact.id));
+  }
+  // A contact's row, in its group and in order.
+  function insertRow(contact) {
     const letter = Cards.letterOf(contact.name);
     const groupId = Cards.groupId(letter);
     let group = list.querySelector(`[aria-labelledby="${groupId}"]`);
@@ -318,8 +329,29 @@
     const before = [...rows.children].find(each => each.querySelector('.solid-row').dataset.name.localeCompare(contact.name) > 0);
     (before || rows.appendChild(document.createElement('template'))).insertAdjacentHTML('beforebegin', Cards.row(contact));
     rows.querySelector(':scope > template')?.remove();
-    list.parentElement.insertAdjacentHTML('beforeend', Cards.card(contact));
-    SolidWorkbenchDesign.init(document.getElementById(contact.id));
+  }
+  // A changed contact: its row moves to its place, and stays the current one.
+  function redrawRow(contact) {
+    const row = document.getElementById(`row-${contact.id}`);
+    const current = row?.getAttribute('aria-current');
+    const group = row?.closest('[data-solid-group]');
+    row?.closest('li').remove();
+    if (group && !group.querySelector('li')) group.remove();
+    insertRow(contact);
+    if (current) document.getElementById(`row-${contact.id}`)?.setAttribute('aria-current', current);
+    refilter();
+  }
+  // A card drawn again in the same element, so it stays the open one: as a
+  // card, or as given (the editor's form).
+  function drawCard(contact, html = Cards.card(contact)) {
+    const article = document.getElementById(contact.id);
+    const fresh = document.createElement('template');
+    fresh.innerHTML = html;
+    const made = fresh.content.firstElementChild;
+    article.replaceChildren(...(made.matches('article') ? made.childNodes : fresh.content.childNodes));
+    SolidWorkbenchDesign.init(article);
+    window.SolidEmbeds?.watch(article);
+    update();
   }
 
   newDialog.addEventListener('close', () => {
@@ -348,11 +380,6 @@
     update();
     location.hash = `#${contact.id}`;
     SolidWorkbenchDesign.notify(`Saved to ${BOOKS[book].name}. ${notes.join(' ')}`.trim(), { title: contact.name });
-  });
-
-  // Editing is the next design step.
-  document.addEventListener('click', event => {
-    if (event.target.closest('[data-contact-edit]')) SolidWorkbenchDesign.notify('Editing a contact is designed next.', { title: 'Not in this example yet' });
   });
 
   // Deleting removes the contact's entries from the shown address books you
@@ -401,6 +428,9 @@
     }, { once: true });
     location.hash = `#row-${id}`;
   });
+
+  // For the editor (contacts-edit.js).
+  window.SolidPeople = { BOOKS, shown, writable, redrawRow, drawCard, organisations, insert };
 
   renderBooks();
   update();

@@ -149,6 +149,15 @@
     block-size: 100%;
     object-fit: cover;
   }
+  .solid-embed-presenter-slides > .solid-embed-image {
+    background: #000000;
+    object-fit: contain;
+  }
+  .solid-embed-presenter-slides .solid-embed-text > svg {
+    inline-size: 1em;
+    block-size: 1em;
+    vertical-align: -0.125em;
+  }
   .solid-embed-documents-cover > .solid-embed-image {
     object-position: top;
     background: #ffffff;
@@ -289,6 +298,13 @@
     }
     .solid-embed-people-person > .solid-embed-main {
       align-items: center;
+    }
+    .solid-embed-main > .solid-embed-value {
+      flex: none;
+      max-inline-size: 70%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .solid-embed-faces {
       grid-template-columns: repeat(auto-fill, minmax(100cqh, 1fr));
