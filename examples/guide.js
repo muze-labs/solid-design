@@ -69,3 +69,14 @@
 
   show(targetOf(location.hash)?.closest('.guide-pattern'));
 })();
+
+// Guide only: buttons open their dialogs with commandfor. Browsers without
+// declarative commands (such as Chrome before 135) get the same from here,
+// as the example pages do in account.js.
+if (!('commandForElement' in HTMLButtonElement.prototype)) {
+  document.addEventListener('click', event => {
+    const button = event.target.closest('button[commandfor][command="show-modal"]');
+    const dialog = button && document.getElementById(button.getAttribute('commandfor'));
+    if (dialog && !dialog.open) dialog.showModal();
+  });
+}
