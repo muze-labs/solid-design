@@ -1,6 +1,6 @@
 # Solid Workbench Design
 
-An HTML and CSS extension for The DS. Open **[the component guide](examples/index.html)** for live examples, their markup and guidance on when to use each pattern. The [Contacts](examples/contacts.html) and [Launcher](examples/launcher.html) examples put the components together. Run `npm run dev` and open <http://127.0.0.1:8000/> to view them. The pages use root-relative paths such as `/assets/feather-icons.svg`, so they need the server rather than `file://`.
+An HTML and CSS extension for The DS. Open **[the component guide](examples/index.html)** for live examples, their markup and guidance on when to use each pattern. The example apps put the components together: [People](examples/contacts.html), [Files](examples/files.html), [Zett](examples/zett.html), [Notebook](examples/notebook.html) and the [Launcher](examples/launcher.html). They are mockups of design and navigation, with pretend data. Agents building apps with this design system should read [AGENTS.md](AGENTS.md) first: it explains the choices that are settled, and why. Run `npm run dev` and open <http://127.0.0.1:8000/> to view them. The pages use root-relative paths such as `/assets/feather-icons.svg`, so they need the server rather than `file://`.
 
 ## Using the extension
 
@@ -40,7 +40,7 @@ The look is flat and led by type:
 
 The accent has two roles. `--solid-accent` is the colour as a fill, for primary buttons and index tiles, with `--solid-on-accent` (black or white, whichever reads best) as the text on it. `--solid-accent-text` is the colour as text and thin lines on the page: links, group headings, the current item, focus borders and progress. By default it follows the fill, darkened on a light page and lightened on a dark one, so it reaches at least 4.5:1; set it yourself to choose another shade. The default accent is cobalt blue in light mode and cyan in dark mode. Use `--solid-space` for density and `--solid-target` for control targets. If the app has a sticky header, set `--solid-sticky-top` to its height so the sticky group initials stop below it. Keep a generous hit area even when the glyph is small.
 
-**Accent colours.** Add `solid-accent-<name>` to the themed element or to an ancestor such as `<html>` to pick one of the accent colours: blue (the default), lime, green, emerald, teal, cyan, cobalt, indigo, violet, pink, magenta, crimson, red, orange, amber, yellow, brown, olive, steel, mauve or taupe. Each keeps its own colour as a fill, with black or white text on it, whichever reads best. As text on the page it takes a darker shade on a light page and a lighter one on a dark page, reaching at least 4.5:1 on the page and on chrome. Offer the choice as a preference, like light and dark mode; the guide's Colors section shows how. The same class on a single element, such as a tile, colours only that element: it sets `--solid-accent` and `--solid-on-accent` there.
+**Accent colours.** Add `solid-accent-<name>` to the themed element or to an ancestor such as `<html>` to pick one of the accent colours: blue (the default), lime, green, emerald, teal, cyan, cobalt, indigo, violet, pink, magenta, crimson, red, orange, amber, yellow, brown, olive, steel, mauve or taupe. Each keeps its own colour as a fill, with black or white text on it, whichever reads best. As text on the page it takes a darker shade on a light page and a lighter one on a dark page, reaching at least 4.5:1 on the page and on chrome. Offer the choice as a preference, like light and dark mode; the guide's Colors section shows how. The same class on a single element, such as a tile, colours only that element: it sets `--solid-accent` and `--solid-on-accent` there. For any other colour, set `--solid-accent` on the themed element itself (an `oklch()` colour, say) and add `solid-accent-custom`: the text on it turns black or white, whichever reads better. Embedded apps take the colour their host gives them this way.
 
 **Fonts.** The theme uses Segoe UI where it is installed. On other platforms, load [Selawik](https://github.com/microsoft/Selawik) (Microsoft's open-source substitute) or Open Sans with your app's fonts, or set `--solid-font`. The light weight needs a 300 face.
 
@@ -77,7 +77,7 @@ An app keeps its title at the top. The commands for the current view go in an ap
 ```
 
 - **Corner.** Put icon buttons in the corner as `solid-corner-button`, each with an `aria-label`, and the account name as a `solid-corner-name` button, which ends long names in an ellipsis. A typical corner holds the name (opening the profile), a connection status button whose icon and label follow the state, and a menu button for account and preferences: a `solid-menu-scope` around the button and its `solid-menu`. Give that menu button `solid-corner-marker` too: it alone then takes the slanted surface, and the name and status stand beside it on the page. On a phone the header starts below a corner with a name. The [Contacts](examples/contacts.html) and [Launcher](examples/launcher.html) examples show one.
-- **Scrolling.** The content scrolls as one page across the full width. The header sticks to the top, and its context line scrolls away so only the title remains.
+- **Scrolling.** The content scrolls as one page across the full width. The header sticks to the top, and its context line scrolls away so only the title remains. Its bottom padding (`--solid-app-header-end`) grows with the title size, so the title's descenders stay about 2px clear of the content scrolling underneath.
 - **Sticky content.** Content that should stay below the header uses `--solid-sticky-top`, which the shell sets to the stuck header's height. Group initials and a `solid-list-detail-page` detail already use it.
 - **List and detail.** In `solid-list-detail-page` mode, the detail sticks below the header and scrolls on its own when it is long. A `solid-search-bar` after the scrolling area stays at the bottom, however short the filtered list. Point its input's `aria-controls` at the list it filters. Its `solid-search` box shows a search icon instead of a visible label, so give the input an accessible name such as `title="Find a contact"`.
 - **Application bar.** Its commands stack a Feather icon (`solid-command-icon`) above a lowercase label. A `solid-menu` for occasional commands sits at its end and opens upwards. Keep two to four commands in the bar.
@@ -140,6 +140,16 @@ Without a state the frame simply shows. The script sets loading when the frame's
 
 The embedded app runs in **embedded mode**: `solid-embedded` on its `<html>` or app frame hides its corner and keeps its header only for assistive technology, since the host shows the account and the place. Its application bar stays.
 
+## Embeds and widgets
+
+Home screen widgets and views in notebooks or on contact cards are **embeds**: small views an app offers of what it holds. The examples work out how they behave; the markup and scripts are example code ([embeds.js](examples/embeds.js) for the host, [embed-page.js](examples/embed-page.js) for an app's side), not part of the bundle yet.
+
+- **Iframes, from any domain.** An embed is always a cross-origin frame, so no app runs code on the host's domain.
+- **Look in the address, the rest over a bus.** The embed's address carries only `mode` (light or dark) and `fill` (the colour of its box, as `oklch()`). What it shows and may read comes over a MessageChannel: the host grants it, and serves the reads with the user's session.
+- **States by the host.** The host shows loading, failed (with try again) and blocked (not shared with you) over the frame.
+- **Sizes.** On the home screen's grid: small 1×1, medium 2×2, wide 4×2, large 4×4. In a notebook the same heights across the column, plus full. The embed adapts to its box.
+- **Shapes.** Which embed fits a value is decided by the shape in the embed's manifest, or else its app's media types. Where several fit, the reader chooses, and the choice is remembered for that set of apps.
+
 ## Breadcrumbs
 
 A `solid-breadcrumbs` nav holds an `<ol>` of places, each a `solid-crumb` link, from the top down to the parent of the current place. In a header it replaces the `solid-context` line above the title, at the same size, and the title names the current place. Where nothing else names it, end with the current place as a `solid-crumb` with `aria-current="location"`. Names keep their own case and long ones end in an ellipsis. A trail that does not fit is cut off at the start; the script hides the earliest places and lists them in a menu behind a … button. Offer an up command too where people often move up a level.
@@ -152,13 +162,24 @@ Tabs show views of one subject side by side. A `solid-pivot` holds a `solid-pivo
 
 Apps show their own kind of data, not files. A collection is one resource in the pod that holds a set of items, such as an address book. An app loads several collections and shows them as one list, so people deal with contacts rather than with files.
 
-- **One list.** Give each item `data-solid-in` with the IDs of the collections that list it. Show an item once when several collections list the same URI, or when entries share a WebID; each entry stays in its own resource.
+- **One list.** Give each item `data-solid-in` with the IDs of the collections that list it. Show an item once when several collections list the same URI, when entries share a WebID, or when one links to the other with `owl:sameAs`; each entry stays in its own resource. Combining is only how they show: changes go back to the resource each value came from, and values from a collection the reader can only read stay locked.
 - **Origin.** Give each collection one of the accent colours. While more than one collection shows, an item's note (its organisation, for a person) takes the colour of the first shown collection it is in. Colour collections like the lines on a metro map, and keep the page accent out of them: it marks links and the current item. Choose another colour for a collection whose colour is, or is close to, the accent; the Contacts example moves it to the next free one when the accent changes. The colour is a quick cue only. Name the collections on the detail page, each in its colour (`solid-collection-text` with `solid-accent-<name>`). Say there, not in the list, when entries are shown as one person. Name the owner and "read only" where the reader cannot change an entry; disable changes there, and remove only the entries the reader can change.
 - **Filter.** Offer a filter page from the application bar with a checklist of collections: those of this workspace first, then other known collections, then files opened just now. Each checkbox has `data-solid-collection`, the collection's colour in `data-solid-accent` and `aria-controls` naming the list; the filter script then shows only items in checked collections, colours their notes, dims initials without items, and shows a `data-solid-none` empty state when nothing is left. Remember the choice. While one collection shows, the list gets `data-solid-single`, the notes keep their usual grey and the header names the collection; otherwise it says how many show.
 - **Workspaces.** A workspace's default set of collections is a preference of the app, so switching workspaces switches context. Collections of other workspaces, and any file opened by its address, show until the app closes unless added to the workspace.
 - **Saving.** A new item goes to a collection the reader can change: a "save to" field defaults to the app's preference.
 
 The [Contacts](examples/contacts.html) example shows all of this; the guide's contact picker has the same filter.
+
+## Row pictures
+
+A row can lead with a picture, such as a person's photo: `solid-row-picture`, square as tiles are, spanning the name and the note. Where there is no photo, give initials in `data-initials` (kept out of the row's text, so search does not find them) on grey, since a picture is not a button; `solid-row-picture-plain` is a second grey, for things that are not people, such as organisations. The picture lines up with the list's edge, so in a letter list the pictures stand in one column with the initial tiles: the same size, with the same gap between all of them.
+
+```html
+<a class="solid-row" href="#ada"><img class="solid-row-picture" src="ada.jpg" alt="">Ada de Vries
+  <span class="solid-row-note">Studio Noord</span></a>
+<a class="solid-row" href="#bea"><span class="solid-row-picture" data-initials="BV" aria-hidden="true"></span>Bea van Dijk
+  <span class="solid-row-note">Studio Noord</span></a>
+```
 
 ## Row actions
 
@@ -257,8 +278,14 @@ The dev server serves the repository root and redirects `/` to the guide. Set `P
 | `js/*.mjs` | Plain DOM enhancements and their entry point |
 | `examples/parts/*.html` | Authored HTML fragments used for both the live examples and their displayed source |
 | `examples/guide.template.html`, `examples/guide.css` | Reference page and its own layout |
-| `examples/contacts.html` | The Contacts example: an app shell with list and detail |
+| `examples/contacts.html`, `contacts*.js`, `contacts.css` | The People example: collections of address books in one list, contact cards on Zett's model, editing in place, and other apps' embeds on the cards |
+| `examples/files.html`, `.css`, `.js`, `files-data.js` | The Files example and the file picker: pods linked to workspaces, a files index, views per kind of file. `files-data.js` holds the pretend pods and app manifests the other examples use too |
+| `examples/zett.html`, `.css`, `.js`, `zett-data.js` | The Zett example: editing any linked data as lines of property and value, collections of resources, and a trail through the links |
+| `examples/notebook.html`, `.css`, `.js` | The Notebook example: a document of linked-data cells (text, values, code, views of files) |
 | `examples/launcher.html`, `.css`, `.js` | The Launcher example: a workspace's home screen of shortcuts and widgets with an account corner, with its own styles and script |
+| `examples/embeds.js`, `embeds.css` | Embeds, the host side: the embeds apps offer, their shapes, frames, the capability bus and the loading, failed and blocked states |
+| `examples/embed.html`, `embed-page.js`, `embed.css` | Embeds, an app's side: one page standing in for every app's embed pages, served from the other local address so it runs cross-origin |
+| `examples/account.js` | Example-only account corner: connection and workspaces |
 | `examples/images/backgrounds/` | The Launcher's background (bg6.jpg, from Solid Workbench's Launcher presets; see its README) |
 | `examples/preferences.js`, `examples/images/` | Example-only light/dark and colour choices, and images |
 | `assets/feather-icons.svg` | Feather icon sprite (MIT), copied from Solid Workbench |

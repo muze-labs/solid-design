@@ -1,0 +1,134 @@
+# Solid Workbench Design: notes for agents
+
+This repository is a design system and a set of example apps for Solid Workbench: apps that keep their data in Solid pods. Use it when you build or change a Workbench app. This file tells you where things are and which design choices are settled, with the reasons, so you can follow them rather than redesign them.
+
+The [README](README.md) is the reference for using the components. The [component guide](examples/index.html) shows each one live, with its markup. Run `npm run dev` and open <http://127.0.0.1:8000/>; the pages need the server, not `file://`.
+
+## Where things are
+
+| Where | What | Notes |
+| --- | --- | --- |
+| `src/*.css` | The components, one file per family | The comment above each rule says when to use it and gives its markup. Treat these comments as the API documentation. |
+| `js/*.mjs` | Optional enhancements | `SolidWorkbenchDesign.init(root)` enhances everything under `root`, and is safe to call again on new content. |
+| `dist/` | Built bundles | Generated: don't edit. `npm run build` writes them; `npm run dev` rebuilds on change. |
+| `examples/parts/*.html` | Guide fragments | Edit these and `examples/guide.template.html`, not `examples/index.html`, which is generated. |
+| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Zett, Notebook, Launcher, and embeds (`embeds.*`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
+
+The example apps' data, pods, files index, capability bus and saving are pretend: in-memory data, `localStorage`, one page standing in for many apps. Copy their markup, layout and interaction. Don't copy their data handling as if it were a real Solid client.
+
+## Using it in an app
+
+- **Load order.** The DS stylesheet first, `dist/workbench.css` second.
+- **Theme.** Put `solid-theme` on the app's root. `ds-lightmode` or `ds-darkmode` forces a mode; otherwise the system setting applies.
+- **Your styles go in `@layer page`.** The extension keeps The DS layer order: reset, setup, theme, base, component, page, utility.
+- **Accent.** Change it with a `solid-accent-<name>` class (twenty names), or set any colour as `--solid-accent` together with `solid-accent-custom`. Don't hard-code colours that the tokens already provide.
+- **Scripts are optional.** Everything works as plain HTML and CSS; `init()` adds focus handling, selection and keyboard support.
+- **Icons** come from the Feather sprite at `/assets/feather-icons.svg`.
+
+## Settled choices, and why
+
+### Look
+
+- **Windows Phone 8 (Metro), made accessible.** The look is flat and led by type: light weights, lowercase titles and commands, one accent colour, square shapes. Values that fall short of WCAG AA contrast in the original are adjusted. Don't add rounded corners, shadows or gradients to app surfaces.
+- **Colour carries meaning, so use it sparingly.**
+  - The accent is for interaction and the current item.
+  - Collections (such as address books) are coloured like lines on a metro map, and never in the accent colour; a collection whose colour is close to the accent moves to another.
+  - Initials where a photo is missing sit on grey, because they aren't buttons.
+  - Show a collection's colour only where it tells something: in the list notes, and on lines of a combined record.
+- **Exact alignment.** In a letter list, row pictures stand in one column with the letter tiles: same left edge, same size, and one gap throughout (0.625rem). The header's bottom padding grows with the title size, so the title's descenders keep about 2px clear of content scrolling underneath.
+
+### App shell and navigation
+
+- **The title stays at the top; commands go in the app bar at the bottom.** The header sticks, and its context line scrolls away. Global controls sit in the slanted corner at the top right. The corner menu lists its common items first, then workspaces.
+- **Fragment links own navigation.** List and detail is a `:target` pattern: a row is a link to the detail's id. Scripts add focus and selection but never replace the link. Back and Forward work, and you can link to any record.
+- **A detail's actions are text buttons at the top**, sticky, with a More menu (Back, the main action, More). Toolbars belong to the pane they act on; don't stack toolbars, and bars at the bottom stay at the bottom.
+- **Search sits behind a "search" command** in the app bar, the same in every app, not as a permanent field.
+- **Gestures never replace visible controls.** When you add swipe or scroll gestures, keep the button that does the same thing.
+- **Dialogs.**
+  - A dialog opened from a dialog takes its place: one backdrop, not a darker stack.
+  - A dialog's close button sits in its own `<form method="dialog">`, so Enter in a field submits the form instead of closing the dialog.
+
+### Data: people deal with things, not files
+
+- **Collections, not file pickers.** In an app such as People, several resources (files) together form one list, but no one should have to think about files.
+  - Each entry shows where it comes from; a filter per collection is remembered per workspace.
+  - Each workspace has its own default set of collections: an app preference, so switching workspace switches context.
+  - Collections from other workspaces can be shown for now, and any file can be opened and optionally added.
+- **Combining records is visual only.** Records with the same URI, the same WebID, or a link with `owl:sameAs` show as one contact. Each record stays in its own resource, and changes go back to the resource they came from.
+  - `sameAs` links can be edited and removed.
+  - Lines from a collection shared with you to read show, locked.
+- **Records link, not name.** A person links to an organisation *record*, so other apps, such as project management, can follow the link.
+- **Pods belong to workspaces.** Files starts at a pod; there is nothing above it, and you switch pods as you switch collections.
+  - There can be several search indexes. The files index lives in your pod, with a local copy.
+  - App manifests declare the media types an app opens and the **shapes** it finds in linked data. A Turtle file is matched against those shapes when it is shown, and the result is indexed.
+- **Views follow what a file holds.** Every file has views from the apps that take it, plus text and Zett for linked data. The view chosen last is remembered per kind of file.
+
+### Linked data, viewing and editing
+
+- **Cards use friendly names only.** A record shows as lines of a property and its value, the Zett card model, so any linked data can show. Technical terms (`schema:memberOf`) stay in the data for later and don't show in views. A property with several values is one line per value in the data; the card shows them together.
+- **Rows that act come first** on a card: call, text, email, visit, map, view public profile, as on a phone.
+- **Editing is a mode, in place.** Edit is a toggle (in the app bar, and Edit/Done on the card). While it's on, every record you open shows its editor where its card was. You can still navigate, and changes save as you go: no dialogs, no save button per record.
+- **Editors follow Zett's model.**
+  - Lines that read as text until you're on them.
+  - Enter in a value adds a line; Enter in a property moves to its value.
+  - Up and down move between lines in the same column; Backspace on an empty line removes it.
+  - Each group keeps a visible "add" button, and each line a remove button.
+- **Autocomplete is the browser's `<datalist>`.**
+  - Use one list per part of the screen. Fill it with the values already in use, most used first, then defaults, and refill it after saves.
+  - A property's list of values follows the property. Option labels can describe values, such as record addresses.
+  - Don't build a custom suggestion popup, even though the native one can't be styled yet.
+  - Once the user has typed and the list has other matches, up, down and Enter belong to the browser's list; so do Alt with up or down.
+- **Notebook is not a Markdown editor.** It's a document of linked-data cells: text, values, JavaScript code (with SimplyFlow signals and effects in the real app) and views of anything Files can show. Its own header scrolls away so the cells get the room.
+
+### Embeds and widgets
+
+- **Embeds are cross-origin iframes, always.** Apps from any domain must never run code on the host's origin. Even static HTML over a bus would need someone's script to stay live.
+- **The embed's address carries only its look:** `mode` (light or dark) and `fill`, the box's colour as `oklch()`, which the embed uses with `solid-accent-custom`. Everything else goes over the **capability bus**, a MessageChannel:
+  - The embed says what it wants; the host grants what to show and which addresses it may read.
+  - The host serves those reads with the user's session, so embeds need no login of their own, and storage partitioning doesn't get in the way.
+  - Messages: `connect`, `hello`, `grant`, `read`, `result`, `ready`, `failed`, `open`, `changed`. They're documented in [examples/embed-page.js](examples/embed-page.js).
+- **The host draws the states**, because they must be trustworthy: loading (app icon and title), failed (the reason, try again, open the app) and blocked (not shared with you, and where it is).
+- **Loading order.** Embeds on screen load first. As soon as none of those is still loading, the rest start, three at a time. A sliver at the edge doesn't count as on screen.
+- **Sizes come from the launcher's grid of square cells:** small 1×1, medium 2×2, wide 4×2, large 4×4.
+  - Notebooks use the same heights across the column, plus "full", the app's own view.
+  - The embed adapts to its box (media queries inside the frame); resizing never reloads it.
+- **Shapes decide which embed fits.** An embed's manifest declares a shape, or else its app's manifest (media types) applies. Shapes cover one thing (its class and required properties), a file holding things of a class, a file of certain media types, or a folder.
+  - An app shows its own data natively, and uses other apps' embeds for what it can't show.
+  - When several fit, offer a choice, and remember it for that set of apps.
+
+## Browser pitfalls we hit
+
+- **Nested `:has()` is invalid** and silently drops the whole rule. Write `:has(> .x:target, > .x :target)`, not `:has(> .x:is(:target, :has(:target)))`.
+- **Setting `location.hash` inside an iframe scrolls the page around it.** An embedded page shows its content with a class instead.
+- **Firefox:** in an iframe that starts with `visibility: hidden` and is shown later, elements with their own `opacity` may not paint. Dim with `color-mix(in oklab, currentColor 85%, transparent)`.
+- **`setSelectionRange` throws on email and URL fields.**
+- Test in **Chrome and Firefox**. Safari hasn't been tested yet.
+
+## Writing
+
+- **Interface text:** plain words, lowercase titles and commands, sentences for notes.
+- **Comments** say why a rule or script exists and when to use it, as in `src/`. Keep that style when you add components.
+- **Unfinished parts:** say so in the interface (for example, "Not in this example yet") rather than leaving a dead control.
+
+## Still open
+
+These aren't designed yet. Don't treat their absence as a decision.
+
+- **People:**
+  - Groups.
+  - "Shared with" on a contact.
+  - A me card.
+  - Recent.
+  - Pin to home from People and from notebook values.
+  - vCard import.
+  - Showing non-contact links in the editor by name rather than address.
+- **Sharing:** a sharing and security app for files and folders (WAC first, ACP later).
+- **Embeds:**
+  - A confirmation of what an embed may read when it is pinned or inserted.
+  - `changed` updates driven by Solid notifications.
+  - Unloading frames far off screen.
+- **Smaller items:**
+  - A toast with an action.
+  - Auto-scroll while dragging.
+  - Keyboard navigation between Preferences sections.
+  - Safari testing.
