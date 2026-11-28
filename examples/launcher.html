@@ -6,6 +6,7 @@
   <title>Studio · Solid Workbench</title>
   <link rel="stylesheet" href="theds.css">
   <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="embeds.css">
   <link rel="stylesheet" href="launcher.css">
   <script>
     // Apply saved light/dark and accent choices before the first paint; otherwise follow the system.
@@ -53,67 +54,39 @@
           <li><a class="launcher-shortcut" href="files.html"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#folder"></use></svg></span><span class="launcher-shortcut-label">Files</span></a></li>
           <li><a class="launcher-shortcut launcher-shortcut-tile" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#book-open"></use></svg></span><span class="launcher-shortcut-label">Notebook</span></a></li>
           <li><a class="launcher-shortcut launcher-shortcut-tile solid-accent-lime" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#airplay"></use></svg></span><span class="launcher-shortcut-label">Presenter</span></a></li>
-          <li class="launcher-widget launcher-widget-4">
-            <section class="launcher-widget-body" aria-label="Agenda">
-              <p class="launcher-widget-value">Studio kick-off</p>
-              <p class="launcher-widget-title">10:00 · Werkplaats West</p>
-              <p class="launcher-widget-title">agenda</p>
-            </section>
-            <div class="launcher-widget-controls">
-              <button type="button" class="solid-row-action" aria-label="Options for agenda"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
-              <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#move"></use></svg></span>
-            </div>
-          </li>
+          <li class="launcher-widget" data-widget="studio-opening" data-embed="agenda/next" data-source="https://studio.example/Projects/Werkplaats%20West/Opening.ttl" data-size="wide"></li>
           <li><a class="launcher-shortcut" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#image"></use></svg></span><span class="launcher-shortcut-label">Photos</span></a></li>
           <li><a class="launcher-shortcut launcher-shortcut-tile solid-accent-steel" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#settings"></use></svg></span><span class="launcher-shortcut-label">Preferences</span></a></li>
-          <li class="launcher-widget launcher-widget-2 launcher-widget-plain">
-            <section class="launcher-widget-body" aria-label="Clock">
-              <p class="launcher-widget-value">14:30</p>
-              <p class="launcher-widget-title">Thursday</p>
-            </section>
-            <div class="launcher-widget-controls">
-              <button type="button" class="solid-row-action" aria-label="Options for clock"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
-              <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#move"></use></svg></span>
-            </div>
-          </li>
+          <li class="launcher-widget launcher-widget-plain" data-widget="studio-clock" data-embed="clock/time" data-size="medium"></li>
         </ul>
       </section>
       <section class="launcher-screen" data-workspace="studio" aria-label="Screen 2">
         <ul class="launcher-grid">
-          <li class="launcher-widget launcher-widget-2 solid-accent-crimson">
-            <section class="launcher-widget-body" aria-label="Weather">
-              <p class="launcher-widget-value">18°</p>
-              <p class="launcher-widget-title">Utrecht, sunny</p>
-            </section>
-            <div class="launcher-widget-controls">
-              <button type="button" class="solid-row-action" aria-label="Options for weather"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
-              <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#move"></use></svg></span>
-            </div>
-          </li>
+          <li class="launcher-widget solid-accent-crimson" data-widget="studio-weather" data-embed="weather/today" data-size="medium"></li>
           <li><a class="launcher-shortcut launcher-shortcut-tile solid-accent-teal" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#calendar"></use></svg></span><span class="launcher-shortcut-label">Calendar</span></a></li>
           <li><a class="launcher-shortcut" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#clock"></use></svg></span><span class="launcher-shortcut-label">Timer</span></a></li>
           <li><a class="launcher-shortcut" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#book-open"></use></svg></span><span class="launcher-shortcut-label">Notes</span></a></li>
           <li><a class="launcher-shortcut launcher-shortcut-tile solid-accent-amber" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg></span><span class="launcher-shortcut-label">Apps</span></a></li>
+          <li class="launcher-widget solid-accent-teal" data-widget="studio-balance" data-embed="notebook/value" data-source="https://studio.example/Notebooks/Opening%20budget.ttl" data-item="balance" data-size="medium"></li>
+          <li class="launcher-widget" data-widget="studio-team" data-embed="people/book" data-source="https://studio.example/Contacts/studio.ttl" data-size="medium"></li>
+          <li class="launcher-widget solid-accent-mauve" data-widget="studio-ada" data-embed="people/person" data-item="https://studio.example/Contacts/studio.ttl#ada" data-size="wide"></li>
+          <li class="launcher-widget launcher-widget-plain" data-widget="studio-plan" data-embed="photos/photo" data-source="https://studio.example/Projects/Werkplaats%20West/Floor%20plan.svg" data-size="small"></li>
+          <li class="launcher-widget solid-accent-steel" data-widget="studio-bram" data-embed="people/person" data-item="https://studio.example/Contacts/werkplaats.ttl#bram" data-size="small"></li>
+          <li class="launcher-widget solid-accent-brown" data-widget="studio-julia" data-embed="notebook/value" data-source="https://julia.example/private/budget.ttl" data-item="total" data-size="medium"></li>
+          <li class="launcher-widget launcher-widget-plain" data-widget="studio-folder" data-embed="files/folder" data-source="https://studio.example/Projects/Werkplaats%20West/" data-size="large"></li>
         </ul>
       </section>
       <section class="launcher-screen" data-workspace="home" aria-label="Screen 1" hidden>
         <ul class="launcher-grid">
           <li><a class="launcher-shortcut" href="contacts.html"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#users"></use></svg></span><span class="launcher-shortcut-label">Contacts</span></a></li>
           <li><a class="launcher-shortcut launcher-shortcut-tile solid-accent-mauve" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#image"></use></svg></span><span class="launcher-shortcut-label">Photos</span></a></li>
-          <li class="launcher-widget launcher-widget-4 solid-accent-olive">
-            <section class="launcher-widget-body" aria-label="Agenda">
-              <p class="launcher-widget-value">Dinner at Lotte's</p>
-              <p class="launcher-widget-title">Saturday 18:30 · Utrecht</p>
-              <p class="launcher-widget-title">agenda</p>
-            </section>
-            <div class="launcher-widget-controls">
-              <button type="button" class="solid-row-action" aria-label="Options for agenda"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
-              <span class="solid-drag-handle" aria-hidden="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#move"></use></svg></span>
-            </div>
-          </li>
+          <li class="launcher-widget solid-accent-olive" data-widget="home-agenda" data-embed="agenda/next" data-source="https://sam.example/Agenda/family.ttl" data-size="wide"></li>
           <li><a class="launcher-shortcut" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#book-open"></use></svg></span><span class="launcher-shortcut-label">Notebook</span></a></li>
           <li><a class="launcher-shortcut launcher-shortcut-tile solid-accent-crimson" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#music"></use></svg></span><span class="launcher-shortcut-label">Music</span></a></li>
           <li><a class="launcher-shortcut launcher-shortcut-tile solid-accent-steel" href="#screens"><span class="launcher-shortcut-icon"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#settings"></use></svg></span><span class="launcher-shortcut-label">Preferences</span></a></li>
+          <li class="launcher-widget" data-widget="home-lake" data-embed="photos/photo" data-source="https://sam.example/Photos/Lake.jpg" data-size="medium"></li>
+          <li class="launcher-widget solid-accent-cobalt" data-widget="home-cottage" data-embed="notebook/value" data-source="https://sam.example/Notebooks/Holiday%20costs.ttl" data-item="cottage" data-size="small"></li>
+          <li class="launcher-widget solid-accent-olive" data-widget="home-family" data-embed="people/book" data-source="https://sam.example/Contacts/family.ttl" data-size="small"></li>
         </ul>
       </section>
     </div>
@@ -174,6 +147,9 @@
   <script>SolidWorkbenchDesign.init();</script>
   <script src="preferences.js"></script>
   <script src="account.js"></script>
+  <script src="files-data.js"></script>
+  <script src="zett-data.js"></script>
+  <script src="embeds.js"></script>
   <script src="launcher.js"></script>
 </body>
 </html>

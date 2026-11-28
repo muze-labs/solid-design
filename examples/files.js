@@ -131,6 +131,13 @@
     </div>`;
   }
 
+  // Pin to home: a widget on the current workspace's home screen, for each
+  // embed the apps offer of this file or folder (embeds.js).
+  function pinItems(node, address) {
+    const embeds = window.SolidEmbeds?.forFile(node, address) || [];
+    return embeds.map(name => `<li><button type="button" class="solid-menu-item" data-files-pin="${name}" data-address="${esc(address)}">${embeds.length > 1 ? `pin ${esc(window.SolidEmbeds.EMBEDS[name].label)} to home` : 'pin to home'}</button></li>`).join('');
+  }
+
   function menu(node, address, id) {
     const locked = F.readOnly(address);
     const open = node.kind === 'folder'
@@ -140,7 +147,7 @@
       <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="menu-${id}" aria-label="More for ${esc(node.name)}">${commandIcon('more-vertical')}</button>
       <div class="solid-menu" id="menu-${id}" popover><ul role="list">
         ${open}
-        ${node.kind === 'folder' ? '' : `<li><button type="button" class="solid-menu-item" data-files-copy="${esc(address)}">copy address</button></li>`}
+        ${node.kind === 'folder' ? pinItems(node, address) : `<li><button type="button" class="solid-menu-item" data-files-copy="${esc(address)}">copy address</button></li>`}
         ${locked ? '' : `<li><button type="button" class="solid-menu-item" data-files-move="${esc(address)}">move…</button></li>
         <li><button type="button" class="solid-menu-item" data-files-delete="${esc(address)}">delete</button></li>`}
       </ul></div>
@@ -173,6 +180,7 @@
           <button type="button" class="solid-button solid-menu-trigger" popovertarget="detail-menu-${id}">More</button>
           <div class="solid-menu" id="detail-menu-${id}" popover><ul role="list">
             <li class="files-narrow"><a class="solid-menu-item" href="${esc(download(node, address))}" download="${esc(node.name)}">download</a></li>
+            ${pinItems(node, address)}
             <li><button type="button" class="solid-menu-item" data-files-copy="${esc(address)}">copy address</button></li>
             ${locked ? '' : `<li><button type="button" class="solid-menu-item" data-files-move="${esc(address)}">move…</button></li>
             <li><button type="button" class="solid-menu-item" data-files-delete="${esc(address)}">delete</button></li>`}
@@ -297,6 +305,8 @@
     }
     const copy = event.target.closest('[data-files-copy]');
     if (copy) return copyAddress(copy.dataset.filesCopy);
+    const pin = event.target.closest('[data-files-pin]');
+    if (pin) return pinToHome(pin.dataset.filesPin, pin.dataset.address);
     const remove = event.target.closest('[data-files-delete]');
     if (remove) return removeItem(remove.dataset.filesDelete);
     const move = event.target.closest('[data-files-move]');
@@ -308,6 +318,15 @@
     if (!id) return;
     F.useWorkspacePod(id);
     go(F.PODS[id].address);
+  }
+
+  function pinToHome(embed, address) {
+    const workspace = localStorage.getItem('solid-guide-workspace') || 'studio';
+    let pins = [];
+    try { pins = JSON.parse(localStorage.getItem('launcher-pins')) || []; } catch {}
+    pins.push({ id: `pin-${Date.now()}`, embed, source: address, size: window.SolidEmbeds.EMBEDS[embed].size, workspace });
+    localStorage.setItem('launcher-pins', JSON.stringify(pins));
+    SolidWorkbenchDesign.notify(`${F.nameOf(address)} is on the ${workspace} home screen.`, { title: 'Pinned to home' });
   }
 
   async function copyAddress(address) {

@@ -112,4 +112,14 @@
     --solid-accent: #87794e;
     --solid-on-accent: #000000;
   }
+  /* Any colour: set --solid-accent on the themed element itself (an oklch()
+   * colour, say) and add solid-accent-custom; the text on it turns black or
+   * white, whichever reads better. An embed takes the colour its host gives
+   * it this way.
+   *
+   *   <body class="solid-theme solid-accent-custom"
+   *     style="--solid-accent: oklch(0.66 0.11 195)"> */
+  .solid-accent-custom.solid-accent-custom {
+    --solid-on-accent: oklch(from var(--solid-accent) clamp(0, (0.565 - l) * 1000, 1) 0 0);
+  }
 }

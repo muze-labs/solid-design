@@ -223,6 +223,27 @@
   .nb-view-body {
     margin-block-start: 0.25rem;
   }
+  /* The size, at the end of the line: a menu of the sizes the view has. */
+  .nb-size-scope {
+    margin-inline-start: auto;
+  }
+  .nb-size {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+  .nb-size > svg {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+  /* Embeds, on the accent as tiles are, as high as one, two or four home
+   * screen rows. */
+  .nb-embed {
+    display: grid;
+    block-size: 5.5rem;
+  }
+  .nb-embed[data-size='medium'] { block-size: 11.75rem; }
+  .nb-embed[data-size='large'] { block-size: 24rem; }
   .nb-frame {
     block-size: 24rem;
     outline: 1px solid var(--solid-divider);

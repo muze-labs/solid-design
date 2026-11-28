@@ -38,6 +38,9 @@
     personal: {
       label: 'personal', address: 'https://sam.example/', owner: 'yours',
       root: folder('', [
+        folder('Agenda', [
+          file('family.ttl', 'data', 800, 1, { title: 'Family agenda', facts: { events: ['Saturday 18:30 · Dinner at Lotte\'s', 'Sunday 11:00 · Market with Tom', 'Wednesday · Plants to Lotte'] } })
+        ]),
         folder('Contacts', [
           file('family.ttl', 'data', 2100, 9, { title: 'Family', book: 'family', facts: { people: ['Lotte Jansen', 'Tom Jansen', 'Vera de Wit'] } }),
           file('groups.ttl', 'data', 900, 30, { facts: { groups: ['Family', 'Neighbours'] } })
@@ -55,7 +58,7 @@
           file('kick-off.ttl', 'data', 700, 1, { facts: { annotates: 'https://studio.example/Documents/Studio%20kick-off.pdf', notes: 1, highlights: 0 } })
         ]),
         folder('Notebooks', [
-          file('Holiday costs.ttl', 'data', 2200, 2, { notebook: 'holiday', facts: { notebook: true, cells: 6 } })
+          file('Holiday costs.ttl', 'data', 2200, 2, { notebook: 'holiday', facts: { notebook: true, cells: 6, values: { nights: '14', perNight: '€ 85', cottage: '€ 1,190' } } })
         ]),
         folder('Photos', [
           file('Utrecht.jpg', 'image', 2400000, 20, { preview: 'images/photo.svg' }),
@@ -101,7 +104,7 @@
           file('Visitors.svg', 'image', 3100, 4, { preview: 'images/chart.svg' })
         ], { modified: daysAgo(0) }),
         folder('Notebooks', [
-          file('Opening budget.ttl', 'data', 7400, 0, { notebook: 'opening', facts: { notebook: true, cells: 15 } }),
+          file('Opening budget.ttl', 'data', 7400, 0, { notebook: 'opening', facts: { notebook: true, cells: 15, values: { visitors: '120', ticket: '€ 5', printLab: '€ 350', income: '€ 600', balance: '€ 250' } } }),
           file('Kick-off notes.ttl', 'data', 3100, 1, { notebook: 'kickoff', facts: { notebook: true, cells: 5 } })
         ]),
         folder('Projects', [

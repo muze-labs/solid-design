@@ -38,9 +38,9 @@
         { kind: 'view', source: `${STUDIO}Projects/Werkplaats%20West/Opening.ttl`, view: 'zett' },
         { kind: 'text', html: '<h3>The team</h3>' },
         { kind: 'view', source: `${STUDIO}Contacts/studio.ttl`, view: 'people' },
-        { kind: 'view', source: `${STUDIO}Projects/Werkplaats%20West/Floor%20plan.svg`, view: 'photos' },
-        { kind: 'view', source: 'https://atelier-zuid.example/Team/agenda.ttl', view: 'agenda' },
-        { kind: 'view', source: `${STUDIO}Documents/Annual%20report.pdf`, view: 'documents' },
+        { kind: 'view', source: `${STUDIO}Projects/Werkplaats%20West/Floor%20plan.svg`, view: 'photos', size: 'large' },
+        { kind: 'view', source: 'https://atelier-zuid.example/Team/agenda.ttl', view: 'agenda', size: 'small' },
+        { kind: 'view', source: `${STUDIO}Documents/Annual%20report.pdf`, view: 'documents', size: 'medium' },
         { kind: 'view', source: 'https://julia.example/private/budget.ttl', view: null }
       ]
     },
@@ -62,14 +62,14 @@
         { kind: 'value', name: 'perNight', value: '85', type: 'euro' },
         { kind: 'code', name: 'cottage', code: 'nights * perNight', type: 'euro' },
         { kind: 'text', html: `<p>The cottage comes to ${ref('cottage')}.</p>` },
-        { kind: 'view', source: 'https://sam.example/Photos/Lake.jpg', view: 'photos' }
+        { kind: 'view', source: 'https://sam.example/Photos/Lake.jpg', view: 'photos', size: 'medium' }
       ]
     },
     {
       id: 'rota', title: 'Workshop rota', address: 'https://atelier-zuid.example/Notebooks/Rota.ttl', edited: '25 Nov',
       cells: [
         { kind: 'text', html: '<p>Who opens the workshop when. Julia keeps this up to date.</p>' },
-        { kind: 'view', source: 'https://atelier-zuid.example/Team/agenda.ttl', view: 'agenda' },
+        { kind: 'view', source: 'https://atelier-zuid.example/Team/agenda.ttl', view: 'agenda', size: 'large' },
         { kind: 'value', name: 'shifts', value: '6', type: 'number' },
         { kind: 'text', html: `<p>${ref('shifts')} shifts this month.</p>` }
       ]
@@ -106,8 +106,29 @@
 
   // The views a file can show here: the same ones Files offers.
   const fileName = address => decodeURIComponent(address.split('/').pop());
+  // A view at a size: small, medium and large are the view's embed (embeds.js)
+  // across the column, one, two and four rows of home screen cells high; full
+  // is the view itself. The sizes offered are those its embed supports.
+  const E = window.SolidEmbeds;
+  function sizesOf(cell) {
+    const embed = E.EMBEDS[E.forView(cell.view)];
+    if (!embed || !F.find(cell.source)) return ['full'];
+    const has = size => embed.sizes.includes(size);
+    return [...(has('small') ? ['small'] : []), ...(has('medium') || has('wide') ? ['medium'] : []), ...(has('large') ? ['large'] : []), 'full'];
+  }
+  const sizeOf = cell => sizesOf(cell).includes(cell.size) ? cell.size : 'full';
+  function sizeControl(cell, id) {
+    const sizes = sizesOf(cell);
+    if (sizes.length < 2) return '<span class="nb-size-scope"></span>';
+    return `<span class="solid-menu-scope nb-size-scope">
+        <button type="button" class="nb-view-choice nb-size solid-menu-trigger" popovertarget="nb-size-${id}" aria-label="Size, ${sizeOf(cell)}">${sizeOf(cell)}${commandIcon('chevron-down')}</button>
+        <div class="solid-menu" id="nb-size-${id}" popover><p class="solid-menu-heading" id="nb-size-heading-${id}">size</p><ul role="list" aria-labelledby="nb-size-heading-${id}">${sizes.map(size => `<li><button type="button" class="solid-menu-item" data-nb-size="${size}"${size === sizeOf(cell) ? ' aria-current="true"' : ''}>${size}</button></li>`).join('')}</ul></div>
+      </span>`;
+  }
   function viewBody(cell) {
     const node = F.find(cell.source);
+    const embed = E.forView(cell.view);
+    if (node && embed && sizeOf(cell) !== 'full') return `<div class="nb-embed" data-size="${sizeOf(cell)}">${E.frame(embed, { source: cell.source })}</div>`;
     if (!node || !cell.view) return `<div class="solid-alert solid-alert-warning nb-denied" role="status">
         <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#lock"></use></svg>
         <div class="solid-alert-body"><p class="solid-alert-title">${esc(fileName(cell.source))} is not shared with you</p><p class="solid-alert-text">It is at ${esc(cell.source.replace(/^https:\/\//, ''))}. Ask its owner for access to see it here.</p></div>
@@ -153,6 +174,7 @@
       <div class="nb-view-head">
         <a class="nb-source-link" href="files.html?folder=${encodeURIComponent(cell.source.replace(/[^/]*$/, ''))}">${esc(fileName(cell.source))}</a>
         ${views.length > 1 ? `<span class="nb-views" role="group" aria-label="Show as">${views.map(each => `<button type="button" class="nb-view-choice" data-nb-show="${each}" aria-pressed="${each === cell.view}">${esc(viewLabel(each))}</button>`).join('')}</span>` : ''}
+        ${sizeControl(cell, id)}
       </div>
       <div class="nb-view-body">${viewBody(cell)}</div>
     </section>`;
@@ -246,7 +268,10 @@
   const seen = new IntersectionObserver(entries => {
     for (const entry of entries) if (entry.isIntersecting) for (const frame of entry.target.querySelectorAll('iframe[data-src]:not([src])')) frame.src = frame.dataset.src;
   }, { rootMargin: '200px' });
-  function watchFrames() { for (const cell of view.querySelectorAll('.nb-cell-view')) seen.observe(cell); }
+  function watchFrames() {
+    for (const cell of view.querySelectorAll('.nb-cell-view')) seen.observe(cell);
+    E.watch(view);
+  }
 
   // Editing: what changes, recalculates; the notebook saves as you go.
   const sheetOf = element => element.closest('.nb-sheet');
@@ -483,9 +508,30 @@
       const cell = nb.cells[[...cellEl.parentElement.children].indexOf(cellEl)];
       cell.view = show.dataset.nbShow;
       for (const choice of cellEl.querySelectorAll('[data-nb-show]')) choice.setAttribute('aria-pressed', String(choice === show));
+      cellEl.querySelector('.nb-size-scope').outerHTML = sizeControl(cell, cellEl.id);
       cellEl.querySelector('.nb-view-body').innerHTML = viewBody(cell);
       SolidWorkbenchDesign.init(cellEl);
       watchFrames();
+      changed(sheetOf(cellEl));
+      return;
+    }
+    const sizeChoice = event.target.closest('[data-nb-size]');
+    if (sizeChoice) {
+      const cellEl = sizeChoice.closest('.nb-cell');
+      const nb = nbOfElement(cellEl);
+      const cell = nb.cells[[...cellEl.parentElement.children].indexOf(cellEl)];
+      const was = sizeOf(cell);
+      cell.size = sizeChoice.dataset.nbSize;
+      sizeChoice.closest('.solid-menu').hidePopover();
+      cellEl.querySelector('.nb-size-scope').outerHTML = sizeControl(cell, cellEl.id);
+      // Between embed sizes the frame stays and the embed adapts; to or from
+      // full, the view changes.
+      const embedEl = cellEl.querySelector('.nb-embed');
+      if (embedEl && was !== 'full' && cell.size !== 'full') embedEl.dataset.size = cell.size;
+      else cellEl.querySelector('.nb-view-body').innerHTML = viewBody(cell);
+      SolidWorkbenchDesign.init(cellEl);
+      watchFrames();
+      cellEl.querySelector('.nb-size').focus();
       changed(sheetOf(cellEl));
       return;
     }

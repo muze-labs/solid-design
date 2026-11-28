@@ -1,0 +1,366 @@
+@layer page {
+  /* Example only: the app side of embeds (embed.html, embed-page.js), an
+   * app's small live views, as home screen widgets and in notebooks. The
+   * host sizes the frame and says its colour; the embed fills the frame on
+   * that colour and adapts to its size:
+   *
+   *   <body class="solid-theme solid-accent-custom solid-embed-page">
+   *     <a class="solid-embed" href="#" data-open>…</a>
+   *
+   * One cell wide (under 7.5rem): only the small part, an icon, a count or a
+   * value. Low (under 7.5rem high, but wider): one line. Otherwise the main
+   * part, with more of it as the box grows: wide (16rem) and tall (16rem).
+   * The label sits at the bottom start, as on a tile. */
+  /* The page is the frame: no margin, no scrolling, on the host's colour. */
+  html:has(> .solid-embed-page),
+  .solid-embed-page {
+    block-size: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: var(--solid-accent);
+    color: var(--solid-on-accent);
+  }
+  .solid-embed-page > .solid-embed {
+    block-size: 100%;
+  }
+  .solid-embed:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -4px;
+  }
+  .solid-embed {
+    container: solid-embed / size;
+    position: relative;
+    display: block;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+  }
+  .solid-embed-body {
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    block-size: 100%;
+    padding: 0.75rem;
+  }
+  .solid-embed-small {
+    display: none;
+  }
+  .solid-embed-main {
+    position: relative;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    gap: 0.125rem;
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow: hidden;
+  }
+  .solid-embed-label {
+    position: relative;
+    flex: none;
+    overflow: hidden;
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .solid-embed-value {
+    font-size: 1.75rem;
+    font-weight: var(--solid-light);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  .solid-embed-text {
+    overflow: hidden;
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: color-mix(in oklab, currentColor 85%, transparent);
+  }
+  /* Shown once there is room for it. */
+  .solid-embed-more {
+    display: none;
+  }
+
+  /* Lists start at the top: the first item leads, the rest follow as far as
+   * the box allows. */
+  .solid-embed-list {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .solid-embed-main:has(> .solid-embed-list) {
+    justify-content: start;
+  }
+  .solid-embed-list > li {
+    display: grid;
+    min-inline-size: 0;
+    margin: 0;
+  }
+  .solid-embed-list > li:nth-child(n + 2) {
+    display: none;
+  }
+  .solid-embed-what {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .solid-embed-list > li:first-child > .solid-embed-what {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 1.25rem;
+    font-weight: var(--solid-light);
+    line-height: 1.2;
+    white-space: normal;
+  }
+  /* A list of files: an icon before each. */
+  .solid-embed-files > li {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.5rem;
+    align-items: center;
+  }
+  .solid-embed-files .solid-embed-icon {
+    grid-row: span 2;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+  .solid-embed-files > li:first-child > .solid-embed-what {
+    font-size: 1rem;
+    font-weight: inherit;
+  }
+
+  /* A count, as a tile shows how many are waiting. */
+  .solid-embed-count {
+    font-size: 1.25rem;
+    font-weight: var(--solid-light);
+  }
+
+  /* Pictures cover the box; the label sits on a shade over them. */
+  .solid-embed-image {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .solid-embed-documents-cover > .solid-embed-image {
+    object-position: top;
+    background: #ffffff;
+  }
+  .solid-embed-cover {
+    color: #ffffff;
+    text-shadow: 0 1px 3px #000000;
+  }
+  .solid-embed-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent calc(100% - 4rem), rgb(0 0 0 / 0.6));
+  }
+  .solid-embed-cover > :is(.solid-embed-main, .solid-embed-label) {
+    z-index: 1;
+  }
+
+  /* People: a mosaic of initials, in shades of the colour. */
+  .solid-embed-faces {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(3.5rem, 50cqi), 1fr));
+    align-content: start;
+  }
+  .solid-embed-people-book > .solid-embed-main {
+    position: absolute;
+    inset: 0;
+  }
+  .solid-embed-face {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    background: color-mix(in oklab, var(--solid-accent) calc(100% - var(--face) * 9%), #000000);
+    color: var(--solid-on-accent);
+    font-size: 1.125rem;
+    font-weight: var(--solid-light);
+  }
+  /* Its label on a band of the colour, over the last row. */
+  .solid-embed-people-book > .solid-embed-label {
+    margin: auto -0.75rem -0.75rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--solid-accent);
+    color: var(--solid-on-accent);
+  }
+  .solid-embed-initials {
+    display: grid;
+    place-items: center;
+    inline-size: 3rem;
+    aspect-ratio: 1;
+    background: color-mix(in oklab, var(--solid-accent) 70%, #000000);
+    color: var(--solid-on-accent);
+    font-size: 1.25rem;
+    font-weight: var(--solid-light);
+  }
+  .solid-embed-people-person > .solid-embed-main {
+    justify-content: space-between;
+  }
+  .solid-embed-lines {
+    display: grid;
+    min-inline-size: 0;
+  }
+  .solid-embed-people-person .solid-embed-value {
+    overflow: hidden;
+    font-size: 1.25rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* One cell: only the small part, in the middle. */
+  @container solid-embed (max-width: 7.5rem) {
+    .solid-embed-body {
+      padding: 0.5rem;
+    }
+    .solid-embed-main,
+    .solid-embed-label {
+      display: none;
+    }
+    .solid-embed-small {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      min-block-size: 0;
+    }
+    .solid-embed-small > svg {
+      inline-size: 44cqi;
+      block-size: 44cqi;
+    }
+    .solid-embed-small > .solid-embed-value {
+      font-size: 1.25rem;
+      white-space: nowrap;
+    }
+    .solid-embed-small > .solid-embed-initials {
+      inline-size: 100%;
+      background: none;
+      font-size: 1.75rem;
+    }
+    /* A mosaic stays a mosaic. */
+    .solid-embed-people-book > .solid-embed-main {
+      display: flex;
+    }
+    .solid-embed-people-book > .solid-embed-small {
+      display: none;
+    }
+  }
+
+  /* Low and wide, as a notebook's small embed: everything on one line. */
+  @container solid-embed (min-width: 7.5rem) and (max-height: 7.5rem) {
+    .solid-embed-body {
+      flex-direction: row;
+      align-items: center;
+      gap: 1rem;
+    }
+    .solid-embed-main {
+      flex-direction: row;
+      align-items: baseline;
+      justify-content: start;
+      gap: 0.75rem;
+    }
+    .solid-embed-main:has(> .solid-embed-list) {
+      align-self: center;
+    }
+    .solid-embed-label {
+      align-self: end;
+      margin-inline-start: auto;
+    }
+    .solid-embed-list > li:first-child {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+    .solid-embed-list > li:first-child > .solid-embed-what {
+      display: block;
+      white-space: nowrap;
+    }
+    .solid-embed-people-person > .solid-embed-main {
+      align-items: center;
+    }
+    .solid-embed-faces {
+      grid-template-columns: repeat(auto-fill, minmax(100cqh, 1fr));
+    }
+  }
+
+  /* Wide: room for a second item and for what is more. */
+  @container solid-embed (min-width: 16rem) and (min-height: 7.5rem) {
+    .solid-embed-list > li:nth-child(2) {
+      display: grid;
+    }
+    .solid-embed-more {
+      display: block;
+    }
+    .solid-embed-people-person > .solid-embed-main {
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: start;
+      gap: 1rem;
+    }
+    .solid-embed-people-person .solid-embed-initials {
+      inline-size: auto;
+      block-size: 100%;
+      font-size: 2.5rem;
+    }
+    .solid-embed-people-person .solid-embed-lines {
+      align-content: end;
+    }
+  }
+
+  /* A document with room beside it: the first page whole, its name next to it. */
+  @container solid-embed (min-width: 16rem) {
+    .solid-embed-documents-cover {
+      display: grid;
+      grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr);
+      column-gap: 1rem;
+      color: inherit;
+      text-shadow: none;
+    }
+    .solid-embed-documents-cover::after {
+      content: none;
+    }
+    .solid-embed-documents-cover > .solid-embed-image {
+      position: static;
+      grid-row: span 2;
+      inline-size: auto;
+      block-size: 100%;
+      aspect-ratio: 210 / 297;
+      object-fit: cover;
+    }
+    .solid-embed-documents-cover > :is(.solid-embed-main, .solid-embed-label) {
+      grid-column: 2;
+    }
+    .solid-embed-documents-cover > .solid-embed-label {
+      grid-row: 1;
+      align-self: end;
+      font-size: 1.25rem;
+      font-weight: var(--solid-light);
+      white-space: normal;
+    }
+    .solid-embed-documents-cover > .solid-embed-main {
+      grid-row: 2;
+    }
+  }
+
+  /* Tall: the list as far as it goes. */
+  @container solid-embed (min-height: 16rem) {
+    .solid-embed-list > li:nth-child(-n + 7) {
+      display: grid;
+    }
+    .solid-embed-more {
+      display: block;
+    }
+  }
+}

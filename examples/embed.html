@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Embed · Solid Workbench</title>
+  <!-- Example only: stands in for an app's embed page, which lives on the
+       app's own domain. Its address carries only the look: light or dark
+       (mode) and the colour it is shown on (fill, an oklch() colour).
+       Everything else comes over the capability bus (embed-page.js). -->
+  <link rel="stylesheet" href="theds.css">
+  <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="embed.css">
+  <script>
+    (() => {
+      const params = new URLSearchParams(location.search);
+      const mode = params.get('mode');
+      if (/^(light|dark)$/.test(mode)) document.documentElement.classList.add(`ds-${mode}mode`);
+    })();
+  </script>
+</head>
+<body class="solid-theme solid-accent-custom solid-embed-page">
+  <script src="embed-page.js"></script>
+</body>
+</html>
