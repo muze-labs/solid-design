@@ -9,7 +9,8 @@ const hosts = new WeakMap();
 const X = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 
 function hostFor(doc) {
-  const parent = doc.querySelector('dialog:modal') || doc.body;
+  // The dialog in view: one opened from another covers it.
+  const parent = [...doc.querySelectorAll('dialog:modal')].filter(dialog => !dialog.hasAttribute('data-solid-covered')).at(-1) || doc.body;
   let host = hosts.get(parent);
   if (!host) {
     const status = doc.createElement('p');

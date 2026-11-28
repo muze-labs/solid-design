@@ -3202,8 +3202,11 @@
   }
   /* While a dialog is modal, the page behind it does not scroll, also when the
    * wheel is used over a dialog with nothing to scroll. The scrollbar's space
-   * stays, so the page does not shift. */
-  :root:has(.solid-form-dialog:modal) {
+   * stays, so the page does not shift. An app (solid-app on <body>) is left
+   * alone: it scrolls in its own area, so there is no page to stop, and
+   * changing the root's overflow would turn <body> into a scroll container,
+   * which Firefox rebuilds, losing the app's scroll position for a moment. */
+  :root:has(.solid-form-dialog:modal):not(:has(> body.solid-app)) {
     overflow: hidden;
     scrollbar-gutter: stable;
   }
@@ -3245,6 +3248,25 @@
     background: transparent;
     transition-duration: var(--solid-duration-exit);
     transition-timing-function: var(--solid-ease-exit);
+  }
+  /* A dialog opened from another one takes its place, like a new page: with
+   * the script, the one below leaves as if closing (data-solid-covered) and
+   * returns when the new one starts to close. The page stays dimmed once:
+   * the new dialog (data-solid-stacked) adds no backdrop of its own. */
+  .solid-form-dialog[data-solid-covered] {
+    opacity: 0;
+    translate: 0 1rem;
+    visibility: hidden;
+    transition-property: opacity, translate, visibility;
+    transition-duration: var(--solid-duration-exit);
+    transition-timing-function: var(--solid-ease-exit);
+  }
+  /* The backdrop inherits from its dialog; the covered one keeps dimming. */
+  .solid-form-dialog[data-solid-covered]::backdrop {
+    visibility: visible;
+  }
+  .solid-form-dialog[data-solid-stacked]::backdrop {
+    background: transparent;
   }
   /* Keep a closing dialog rendered, and in the top layer, while it fades out.
    * Without overlay support it would leave the top layer at once and show in

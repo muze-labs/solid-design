@@ -6,9 +6,44 @@
 // Escape and <form method="dialog"> (close buttons, picker rows) go through
 // this automatically and keep their return value. Code that closes a dialog
 // itself can call closeDialog(dialog, value).
+//
+// A dialog opened from another one takes its place, like going to another
+// page: the one below steps out of view (data-solid-covered) and the new one
+// keeps the page dimmed once (data-solid-stacked). When it starts to close,
+// the one below comes back, and focus returns to the button that opened it.
 const closing = new WeakMap();
+const stack = [];
+
+function opened(dialog) {
+  if (stack.includes(dialog) || !dialog.matches(':modal')) return;
+  const below = stack.at(-1);
+  stack.push(dialog);
+  if (!below) return;
+  below.setAttribute('data-solid-covered', '');
+  dialog.setAttribute('data-solid-stacked', '');
+}
+
+function leaving(dialog) {
+  const index = stack.indexOf(dialog);
+  if (index < 0) return;
+  const wasTop = index === stack.length - 1;
+  stack.splice(index, 1);
+  if (wasTop) stack.at(-1)?.removeAttribute('data-solid-covered');
+}
 
 export function enhanceDialog(dialog) {
+  new MutationObserver(() => {
+    if (!dialog.open) {
+      leaving(dialog);
+      dialog.removeAttribute('data-solid-stacked');
+      dialog.removeAttribute('data-solid-covered');
+    } else if (dialog.hasAttribute('data-solid-closing')) {
+      leaving(dialog);
+    } else {
+      opened(dialog);
+    }
+  }).observe(dialog, { attributes: true, attributeFilter: ['open', 'data-solid-closing'] });
+
   dialog.addEventListener('cancel', event => {
     // Another handler (for example an unsaved-changes guard) may own this close.
     if (event.defaultPrevented) return;
