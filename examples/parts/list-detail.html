@@ -1,11 +1,21 @@
 <div class="solid-list-detail">
-  <nav class="solid-master" aria-label="Contacts">
+  <nav class="solid-master" aria-label="Contacts and programme">
     <a id="contact-row" class="solid-row" href="#contact-card">Ada de Vries</a>
+    <a id="tours-row" class="solid-row" href="#programme-tours">Tours of the workshops</a>
   </nav>
-  <p class="solid-detail-empty">Choose a contact.</p>
+  <p class="solid-detail-empty">Choose a contact or part of the programme.</p>
   <section id="contact-card" class="solid-detail" tabindex="-1" aria-label="Ada de Vries">
     <h3 class="solid-section-title">Ada de Vries</h3>
     <p>Designer · Studio Noord</p>
     <a class="solid-button" href="#contact-row">Back to contacts</a>
   </section>
+  <!-- A longer detail: the row links to an entry inside it, which scrolls into view. -->
+  <section id="programme" class="solid-detail" tabindex="-1" aria-label="Opening programme">
+    <h3 class="solid-section-title">Opening programme</h3>
+    <section id="programme-welcome" tabindex="-1" aria-label="Welcome"><h4>Welcome</h4><p>10:00 in the main hall.</p></section>
+    <section id="programme-tours" tabindex="-1" aria-label="Tours of the workshops"><h4>Tours of the workshops</h4><p>From 10:30, every half hour. Groups of eight.</p></section>
+    <section id="programme-drinks" tabindex="-1" aria-label="Drinks"><h4>Drinks on the roof</h4><p>16:00.</p></section>
+    <a class="solid-button" href="#tours-row">Back to the programme</a>
+  </section>
 </div>
+<p class="solid-caption">In an app page each pane can carry its own bars: the list's application bar at its foot, a toolbar or a row of buttons at the top of a detail. They do not stack, also not with a view shown inside the detail. Files and Zett show this.</p>

@@ -1,4 +1,5 @@
-<section aria-labelledby="studio-group">
+<section id="guide-people" data-solid-filter aria-label="People">
+<section data-solid-group aria-labelledby="studio-group">
   <h3 class="solid-group-title" id="studio-group">Studio</h3>
   <ul class="solid-list">
     <li><a class="solid-row" href="contacts.html#ada">Ada de Vries
@@ -7,8 +8,8 @@
       <span class="solid-row-note">Editor</span></a></li>
   </ul>
 </section>
-<details class="solid-group" open>
-  <summary><h3 class="solid-group-title">Werkplaats West</h3><span class="solid-group-count">2</span></summary>
+<details class="solid-group" data-solid-group aria-labelledby="werkplaats-group">
+  <summary><h3 class="solid-group-title" id="werkplaats-group">Werkplaats West</h3><span class="solid-group-count">2</span></summary>
   <ul class="solid-list">
     <li><a class="solid-row" href="contacts.html#amir">Amir Bakker
       <span class="solid-row-note">Developer</span></a></li>
@@ -16,3 +17,24 @@
       <span class="solid-row-note">Photographer</span></a></li>
   </ul>
 </details>
+<div class="solid-empty" data-solid-empty hidden>
+  <p class="solid-empty-title">no one found</p>
+  <p class="solid-empty-text">Check the spelling, or search for part of a name.</p>
+</div>
+</section>
+<div class="solid-search-bar" id="guide-people-search" data-solid-search hidden>
+  <div class="solid-search">
+    <svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>
+    <input class="solid-control solid-search-input" type="search" autocomplete="off" title="Find a person" aria-controls="guide-people">
+  </div>
+  <p class="solid-status" data-solid-results role="status"></p>
+</div>
+<nav class="solid-command-bar solid-app-bar" aria-label="People">
+  <button type="button" class="solid-command" data-solid-search-toggle aria-controls="guide-people-search" aria-expanded="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>search</button>
+</nav>
+<p class="solid-caption">Werkplaats West starts closed. Search for Bram: the group opens while the search finds him, and closes again when it is cleared.</p>
+<ul class="solid-list" aria-label="Files">
+  <li><a class="solid-row" href="files.html"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#folder"></use></svg>Projects<span class="solid-row-note">2 items · today</span></a></li>
+  <li><a class="solid-row" href="files.html"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#file-text"></use></svg>Opening plan.md<span class="solid-row-note">Markdown · 2 KB · today</span></a></li>
+  <li><button type="button" class="solid-row" disabled><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#image"></use></svg>Floor plan.svg<span class="solid-row-note">Image, not an address book</span></button></li>
+</ul>

@@ -428,7 +428,7 @@
 </section>
 <section class="guide-pattern" id="menu">
   <h2 class="solid-section-title">Menus</h2>
-  <p class="guide-description">Open a short list of actions or destinations from a button. Put destinations in a labelled nav and actions in a plain container, each as a list of ordinary links or buttons rather than ARIA menu items, so Tab works as everywhere else. Keep to five items of a few words; they display in lowercase. The menu opens below its button, or above it from a bar at the bottom of the screen, and spans the screen on a phone. Escape, an outside click or choosing an item closes it; the optional script adds the arrow keys.</p>
+  <p class="guide-description">Open a short list of actions or destinations from a button. Put destinations in a labelled nav and actions in a plain container, each as a list of ordinary links or buttons rather than ARIA menu items, so Tab works as everywhere else. Keep to five items of a few words; they display in lowercase. The menu opens below its button, or above it from a bar at the bottom of the screen, and spans the screen on a phone. Escape, an outside click or choosing an item closes it; the optional script adds the arrow keys. A menu can have groups, a short heading over each: everyday commands first, then a set of choices such as workspaces, with the current one in the accent and their names as text, without icons.</p>
   <div class="guide-specimen">
 <div class="solid-menu-scope">
   <button type="button" class="solid-button solid-menu-trigger" popovertarget="guide-menu">Go to</button>
@@ -441,6 +441,20 @@
     </ul>
   </nav>
 </div>
+<div class="solid-menu-scope">
+  <button type="button" class="solid-button solid-menu-trigger" popovertarget="guide-account-menu">Account</button>
+  <div class="solid-menu" id="guide-account-menu" popover>
+    <ul role="list">
+      <li><button type="button" class="solid-menu-item">connection</button></li>
+      <li><button type="button" class="solid-menu-item">preferences</button></li>
+    </ul>
+    <p class="solid-menu-heading" id="guide-workspaces-heading">workspaces</p>
+    <ul role="list" aria-labelledby="guide-workspaces-heading">
+      <li><button type="button" class="solid-menu-item" aria-current="true">studio</button></li>
+      <li><button type="button" class="solid-menu-item">home</button></li>
+    </ul>
+  </div>
+</div>
   </div>
   <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-menu-scope"&gt;
   &lt;button type="button" class="solid-button solid-menu-trigger" popovertarget="guide-menu"&gt;Go to&lt;/button&gt;
@@ -452,11 +466,25 @@
       &lt;li&gt;&lt;a class="solid-menu-item" href="contacts.html"&gt;Contacts example&lt;/a&gt;&lt;/li&gt;
     &lt;/ul&gt;
   &lt;/nav&gt;
+&lt;/div&gt;
+&lt;div class="solid-menu-scope"&gt;
+  &lt;button type="button" class="solid-button solid-menu-trigger" popovertarget="guide-account-menu"&gt;Account&lt;/button&gt;
+  &lt;div class="solid-menu" id="guide-account-menu" popover&gt;
+    &lt;ul role="list"&gt;
+      &lt;li&gt;&lt;button type="button" class="solid-menu-item"&gt;connection&lt;/button&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;button type="button" class="solid-menu-item"&gt;preferences&lt;/button&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+    &lt;p class="solid-menu-heading" id="guide-workspaces-heading"&gt;workspaces&lt;/p&gt;
+    &lt;ul role="list" aria-labelledby="guide-workspaces-heading"&gt;
+      &lt;li&gt;&lt;button type="button" class="solid-menu-item" aria-current="true"&gt;studio&lt;/button&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;button type="button" class="solid-menu-item"&gt;home&lt;/button&gt;&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/div&gt;
 &lt;/div&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="command-bar">
   <h2 class="solid-section-title">Command bar</h2>
-  <p class="guide-description">Keep the most frequent actions for the current view visible. Aim for two or three on a phone and no more than four. Put occasional actions under More and search fields in the content pane. Command labels display in lowercase.</p>
+  <p class="guide-description">Keep the most frequent actions for the current view visible. Aim for two or three on a phone and no more than four. Put occasional actions under More. Command labels display in lowercase. In an application bar each command shows an icon above its label. A command that does not apply stays in place, dimmed; one that is on, or has opened something, shows the accent. Search is a command too, the same in every app: it opens the search field and Escape closes it.</p>
   <div class="guide-specimen">
 <nav class="solid-command-bar" aria-label="Contact views">
   <a class="solid-command" href="contacts.html">People</a>
@@ -471,6 +499,13 @@
     </nav>
   </div>
 </nav>
+<nav class="solid-command-bar solid-app-bar" aria-label="Files">
+  <a class="solid-command" aria-disabled="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg>up</a>
+  <button type="button" class="solid-command"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#folder-plus"></use></svg>new folder</button>
+  <button type="button" class="solid-command" aria-pressed="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#sidebar"></use></svg>outline</button>
+  <button type="button" class="solid-command" aria-expanded="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>search</button>
+</nav>
+<p class="solid-caption">In an application bar, each command has an icon above a short label. Up is dimmed where there is no folder above; outline shows it is on; search opens a search field, as in the grouped list.</p>
   </div>
   <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;nav class="solid-command-bar" aria-label="Contact views"&gt;
   &lt;a class="solid-command" href="contacts.html"&gt;People&lt;/a&gt;
@@ -484,35 +519,62 @@
       &lt;/ul&gt;
     &lt;/nav&gt;
   &lt;/div&gt;
-&lt;/nav&gt;</code></pre></details>
+&lt;/nav&gt;
+&lt;nav class="solid-command-bar solid-app-bar" aria-label="Files"&gt;
+  &lt;a class="solid-command" aria-disabled="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-up"&gt;&lt;/use&gt;&lt;/svg&gt;up&lt;/a&gt;
+  &lt;button type="button" class="solid-command"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#folder-plus"&gt;&lt;/use&gt;&lt;/svg&gt;new folder&lt;/button&gt;
+  &lt;button type="button" class="solid-command" aria-pressed="true"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#sidebar"&gt;&lt;/use&gt;&lt;/svg&gt;outline&lt;/button&gt;
+  &lt;button type="button" class="solid-command" aria-expanded="false"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#search"&gt;&lt;/use&gt;&lt;/svg&gt;search&lt;/button&gt;
+&lt;/nav&gt;
+&lt;p class="solid-caption"&gt;In an application bar, each command has an icon above a short label. Up is dimmed where there is no folder above; outline shows it is on; search opens a search field, as in the grouped list.&lt;/p&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="list-detail">
   <h2 class="solid-section-title">List and detail</h2>
-  <p class="guide-description">Follow a row to open its detail. On a phone the list and the detail form a strip of two panes: swipe between them, or follow a row and the strip scrolls to its detail. On a wide screen the list stays alongside it. The list and the detail each scroll on their own. Browser Back returns to the previous view.</p>
+  <p class="guide-description">Follow a row to open its detail. On a phone the list and the detail form a strip of two panes: swipe between them, or follow a row and the strip scrolls to its detail. On a wide screen the list stays alongside it. The list and the detail each scroll on their own. Browser Back returns to the previous view. A row can also open part of a longer detail, such as one entry in a document, which scrolls into view. In an app page each pane keeps its own bars, so they never stack.</p>
   <div class="guide-specimen">
 <div class="solid-list-detail">
-  <nav class="solid-master" aria-label="Contacts">
+  <nav class="solid-master" aria-label="Contacts and programme">
     <a id="contact-row" class="solid-row" href="#contact-card">Ada de Vries</a>
+    <a id="tours-row" class="solid-row" href="#programme-tours">Tours of the workshops</a>
   </nav>
-  <p class="solid-detail-empty">Choose a contact.</p>
+  <p class="solid-detail-empty">Choose a contact or part of the programme.</p>
   <section id="contact-card" class="solid-detail" tabindex="-1" aria-label="Ada de Vries">
     <h3 class="solid-section-title">Ada de Vries</h3>
     <p>Designer · Studio Noord</p>
     <a class="solid-button" href="#contact-row">Back to contacts</a>
   </section>
+  <!-- A longer detail: the row links to an entry inside it, which scrolls into view. -->
+  <section id="programme" class="solid-detail" tabindex="-1" aria-label="Opening programme">
+    <h3 class="solid-section-title">Opening programme</h3>
+    <section id="programme-welcome" tabindex="-1" aria-label="Welcome"><h4>Welcome</h4><p>10:00 in the main hall.</p></section>
+    <section id="programme-tours" tabindex="-1" aria-label="Tours of the workshops"><h4>Tours of the workshops</h4><p>From 10:30, every half hour. Groups of eight.</p></section>
+    <section id="programme-drinks" tabindex="-1" aria-label="Drinks"><h4>Drinks on the roof</h4><p>16:00.</p></section>
+    <a class="solid-button" href="#tours-row">Back to the programme</a>
+  </section>
 </div>
+<p class="solid-caption">In an app page each pane can carry its own bars: the list's application bar at its foot, a toolbar or a row of buttons at the top of a detail. They do not stack, also not with a view shown inside the detail. Files and Zett show this.</p>
   </div>
   <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-list-detail"&gt;
-  &lt;nav class="solid-master" aria-label="Contacts"&gt;
+  &lt;nav class="solid-master" aria-label="Contacts and programme"&gt;
     &lt;a id="contact-row" class="solid-row" href="#contact-card"&gt;Ada de Vries&lt;/a&gt;
+    &lt;a id="tours-row" class="solid-row" href="#programme-tours"&gt;Tours of the workshops&lt;/a&gt;
   &lt;/nav&gt;
-  &lt;p class="solid-detail-empty"&gt;Choose a contact.&lt;/p&gt;
+  &lt;p class="solid-detail-empty"&gt;Choose a contact or part of the programme.&lt;/p&gt;
   &lt;section id="contact-card" class="solid-detail" tabindex="-1" aria-label="Ada de Vries"&gt;
     &lt;h3 class="solid-section-title"&gt;Ada de Vries&lt;/h3&gt;
     &lt;p&gt;Designer · Studio Noord&lt;/p&gt;
     &lt;a class="solid-button" href="#contact-row"&gt;Back to contacts&lt;/a&gt;
   &lt;/section&gt;
-&lt;/div&gt;</code></pre></details>
+  &lt;!-- A longer detail: the row links to an entry inside it, which scrolls into view. --&gt;
+  &lt;section id="programme" class="solid-detail" tabindex="-1" aria-label="Opening programme"&gt;
+    &lt;h3 class="solid-section-title"&gt;Opening programme&lt;/h3&gt;
+    &lt;section id="programme-welcome" tabindex="-1" aria-label="Welcome"&gt;&lt;h4&gt;Welcome&lt;/h4&gt;&lt;p&gt;10:00 in the main hall.&lt;/p&gt;&lt;/section&gt;
+    &lt;section id="programme-tours" tabindex="-1" aria-label="Tours of the workshops"&gt;&lt;h4&gt;Tours of the workshops&lt;/h4&gt;&lt;p&gt;From 10:30, every half hour. Groups of eight.&lt;/p&gt;&lt;/section&gt;
+    &lt;section id="programme-drinks" tabindex="-1" aria-label="Drinks"&gt;&lt;h4&gt;Drinks on the roof&lt;/h4&gt;&lt;p&gt;16:00.&lt;/p&gt;&lt;/section&gt;
+    &lt;a class="solid-button" href="#tours-row"&gt;Back to the programme&lt;/a&gt;
+  &lt;/section&gt;
+&lt;/div&gt;
+&lt;p class="solid-caption"&gt;In an app page each pane can carry its own bars: the list's application bar at its foot, a toolbar or a row of buttons at the top of a detail. They do not stack, also not with a view shown inside the detail. Files and Zett show this.&lt;/p&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="side-panel">
   <h2 class="solid-section-title">Side panels</h2>
@@ -814,9 +876,10 @@
 </section>
 <section class="guide-pattern" id="grouped-list">
   <h2 class="solid-section-title">Grouped list</h2>
-  <p class="guide-description">Lead with the item name in large type. Add one detail when it helps the reader distinguish similar items. Use a letter, date or category as the group heading. It displays in the accent colour and in lowercase. A group can open and close, as a details element with its heading and count in the summary; a search opens the groups it finds something in.</p>
+  <p class="guide-description">Lead with the item name in large type. Add one detail when it helps the reader distinguish similar items. Use a letter, date or category as the group heading. It displays in the accent colour and in lowercase. A group can open and close, as a details element with its heading and count in the summary; a search opens the groups it finds something in. Where people scan by kind, such as files, a row can lead with an icon; a row that cannot be chosen here is dimmed, its note saying why.</p>
   <div class="guide-specimen">
-<section aria-labelledby="studio-group">
+<section id="guide-people" data-solid-filter aria-label="People">
+<section data-solid-group aria-labelledby="studio-group">
   <h3 class="solid-group-title" id="studio-group">Studio</h3>
   <ul class="solid-list">
     <li><a class="solid-row" href="contacts.html#ada">Ada de Vries
@@ -825,8 +888,8 @@
       <span class="solid-row-note">Editor</span></a></li>
   </ul>
 </section>
-<details class="solid-group" open>
-  <summary><h3 class="solid-group-title">Werkplaats West</h3><span class="solid-group-count">2</span></summary>
+<details class="solid-group" data-solid-group aria-labelledby="werkplaats-group">
+  <summary><h3 class="solid-group-title" id="werkplaats-group">Werkplaats West</h3><span class="solid-group-count">2</span></summary>
   <ul class="solid-list">
     <li><a class="solid-row" href="contacts.html#amir">Amir Bakker
       <span class="solid-row-note">Developer</span></a></li>
@@ -834,8 +897,30 @@
       <span class="solid-row-note">Photographer</span></a></li>
   </ul>
 </details>
+<div class="solid-empty" data-solid-empty hidden>
+  <p class="solid-empty-title">no one found</p>
+  <p class="solid-empty-text">Check the spelling, or search for part of a name.</p>
+</div>
+</section>
+<div class="solid-search-bar" id="guide-people-search" data-solid-search hidden>
+  <div class="solid-search">
+    <svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>
+    <input class="solid-control solid-search-input" type="search" autocomplete="off" title="Find a person" aria-controls="guide-people">
   </div>
-  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;section aria-labelledby="studio-group"&gt;
+  <p class="solid-status" data-solid-results role="status"></p>
+</div>
+<nav class="solid-command-bar solid-app-bar" aria-label="People">
+  <button type="button" class="solid-command" data-solid-search-toggle aria-controls="guide-people-search" aria-expanded="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>search</button>
+</nav>
+<p class="solid-caption">Werkplaats West starts closed. Search for Bram: the group opens while the search finds him, and closes again when it is cleared.</p>
+<ul class="solid-list" aria-label="Files">
+  <li><a class="solid-row" href="files.html"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#folder"></use></svg>Projects<span class="solid-row-note">2 items · today</span></a></li>
+  <li><a class="solid-row" href="files.html"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#file-text"></use></svg>Opening plan.md<span class="solid-row-note">Markdown · 2 KB · today</span></a></li>
+  <li><button type="button" class="solid-row" disabled><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#image"></use></svg>Floor plan.svg<span class="solid-row-note">Image, not an address book</span></button></li>
+</ul>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;section id="guide-people" data-solid-filter aria-label="People"&gt;
+&lt;section data-solid-group aria-labelledby="studio-group"&gt;
   &lt;h3 class="solid-group-title" id="studio-group"&gt;Studio&lt;/h3&gt;
   &lt;ul class="solid-list"&gt;
     &lt;li&gt;&lt;a class="solid-row" href="contacts.html#ada"&gt;Ada de Vries
@@ -844,15 +929,36 @@
       &lt;span class="solid-row-note"&gt;Editor&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
   &lt;/ul&gt;
 &lt;/section&gt;
-&lt;details class="solid-group" open&gt;
-  &lt;summary&gt;&lt;h3 class="solid-group-title"&gt;Werkplaats West&lt;/h3&gt;&lt;span class="solid-group-count"&gt;2&lt;/span&gt;&lt;/summary&gt;
+&lt;details class="solid-group" data-solid-group aria-labelledby="werkplaats-group"&gt;
+  &lt;summary&gt;&lt;h3 class="solid-group-title" id="werkplaats-group"&gt;Werkplaats West&lt;/h3&gt;&lt;span class="solid-group-count"&gt;2&lt;/span&gt;&lt;/summary&gt;
   &lt;ul class="solid-list"&gt;
     &lt;li&gt;&lt;a class="solid-row" href="contacts.html#amir"&gt;Amir Bakker
       &lt;span class="solid-row-note"&gt;Developer&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
     &lt;li&gt;&lt;a class="solid-row" href="contacts.html#bram"&gt;Bram Visser
       &lt;span class="solid-row-note"&gt;Photographer&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
   &lt;/ul&gt;
-&lt;/details&gt;</code></pre></details>
+&lt;/details&gt;
+&lt;div class="solid-empty" data-solid-empty hidden&gt;
+  &lt;p class="solid-empty-title"&gt;no one found&lt;/p&gt;
+  &lt;p class="solid-empty-text"&gt;Check the spelling, or search for part of a name.&lt;/p&gt;
+&lt;/div&gt;
+&lt;/section&gt;
+&lt;div class="solid-search-bar" id="guide-people-search" data-solid-search hidden&gt;
+  &lt;div class="solid-search"&gt;
+    &lt;svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#search"&gt;&lt;/use&gt;&lt;/svg&gt;
+    &lt;input class="solid-control solid-search-input" type="search" autocomplete="off" title="Find a person" aria-controls="guide-people"&gt;
+  &lt;/div&gt;
+  &lt;p class="solid-status" data-solid-results role="status"&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;nav class="solid-command-bar solid-app-bar" aria-label="People"&gt;
+  &lt;button type="button" class="solid-command" data-solid-search-toggle aria-controls="guide-people-search" aria-expanded="false"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#search"&gt;&lt;/use&gt;&lt;/svg&gt;search&lt;/button&gt;
+&lt;/nav&gt;
+&lt;p class="solid-caption"&gt;Werkplaats West starts closed. Search for Bram: the group opens while the search finds him, and closes again when it is cleared.&lt;/p&gt;
+&lt;ul class="solid-list" aria-label="Files"&gt;
+  &lt;li&gt;&lt;a class="solid-row" href="files.html"&gt;&lt;svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#folder"&gt;&lt;/use&gt;&lt;/svg&gt;Projects&lt;span class="solid-row-note"&gt;2 items · today&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a class="solid-row" href="files.html"&gt;&lt;svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#file-text"&gt;&lt;/use&gt;&lt;/svg&gt;Opening plan.md&lt;span class="solid-row-note"&gt;Markdown · 2 KB · today&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;button type="button" class="solid-row" disabled&gt;&lt;svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#image"&gt;&lt;/use&gt;&lt;/svg&gt;Floor plan.svg&lt;span class="solid-row-note"&gt;Image, not an address book&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+&lt;/ul&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="collections">
   <h2 class="solid-section-title">Collections</h2>
