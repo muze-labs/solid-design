@@ -46,6 +46,7 @@
   // What opening a file does: in the app of its view where that app has an
   // example page here, otherwise the file itself.
   function opener(node, address) {
+    if (viewOf(node, address) === 'zett') return { href: `zett.html?file=${encodeURIComponent(address)}`, label: 'Open in Zett', short: 'Open' };
     const app = F.APPS[viewOf(node, address)];
     if (app?.href) return { href: app.href, label: `Open in ${app.label}`, short: 'Open' };
     return { href: node.preview || dataUrl(node, address), label: 'Open' };
@@ -90,7 +91,7 @@
     if (view === 'people') return `<div class="files-preview solid-prose">${node.facts.people ? list(node.facts.people) : `<p>Contact groups:</p>${list(node.facts.groups)}`}</div>`;
     if (view === 'agenda') return `<div class="files-preview solid-prose">${list(node.facts.events)}<p class="solid-caption">Agenda has no example yet; this is what it finds here.</p></div>`;
     if (view === 'profile') return `<div class="files-preview solid-prose"><p><strong>${esc(node.facts.profile.name)}</strong></p><p>Storage:</p>${list(node.facts.profile.storage)}<p class="solid-caption">Profile has no example yet; this is what it finds here.</p></div>`;
-    if (view === 'zett') return `<div class="files-preview solid-empty"><p class="solid-empty-title">zett is on its way</p><p class="solid-empty-text">Zett will show and edit any linked data, whichever app it belongs to.</p></div>`;
+    if (view === 'zett') return `<div class="files-preview files-fill">${embedded(`zett.html?embedded&file=${encodeURIComponent(address)}`, node.name, 'Open it in Zett instead.')}</div>`;
     // Text: what the file says, as it is, with its own toolbar at the bottom.
     // A file kept elsewhere (an SVG) is fetched.
     const text = textOf(node, address);

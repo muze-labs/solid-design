@@ -66,6 +66,16 @@ export function enhanceFilter(list) {
       }
       group.hidden = matches === 0;
       count += matches;
+      // A closed group (details) opens while a search finds something in it.
+      if (group.matches('details')) {
+        if (query && matches && !group.open) {
+          group.open = true;
+          group.dataset.solidSearchOpened = '';
+        } else if (!query && group.hasAttribute('data-solid-search-opened')) {
+          group.open = false;
+          delete group.dataset.solidSearchOpened;
+        }
+      }
     }
     list.toggleAttribute('data-solid-single', Boolean(shown) && shown.size <= 1);
 

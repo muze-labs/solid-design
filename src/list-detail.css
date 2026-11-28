@@ -34,7 +34,9 @@
     scroll-snap-align: start;
   }
   .solid-detail { display: none; }
-  .solid-detail:target {
+  /* A row can also link to something inside a detail, such as one entry in
+   * a longer document; that detail shows, scrolled to it. */
+  .solid-detail:is(:target, :has(:target)) {
     display: block;
     animation: solid-enter var(--solid-duration) var(--solid-ease);
   }
@@ -44,7 +46,7 @@
     outline: none;
   }
   .solid-detail-empty { color: var(--solid-muted); }
-  .solid-list-detail:has(> .solid-detail:target) > .solid-detail-empty { display: none; }
+  .solid-list-detail:has(> .solid-detail:target, > .solid-detail :target) > .solid-detail-empty { display: none; }
 
   /* Inside .solid-app-scroll the app scrolls the list and, on a narrow layout,
    * the strip. The detail sticks below the app header and scrolls on its own

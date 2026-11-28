@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zett · Solid Workbench</title>
+  <link rel="stylesheet" href="theds.css">
+  <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="files.css">
+  <link rel="stylesheet" href="zett.css">
+  <link rel="stylesheet" href="files.css">
+  <script>
+    // Apply saved light/dark and accent choices before the first paint; otherwise follow the system.
+    const savedMode = localStorage.getItem('solid-guide-mode');
+    if (savedMode && /^(light|dark)$/.test(savedMode)) document.documentElement.classList.add(`ds-${savedMode}mode`);
+    const savedAccent = localStorage.getItem('solid-guide-accent');
+    if (savedAccent && /^[a-z]+$/.test(savedAccent)) document.documentElement.classList.add(`solid-accent-${savedAccent}`);
+    // Shown inside another app's view (zett.html?embedded&file=…): leave the corner and title to the host.
+    if (new URLSearchParams(location.search).has('embedded')) document.documentElement.classList.add('solid-embedded');
+  </script>
+</head>
+<body class="solid-theme solid-app">
+  <div class="solid-app-corner">
+    <button type="button" class="solid-corner-name" commandfor="account-dialog" command="show-modal" title="View your profile">Sam Jansen</button>
+    <button type="button" class="solid-corner-button" data-connection-status commandfor="account-dialog" command="show-modal" aria-label="Signed in. Open connection" title="Signed in">
+      <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud"></use></svg>
+    </button>
+    <div class="solid-menu-scope">
+      <button type="button" class="solid-corner-button solid-corner-marker solid-menu-trigger" popovertarget="account-menu" aria-label="Account and preferences" title="Account and preferences">
+        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#user"></use></svg>
+      </button>
+      <div class="solid-menu" id="account-menu" popover>
+        <ul role="list">
+          <li><button type="button" class="solid-menu-item" commandfor="account-dialog" command="show-modal">connection</button></li>
+          <li><button type="button" class="solid-menu-item" commandfor="preferences-dialog" command="show-modal">preferences</button></li>
+        </ul>
+        <p class="solid-menu-heading" id="workspaces-heading">workspaces</p>
+        <ul role="list" aria-labelledby="workspaces-heading">
+          <li><button type="button" class="solid-menu-item" data-workspace="studio" aria-current="true">studio</button></li>
+          <li><button type="button" class="solid-menu-item" data-workspace="home">home</button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="solid-app-scroll">
+    <header class="solid-app-header">
+      <p class="solid-context" data-zett-context>Zett</p>
+      <h1 class="solid-title" data-zett-title>opening</h1>
+    </header>
+    <div class="solid-list-detail solid-list-detail-page" data-zett-view>
+      <section class="solid-master" id="subjects" data-solid-filter aria-label="Everything in this collection">
+        <div data-zett-items></div>
+        <div class="solid-empty" data-solid-empty hidden>
+          <p class="solid-empty-title">nothing found</p>
+          <p class="solid-empty-text">Check the spelling, or search for part of a name.</p>
+        </div>
+        <div class="solid-empty" data-solid-none hidden>
+          <p class="solid-empty-title">no resources shown</p>
+          <p class="solid-empty-text">Choose the resources to show under resources.</p>
+        </div>
+        <!-- The list's own bars: at the bottom of the list, as wide as it. -->
+        <div class="solid-pane-end">
+          <div class="solid-search-bar" id="zett-search-bar" data-solid-search hidden>
+            <div class="solid-search">
+              <svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>
+              <input class="solid-control solid-search-input" id="zett-search" type="search" autocomplete="off" title="Find in this collection" aria-controls="subjects">
+            </div>
+            <p class="solid-status" data-solid-results role="status"></p>
+          </div>
+          <nav class="solid-command-bar solid-app-bar" aria-label="Zett">
+            <button type="button" class="solid-command" data-solid-search-toggle aria-controls="zett-search-bar" aria-expanded="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>search</button>
+            <button type="button" class="solid-command" commandfor="zett-resources" command="show-modal" data-zett-resources-command><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#filter"></use></svg>resources</button>
+            <button type="button" class="solid-command" data-zett-new><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#plus"></use></svg>new</button>
+            <div class="solid-menu-scope">
+              <button type="button" class="solid-command solid-menu-trigger" popovertarget="zett-more"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-horizontal"></use></svg>more</button>
+              <div class="solid-menu" id="zett-more" popover>
+                <ul role="list">
+                  <li><button type="button" class="solid-menu-item" data-zett-create-resource>new resource…</button></li>
+                  <li><button type="button" class="solid-menu-item" commandfor="zett-collections" command="show-modal" data-zett-collections-command>collections…</button></li>
+                  <li><a class="solid-menu-item" href="index.html">component guide</a></li>
+                </ul>
+              </div>
+            </div>
+          </nav>
+        </div>
+      </section>
+      <p class="solid-detail-empty">Choose something to see what is known about it.</p>
+    </div>
+  </div>
+
+  <dialog id="account-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="account-title">
+    <form method="dialog" class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <button class="solid-corner-button" aria-label="Close account">
+          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+      </div>
+      <div class="solid-app-scroll">
+        <header class="solid-app-header">
+          <p class="solid-context">Account</p>
+          <h2 class="solid-title" id="account-title">Sam Jansen</h2>
+        </header>
+        <div class="solid-app-content">
+          <p>WebID<br><span class="solid-caption">https://sam.example/profile/card#me</span></p>
+          <p>Connection<br><output class="solid-caption" data-connection-state>Signed in</output></p>
+        </div>
+      </div>
+      <nav class="solid-command-bar solid-app-bar" aria-label="Account">
+        <button type="button" class="solid-command" data-connection-toggle><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud-off"></use></svg><span>disconnect</span></button>
+      </nav>
+    </form>
+  </dialog>
+
+  <dialog id="preferences-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="preferences-title">
+    <form method="dialog" class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <button class="solid-corner-button" aria-label="Close preferences">
+          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+      </div>
+      <div class="solid-app-scroll">
+        <header class="solid-app-header">
+          <p class="solid-context">Zett</p>
+          <h2 class="solid-title" id="preferences-title">preferences</h2>
+        </header>
+        <div class="solid-app-content solid-fields">
+          <label class="solid-switch-field">
+            <span class="solid-switch-label">Dark mode</span>
+            <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
+            <input class="solid-switch" data-mode-switch type="checkbox" role="switch">
+          </label>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- The resources in this collection: which to show, and adding more. -->
+  <dialog id="zett-resources" class="solid-form-dialog solid-frame-dialog" aria-labelledby="zett-resources-title">
+    <form method="dialog" class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <button class="solid-corner-button" aria-label="Close resources">
+          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+      </div>
+      <div class="solid-app-scroll">
+        <header class="solid-app-header">
+          <p class="solid-context" data-zett-resources-context>Zett</p>
+          <h2 class="solid-title" id="zett-resources-title">resources</h2>
+        </header>
+        <div class="solid-app-content solid-fields">
+          <fieldset class="solid-choices">
+            <legend class="solid-legend">In this collection</legend>
+            <ul class="solid-checklist" data-zett-resource-list></ul>
+            <p class="solid-caption">The collection is kept in your storage. Adding or removing a resource changes the collection, not the resource.</p>
+          </fieldset>
+        </div>
+      </div>
+      <nav class="solid-command-bar solid-app-bar" aria-label="Resources">
+        <button type="button" class="solid-command" data-zett-add-resource><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#folder"></use></svg>add</button>
+        <button type="button" class="solid-command" data-zett-create-resource><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#file-plus"></use></svg>new</button>
+      </nav>
+    </form>
+  </dialog>
+
+  <!-- Something new: what kind, its name, and which resource it goes in. -->
+  <dialog id="zett-new" class="solid-form-dialog solid-frame-dialog" aria-labelledby="zett-new-title">
+    <div class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <form method="dialog">
+          <button class="solid-corner-button" value="" aria-label="Close without adding">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
+      </div>
+      <form class="solid-app-scroll" id="zett-new-form" method="dialog">
+        <header class="solid-app-header">
+          <p class="solid-context" data-zett-new-context>Zett</p>
+          <h2 class="solid-title" id="zett-new-title">new</h2>
+        </header>
+        <div class="solid-app-content solid-fields">
+          <div class="solid-field">
+            <label class="solid-label" for="zett-new-type">Kind</label>
+            <select class="solid-control" id="zett-new-type" name="type" data-zett-new-types></select>
+          </div>
+          <div class="solid-field">
+            <label class="solid-label" for="zett-new-name">Name</label>
+            <input class="solid-control" id="zett-new-name" name="name" autocomplete="off" required>
+          </div>
+          <div class="solid-field">
+            <label class="solid-label" for="zett-new-resource">Save to</label>
+            <select class="solid-control" id="zett-new-resource" name="resource" data-zett-save-to></select>
+            <p class="solid-caption">Only resources you can change are offered.</p>
+          </div>
+        </div>
+      </form>
+      <nav class="solid-command-bar solid-app-bar" aria-label="New">
+        <button class="solid-command" form="zett-new-form" value="add"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#check"></use></svg>add</button>
+        <button class="solid-command" form="zett-new-form" value="" formnovalidate><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>cancel</button>
+      </nav>
+    </div>
+  </dialog>
+
+  <!-- Moving something to another resource in the collection. -->
+  <dialog id="zett-move" class="solid-form-dialog solid-frame-dialog" aria-labelledby="zett-move-title">
+    <form method="dialog" class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <button class="solid-corner-button" value="" aria-label="Close without moving">
+          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+      </div>
+      <div class="solid-app-scroll">
+        <header class="solid-app-header">
+          <p class="solid-context" data-zett-move-context>Move</p>
+          <h2 class="solid-title" id="zett-move-title">move to</h2>
+        </header>
+        <div class="solid-app-content solid-fields">
+          <fieldset class="solid-choices">
+            <legend class="solid-legend">Resources you can change</legend>
+            <ul class="solid-checklist" data-zett-move-list></ul>
+            <p class="solid-caption">A forwarding note stays in the old place, so links to it still lead here.</p>
+          </fieldset>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Zett collections: one to show. -->
+  <dialog id="zett-collections" class="solid-form-dialog solid-frame-dialog" aria-labelledby="zett-collections-title">
+    <form method="dialog" class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <button class="solid-corner-button" value="" aria-label="Close collections">
+          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+      </div>
+      <div class="solid-app-scroll">
+        <header class="solid-app-header">
+          <p class="solid-context">Zett</p>
+          <h2 class="solid-title" id="zett-collections-title">collections</h2>
+        </header>
+        <div class="solid-app-content solid-fields">
+          <fieldset class="solid-choices">
+            <legend class="solid-legend">Your collections</legend>
+            <ul class="solid-checklist" data-zett-collection-list></ul>
+          </fieldset>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <datalist id="zett-terms" data-zett-terms></datalist>
+
+  <script src="../dist/workbench.js"></script>
+  <script src="files-data.js"></script>
+  <script src="zett-data.js"></script>
+  <script src="zett.js"></script>
+  <script>SolidWorkbenchDesign.init();</script>
+  <script src="preferences.js"></script>
+  <script src="account.js"></script>
+</body>
+</html>

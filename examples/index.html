@@ -814,7 +814,7 @@
 </section>
 <section class="guide-pattern" id="grouped-list">
   <h2 class="solid-section-title">Grouped list</h2>
-  <p class="guide-description">Lead with the item name in large type. Add one detail when it helps the reader distinguish similar items. Use a letter, date or category as the group heading. It displays in the accent colour and in lowercase.</p>
+  <p class="guide-description">Lead with the item name in large type. Add one detail when it helps the reader distinguish similar items. Use a letter, date or category as the group heading. It displays in the accent colour and in lowercase. A group can open and close, as a details element with its heading and count in the summary; a search opens the groups it finds something in.</p>
   <div class="guide-specimen">
 <section aria-labelledby="studio-group">
   <h3 class="solid-group-title" id="studio-group">Studio</h3>
@@ -825,6 +825,15 @@
       <span class="solid-row-note">Editor</span></a></li>
   </ul>
 </section>
+<details class="solid-group" open>
+  <summary><h3 class="solid-group-title">Werkplaats West</h3><span class="solid-group-count">2</span></summary>
+  <ul class="solid-list">
+    <li><a class="solid-row" href="contacts.html#amir">Amir Bakker
+      <span class="solid-row-note">Developer</span></a></li>
+    <li><a class="solid-row" href="contacts.html#bram">Bram Visser
+      <span class="solid-row-note">Photographer</span></a></li>
+  </ul>
+</details>
   </div>
   <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;section aria-labelledby="studio-group"&gt;
   &lt;h3 class="solid-group-title" id="studio-group"&gt;Studio&lt;/h3&gt;
@@ -834,7 +843,16 @@
     &lt;li&gt;&lt;a class="solid-row" href="contacts.html#bea"&gt;Bea van Dijk
       &lt;span class="solid-row-note"&gt;Editor&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
   &lt;/ul&gt;
-&lt;/section&gt;</code></pre></details>
+&lt;/section&gt;
+&lt;details class="solid-group" open&gt;
+  &lt;summary&gt;&lt;h3 class="solid-group-title"&gt;Werkplaats West&lt;/h3&gt;&lt;span class="solid-group-count"&gt;2&lt;/span&gt;&lt;/summary&gt;
+  &lt;ul class="solid-list"&gt;
+    &lt;li&gt;&lt;a class="solid-row" href="contacts.html#amir"&gt;Amir Bakker
+      &lt;span class="solid-row-note"&gt;Developer&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a class="solid-row" href="contacts.html#bram"&gt;Bram Visser
+      &lt;span class="solid-row-note"&gt;Photographer&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/details&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="collections">
   <h2 class="solid-section-title">Collections</h2>
@@ -2090,6 +2108,7 @@
           <ul class="solid-list">
             <li><a class="solid-row" href="contacts.html">Contacts<span class="solid-row-note">An address book in the app shell: a grouped list with sticky initials, list and detail, search and an application bar.</span></a></li>
             <li><a class="solid-row" href="files.html">Files<span class="solid-row-note">The pod as folders and files: breadcrumbs as the way up, folders and files in two groups, a file's details beside the list, renaming in place, and a file picker that moves files and lets People open address books.</span></a></li>
+            <li><a class="solid-row" href="zett.html">Zett<span class="solid-row-note">Any linked data, edited by meaning: a collection brings resources together in one list, by kind and in each resource's colour, with a filter per resource. New things go into a resource you can change, the one you chose last.</span></a></li>
             <li><a class="solid-row" href="launcher.html">Launcher<span class="solid-row-note">A workspace home screen: shortcuts and widgets on square cells over a background, screens side by side with arrows between them, and the account name, connection status and a menu with preferences in the corner.</span></a></li>
           </ul>
         </section>

@@ -3,6 +3,7 @@
 // Down on the button opens the menu at its first item; Arrow Up at its last.
 // Inside, Arrow Up and Down move through the items and wrap; Home and End jump.
 const enhancedMenus = new WeakSet();
+let anchors = 0;
 
 export function enhanceMenu(menu) {
   // Menus made by other scripts (breadcrumbs) may already be set up.
@@ -32,7 +33,14 @@ export function enhanceMenu(menu) {
     focusItem(index === -1 && event.key === 'ArrowUp' ? -1 : moves[event.key]);
   });
 
+  // Each menu gets an anchor of its own. The shared name in the stylesheet
+  // relies on anchor-scope to find the right button, which browsers do not
+  // all honour when several menus are on the page (Chrome attached a list's
+  // menu to the button of a menu in the open detail).
+  const anchor = `--solid-menu-${++anchors}`;
+  menu.style.positionAnchor = anchor;
   for (const trigger of doc.querySelectorAll(`[popovertarget="${CSS.escape(menu.id)}"]`)) {
+    trigger.style.anchorName = anchor;
     trigger.addEventListener('keydown', event => {
       if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
       event.preventDefault();

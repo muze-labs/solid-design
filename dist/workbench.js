@@ -30,6 +30,7 @@ var SolidWorkbenchDesign = (() => {
 
   // js/menu.mjs
   var enhancedMenus = /* @__PURE__ */ new WeakSet();
+  var anchors = 0;
   function enhanceMenu(menu) {
     if (enhancedMenus.has(menu)) return;
     enhancedMenus.add(menu);
@@ -50,7 +51,10 @@ var SolidWorkbenchDesign = (() => {
       event.preventDefault();
       focusItem(index === -1 && event.key === "ArrowUp" ? -1 : moves[event.key]);
     });
+    const anchor = `--solid-menu-${++anchors}`;
+    menu.style.positionAnchor = anchor;
     for (const trigger of doc.querySelectorAll(`[popovertarget="${CSS.escape(menu.id)}"]`)) {
+      trigger.style.anchorName = anchor;
       trigger.addEventListener("keydown", (event) => {
         if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
         event.preventDefault();
@@ -256,6 +260,15 @@ var SolidWorkbenchDesign = (() => {
         }
         group.hidden = matches === 0;
         count += matches;
+        if (group.matches("details")) {
+          if (query && matches && !group.open) {
+            group.open = true;
+            group.dataset.solidSearchOpened = "";
+          } else if (!query && group.hasAttribute("data-solid-search-opened")) {
+            group.open = false;
+            delete group.dataset.solidSearchOpened;
+          }
+        }
       }
       list.toggleAttribute("data-solid-single", Boolean(shown) && shown.size <= 1);
       const index = list.querySelector(".solid-jump-index");
@@ -433,20 +446,33 @@ var SolidWorkbenchDesign = (() => {
     const doc = layout.ownerDocument;
     const win = doc.defaultView;
     const master = layout.querySelector(".solid-master");
+    const detailOf = (element) => {
+      const detail = element?.closest(".solid-detail");
+      return detail?.parentElement === layout ? detail : null;
+    };
     function select(event) {
       if (event && event.newURL !== win.location.href) return;
-      const target = layout.querySelector(".solid-detail:target");
+      const anchor = doc.getElementById(decodeURIComponent(win.location.hash.slice(1)));
+      const target = detailOf(anchor);
       const links = master?.querySelectorAll(".solid-row[href]") || [];
       let previous;
       for (const link of links) {
-        if (target && link.hash === "#" + target.id) {
+        if (target && link.hash === "#" + anchor.id) {
           link.setAttribute("aria-current", "true");
+          const group = link.closest("details:not([open])");
+          if (group) group.open = true;
         } else {
           link.removeAttribute("aria-current");
         }
         if (link.href === event?.oldURL) previous = link;
       }
-      if (target) {
+      if (target && anchor !== target) {
+        const margin = parseFloat(getComputedStyle(anchor).scrollMarginBlockStart) || 0;
+        let box = anchor.parentElement;
+        while (box !== target && !(/auto|scroll/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
+        box.scrollTop += anchor.getBoundingClientRect().top - box.getBoundingClientRect().top - margin;
+        (anchor.matches("[tabindex], a[href], button, input, select, textarea") ? anchor : target).focus({ preventScroll: true });
+      } else if (target) {
         target.focus({ preventScroll: true });
       } else if (previous) {
         const destination = doc.querySelector(":target");
@@ -456,8 +482,8 @@ var SolidWorkbenchDesign = (() => {
     master?.addEventListener("click", (event) => {
       const link = event.target.closest('a[href^="#"]');
       if (!link || !isPlainClick(event)) return;
-      const detail = doc.getElementById(decodeURIComponent(link.hash.slice(1)));
-      if (!detail || detail.parentElement !== layout || !detail.matches(".solid-detail")) return;
+      const detail = detailOf(doc.getElementById(decodeURIComponent(link.hash.slice(1))));
+      if (!detail) return;
       event.preventDefault();
       navigateKeepingScroll(win, link.hash, scroller(master));
       scrollIntoViewInline(detail);
@@ -2137,6 +2163,64 @@ var SolidWorkbenchDesign = (() => {
     color: var(--solid-accent-text);
     text-transform: lowercase;
   }
+  /* A group that opens and closes: a <details> with its heading in the
+   * summary, and how many it holds after it. Open by default; it closes
+   * without a script, and the keyboard and screen readers know it.
+   *
+   *   <details class="solid-group" open>
+   *     <summary><h2 class="solid-group-title">events</h2><span class="solid-group-count">6</span></summary>
+   *     <ul class="solid-list">\u2026</ul>
+   *   </details>
+   *
+   * With the filter script, a search opens the groups it finds something in,
+   * and closes them again when it is cleared. */
+  .solid-group > summary {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    min-block-size: var(--solid-target);
+    margin-block: 1.25rem 0.25rem;
+    list-style: none;
+    cursor: pointer;
+  }
+  .solid-group > summary::-webkit-details-marker {
+    display: none;
+  }
+  .solid-group > summary > .solid-group-title {
+    margin: 0;
+  }
+  .solid-group-count {
+    color: var(--solid-muted);
+    font-size: 0.9375rem;
+  }
+  /* A chevron after the count: down while open, right while closed. */
+  .solid-group > summary::after {
+    content: "";
+    align-self: center;
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-inline-end: 2px solid var(--solid-muted);
+    border-block-end: 2px solid var(--solid-muted);
+    rotate: 45deg;
+    translate: 0 -0.125rem;
+    transition: rotate var(--solid-duration) var(--solid-ease);
+  }
+  .solid-group:not([open]) > summary::after {
+    rotate: -45deg;
+    translate: 0;
+  }
+  .solid-group:dir(rtl):not([open]) > summary::after {
+    rotate: 135deg;
+  }
+  .solid-group > summary:hover::after {
+    border-color: var(--solid-text);
+  }
+  .solid-group > summary:focus-visible {
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .solid-group > summary::after { transition: none; }
+  }
   .solid-list { list-style: none; margin: 0; padding: 0; }
   .solid-list > li { margin: 0; }
   /* A row is a link to its detail, or a button in a picker. */
@@ -2841,7 +2925,9 @@ var SolidWorkbenchDesign = (() => {
     scroll-snap-align: start;
   }
   .solid-detail { display: none; }
-  .solid-detail:target {
+  /* A row can also link to something inside a detail, such as one entry in
+   * a longer document; that detail shows, scrolled to it. */
+  .solid-detail:is(:target, :has(:target)) {
     display: block;
     animation: solid-enter var(--solid-duration) var(--solid-ease);
   }
@@ -2851,7 +2937,7 @@ var SolidWorkbenchDesign = (() => {
     outline: none;
   }
   .solid-detail-empty { color: var(--solid-muted); }
-  .solid-list-detail:has(> .solid-detail:target) > .solid-detail-empty { display: none; }
+  .solid-list-detail:has(> .solid-detail:target, > .solid-detail :target) > .solid-detail-empty { display: none; }
 
   /* Inside .solid-app-scroll the app scrolls the list and, on a narrow layout,
    * the strip. The detail sticks below the app header and scrolls on its own
