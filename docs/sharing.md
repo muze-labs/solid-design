@@ -35,13 +35,12 @@ The dialog shows, from the top:
 </form>
 <datalist id="share-people">
   <option value="Julia Hendriks" label="julia.example/profile/card#me"></option>
-  <option value="Ada de Vries" label="no WebID in People yet"></option>
 </datalist>
 ```
 
 Choices, and why:
 
-- **People are chosen from People.** The field's suggestions are the browser's `<datalist>`: everyone in People, each labelled with their WebID, or with "no WebID in People yet". A WebID can be pasted as well. Choosing someone without one says so, and what to do: ask them for it and add it to their card. People don't need to know what a WebID is until then.
+- **People are chosen from People.** The field's suggestions are the browser's `<datalist>`: the people in People who have a WebID, each labelled with it. A WebID can be pasted as well. Typing the name of someone without one says so, and what to do: ask them for it and add it to their card. People don't need to know what a WebID is until then.
 - **What they may do is said in plain words,** and each matches exactly what the pod grants: **can view** (Read), **can edit** (Read and Write), **can edit and share** (Read, Write and Control). Append-only access isn't offered: it has no plain meaning for most files.
 - **Sharing is a decision, so it takes a button;** changing what someone may do, or making it public, applies at once, as settings do. Each says what happened in a [toast](toast.md).
 - **Stopping takes effect at once,** with undo in the row, as [row actions](row-actions.md) delete. Access shouldn't linger for ten seconds after you took it away. If the item is public, the row says that they can still open it.

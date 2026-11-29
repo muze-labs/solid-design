@@ -126,7 +126,7 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 [docs/sharing.md](docs/sharing.md) has the markup and the reasons. This covers people with a WebID; inviting by email or phone, through an invitation provider as in Workbench's sharing design, comes later.
 
 - **One Share dialog for every app,** as Workbench's sharing capability: the app gives the address (`data-share`), Share does the rest. On a page of its own, Share is the overview: people, things, and what is shared with you.
-- **People are chosen from People** with a `<datalist>` labelled by WebID, or a pasted WebID. Someone without a WebID is named and the reader told what to do, not silently skipped.
+- **People are chosen from People** with a `<datalist>` of those with a WebID, labelled by it, or a pasted WebID. Typing the name of someone without one says so and what to do.
 - **Levels say what someone can do, and match what the pod grants exactly:** can view (Read), can edit (Read, Write), can edit and share (Read, Write, Control). Public is a switch for viewing only, with its consequence under it.
 - **Following a folder or sharing of its own is always said,** because WAC inheritance surprises people: a change to an item that follows its folder copies the folder's sharing first, and says that the folder's changes no longer reach it; "share like the folder again" undoes that. A folder lists the items its sharing doesn't reach.
 - **Sharing takes a button; changes and stopping apply at once,** stopping with undo in the row. It says when someone can still open it because it is public. People aren't told yet, and the dialog says so, with the address to send.
