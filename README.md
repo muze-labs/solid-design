@@ -2,7 +2,7 @@
 
 CSS-only UI components and documentation for [Solid Workbench](https://github.com/muze-labs/solid-workbench), built as an HTML and CSS extension for [The DS](https://www.npmjs.com/package/@muze-nl/theds).
 
-Open **[the component guide](examples/index.html)** for live specimens, markup and usage guidance. Example apps show the components working together: [People](examples/contacts.html), [Files](examples/files.html), the [Viewer](examples/viewer.html), [Profile](examples/profile.html), [Zett](examples/zett.html), [Notebook](examples/notebook.html), the [Launcher](examples/launcher.html) and [Preferences](examples/preferences.html). Run `npm run dev` and open <http://127.0.0.1:8000/> to view them (pages use root-relative paths such as `/assets/feather-icons.svg`, so they require a server rather than `file://`).
+Open **[the component guide](examples/index.html)** for live specimens, markup and usage guidance. Example apps show the components working together: [People](examples/contacts.html), [Files](examples/files.html), the [Viewer](examples/viewer.html), [Profile](examples/profile.html), [Zett](examples/zett.html), [Notebook](examples/notebook.html), the [Launcher](examples/launcher.html), [Preferences](examples/preferences.html) and [Account](examples/account.html). Run `npm run dev` and open <http://127.0.0.1:8000/> to view them (pages use root-relative paths such as `/assets/feather-icons.svg`, so they require a server rather than `file://`).
 
 ## Goals and scope
 
@@ -148,7 +148,8 @@ The dev server serves the repository root and redirects `/` to the component gui
 | `examples/preferences.html`, `preferences-app.css`, `preferences-app.js` | Preferences mockup: WP8 `system` / `applications` pivot in list-detail, 20-colour + custom highlight picker, accessibility, workspaces, language & region, default apps, storage, about & diagnostics and per-app settings |
 | `examples/embeds.js` | Example host side of embeds: manifests, shapes, capability bus and loading order |
 | `examples/embed.html`, `embed-page.js`, `embed.css` | Example app side of embeds, served cross-origin from a second local address |
-| `examples/account.js` | Example-only account corner: connection and workspaces |
+| `examples/account.html`, `account-app.js`, `account.css` | Account mockup, a dialog-only app: connection, disconnect, switch account, log out, sign in again, and the welcome with sign in and get a pod |
+| `examples/account.js` | Example-only account corner: its connection states, the profile and account dialogs, the welcome on load, and workspaces |
 | `examples/images/backgrounds/` | Launcher background preset (`bg6.jpg`, from Solid Workbench's Launcher presets; see its [README](examples/images/backgrounds/README.md)) |
 | `examples/preferences.js`, `examples/images/` | Example-only light/dark and accent preferences, and sample images |
 | `assets/feather-icons.svg` | Feather icon sprite (MIT), copied from Solid Workbench |

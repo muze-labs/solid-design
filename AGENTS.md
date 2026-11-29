@@ -15,7 +15,7 @@ The [README](README.md) explains the goals, setup and links to every component's
 | `js/*.mjs` | Optional enhancements | `SolidWorkbenchDesign.init(root)` enhances everything under `root`, and is safe to call again on new content. |
 | `dist/` | Built bundles | Generated: don't edit. `npm run build` writes them; `npm run dev` rebuilds on change. |
 | `examples/parts/*.html` | Guide fragments | Edit these and `examples/guide.template.html`, not `examples/index.html`, which is generated. |
-| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Viewer, Documents, Presenter, Profile, Account, Zett, Notebook, Launcher, Preferences (`preferences.html`, `preferences-app.*`), and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
+| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Viewer, Documents, Presenter, Profile, Account (`account.html`, `account-app.js`; the corner in `account.js`), Zett, Notebook, Launcher, Preferences (`preferences.html`, `preferences-app.*`), and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
 
 The example apps' data, pods, files index, capability bus and saving are pretend: in-memory data, `localStorage`, one page standing in for many apps. Copy their markup, layout and interaction. Don't copy their data handling as if it were a real Solid client.
 
@@ -103,17 +103,23 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 - **A slide has a title and one more region: text, or a view drawn by the app that keeps it** ([docs/presenter.md](docs/presenter.md)), as an embed that stays up to date. Thumbnails show a view as its app's icon and name.
 - **Opened without a deck, Presenter starts one on this device,** from a template, until it is saved to a pod. Presenting is on this device: full screen, slides on black.
 
-### Account
-
-- **Signing in takes a WebID or a provider in one field,** after the accounts used on this device before ([docs/account.md](docs/account.md)). Signing up happens at a provider; Workbench lists some and says any Solid provider works.
-- **Signing in again loses nothing:** changes are on the device first, so the provider's redirect is safe, and the screen says so. Disconnect pauses, sign out ends; both keep unsynced changes, and removing them from the device is a separate choice that says what is lost.
-
 ### Profile
 
 - **Profile is your public profile, and says so.** It is the document at your WebID, which anyone can read. It reads like a contact card and edits in place like one, with the sync states under the name and "discard changes" while a change has not reached the pod.
 - **Profile stays small.** It holds what Workbench's Profile already edits (name, nickname, pronouns, role and organisation, phone, email, website, address, birthday, about me, colours), plus accounts elsewhere and a QR code of your WebID to share. A CV, skills and languages, which SolidOS also puts in the profile, wait for an app of their own. People you know (`foaf:knows`) are chosen from People. Anything else in the document shows under "more" and is kept.
 - **Colours lead with the palette.** Profile's background and highlight are chosen with the colour picker (`src/colour-picker.css`): the accent colours first, then any other colour by the device's own dialog. Initials in Profile and People show a person's colours, with black or white text where their highlight would be hard to read.
 - **Your own card in People** is the first row, above the index, and out of a search. It shows your public profile's lines with "public profile" as their source, and links to Profile to edit them.
+
+### Account and sign-in
+
+[docs/account.md](docs/account.md) has the markup and the reasons.
+
+- **The corner's name opens your public profile; its status button opens Account.** Both are frame dialogs that host one app each (`profile.html?embedded`, `account.html?dialog`), as Solid Workbench's capability and Account dialogs do, so every app shows the same Profile and Account. The host draws only the close button and the view states. Links to Profile, such as on your own card in People, open the same dialog.
+- **The corner says the connection** in icon and words: connected, offline, disconnected, sign in again (in the sign-in colour), or "sign in" in place of the name when no one is.
+- **Account explains each way of leaving,** because they differ: disconnect pauses syncing, switch account signs in as someone else with their own things kept apart, log out leaves this device. Log out asks whether to keep your things on the device or remove them, and says first what hasn't synced.
+- **An ended sign-in doesn't interrupt.** The corner and the sync marks say it, and their sign in goes to the provider.
+- **Someone who hasn't signed in is welcomed** when an app opens: what a pod is in one sentence, then sign in, get a pod, or not now (work on this device). Signing in takes a WebID, a pod's or a provider's address in one field, with accounts used on the device first, and happens at the provider.
+- **No provider is chosen for you.** Get a pod lists providers from a public directory, with who runs them and where, plus your work or school and your own server; the account is made at the provider, in a new tab, and you come back to sign in.
 
 ### Linked data, viewing and editing
 
@@ -183,6 +189,12 @@ These aren't designed yet. Don't treat their absence as a decision.
   - vCard import.
   - Showing non-contact links in the editor by name rather than address.
 - **Sync states:** confirm an explicit canonical list of sync states and explanations against Solid Workbench (currently inferred from Workbench design docs in [docs/sync.md](docs/sync.md)).
+- **Account and sign-in:**
+  - Real provider discovery and the directory the provider list comes from.
+  - Moving work started on this device ("not now") into a new pod: what is asked, and when.
+  - Switching between several accounts kept on one device.
+  - Forgetting an account used on this device before.
+  - Choosing which provider a WebID uses when its profile names several.
 - **Sharing:** a sharing and security app for files and folders (WAC first, ACP later).
 - **Embeds:**
   - A confirmation of what an embed may read when it is pinned or inserted.

@@ -61,7 +61,7 @@ How to use each component: its markup, when to use it, why it works the way it d
 
 Example apps with notes of their own:
 
-- [Account](account.md): `examples/account.html`
+- [Account, profile and sign-in](account.md): `examples/account.html` and the corner of every app
 - [Documents](documents.md): `examples/documents.html`
 - [Presenter](presenter.md): `examples/presenter.html`
 - [Notebook](notebook.md): collections and states in `examples/notebook.html`

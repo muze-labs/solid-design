@@ -1,6 +1,9 @@
 // Example pages only: an app's preferences are its section of the Preferences
 // app, shown in a wide dialog (as the Launcher does). The frame loads when
 // the dialog first opens, at the app's section (data-preferences-src).
+// Name the section with ?app= (preferences.html?embedded&app=people), not a
+// #fragment: inside the frame a fragment stays :target, so its section would
+// show beside every other one chosen.
 (() => {
   const dialog = document.getElementById('preferences-dialog');
   const view = dialog?.querySelector('[data-preferences-src]');
