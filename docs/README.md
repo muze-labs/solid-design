@@ -63,4 +63,5 @@ Example apps with notes of their own:
 
 - [Account](account.md): `examples/account.html`
 - [Documents](documents.md): `examples/documents.html`
+- [Presenter](presenter.md): `examples/presenter.html`
 - [Launcher icons](launcher-icons.md): shortcuts in `examples/launcher.html`

@@ -15,7 +15,7 @@ The [README](README.md) explains the goals, setup and links to every component's
 | `js/*.mjs` | Optional enhancements | `SolidWorkbenchDesign.init(root)` enhances everything under `root`, and is safe to call again on new content. |
 | `dist/` | Built bundles | Generated: don't edit. `npm run build` writes them; `npm run dev` rebuilds on change. |
 | `examples/parts/*.html` | Guide fragments | Edit these and `examples/guide.template.html`, not `examples/index.html`, which is generated. |
-| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Viewer, Documents, Profile, Account, Zett, Notebook, Launcher, Preferences (`preferences.html`, `preferences-app.*`), and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
+| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Viewer, Documents, Presenter, Profile, Account, Zett, Notebook, Launcher, Preferences (`preferences.html`, `preferences-app.*`), and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
 
 The example apps' data, pods, files index, capability bus and saving are pretend: in-memory data, `localStorage`, one page standing in for many apps. Copy their markup, layout and interaction. Don't copy their data handling as if it were a real Solid client.
 
@@ -97,6 +97,11 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 
 - **Notes are kept in layers** ([docs/documents.md](docs/documents.md)): My notes, private in your pod, and shared layers such as Project review, each with its own colour and shown or hidden as one. The composer says who will read a note; a note syncs like any other change.
 - **Reading modes keep your place:** one after another, one at a time, or two side by side, at page width or whole page. Pages are paper, white in light and dark alike.
+
+### Presenter
+
+- **A slide has a title and one more region: text, or a view drawn by the app that keeps it** ([docs/presenter.md](docs/presenter.md)), as an embed that stays up to date. Thumbnails show a view as its app's icon and name.
+- **Opened without a deck, Presenter starts one on this device,** from a template, until it is saved to a pod. Presenting is on this device: full screen, slides on black.
 
 ### Account
 

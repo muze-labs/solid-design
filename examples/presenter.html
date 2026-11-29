@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Opening of Werkplaats West · Presenter · Solid Workbench</title>
+  <link rel="stylesheet" href="theds.css">
+  <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="presenter.css">
+  <script>
+    // Apply saved light/dark, accent and accessibility choices before the first paint; otherwise follow the system.
+    const savedMode = localStorage.getItem('solid-guide-mode');
+    if (savedMode && /^(light|dark)$/.test(savedMode)) document.documentElement.classList.add(`ds-${savedMode}mode`);
+    const savedAccent = localStorage.getItem('solid-guide-accent');
+    if (savedAccent && /^#[0-9a-f]{6}$/i.test(savedAccent)) {
+      document.documentElement.classList.add('solid-accent-custom');
+      document.documentElement.style.setProperty('--solid-custom-accent', savedAccent);
+    } else if (savedAccent && /^[a-z]+$/.test(savedAccent)) {
+      document.documentElement.classList.add(`solid-accent-${savedAccent}`);
+    }
+    const savedScale = localStorage.getItem('solid-guide-text-scale');
+    if (savedScale && /^(90|100|110|120)$/.test(savedScale) && savedScale !== '100') document.documentElement.style.fontSize = `${savedScale}%`;
+    if (localStorage.getItem('solid-guide-density') === 'compact') document.documentElement.classList.add('solid-density-compact');
+    if (localStorage.getItem('solid-guide-motion') === 'reduce') document.documentElement.classList.add('solid-reduce-motion');
+    if (localStorage.getItem('solid-guide-contrast') === 'high') document.documentElement.classList.add('solid-high-contrast');
+    // Shown inside another app's view (zett.html?embedded&file=…): leave the corner and title to the host.
+    if (new URLSearchParams(location.search).has('embedded')) document.documentElement.classList.add('solid-embedded');
+  </script>
+</head>
+<body class="solid-theme solid-app presenter">
+  <div class="solid-app-corner">
+    <button type="button" class="solid-corner-name" commandfor="account-dialog" command="show-modal" title="View your profile">Sam Jansen</button>
+    <button type="button" class="solid-corner-button" data-connection-status commandfor="account-dialog" command="show-modal" aria-label="Signed in. Open connection" title="Signed in">
+      <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud"></use></svg>
+    </button>
+    <div class="solid-menu-scope">
+      <button type="button" class="solid-corner-button solid-corner-marker solid-menu-trigger" popovertarget="account-menu" aria-label="Account and preferences" title="Account and preferences">
+        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#user"></use></svg>
+      </button>
+      <div class="solid-menu" id="account-menu" popover>
+        <ul role="list">
+          <li><button type="button" class="solid-menu-item" commandfor="account-dialog" command="show-modal">connection</button></li>
+          <li><button type="button" class="solid-menu-item" commandfor="preferences-dialog" command="show-modal">preferences</button></li>
+        </ul>
+        <p class="solid-menu-heading" id="workspaces-heading">workspaces</p>
+        <ul role="list" aria-labelledby="workspaces-heading">
+          <li><button type="button" class="solid-menu-item" data-workspace="studio" aria-current="true">studio</button></li>
+          <li><button type="button" class="solid-menu-item" data-workspace="home">home</button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="solid-sides presenter-sides">
+    <aside class="solid-side solid-side-start" id="presenter-slides" aria-labelledby="slides-title" style="--solid-side-size: 13rem">
+      <header class="solid-side-header">
+        <h2 class="solid-side-title" id="slides-title">slides</h2>
+        <button type="button" class="solid-side-close" data-solid-side-close aria-label="Close slides"><svg class="ds-icon ds-icon-feather " aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg></button>
+      </header>
+      <div class="solid-side-content">
+        <ol class="solid-strip presenter-strip" aria-label="Slides" data-strip></ol>
+      </div>
+    </aside>
+    <main class="solid-sides-main presenter-main">
+      <header class="solid-app-header presenter-header">
+        <p class="solid-context">Presenter · Studio / Documents</p>
+        <h1 class="solid-title"><input class="solid-title-input" value="Opening of Werkplaats West" aria-label="Deck title" required data-deck-title></h1>
+        <p class="presenter-deck-sync" data-deck-sync><span class="solid-sync solid-sync-synced"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#check"></use></svg><span class="solid-sync-text">saved to Studio</span></span></p>
+      </header>
+      <div class="presenter-stage" data-stage>
+        <div class="presenter-picker" data-picker hidden>
+          <h2 class="presenter-picker-title">start with</h2>
+          <ul class="presenter-templates" role="list" data-templates></ul>
+        </div>
+        <section class="presenter-slide" data-slide aria-roledescription="slide" aria-label="Slide 1"></section>
+      </div>
+    </main>
+  </div>
+
+  <div class="presenter-show" data-show hidden role="dialog" aria-modal="true" aria-label="Presenting Opening of Werkplaats West" tabindex="-1">
+    <div class="presenter-show-stage">
+      <section class="presenter-slide" data-show-slide aria-roledescription="slide"></section>
+    </div>
+    <div class="presenter-show-controls">
+      <button type="button" class="presenter-show-button" data-show-step="-1" aria-label="Previous slide"><svg class="ds-icon ds-icon-feather " aria-hidden="true"><use href="/assets/feather-icons.svg#chevron-left"></use></svg></button>
+      <p class="presenter-show-count" data-show-count aria-live="polite">1 / 5</p>
+      <button type="button" class="presenter-show-button" data-show-step="1" aria-label="Next slide"><svg class="ds-icon ds-icon-feather " aria-hidden="true"><use href="/assets/feather-icons.svg#chevron-right"></use></svg></button>
+      <button type="button" class="presenter-show-button" data-show-end aria-label="Stop presenting"><svg class="ds-icon ds-icon-feather " aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg></button>
+    </div>
+  </div>
+
+  <nav class="solid-command-bar solid-app-bar" aria-label="Opening of Werkplaats West">
+    <button type="button" class="solid-command" data-solid-side-toggle aria-controls="presenter-slides" aria-expanded="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#layers"></use></svg>slides</button>
+    <div class="solid-menu-scope">
+      <button type="button" class="solid-command solid-menu-trigger" popovertarget="presenter-new-slide"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#plus"></use></svg>new slide</button>
+      <div class="solid-menu" id="presenter-new-slide" popover>
+        <p class="solid-menu-heading" id="layout-heading">after this slide</p>
+        <ul role="list" aria-labelledby="layout-heading">
+          <li><button type="button" class="solid-menu-item" data-new-slide="title">title</button></li>
+          <li><button type="button" class="solid-menu-item" data-new-slide="text">title and text</button></li>
+          <li><button type="button" class="solid-menu-item" data-new-slide="view">title and a view…</button></li>
+        </ul>
+      </div>
+    </div>
+    <button type="button" class="solid-command" data-present><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#play"></use></svg>present</button>
+    <div class="solid-menu-scope">
+      <button type="button" class="solid-command solid-menu-trigger" popovertarget="presenter-more"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-horizontal"></use></svg>more</button>
+      <div class="solid-menu" id="presenter-more" popover>
+        <p class="solid-menu-heading" id="slide-heading">this slide</p>
+        <ul role="list" aria-labelledby="slide-heading">
+          <li><button type="button" class="solid-menu-item" data-move="-1">move earlier</button></li>
+          <li><button type="button" class="solid-menu-item" data-move="1">move later</button></li>
+          <li><button type="button" class="solid-menu-item" data-duplicate>duplicate</button></li>
+          <li><button type="button" class="solid-menu-item" data-delete-slide>delete</button></li>
+        </ul>
+        <p class="solid-menu-heading" id="deck-heading">deck</p>
+        <ul role="list" aria-labelledby="deck-heading">
+          <li><button type="button" class="solid-menu-item" commandfor="background-dialog" command="show-modal">background…</button></li>
+          <li data-save-item hidden><button type="button" class="solid-menu-item" commandfor="save-dialog" command="show-modal">save to your pod…</button></li>
+          <li data-files-item><a class="solid-menu-item" href="files.html?folder=https%3A%2F%2Fstudio.example%2FDocuments%2F">show in files</a></li>
+          <li><a class="solid-menu-item" href="presenter.html?new">new deck</a></li>
+        </ul>
+        <p class="solid-menu-heading" id="states-heading">in this example</p>
+        <ul role="list" aria-labelledby="states-heading">
+          <li><a class="solid-menu-item" href="?new">opened without a deck</a></li>
+          <li><a class="solid-menu-item" href="?state=offline">offline, changes waiting</a></li>
+          <li><a class="solid-menu-item" href="?state=blocked#slide-2">a view not shared with you</a></li>
+          <li><a class="solid-menu-item" href="?state=failed">a deck that didn't load</a></li>
+          <li><a class="solid-menu-item" href="index.html">component guide</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <dialog id="account-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="account-title">
+    <form method="dialog" class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <button class="solid-corner-button" aria-label="Close account">
+          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+      </div>
+      <div class="solid-app-scroll">
+        <header class="solid-app-header">
+          <p class="solid-context">Account</p>
+          <h2 class="solid-title" id="account-title">Sam Jansen</h2>
+        </header>
+        <div class="solid-app-content">
+          <p>WebID<br><span class="solid-caption">https://sam.example/profile/card#me</span></p>
+          <p>Connection<br><output class="solid-caption" data-connection-state>Signed in</output></p>
+        </div>
+      </div>
+      <nav class="solid-command-bar solid-app-bar" aria-label="Account">
+        <button type="button" class="solid-command" data-connection-toggle><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud-off"></use></svg><span>disconnect</span></button>
+        <a class="solid-command" href="account.html"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#user"></use></svg>account</a>
+      </nav>
+    </form>
+  </dialog>
+  <dialog id="preferences-dialog" class="solid-form-dialog solid-frame-dialog solid-dialog-wide" aria-labelledby="preferences-title">
+    <div class="solid-app">
+      <div class="solid-app-corner">
+        <form method="dialog">
+          <button class="solid-corner-button" aria-label="Close preferences">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
+      </div>
+      <header class="solid-app-header">
+        <p class="solid-context">Presenter</p>
+        <h2 class="solid-title" id="preferences-title">preferences</h2>
+      </header>
+      <div class="solid-view" data-preferences-src="preferences.html?embedded" data-solid-view="loading">
+        <iframe class="solid-view-frame" title="Preferences"></iframe>
+        <div class="solid-view-loading">
+          <div class="solid-progress" aria-hidden="true">
+            <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+          </div>
+          <p class="solid-status">loading preferences…</p>
+        </div>
+        <div class="solid-alert solid-alert-error solid-view-failed">
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Preferences did not load</p>
+            <p class="solid-alert-text">Open preferences in its own page instead.</p>
+          </div>
+          <div class="solid-alert-actions"><a class="solid-button" href="preferences.html">Open preferences</a></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="view-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="view-title">
+    <div class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <form method="dialog"><button class="solid-corner-button" aria-label="Close"><svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg></button></form>
+      </div>
+      <div class="solid-app-scroll">
+        <header class="solid-app-header">
+          <p class="solid-context">This slide</p>
+          <h2 class="solid-title" id="view-title">show from your pod</h2>
+        </header>
+        <div class="solid-app-content">
+          <p>The app that keeps it draws it, and it stays up to date: change the programme in Agenda and the slide follows.</p>
+          <ul class="solid-list" role="list" data-view-choices>
+            <li><button type="button" class="solid-row" data-view-choice="agenda/next" data-view-source="https://studio.example/Projects/Werkplaats%20West/Opening.ttl"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#calendar"></use></svg>Opening of Werkplaats West<span class="solid-row-note">Agenda · the programme</span></button></li>
+            <li><button type="button" class="solid-row" data-view-choice="people/book" data-view-source="https://studio.example/Contacts/studio.ttl"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#users"></use></svg>Studio address book<span class="solid-row-note">People · who is in it</span></button></li>
+            <li><button type="button" class="solid-row" data-view-choice="photos/photo" data-view-source="https://studio.example/Documents/Visitors.svg"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#image"></use></svg>Visitors.svg<span class="solid-row-note">Photos · the picture</span></button></li>
+            <li><button type="button" class="solid-row" data-view-choice="photos/photo" data-view-source="https://studio.example/Projects/Werkplaats%20West/Floor%20plan.svg"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#image"></use></svg>Floor plan.svg<span class="solid-row-note">Photos · the picture</span></button></li>
+            <li><button type="button" class="solid-row" data-view-choice="documents/cover" data-view-source="https://studio.example/Documents/Annual%20report.pdf"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#file"></use></svg>Annual report.pdf<span class="solid-row-note">Documents · the cover</span></button></li>
+            <li><button type="button" class="solid-row" data-view-choice="files/folder" data-view-source="https://studio.example/Projects/Werkplaats%20West/"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#folder"></use></svg>Werkplaats West<span class="solid-row-note">Files · the folder</span></button></li>
+          </ul>
+          <p><a href="files.html">Something else, in Files…</a></p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="background-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="background-title">
+    <div class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <form method="dialog"><button class="solid-corner-button" aria-label="Close"><svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg></button></form>
+      </div>
+      <div class="solid-app-scroll">
+        <header class="solid-app-header">
+          <p class="solid-context">Deck</p>
+          <h2 class="solid-title" id="background-title">background</h2>
+        </header>
+        <div class="solid-app-content solid-fields">
+          <div class="presenter-background-preview" data-background-preview aria-hidden="true"><span>Werkplaats West opens</span></div>
+          <fieldset class="solid-colour-picker">
+            <legend class="solid-legend">Colour of every slide</legend>
+            <div class="solid-colours" data-background-colours>
+              <label class="solid-colour" style="--solid-colour: #243b53" title="Presenter blue"><input type="radio" name="deck-background" value="#243b53" aria-label="Presenter blue"></label>
+              <label class="solid-colour" style="--solid-colour: #a4c400" title="lime"><input type="radio" name="deck-background" value="#a4c400" aria-label="lime"></label>
+              <label class="solid-colour" style="--solid-colour: #60a917" title="green"><input type="radio" name="deck-background" value="#60a917" aria-label="green"></label>
+              <label class="solid-colour" style="--solid-colour: #008a00" title="emerald"><input type="radio" name="deck-background" value="#008a00" aria-label="emerald"></label>
+              <label class="solid-colour" style="--solid-colour: #00aba9" title="teal"><input type="radio" name="deck-background" value="#00aba9" aria-label="teal"></label>
+              <label class="solid-colour" style="--solid-colour: #1ba1e2" title="cyan"><input type="radio" name="deck-background" value="#1ba1e2" aria-label="cyan"></label>
+              <label class="solid-colour" style="--solid-colour: #0050ef" title="cobalt"><input type="radio" name="deck-background" value="#0050ef" aria-label="cobalt"></label>
+              <label class="solid-colour" style="--solid-colour: #6a00ff" title="indigo"><input type="radio" name="deck-background" value="#6a00ff" aria-label="indigo"></label>
+              <label class="solid-colour" style="--solid-colour: #aa00ff" title="violet"><input type="radio" name="deck-background" value="#aa00ff" aria-label="violet"></label>
+              <label class="solid-colour" style="--solid-colour: #f472d0" title="pink"><input type="radio" name="deck-background" value="#f472d0" aria-label="pink"></label>
+              <label class="solid-colour" style="--solid-colour: #d80073" title="magenta"><input type="radio" name="deck-background" value="#d80073" aria-label="magenta"></label>
+              <label class="solid-colour" style="--solid-colour: #a20025" title="crimson"><input type="radio" name="deck-background" value="#a20025" aria-label="crimson"></label>
+              <label class="solid-colour" style="--solid-colour: #e51400" title="red"><input type="radio" name="deck-background" value="#e51400" aria-label="red"></label>
+              <label class="solid-colour" style="--solid-colour: #fa6800" title="orange"><input type="radio" name="deck-background" value="#fa6800" aria-label="orange"></label>
+              <label class="solid-colour" style="--solid-colour: #f0a30a" title="amber"><input type="radio" name="deck-background" value="#f0a30a" aria-label="amber"></label>
+              <label class="solid-colour" style="--solid-colour: #e3c800" title="yellow"><input type="radio" name="deck-background" value="#e3c800" aria-label="yellow"></label>
+              <label class="solid-colour" style="--solid-colour: #825a2c" title="brown"><input type="radio" name="deck-background" value="#825a2c" aria-label="brown"></label>
+              <label class="solid-colour" style="--solid-colour: #6d8764" title="olive"><input type="radio" name="deck-background" value="#6d8764" aria-label="olive"></label>
+              <label class="solid-colour" style="--solid-colour: #647687" title="steel"><input type="radio" name="deck-background" value="#647687" aria-label="steel"></label>
+              <label class="solid-colour" style="--solid-colour: #76608a" title="mauve"><input type="radio" name="deck-background" value="#76608a" aria-label="mauve"></label>
+              <label class="solid-colour" style="--solid-colour: #87794e" title="taupe"><input type="radio" name="deck-background" value="#87794e" aria-label="taupe"></label>
+              <label class="solid-colour solid-colour-other" title="another colour…"><input type="color" value="#243b53" aria-label="another colour…"></label>
+            </div>
+          </fieldset>
+          <p class="solid-hint">The style guide's colours, or any colour from the last tile. Text turns black or white, whichever reads better.</p>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="save-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="save-title">
+    <div class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <form method="dialog"><button class="solid-corner-button" aria-label="Close"><svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg></button></form>
+      </div>
+      <div class="solid-app-scroll">
+        <header class="solid-app-header">
+          <p class="solid-context">Deck</p>
+          <h2 class="solid-title" id="save-title">save to your pod</h2>
+        </header>
+        <form method="dialog" class="solid-app-content solid-fields" data-save-form>
+          <p>The deck is on this device only. Saved to a pod, it syncs to your other devices, and you can share it.</p>
+          <div class="solid-field">
+            <label class="solid-label" for="save-name">Name</label>
+            <input class="solid-control" id="save-name" value="Untitled deck" required data-save-name>
+          </div>
+          <div class="solid-field">
+            <label class="solid-label" for="save-folder">Folder</label>
+            <select class="solid-control" id="save-folder" data-save-folder>
+              <option value="Studio / Documents">Studio / Documents</option>
+              <option value="Studio / Projects / Werkplaats West">Studio / Projects / Werkplaats West</option>
+              <option value="Home / Documents">Home / Documents</option>
+            </select>
+          </div>
+          <div class="solid-actions solid-actions-start">
+            <button class="solid-button solid-button-primary" value="save">Save</button>
+            <button class="solid-button" value="cancel">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="../dist/workbench.js"></script>
+  <script src="files-data.js"></script>
+  <script src="zett-data.js"></script>
+  <script src="embeds.js"></script>
+  <script>SolidWorkbenchDesign.init();</script>
+  <script src="preferences.js"></script>
+  <script src="account.js"></script>
+  <script src="preferences-dialog.js"></script>
+  <script src="presenter.js"></script>
+</body>
+</html>
