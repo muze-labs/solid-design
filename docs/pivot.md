@@ -4,6 +4,8 @@
 
 Views of one subject side by side, switched by their headers or by swiping the content sideways. Headers are one or two lowercase words in large light type; the current one is in full colour. Keep content that pans sideways, such as a map, out of tabs.
 
+Header type follows the pivot's own width (`clamp(1.75rem, 6cqi, 2.5rem)`, the pivot is a size container), not the screen's, so a pivot in a list pane beside its detail sizes like one on a phone.
+
 ```html
 <div class="solid-pivot">
   <nav class="solid-pivot-headers" aria-label="Settings">
