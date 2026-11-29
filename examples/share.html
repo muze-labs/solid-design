@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sharing · Solid Workbench</title>
+  <link rel="stylesheet" href="theds.css">
+  <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="share.css">
+  <script>
+    // Apply saved light/dark, accent and accessibility choices before the first paint; otherwise follow the system.
+    const savedMode = localStorage.getItem('solid-guide-mode');
+    if (savedMode && /^(light|dark)$/.test(savedMode)) document.documentElement.classList.add(`ds-${savedMode}mode`);
+    const savedAccent = localStorage.getItem('solid-guide-accent');
+    if (savedAccent && /^#[0-9a-f]{6}$/i.test(savedAccent)) {
+      document.documentElement.classList.add('solid-accent-custom');
+      document.documentElement.style.setProperty('--solid-custom-accent', savedAccent);
+    } else if (savedAccent && /^[a-z]+$/.test(savedAccent)) {
+      document.documentElement.classList.add(`solid-accent-${savedAccent}`);
+    }
+    const savedScale = localStorage.getItem('solid-guide-text-scale');
+    if (savedScale && /^(90|100|110|120)$/.test(savedScale) && savedScale !== '100') document.documentElement.style.fontSize = `${savedScale}%`;
+    if (localStorage.getItem('solid-guide-density') === 'compact') document.documentElement.classList.add('solid-density-compact');
+    if (localStorage.getItem('solid-guide-motion') === 'reduce') document.documentElement.classList.add('solid-reduce-motion');
+    if (localStorage.getItem('solid-guide-contrast') === 'high') document.documentElement.classList.add('solid-high-contrast');
+    // In another app's share dialog (share.html?dialog&resource=…): the host draws the close button.
+    if (new URLSearchParams(location.search).has('dialog')) document.documentElement.classList.add('share-in-dialog');
+  </script>
+</head>
+<!--
+  Share: one shared way to share a file or folder with people by their
+  WebID, which every app opens in its share dialog (share-dialog.js), and an
+  overview of everything you share, on a page of its own. One view shows at a
+  time (data-share-view); share-app.js fills and switches them.
+-->
+<body class="solid-theme" data-connection="online">
+
+  <!-- One file or folder: who can open it, and adding someone. -->
+  <div class="solid-app share-view" data-share-view="item" hidden>
+    <div class="solid-app-scroll">
+      <header class="solid-app-header">
+        <p class="solid-context" data-item-context>file</p>
+        <h1 class="solid-title">share</h1>
+      </header>
+      <div class="solid-app-content">
+        <p class="solid-actions solid-actions-start share-back"><button type="button" class="solid-button" data-share-back>Back</button></p>
+        <h2 class="share-item-name"><span data-item-icon></span><span data-item-name></span></h2>
+        <p class="share-sync" data-share-sync></p>
+        <div data-share-theirs hidden></div>
+        <div data-share-mine>
+          <div class="share-follow" data-share-follow></div>
+
+          <form class="share-add" data-share-add novalidate>
+            <div class="solid-field share-add-who">
+              <label class="solid-label" for="share-who">Share with</label>
+              <input class="solid-control" id="share-who" name="who" list="share-people" autocomplete="off" spellcheck="false" aria-describedby="share-who-hint share-who-error">
+            </div>
+            <div class="solid-field share-add-level">
+              <label class="solid-label" for="share-level">They</label>
+              <select class="solid-control" id="share-level" name="level">
+                <option value="view">can view</option>
+                <option value="edit">can edit</option>
+                <option value="control">can edit and share</option>
+              </select>
+            </div>
+            <button class="solid-button solid-button-primary share-add-button">Share</button>
+            <p class="solid-hint share-add-hint" id="share-who-hint">Someone in People with a WebID, or a WebID itself.</p>
+            <p class="solid-error share-add-hint" id="share-who-error" hidden></p>
+          </form>
+          <datalist id="share-people"></datalist>
+
+          <h3 class="solid-legend share-heading">who can open it</h3>
+          <ul class="solid-list share-who" data-share-who></ul>
+
+          <label class="solid-switch-field share-public">
+            <span class="solid-switch-label">Anyone with the address can view</span>
+            <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
+            <input class="solid-switch" type="checkbox" role="switch" data-share-public aria-describedby="share-public-hint">
+          </label>
+          <p class="solid-hint share-public-hint" id="share-public-hint">Also people you don't know: anyone the address reaches.</p>
+
+          <p class="solid-caption share-scope" data-share-scope></p>
+          <p class="solid-caption share-tell">People aren't told when you share. Send them the address, so they can open it.
+            <button type="button" class="solid-button solid-button-quiet" data-share-copy>Copy address</button></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Everything you share, by person and by thing, and what is shared with you. -->
+  <div class="solid-app share-view" data-share-view="overview" hidden>
+    <div class="solid-app-corner">
+      <button type="button" class="solid-corner-name" data-account-name commandfor="account-dialog" command="show-modal" title="Your account">Sam Jansen</button>
+      <button type="button" class="solid-corner-button" data-connection-status commandfor="account-dialog" command="show-modal" aria-label="Connected. Open account" title="Connected">
+        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud"></use></svg>
+      </button>
+    </div>
+    <div class="solid-app-scroll">
+      <header class="solid-app-header">
+        <p class="solid-context">Solid Workbench</p>
+        <h1 class="solid-title">sharing</h1>
+      </header>
+      <div class="solid-app-content">
+        <div class="solid-pivot" data-solid-pivot-local>
+          <nav class="solid-pivot-headers" aria-label="Sharing">
+            <a class="solid-pivot-header" href="#share-people-panel">people</a>
+            <a class="solid-pivot-header" href="#share-things-panel">things</a>
+            <a class="solid-pivot-header" href="#share-with-you-panel">with you</a>
+          </nav>
+          <section class="solid-pivot-panel" id="share-people-panel" aria-label="People you share with">
+            <p class="share-lead">Who can open what you share from your pods.</p>
+            <ul class="solid-list" data-share-people></ul>
+          </section>
+          <section class="solid-pivot-panel" id="share-things-panel" aria-label="Things you share">
+            <p class="share-lead">Files and folders with sharing of their own. What is in a shared folder is shared with it.</p>
+            <ul class="solid-list" data-share-things></ul>
+          </section>
+          <section class="solid-pivot-panel" id="share-with-you-panel" aria-label="Shared with you">
+            <p class="share-lead">What others share with you. Only they can change it.</p>
+            <ul class="solid-list" data-share-with-you></ul>
+          </section>
+        </div>
+      </div>
+    </div>
+    <nav class="solid-command-bar solid-app-bar" aria-label="Sharing">
+      <a class="solid-command" href="files.html"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#folder"></use></svg>files</a>
+      <a class="solid-command" href="contacts.html"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#users"></use></svg>people</a>
+    </nav>
+  </div>
+
+  <!-- One person: everything they can open, and stopping all of it. -->
+  <div class="solid-app share-view" data-share-view="person" hidden>
+    <div class="solid-app-scroll">
+      <header class="solid-app-header">
+        <p class="solid-context">sharing</p>
+        <h1 class="solid-title" data-person-title>person</h1>
+      </header>
+      <div class="solid-app-content">
+        <p class="solid-actions solid-actions-start share-back"><button type="button" class="solid-button" data-share-back>Back</button></p>
+        <div class="share-person-head" data-person-head></div>
+        <div data-person-items></div>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="account-dialog" class="solid-form-dialog solid-frame-dialog" aria-label="Account">
+    <div class="solid-app">
+      <div class="solid-app-corner">
+        <form method="dialog">
+          <button class="solid-corner-button" aria-label="Close account">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
+      </div>
+      <div class="solid-view" data-solid-view="loading">
+        <iframe class="solid-view-frame" title="Account"></iframe>
+        <div class="solid-view-loading">
+          <div class="solid-progress" aria-hidden="true">
+            <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+          </div>
+          <p class="solid-status">loading account…</p>
+        </div>
+        <div class="solid-alert solid-alert-error solid-view-failed">
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Account did not load</p>
+            <p class="solid-alert-text">Open it on a page of its own instead.</p>
+          </div>
+          <div class="solid-alert-actions"><a class="solid-button" href="account.html">Open account</a></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="../dist/workbench.js"></script>
+  <script src="contacts-data.js"></script>
+  <script src="files-data.js"></script>
+  <script src="share-data.js"></script>
+  <script>SolidWorkbenchDesign.init();</script>
+  <script src="account.js"></script>
+  <script src="share-app.js"></script>
+</body>
+</html>

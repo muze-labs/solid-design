@@ -55,6 +55,11 @@
     }
     // Your own public profile opens in Profile, to see and edit it.
     if (contact.webid) add(contact.me ? 'edit your public profile' : 'view public profile', contact.me ? 'profile.html' : contact.webid, contact.webid.replace(/^https?:\/\//, ''), null, !contact.me);
+    // What you share with them, by their WebID, in Sharing (share-data.js).
+    if (contact.webid && !contact.me && window.SolidSharing) {
+      const shared = window.SolidSharing.byPerson().get(contact.webid) || [];
+      add('see what you share', `share.html?person=${encodeURIComponent(contact.webid)}`, shared.length ? `${shared.length} ${shared.length === 1 ? 'thing' : 'things'}: ${shared.map(item => window.SolidSharing.nameOf(item.address)).join(', ')}` : 'nothing yet');
+    }
     return rows.length ? `<ul class="solid-list solid-action-rows">${rows.join('')}</ul>` : '';
   }
 

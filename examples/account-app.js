@@ -91,6 +91,7 @@
       : '';
     view.querySelector('[data-account-actions]').innerHTML = [
       row('profile', 'view your public profile', 'What anyone can read about you, and edit it.'),
+      row('sharing', 'see what you share', 'Who can open what in your pods, and what others share with you.'),
       s === 'disconnected'
         ? row('connect', 'connect', n ? `Sync with your pod again: ${changes(n)} are waiting.` : 'Sync with your pod again.')
         : s === 'connected' ? row('disconnect', 'disconnect', 'Pause syncing on this device. Your changes stay here until you connect.') : '',
@@ -202,6 +203,8 @@
     if (go) return go.dataset.go === 'back' ? (clearTimeout(timer), back()) : show(go.dataset.go);
     const action = event.target.closest('[data-action]')?.dataset.action;
     if (action === 'profile') return host('profile');
+    // Sharing is a page of its own, so it leaves the dialog.
+    if (action === 'sharing') { (inDialog ? parent : window).location.href = 'share.html'; return; }
     if (action === 'connect') { set(KEY, null); return renderConnection(); }
     if (action === 'disconnect') { set(KEY, 'disconnected'); return renderConnection(); }
     if (action === 'switch') return show('signin');
@@ -236,7 +239,7 @@
 
   // Escape inside the frame doesn't reach the host's dialog.
   document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || event.defaultPrevented || !inDialog || document.querySelector(':popover-open')) return;
+    if (event.key !== 'Escape' || event.defaultPrevented || !inDialog || document.querySelector(':popover-open:not(.solid-toasts)')) return;
     event.preventDefault();
     host('close');
   });

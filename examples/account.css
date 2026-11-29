@@ -56,3 +56,10 @@
     max-inline-size: 34rem;
   }
 }
+@layer page {
+  /* A step's title takes focus so a screen reader starts there; the
+   * outline would only distract. */
+  .account-view .solid-title:focus {
+    outline: none;
+  }
+}

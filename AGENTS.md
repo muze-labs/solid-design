@@ -15,7 +15,7 @@ The [README](README.md) explains the goals, setup and links to every component's
 | `js/*.mjs` | Optional enhancements | `SolidWorkbenchDesign.init(root)` enhances everything under `root`, and is safe to call again on new content. |
 | `dist/` | Built bundles | Generated: don't edit. `npm run build` writes them; `npm run dev` rebuilds on change. |
 | `examples/parts/*.html` | Guide fragments | Edit these and `examples/guide.template.html`, not `examples/index.html`, which is generated. |
-| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Viewer, Documents, Presenter, Profile, Account (`account.html`, `account-app.js`; the corner in `account.js`), Zett, Notebook, Launcher, Preferences (`preferences.html`, `preferences-app.*`), and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
+| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Viewer, Documents, Presenter, Profile, Account (`account.html`, `account-app.js`; the corner in `account.js`), Sharing (`share.html`, `share-app.js`, `share-data.js`; the dialog in `share-dialog.js`), Zett, Notebook, Launcher, Preferences (`preferences.html`, `preferences-app.*`), and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
 
 The example apps' data, pods, files index, capability bus and saving are pretend: in-memory data, `localStorage`, one page standing in for many apps. Copy their markup, layout and interaction. Don't copy their data handling as if it were a real Solid client.
 
@@ -121,6 +121,17 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 - **Someone who hasn't signed in is welcomed** when an app opens: what a pod is in one sentence, then sign in, get a pod, or not now (work on this device). Signing in takes a WebID, a pod's or a provider's address in one field, with accounts used on the device first, and happens at the provider.
 - **No provider is chosen for you.** Get a pod lists providers from a public directory, with who runs them and where, plus your work or school and your own server; the account is made at the provider, in a new tab, and you come back to sign in.
 
+### Sharing
+
+[docs/sharing.md](docs/sharing.md) has the markup and the reasons. This covers people with a WebID; inviting by email or phone, through an invitation provider as in Workbench's sharing design, comes later.
+
+- **One Share dialog for every app,** as Workbench's sharing capability: the app gives the address (`data-share`), Share does the rest. On a page of its own, Share is the overview: people, things, and what is shared with you.
+- **People are chosen from People** with a `<datalist>` labelled by WebID, or a pasted WebID. Someone without a WebID is named and the reader told what to do, not silently skipped.
+- **Levels say what someone can do, and match what the pod grants exactly:** can view (Read), can edit (Read, Write), can edit and share (Read, Write, Control). Public is a switch for viewing only, with its consequence under it.
+- **Following a folder or sharing of its own is always said,** because WAC inheritance surprises people: a change to an item that follows its folder copies the folder's sharing first, and says that the folder's changes no longer reach it; "share like the folder again" undoes that. A folder lists the items its sharing doesn't reach.
+- **Sharing takes a button; changes and stopping apply at once,** stopping with undo in the row. It says when someone can still open it because it is public. People aren't told yet, and the dialog says so, with the address to send.
+- **Someone else's file** says who shares it with you and to ask them; there is no form.
+
 ### Linked data, viewing and editing
 
 - **Cards use friendly names only.** A record shows as lines of a property and its value, the Zett card model, so any linked data can show. Technical terms (`schema:memberOf`) stay in the data for later and don't show in views. A property with several values is one line per value in the data; the card shows them together.
@@ -195,7 +206,12 @@ These aren't designed yet. Don't treat their absence as a decision.
   - Switching between several accounts kept on one device.
   - Forgetting an account used on this device before.
   - Choosing which provider a WebID uses when its profile names several.
-- **Sharing:** a sharing and security app for files and folders (WAC first, ACP later).
+- **Sharing:**
+  - Inviting people without a WebID, by email or phone, through an invitation provider (Workbench's sharing design).
+  - Telling people something was shared with them (notifications or an inbox), and requests for access.
+  - Groups, and apps you trust (`acl:origin`), in who can open something.
+  - Sharing from a contact: choosing files to share with that person.
+  - ACP pods, which need their own wording where they differ from WAC.
 - **Embeds:**
   - A confirmation of what an embed may read when it is pinned or inserted.
   - `changed` updates driven by Solid notifications.
