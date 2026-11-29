@@ -17,10 +17,12 @@
    *     </section>
    *   </div>
    *
-   * Every cell is square. A shortcut fills one: a transparent icon with its
-   * name below it. launcher-shortcut-tile colours the whole cell, with the name
-   * inside, centred: the accent colour, or any other with a solid-accent-<name> class
-   * on the shortcut. A widget is an app's embed (embeds.js, drawn by
+   * Every cell is square. A shortcut fills one: the app's own icon in full
+   * colour on a transparent cell, with its name below it. Only an app or link
+   * that gives a background colours the whole cell (launcher-shortcut-tile;
+   * its item carries solid-accent-custom and --solid-accent). A favicon keeps its own small
+   * size, a link without an icon shows its first letter, and a picture of
+   * your own fills the cell. More in docs/launcher-icons.md. A widget is an app's embed (embeds.js, drawn by
    * launcher.js) at one of the sizes it supports: small 1×1, medium 2×2,
    * wide 4×2 or large 4×4 (data-size). It is on the accent colour, which the
    * same classes change; launcher-widget-plain sets it on grey chrome. Items
@@ -136,6 +138,38 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* A small icon (a favicon) at its own size, not blown up. */
+  .launcher-shortcut-icon-small > img {
+    inline-size: 2rem;
+    block-size: 2rem;
+  }
+  /* No icon: the first letter, in light type, as a capital so that l and I
+   * read as letters. */
+  .launcher-shortcut-letter {
+    font-size: 50cqi;
+    font-weight: var(--solid-light);
+    line-height: 1;
+  }
+  /* A picture of your own fills the cell, with the name over its foot. */
+  .launcher-shortcut-picture {
+    position: relative;
+    grid-template-rows: 1fr auto;
+    color: #ffffff;
+  }
+  .launcher-shortcut-cover {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .launcher-shortcut-picture > .launcher-shortcut-label {
+    position: relative;
+    grid-row: 2;
+    padding-block-start: 0.75rem;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.6));
+    text-align: start;
+  }
   /* A tile: the cell in colour, with the name inside it. */
   .launcher-shortcut-tile {
     background: var(--solid-accent);
@@ -146,6 +180,29 @@
   }
   .launcher-shortcut-tile > .launcher-shortcut-icon {
     color: inherit;
+  }
+
+  /* A shortcut's options, as a widget's: shown on hover or focus, always
+   * on touch screens. */
+  .launcher-item {
+    position: relative;
+    display: grid;
+    min-block-size: 0;
+  }
+  .launcher-item > .launcher-widget-controls > * {
+    color: var(--solid-text);
+  }
+  .launcher-image .launcher-item > .launcher-widget-controls > *,
+  .launcher-item:has(.launcher-shortcut-tile, .launcher-shortcut-picture) > .launcher-widget-controls > * {
+    color: #ffffff;
+    filter: drop-shadow(0 0 2px #000000);
+  }
+  .launcher-item:has(.launcher-shortcut-tile) > .launcher-widget-controls > * {
+    color: var(--solid-on-accent);
+    filter: none;
+  }
+  .launcher-item:is(:hover, :focus-within) > .launcher-widget-controls {
+    opacity: 1;
   }
 
   /* Widgets span 1×1, 2×2, 4×2 or 4×4 cells; the embed fills them. */
@@ -255,16 +312,35 @@
   }
 
   /* Over a background image, names and icons turn white with a dark edge. */
-  .launcher-image .launcher-shortcut:not(.launcher-shortcut-tile) {
+  .launcher-image :is(.launcher, .launcher-preview-cell) .launcher-shortcut:not(.launcher-shortcut-tile) {
     color: #ffffff;
     text-shadow: 0 0 1px #000000, 0 0 3px #000000, 0 1px 4px #000000;
   }
-  .launcher-image .launcher-shortcut:not(.launcher-shortcut-tile) > .launcher-shortcut-icon {
+  .launcher-image :is(.launcher, .launcher-preview-cell) .launcher-shortcut:not(.launcher-shortcut-tile) > .launcher-shortcut-icon {
     color: #ffffff;
     filter: drop-shadow(0 1px 1px #000000) drop-shadow(0 0 1px #000000);
+  }
+  /* Full-colour icons keep their colours: only a soft edge to lift them. */
+  .launcher-image :is(.launcher, .launcher-preview-cell) .launcher-shortcut:not(.launcher-shortcut-tile) > .launcher-shortcut-icon:has(> img) {
+    filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.6));
+  }
+  .launcher-image .launcher-shortcut-picture {
+    text-shadow: none;
   }
   .launcher-image .launcher-shortcut:focus-visible {
     outline-color: #ffffff;
     box-shadow: 0 0 0 4px #000000;
+  }
+
+  /* A shortcut as it will look, in a dialog: one cell, on the home screen's
+   * own surface. */
+  .launcher-preview-cell {
+    display: grid;
+    inline-size: 7rem;
+    block-size: 7rem;
+    background: var(--solid-chrome);
+  }
+  .launcher-image .launcher-preview-cell {
+    background: #6a3fc4 url(images/backgrounds/bg6.jpg) center / cover;
   }
 }

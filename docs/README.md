@@ -58,3 +58,11 @@ How to use each component: its markup, when to use it, why it works the way it d
 - [Sync states](sync.md): `src/sync.css`
 - [Empty states](empty.md): `src/empty.css`
 - [Panels and dialogs](panel.md): `src/panel.css`
+
+Example apps with notes of their own:
+
+- [Account](account.md): `examples/account.html`
+- [Documents](documents.md): `examples/documents.html`
+- [Presenter](presenter.md): `examples/presenter.html`
+- [Notebook](notebook.md): collections and states in `examples/notebook.html`
+- [Launcher icons](launcher-icons.md): shortcuts in `examples/launcher.html`

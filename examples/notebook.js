@@ -25,10 +25,10 @@
   const ref = name => `<a class="nb-ref" contenteditable="false" data-ref="${name}"></a>`;
   const NOTEBOOKS = [
     {
-      id: 'opening', title: 'Opening budget', address: `${STUDIO}Notebooks/Opening%20budget.ttl`, edited: 'today',
+      id: 'opening', in: 'studio', title: 'Opening budget', address: `${STUDIO}Notebooks/Opening%20budget.ttl`, edited: 'today',
       cells: [
         { kind: 'text', html: '<p>Werkplaats West opens on 14 March. This notebook keeps the numbers for the day together with who is coming and where things are.</p>' },
-        { kind: 'value', name: 'visitors', value: '120', type: 'number' },
+        { kind: 'value', name: 'visitors', value: '120', type: 'number', ...(new URLSearchParams(location.search).get('state') === 'conflict' ? { value: '140', theirs: { value: '120', by: 'Julia Hendriks', when: 'this morning' }, mine: { when: 'offline, yesterday' } } : {}) },
         { kind: 'value', name: 'ticket', value: '5', type: 'euro' },
         { kind: 'value', name: 'printLab', value: '350', type: 'euro' },
         { kind: 'code', name: 'income', code: 'visitors * ticket', type: 'euro' },
@@ -45,7 +45,7 @@
       ]
     },
     {
-      id: 'kickoff', title: 'Kick-off notes', address: `${STUDIO}Notebooks/Kick-off%20notes.ttl`, edited: 'yesterday',
+      id: 'kickoff', in: 'studio', title: 'Kick-off notes', address: `${STUDIO}Notebooks/Kick-off%20notes.ttl`, edited: 'yesterday',
       cells: [
         { kind: 'text', html: '<p>Notes from the studio kick-off, with the slides.</p>' },
         { kind: 'value', name: 'attendees', value: '14', type: 'number' },
@@ -55,7 +55,7 @@
       ]
     },
     {
-      id: 'holiday', title: 'Holiday costs', address: 'https://sam.example/Notebooks/Holiday%20costs.ttl', edited: '26 Nov',
+      id: 'holiday', in: 'mine', title: 'Holiday costs', address: 'https://sam.example/Notebooks/Holiday%20costs.ttl', edited: '26 Nov',
       cells: [
         { kind: 'text', html: '<p>Two weeks in the summer, somewhere with a lake.</p>' },
         { kind: 'value', name: 'nights', value: '14', type: 'number' },
@@ -66,7 +66,7 @@
       ]
     },
     {
-      id: 'rota', title: 'Workshop rota', address: 'https://atelier-zuid.example/Notebooks/Rota.ttl', edited: '25 Nov',
+      id: 'rota', in: 'zuid', title: 'Workshop rota', address: 'https://atelier-zuid.example/Notebooks/Rota.ttl', edited: '25 Nov',
       cells: [
         { kind: 'text', html: '<p>Who opens the workshop when. Julia keeps this up to date.</p>' },
         { kind: 'view', source: 'https://atelier-zuid.example/Team/agenda.ttl', view: 'agenda', size: 'large' },
@@ -76,6 +76,30 @@
     }
   ];
   const nbOf = id => NOTEBOOKS.find(each => each.id === id);
+
+  // Collections: the notebooks an app shows come from collections, resources
+  // in pods that list notebooks, as address books list people. A workspace
+  // has its own; others show until Notebook closes, and any can be opened
+  // by its address. A real app finds them in the pod's type index.
+  const COLLECTIONS = {
+    studio: { name: 'Studio notebooks', address: `${STUDIO}Notebooks/collection.ttl`, colour: 'teal', home: 'studio' },
+    zuid: { name: 'Atelier Zuid', address: 'https://atelier-zuid.example/Notebooks/collection.ttl', colour: 'violet', home: 'studio', owner: 'Julia Hendriks', readOnly: true },
+    mine: { name: 'My notebooks', address: 'https://sam.example/Notebooks/collection.ttl', colour: 'amber', home: 'home' },
+    werkplaats: { name: 'Werkplaats West', address: `${STUDIO}Projects/Werkplaats%20West/notebooks.ttl`, colour: 'emerald', home: null, found: true }
+  };
+  const ORDER = Object.keys(COLLECTIONS);
+  const WORKSPACE = localStorage.getItem('solid-guide-workspace') || 'studio';
+  const STATE = params.get('state');
+  const collections = {
+    workspace: new Set(ORDER.filter(id => COLLECTIONS[id].home === WORKSPACE)),
+    hidden: new Set(read(`nb-${WORKSPACE}-hidden`, [])),
+    session: new Set(),
+    opened: new Set()
+  };
+  const known = id => collections.workspace.has(id) || (!COLLECTIONS[id].found && COLLECTIONS[id].home) || collections.opened.has(id);
+  const groupOf = id => collections.workspace.has(id) ? 'workspace' : collections.opened.has(id) ? 'opened' : 'other';
+  const isShown = id => collections.workspace.has(id) ? !collections.hidden.has(id) : collections.session.has(id);
+  const failedCollection = id => STATE === 'collection-failed' && id === 'zuid';
   const locked = nb => F.readOnly(nb.address);
 
   // Values and code. The real Notebook makes each value a signal and each code
@@ -144,6 +168,40 @@
   }
   const viewLabel = view => F.APPS[view]?.label.toLowerCase() || F.VIEWS[view]?.label || view;
 
+  // A value changed here while offline and in the pod meanwhile: both are
+  // kept until you choose. Yours counts until then, as it is what you see.
+  function conflictHTML(cell) {
+    return `<div class="nb-conflict" role="group" aria-label="${esc(cell.name)} changed in two places">
+      <p class="nb-conflict-mark"><span class="solid-sync solid-sync-conflict"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-triangle"></use></svg><span class="solid-sync-text">changed in two places</span></span></p>
+      <div class="solid-actions solid-actions-start">
+        <button type="button" class="solid-button" data-nb-keep="mine">Keep ${esc(cell.value)}<span class="nb-conflict-note">yours, ${esc(cell.mine.when)}</span></button>
+        <button type="button" class="solid-button" data-nb-keep="theirs">Keep ${esc(cell.theirs.value)}<span class="nb-conflict-note">${esc(cell.theirs.by)}, ${esc(cell.theirs.when)}</span></button>
+      </div>
+    </div>`;
+  }
+  // What a notebook says above its cells: changes back from offline, a
+  // conflict, or that it didn't load.
+  function bannerHTML(nb) {
+    const alert = (kind, iconName, title, text, actions = '') => `<div class="solid-alert${kind === 'info' ? '' : ` solid-alert-${kind}`} nb-banner" role="status" data-nb-banner>
+      <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${iconName}"></use></svg>
+      <div class="solid-alert-body"><p class="solid-alert-title">${title}</p><p class="solid-alert-text">${text}</p></div>
+      ${actions ? `<div class="solid-alert-actions">${actions}</div>` : ''}
+    </div>`;
+    if (nb.id !== 'opening') return '';
+    if (STATE === 'recovered') return alert('info', 'rotate-ccw', 'Your changes from yesterday are back', 'You changed 2 cells while offline. They were kept on this device and are syncing to Studio now; nothing was lost.', '<button type="button" class="solid-button" data-nb-banner-close>OK</button>');
+    if (STATE === 'conflict') return alert('warning', 'alert-triangle', 'One value changed in two places', 'You changed visitors while offline, and Julia Hendriks changed it in Studio meanwhile. Both are kept until you choose; the rest of your changes are synced.', '<a class="solid-button" href="#nb-opening-visitors">Go to visitors</a>');
+    if (STATE === 'offline') return alert('info', 'cloud-off', 'Offline', 'You can keep working: changes are saved on this device and sync when you are back online.');
+    return '';
+  }
+
+  const mark = (kind, iconName, text) => `<span class="solid-sync solid-sync-${kind}"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${iconName}"></use></svg><span class="solid-sync-text">${text}</span></span>`;
+  function statusHTML(nb) {
+    if (STATE === 'offline') return mark('offline', 'cloud-off', 'offline · waiting to sync');
+    if (STATE === 'recovered' && nb?.id === 'opening') return mark('pending', 'upload-cloud', '2 changes waiting to sync');
+    if (STATE === 'conflict' && nb?.id === 'opening') return mark('conflict', 'alert-triangle', 'changed in two places');
+    return mark('synced', 'check', 'saved');
+  }
+
   // The cells. Each has an address in the notebook: named cells by their
   // name, the others by their place.
   const cellId = (nb, cell, i) => `nb-${nb.id}-${cell.name || `c${i + 1}`}`;
@@ -159,6 +217,7 @@
     if (cell.kind === 'value') {
       return `<section class="nb-cell nb-cell-value" id="${id}" tabindex="-1" aria-label="Value ${esc(cell.name)}">${gutter(commandIcon('hash'))}
         <div class="nb-line"><input class="nb-name" value="${esc(cell.name)}" aria-label="Name" autocomplete="off"${ro ? ' readonly' : ''}><span class="nb-eq">=</span><input class="nb-input" value="${esc(cell.value)}" aria-label="Value of ${esc(cell.name)}" inputmode="decimal" autocomplete="off"${ro ? ' readonly' : ''}><span class="nb-type">${esc(cell.type === 'euro' ? 'euro' : cell.type)}</span></div>
+        ${cell.theirs ? conflictHTML(cell) : ''}
       </section>`;
     }
     if (cell.kind === 'code') {
@@ -202,11 +261,16 @@
       <p class="solid-context">Notebook · ${esc(where)}${ro ? ' · read only' : ''}</p>
       <h2 class="solid-section-title" id="nb-title-${nb.id}"><input class="solid-title-input" value="${esc(nb.title)}" aria-label="Title" required${ro ? ' readonly' : ''}></h2>
       </header>
-      <div class="nb-cell-list">${nb.cells.map((cell, i) => cellHTML(nb, cell, i, values)).join('')}</div>
+      ${bannerHTML(nb)}
+      ${STATE === 'failed' && nb.id === 'rota' ? `<div class="solid-empty nb-failed">
+        <p class="solid-empty-title">The notebook didn't load</p>
+        <p class="solid-empty-text">atelier-zuid.example doesn't answer, and this device has no copy of Workshop rota yet. Notebooks you have opened here before open without their pod.</p>
+        <div class="solid-actions"><a class="solid-button solid-button-primary" href="notebook.html?state=failed#nb-rota">Try again</a><a class="solid-button" href="#row-rota">Back to the list</a></div>
+      </div>` : `<div class="nb-cell-list">${nb.cells.map((cell, i) => cellHTML(nb, cell, i, values)).join('')}</div>`}
       </div>
       <nav class="solid-command-bar solid-app-bar" aria-label="${esc(nb.title)}">
         <a class="solid-command files-narrow" href="#row-${nb.id}">${commandIcon('arrow-left')}list</a>
-        <p class="nb-status" data-nb-status>${ro ? 'read only' : 'saved'}</p>
+        <p class="nb-status" data-nb-status>${ro ? 'read only' : statusHTML(nb)}</p>
         ${ro ? '' : `<button type="button" class="solid-command" data-nb-insert-command>${commandIcon('plus-square')}insert</button>
         <button type="button" class="solid-command" data-nb-run-all>${commandIcon('play')}run all</button>`}
       </nav>
@@ -236,18 +300,26 @@
 
   // The list: notebooks by storage, groups closed until opened.
   function render() {
-    const opened = new Set(read('nb-open-groups', []));
-    const groups = new Map();
-    for (const nb of NOTEBOOKS) {
-      const pod = F.PODS[F.podOf(nb.address)].label;
-      if (!groups.has(pod)) groups.set(pod, []);
-      groups.get(pod).push(nb);
-    }
-    items.innerHTML = [...groups].map(([pod, list], g) => `
-      <details class="solid-group" data-solid-group data-group="${esc(pod)}" aria-labelledby="nb-group-${g}"${opened.has(pod) ? ' open' : ''}>
-        <summary><h2 class="solid-group-title" id="nb-group-${g}">${esc(pod)}</h2><span class="solid-group-count">${list.length}</span></summary>
-        <ul class="solid-list">${list.map(nb => `<li><a class="solid-row" id="row-${nb.id}" href="#nb-${nb.id}">${F.icon('book-open', ' solid-row-icon')}${esc(nb.title)}<span class="solid-row-note">${nb.cells.length} cells · ${esc(nb.edited)}${locked(nb) ? ' · read only' : ''}</span></a></li>`).join('')}</ul>
-      </details>`).join('');
+    const opened = new Set(read('nb-open-groups', ['studio', 'mine']));
+    // A group per collection, closed until opened. A collection that didn't
+    // load still lists what this device keeps of it.
+    items.innerHTML = ORDER.filter(known).map(id => {
+      const collection = COLLECTIONS[id];
+      const list = NOTEBOOKS.filter(nb => nb.in === id);
+      const failed = failedCollection(id);
+      const rows = list.map(nb => `<li data-solid-in="${id}"><a class="solid-row" id="row-${nb.id}" href="#nb-${nb.id}">${F.icon('book-open', ' solid-row-icon')}${esc(nb.title)}<span class="solid-row-note">${nb.cells.length} cells · ${failed ? 'copy on this device' : esc(nb.edited)}${locked(nb) ? ' · read only' : ''}</span></a></li>`).join('');
+      return `
+      <details class="solid-group" data-solid-group data-group="${id}" aria-labelledby="nb-group-${id}"${opened.has(id) || failed ? ' open' : ''}>
+        <summary><h2 class="solid-group-title" id="nb-group-${id}">${esc(collection.name)}</h2><span class="solid-group-count">${list.length}</span></summary>
+        ${failed ? `<div class="solid-alert solid-alert-warning nb-collection-alert" role="status">
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud-off"></use></svg>
+          <div class="solid-alert-body"><p class="solid-alert-title">${esc(collection.name)} didn't load</p><p class="solid-alert-text">atelier-zuid.example doesn't answer. These are the copies on this device, from ${esc(list[0]?.edited || 'before')}.</p></div>
+          <div class="solid-alert-actions"><a class="solid-button" href="notebook.html">Try again</a></div>
+        </div>` : ''}
+        <ul class="solid-list">${rows || `<li data-solid-in="${id}"><div class="nb-collection-empty"><p>No notebooks in ${esc(collection.name)} yet.</p>${collection.readOnly ? '' : `<button type="button" class="solid-button" data-nb-new-in="${id}">New notebook</button>`}</div></li>`}</ul>
+      </details>`;
+    }).join('');
+    renderCollections();
     for (const nb of NOTEBOOKS) {
       if (document.getElementById(`nb-${nb.id}`)) continue;
       view.insertAdjacentHTML('beforeend', sheet(nb));
@@ -259,7 +331,7 @@
   items.addEventListener('toggle', event => {
     const group = event.target;
     if (!group.matches?.('details[data-group]') || group.hasAttribute('data-solid-search-opened')) return;
-    const opened = new Set(read('nb-open-groups', []));
+    const opened = new Set(read('nb-open-groups', ['studio', 'mine']));
     if (group.open) opened.add(group.dataset.group); else opened.delete(group.dataset.group);
     localStorage.setItem('nb-open-groups', JSON.stringify([...opened]));
   }, true);
@@ -279,10 +351,32 @@
   let saving = 0;
   function changed(sheetEl) {
     const status = sheetEl.querySelector('[data-nb-status]');
-    status.textContent = 'saving…';
+    if (STATE === 'offline') { status.innerHTML = statusHTML(); return; }
+    status.innerHTML = mark('pending solid-sync-busy', 'upload-cloud', 'syncing…');
     clearTimeout(saving);
-    saving = setTimeout(() => { status.textContent = 'saved'; }, 700);
+    // A value still changed in two places keeps saying so.
+    saving = setTimeout(() => { status.innerHTML = sheetEl.querySelector('.nb-conflict') ? statusHTML(nbOf(sheetEl.dataset.nb)) : mark('synced', 'check', 'saved'); }, 700);
   }
+  // Recovered changes sync once the notebook is open.
+  if (STATE === 'recovered') setTimeout(() => { const sheetEl = document.getElementById('nb-opening'); if (sheetEl) changed(sheetEl); }, 1200);
+  // Choosing a value ends the conflict; the choice syncs like any change.
+  document.addEventListener('click', event => {
+    const keep = event.target.closest('[data-nb-keep]');
+    if (keep) {
+      const cellEl = keep.closest('.nb-cell');
+      const nb = nbOfElement(cellEl);
+      const cell = nb.cells.find(each => each.theirs && cellEl.id.endsWith(`-${each.name}`));
+      if (keep.dataset.nbKeep === 'theirs') cell.value = cell.theirs.value;
+      delete cell.theirs;
+      cellEl.querySelector('.nb-input').value = cell.value;
+      cellEl.querySelector('.nb-conflict').remove();
+      sheetOf(cellEl).querySelector('[data-nb-banner]')?.remove();
+      refresh(nb);
+      changed(sheetOf(cellEl));
+      cellEl.querySelector('.nb-input').focus();
+    }
+    if (event.target.closest('[data-nb-banner-close]')) event.target.closest('[data-nb-banner]').remove();
+  });
   document.addEventListener('input', event => {
     const cellEl = event.target.closest?.('.nb-cell');
     if (!cellEl) return;
@@ -550,20 +644,100 @@
     }
   });
 
-  // A new notebook: saved where you choose, with one empty text cell.
-  document.querySelector('[data-nb-new-notebook]').addEventListener('click', async () => {
-    const address = await F.pick({ mode: 'save', name: 'Untitled.ttl', title: 'new notebook', start: `${STUDIO}Notebooks/` });
+  // A new notebook: saved where you choose, with one empty text cell, and
+  // listed in a collection: the one it was made from, or the first shown
+  // one you can change in this workspace.
+  const writableDefault = () => ORDER.find(id => collections.workspace.has(id) && isShown(id) && !COLLECTIONS[id].readOnly)
+    || ORDER.find(id => known(id) && isShown(id) && !COLLECTIONS[id].readOnly) || 'studio';
+  async function newNotebook(into = writableDefault()) {
+    const collection = COLLECTIONS[into];
+    const address = await F.pick({ mode: 'save', name: 'Untitled.ttl', title: 'new notebook', start: collection.address.replace(/[^/]*$/, '') });
     if (!address) return;
     const folder = F.parentOf(address);
     const made = F.add(folder, { name: decodeURIComponent(address.slice(folder.length)), kind: 'data', size: 0, facts: { notebook: true, cells: 1 } });
     const id = `new${NOTEBOOKS.length}`;
-    NOTEBOOKS.push({ id, title: fileName(made).replace(/\.ttl$/, ''), address: made, edited: 'today', cells: [{ kind: 'text', html: '<p><br></p>' }] });
-    const opened = new Set(read('nb-open-groups', []));
-    opened.add(F.PODS[F.podOf(made)].label);
+    NOTEBOOKS.push({ id, in: into, title: fileName(made).replace(/\.ttl$/, ''), address: made, edited: 'today', cells: [{ kind: 'text', html: '<p><br></p>' }] });
+    const opened = new Set(read('nb-open-groups', ['studio', 'mine']));
+    opened.add(into);
     localStorage.setItem('nb-open-groups', JSON.stringify([...opened]));
     render();
     location.hash = `#nb-${id}`;
+    SolidWorkbenchDesign.notify(`Listed in ${collection.name}.`, { title: 'New notebook' });
     setTimeout(() => placeCaret(document.querySelector(`#nb-${id} .nb-text`), false), 100);
+  }
+  document.querySelector('[data-nb-new-notebook]').addEventListener('click', () => newNotebook());
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-nb-new-in]');
+    if (button) newNotebook(button.dataset.nbNewIn || undefined);
+  });
+
+  // Which collections show, chosen in the collections dialog: this
+  // workspace's first, then others, then those opened just now.
+  const checklists = document.querySelectorAll('[data-nb-collections]');
+  function renderCollections() {
+    for (const list of checklists) {
+      const group = list.dataset.nbCollections;
+      const ids = ORDER.filter(id => known(id) && groupOf(id) === group);
+      list.closest('fieldset').hidden = !ids.length;
+      list.innerHTML = ids.map(id => {
+        const collection = COLLECTIONS[id];
+        const note = [collection.owner ? `${collection.owner} · read only` : collection.readOnly ? 'read only' : '', group === 'other' ? `${collection.home} workspace` : '', collection.address.replace(/^https:\/\//, '').replace(/\/[^/]*$/, '/')].filter(Boolean).join(' · ');
+        return `<li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" data-solid-collection="${id}" data-solid-accent="${collection.colour}" aria-controls="notebooks"${isShown(id) ? ' checked' : ''}><span class="solid-check-text">${esc(collection.name)}<span class="solid-row-note solid-collection-text solid-accent-${collection.colour}">${esc(decodeURIComponent(note))}</span></span></label></li>`;
+      }).join('');
+    }
+    const shownIds = ORDER.filter(id => known(id) && isShown(id));
+    document.querySelector('[data-nb-context]').textContent = shownIds.length === 1
+      ? `Notebook · ${COLLECTIONS[shownIds[0]].name}`
+      : `Notebook · ${WORKSPACE} · ${shownIds.length ? `${shownIds.length} collections` : 'no collections'}`;
+    const place = document.querySelector('[data-nb-new-place]');
+    if (place) place.textContent = COLLECTIONS[writableDefault()].name;
+  }
+  document.addEventListener('change', event => {
+    const box = event.target.closest('input[data-solid-collection][aria-controls="notebooks"]');
+    if (!box) return;
+    const id = box.dataset.solidCollection;
+    const set = collections.workspace.has(id) ? collections.hidden : collections.session;
+    if (collections.workspace.has(id) === box.checked) set.delete(id); else set.add(id);
+    localStorage.setItem(`nb-${WORKSPACE}-hidden`, JSON.stringify([...collections.hidden]));
+    renderCollections();
+    master.dispatchEvent(new Event('solid-filter'));
+  });
+
+  // Opening a collection by its address, or one found in your pods. What
+  // isn't a notebook collection says so in the field.
+  const openForm = document.getElementById('nb-open-form');
+  const openInput = openForm.querySelector('[data-nb-open-address]');
+  const openError = openForm.querySelector('[data-nb-open-error]');
+  document.getElementById('nb-open-collection').addEventListener('toggle', event => {
+    if (event.newState !== 'open') return;
+    openError.hidden = true;
+    openInput.removeAttribute('aria-invalid');
+    openForm.querySelector('[data-nb-found]').innerHTML = ORDER.filter(id => COLLECTIONS[id].found && !known(id)).map(id => `<li><button type="button" class="solid-row" data-nb-found-address="${esc(COLLECTIONS[id].address)}">${F.icon('book-open', ' solid-row-icon')}${esc(COLLECTIONS[id].name)}<span class="solid-row-note">${esc(decodeURIComponent(COLLECTIONS[id].address.replace(/^https:\/\//, '')))}</span></button></li>`).join('') || '<li><p class="solid-caption">None that you haven\'t opened.</p></li>';
+  });
+  openForm.addEventListener('click', event => {
+    const found = event.target.closest('[data-nb-found-address]');
+    if (found) { openInput.value = found.dataset.nbFoundAddress; openForm.requestSubmit(); }
+  });
+  openForm.addEventListener('submit', event => {
+    if (event.submitter?.value === '') return;
+    event.preventDefault();
+    const address = openInput.value.trim();
+    const id = ORDER.find(each => COLLECTIONS[each].address === address);
+    const fail = text => { openError.textContent = text; openError.hidden = false; openInput.setAttribute('aria-invalid', 'true'); openInput.focus(); };
+    if (!id) {
+      if (F.find(address)) return fail('That file is not a notebook collection. To open one notebook, use Files.');
+      return fail(`Nothing at that address answers. Check it, or ask its owner whether it moved.`);
+    }
+    if (!known(id)) collections.opened.add(id);
+    if (collections.workspace.has(id)) collections.hidden.delete(id); else collections.session.add(id);
+    if (openForm.querySelector('[name=keep]').checked) { collections.workspace.add(id); collections.opened.delete(id); }
+    document.getElementById('nb-open-collection').close();
+    const opened = new Set(read('nb-open-groups', ['studio', 'mine']));
+    opened.add(id);
+    localStorage.setItem('nb-open-groups', JSON.stringify([...opened]));
+    render();
+    document.getElementById(`nb-group-${id}`)?.scrollIntoView({ block: 'nearest' });
+    SolidWorkbenchDesign.notify(`${COLLECTIONS[id].name} shows until you close Notebook.`, { title: 'Collection opened' });
   });
 
   // How far the header has collapsed, for a notebook that fills the pane.

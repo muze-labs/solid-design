@@ -2421,7 +2421,8 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     .solid-side {
       position: absolute;
       inset-block: 0;
-      z-index: 2;
+      /* Over the main side's sticky app header (z-index 3). */
+      z-index: 4;
       inline-size: min(20rem, 85%);
       max-inline-size: none;
       animation: solid-side-in var(--solid-duration) var(--solid-ease);
@@ -2449,7 +2450,7 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
       content: "";
       position: absolute;
       inset: 0;
-      z-index: 1;
+      z-index: 4;
       background: light-dark(rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.6));
       animation: solid-side-dim var(--solid-duration) var(--solid-ease);
     }
