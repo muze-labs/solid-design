@@ -142,6 +142,8 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 - **Large collections:** the app opens on recent (opened lately, kept on the device, and popular among those you follow). saved is a jump list of months and tags one of initials. A month is a resource per collection, loaded as it comes into view. Search stays a command in the app bar.
 - **Who you follow lives in feeds,** above what's new from them: people and saved feeds in one collapsible group, with no view of their own.
 - **Following is reading:** their saves in feeds is a switch, and each of their collections a checkbox for tags and search. They aren't told.
+- **Feeds read as a reader, a month at a time:** a saved feed, a person and your own feed open in the detail as entries with icon, title, summary and, for saves, the note. The month is an accent tile that opens every month as tiles, so any month is two taps away. Your own feed can be read as anyone or as each person it is shared with.
+- **Title, summary and icon come from the page and are kept in the bookmark.** The link metadata service gives title, description and icon; the assistant, when there is one, only suggests a summary, and the bookmark keeps who wrote it. Without an assistant the summary is written by hand, starting from the page's description if it has one.
 
 ### Linked data, viewing and editing
 
@@ -223,7 +225,7 @@ These aren't designed yet. Don't treat their absence as a decision.
   - Groups, and apps you trust (`acl:origin`), in who can open something.
   - Sharing from a contact: choosing files to share with that person.
   - ACP pods, which need their own wording where they differ from WAC.
-- **Bookmarks:** browser import, suggested topics, link checks and summaries, date-range search, Launcher shortcuts and widgets, delete with undo.
+- **Bookmarks:** browser import, suggested topics, link checks and updating summaries when a page changes, date-range search, Launcher shortcuts and widgets, delete with undo.
 - **Embeds:**
   - A confirmation of what an embed may read when it is pinned or inserted.
   - `changed` updates driven by Solid notifications.

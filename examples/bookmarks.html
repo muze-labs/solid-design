@@ -324,11 +324,18 @@
             <label class="solid-label" for="bm-save-target">Address</label>
             <input class="solid-control" id="bm-save-target" name="target" type="url" required placeholder="https://example.org/article" aria-describedby="bm-save-target-error">
             <p class="solid-error" id="bm-save-target-error" hidden>Enter the full address, starting with https://</p>
+            <div data-bm-save-page aria-live="polite"></div>
           </div>
           <div class="solid-field">
             <label class="solid-label" for="bm-save-name">Title<span class="solid-label-note">optional</span></label>
             <input class="solid-control" id="bm-save-name" name="title" autocomplete="off" aria-describedby="bm-save-name-hint">
-            <p class="solid-hint" id="bm-save-name-hint">Left empty, the page’s own title is used.</p>
+            <p class="solid-hint" id="bm-save-name-hint">Read from the page, or type your own.</p>
+          </div>
+          <div class="solid-field">
+            <label class="solid-label" for="bm-save-summary">Summary<span class="solid-label-note">optional</span></label>
+            <textarea class="solid-control solid-textarea" id="bm-save-summary" name="summary" rows="3" aria-describedby="bm-save-summary-hint"></textarea>
+            <div data-bm-summary-controls></div>
+            <input type="hidden" name="summaryBy">
           </div>
           <div class="solid-field">
             <label class="solid-label" for="bm-save-note">Note<span class="solid-label-note">optional</span></label>
@@ -348,11 +355,6 @@
           <div class="bm-preview" data-bm-save-preview hidden>
             <p class="solid-legend">What anyone can read</p>
             <div class="bm-preview-body" data-bm-save-preview-body></div>
-          </div>
-          <div class="solid-field">
-            <label class="solid-label" for="bm-save-summary">Summary<span class="solid-label-note">optional</span></label>
-            <textarea class="solid-control solid-textarea" id="bm-save-summary" name="summary" rows="2" aria-describedby="bm-save-summary-hint"></textarea>
-            <p class="solid-hint" id="bm-save-summary-hint">What the page is about.</p>
           </div>
         </div>
       </form>
