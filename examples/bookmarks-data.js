@@ -142,7 +142,7 @@
   const SOURCES = {
     forum: { refreshed: '10 minutes ago', state: 'ok' },
     hn: { refreshed: '2 hours ago', state: 'retry', reason: 'Hacker News didn’t answer just now. Trying again in a few minutes.' },
-    newsletter: { state: 'none', reason: 'Email only: it has no feed to read yet.' }
+    newsletter: { state: 'none', reason: 'email only · no feed to read yet' }
   };
 
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

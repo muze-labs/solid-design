@@ -352,12 +352,6 @@
     return [...entries, ...saves].sort((a, b) => b.date.localeCompare(a.date));
   }
   function renderFeeds() {
-    document.querySelector('[data-bm-sources]').innerHTML = feedSources().map(source => {
-      const status = B.SOURCES[source.id] || { state: 'ok', refreshed: 'just now' };
-      if (status.state === 'ok') return `<p class="solid-caption bm-source">${icon('check', 'bm-source-icon')}<span><a href="#b-${esc(source.id)}">${esc(source.title)}</a>: refreshed ${esc(status.refreshed)}</span></p>`;
-      if (status.state === 'retry') return `<p class="solid-caption bm-source">${icon('clock', 'bm-source-icon')}<span><a href="#b-${esc(source.id)}">${esc(source.title)}</a>: ${esc(status.reason)} Last refreshed ${esc(status.refreshed)}.</span></p>`;
-      return `<p class="solid-caption bm-source">${icon('slash', 'bm-source-icon')}<span><a href="#b-${esc(source.id)}">${esc(source.title)}</a>: ${esc(status.reason)}</span></p>`;
-    }).join('');
     const groups = [];
     for (const item of feedItems()) {
       const period = B.periodOf(item.date);
@@ -378,13 +372,27 @@
   }
 
   // people: who you follow.
+  // feeds starts with who and what you follow: people, and the feeds you
+  // saved, each saying how it is doing, so a quiet feed and a broken one
+  // differ. What's new from them follows, by date.
+  function sourceNote(source) {
+    const status = B.SOURCES[source.id] || { state: 'ok', refreshed: 'just now' };
+    if (status.state === 'ok') return `feed · refreshed ${status.refreshed}`;
+    if (status.state === 'retry') return `didn’t answer just now · last refreshed ${status.refreshed}`;
+    return status.reason;
+  }
   function renderPeople() {
     const people = Object.keys(following);
-    document.querySelector('[data-bm-people]').innerHTML = people.length ? people.map(webid => {
-      const shown = following[webid].collections.length;
-      const note = [`${shown} of ${collectionsOf(webid).length} ${collectionsOf(webid).length === 1 ? 'collection' : 'collections'} shown`, following[webid].feed ? 'saves in feeds' : 'not in feeds'].join(' · ');
-      return `<li><a class="solid-row" id="row-${personId(webid)}" href="#${personId(webid)}">${picture(webid, 'solid-row-picture')}${esc(nameOf(webid))}<span class="solid-row-note">${esc(note)}</span></a></li>`;
-    }).join('') : '<li class="bm-lead">You don’t follow anyone yet.</li>';
+    const sources = feedSources();
+    document.querySelector('[data-bm-following]').innerHTML = [
+      ...people.map(webid => {
+        const shown = following[webid].collections.length;
+        const note = [following[webid].feed ? 'saves in feeds' : 'not in feeds', `${shown} of ${collectionsOf(webid).length} ${collectionsOf(webid).length === 1 ? 'collection' : 'collections'} shown`].join(' · ');
+        return `<li><a class="solid-row" id="row-${personId(webid)}" href="#${personId(webid)}">${picture(webid, 'solid-row-picture')}${esc(nameOf(webid))}<span class="solid-row-note">${esc(note)}</span></a></li>`;
+      }),
+      ...sources.map(source => `<li><a class="solid-row" href="#b-${esc(source.id)}">${icon('rss')}${esc(source.title)}<span class="solid-row-note">${esc(sourceNote(source))}</span></a></li>`)
+    ].join('') || '<li class="bm-lead">You don’t follow anyone or any feed yet.</li>';
+    document.querySelector('[data-bm-following-count]').textContent = people.length + sources.length;
     const candidates = (C?.CONTACTS || []).filter(each => each.webid && !each.me && !following[each.webid]);
     document.querySelector('[data-bm-follow-people]').innerHTML = candidates.map(each => `<option value="${esc(each.webid)}">${esc(each.name)}</option>`).join('');
   }
@@ -394,7 +402,7 @@
     const saves = bookmarks.filter(each => collectionOf(each).owner === webid).sort(newestFirst);
     return `<article class="solid-detail bm-detail" id="${personId(webid)}" tabindex="-1" aria-labelledby="${personId(webid)}-name" data-bm-person="${esc(webid)}">
       <div class="solid-actions solid-actions-start">
-        <a class="solid-button" href="#${follow ? `row-${personId(webid)}` : 'bm-list'}" data-bm-back>Back</a>
+        <a class="solid-button" href="#${follow ? `row-${personId(webid)}` : 'bm-feeds'}" data-bm-back>Back</a>
         <button type="button" class="solid-button" data-bm-unfollow="${esc(webid)}">${follow ? 'Unfollow' : 'Follow'}</button>
       </div>
       <header class="solid-record-head">

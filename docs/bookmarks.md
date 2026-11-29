@@ -16,15 +16,14 @@ A bookmark is kept in a **collection**: one file in a pod, like an address book.
 
 ## The screen
 
-A [list and detail](list-detail.md) page. The list is a [pivot](pivot.md) of five views (local mode, so the detail keeps the fragment). It opens on **recent**.
+A [list and detail](list-detail.md) page. The list is a [pivot](pivot.md) of four views (local mode, so the detail keeps the fragment). It opens on **recent**.
 
 | View | What it shows | Ordered by |
 | --- | --- | --- |
 | **recent** | **opened lately**: what you opened on this device, kept there only. **popular**: pages saved by more than one of you and the people you follow in the last 30 days | Last opened; most saves |
 | **saved** | All your own bookmarks: web pages, places in documents and feeds, each with an icon for its kind | A [jump list](jump-index.md) of months, newest first; **date unknown** (`?`) last, in the order they came |
 | **tags** | Your tags and those of collections you show from people you follow. The same word in any case is one tag | A jump list of initials, as People |
-| **feeds** | Saves of people you follow and entries of feeds you saved, with each source's last refresh above them | The source's own date |
-| **people** | The people you follow, and **Follow someone** | As followed |
+| **feeds** | **following** first: the people you follow and the feeds you saved, each saying how it is doing (a feed that didn't answer says when it last refreshed), and **Follow someone**. Then their saves and entries | Following as followed; what's new by the source's own date |
 
 The app bar has **search**, **filter** (your collections, as in People), **save** and **more**. Search looks in your own bookmarks: titles, sites, tags, notes and summaries. It is always one tap away, but not where the app starts: recent and the jump lists come first.
 
@@ -57,7 +56,7 @@ A save keeps the date it was made. Bookmarks brought over from Documents' reader
 
 ## States
 
-- `?state=empty`: someone who has saved nothing yet. The list says how to start; tags, feeds and people still show who you follow.
+- `?state=empty`: someone who has saved nothing yet. The list says how to start; tags and feeds still show who you follow.
 - The [collections](collections.md#empty-states) empty states: a search that finds nothing, and no collections shown.
 - A feed source that didn't answer says so and when it last refreshed, so a quiet feed is not mistaken for a broken one. An email-only newsletter says it has no feed to read.
 

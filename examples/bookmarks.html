@@ -70,7 +70,6 @@
             <a class="solid-pivot-header" href="#bm-saved">saved</a>
             <a class="solid-pivot-header" href="#bm-tags">tags</a>
             <a class="solid-pivot-header" href="#bm-feeds">feeds</a>
-            <a class="solid-pivot-header" href="#bm-people">people</a>
           </nav>
 
           <!-- Where the app opens: what you opened lately, and what is popular. -->
@@ -108,17 +107,15 @@
             <div data-bm-tags></div>
           </section>
 
-          <!-- What’s new: followed people’s saves and the feeds you saved. -->
+          <!-- Who and what you follow (people and feeds you saved), then what’s new from them. -->
           <section class="solid-pivot-panel" id="bm-feeds" aria-label="Feeds">
-            <div class="bm-sources" data-bm-sources></div>
+            <details class="solid-group" open>
+              <summary><h2 class="solid-group-title">following</h2><span class="solid-group-count" data-bm-following-count></span></summary>
+              <ul class="solid-list" data-bm-following></ul>
+              <p class="solid-actions solid-actions-start"><button type="button" class="solid-button" commandfor="bm-follow" command="show-modal">Follow someone</button></p>
+            </details>
             <div data-bm-feeds></div>
             <p class="solid-caption bm-lead">Reading a feed saves nothing. <strong>save</strong> on an entry makes a bookmark of your own.</p>
-          </section>
-
-          <!-- People you follow, and following someone new. -->
-          <section class="solid-pivot-panel" id="bm-people" aria-label="People you follow">
-            <ul class="solid-list" data-bm-people></ul>
-            <p class="solid-actions solid-actions-start"><button type="button" class="solid-button" commandfor="bm-follow" command="show-modal">Follow someone</button></p>
           </section>
         </div>
 
