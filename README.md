@@ -2,7 +2,7 @@
 
 CSS-only UI components and documentation for [Solid Workbench](https://github.com/muze-labs/solid-workbench), built as an HTML and CSS extension for [The DS](https://www.npmjs.com/package/@muze-nl/theds).
 
-Open **[the component guide](examples/index.html)** for live specimens, markup and usage guidance. Example apps show the components working together: [People](examples/contacts.html), [Files](examples/files.html), the [Viewer](examples/viewer.html), [Profile](examples/profile.html), [Zett](examples/zett.html), [Notebook](examples/notebook.html), the [Launcher](examples/launcher.html) and [Preferences](examples/preferences.html). Run `npm run dev` and open <http://127.0.0.1:8000/> to view them (pages use root-relative paths such as `/assets/feather-icons.svg`, so they require a server rather than `file://`).
+Open **[the component guide](examples/index.html)** for live specimens, markup and usage guidance. Example apps show the components working together: [People](examples/contacts.html), [Files](examples/files.html), the [Viewer](examples/viewer.html), [Profile](examples/profile.html), [Zett](examples/zett.html), [Notebook](examples/notebook.html), the [Launcher](examples/launcher.html), [Preferences](examples/preferences.html) and [Account](examples/account.html). Run `npm run dev` and open <http://127.0.0.1:8000/> to view them (pages use root-relative paths such as `/assets/feather-icons.svg`, so they require a server rather than `file://`).
 
 ## Goals and scope
 
@@ -60,6 +60,7 @@ Each component has its own documentation file in [docs/](docs/README.md) coverin
 - [Alphabet index](docs/jump-index.md) (`src/jump-index.css`) — sticky letter tiles and A–Z jump grid
 - [Embedded view](docs/view.md) (`src/view.css`) — full iframe views with loading, failed and blocked states
 - [Embeds, the host's side](docs/embed.md) (`src/embed.css`) — cross-origin widget frames, sizes, host-drawn states and value slots
+- [Account, profile and sign-in](docs/account.md) (a pattern) — the account corner, the profile and account dialogs, log out and the welcome for someone who hasn't signed in
 
 ### Documents
 

@@ -21,6 +21,7 @@ How to use each component: its markup, when to use it, why it works the way it d
 - [Alphabet index](jump-index.md): `src/jump-index.css`
 - [Embedded view](view.md): `src/view.css`
 - [Embeds, the host's side](embed.md): `src/embed.css`
+- [Account, profile and sign-in](account.md): a pattern of existing components
 
 ## Documents
 

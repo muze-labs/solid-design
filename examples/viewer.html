@@ -30,8 +30,8 @@
 </head>
 <body class="solid-theme solid-app">
   <div class="solid-app-corner">
-    <button type="button" class="solid-corner-name" commandfor="account-dialog" command="show-modal" title="View your profile">Sam Jansen</button>
-    <button type="button" class="solid-corner-button" data-connection-status commandfor="account-dialog" command="show-modal" aria-label="Signed in. Open connection" title="Signed in">
+    <button type="button" class="solid-corner-name" data-account-name commandfor="profile-dialog" command="show-modal" title="View your profile">Sam Jansen</button>
+    <button type="button" class="solid-corner-button" data-connection-status commandfor="account-dialog" command="show-modal" aria-label="Connected. Open account" title="Connected">
       <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud"></use></svg>
     </button>
   </div>
@@ -43,27 +43,67 @@
     <main class="solid-app-content viewer-content" data-viewer></main>
   </div>
 
-  <dialog id="account-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="account-title">
-    <form method="dialog" class="solid-app solid-app-fit">
+  <!-- Account (account.html) draws its own header, as its title follows its steps. -->
+  <dialog id="account-dialog" class="solid-form-dialog solid-frame-dialog" aria-label="Account">
+    <div class="solid-app">
       <div class="solid-app-corner">
-        <button class="solid-corner-button" aria-label="Close account">
-          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
-        </button>
+        <form method="dialog">
+          <button class="solid-corner-button" aria-label="Close account">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
       </div>
-      <div class="solid-app-scroll">
-        <header class="solid-app-header">
-          <p class="solid-context">Account</p>
-          <h2 class="solid-title" id="account-title">Sam Jansen</h2>
-        </header>
-        <div class="solid-app-content">
-          <p>WebID<br><span class="solid-caption">https://sam.example/profile/card#me</span></p>
-          <p>Connection<br><output class="solid-caption" data-connection-state>Signed in</output></p>
+      <div class="solid-view" data-solid-view="loading">
+        <iframe class="solid-view-frame" title="Account"></iframe>
+        <div class="solid-view-loading">
+          <div class="solid-progress" aria-hidden="true">
+            <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+          </div>
+          <p class="solid-status">loading account…</p>
+        </div>
+        <div class="solid-alert solid-alert-error solid-view-failed">
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Account did not load</p>
+            <p class="solid-alert-text">Open it on a page of its own instead.</p>
+          </div>
+          <div class="solid-alert-actions"><a class="solid-button" href="account.html">Open account</a></div>
         </div>
       </div>
-      <nav class="solid-command-bar solid-app-bar" aria-label="Account">
-        <button type="button" class="solid-command" data-connection-toggle><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud-off"></use></svg><span>disconnect</span></button>
-      </nav>
-    </form>
+    </div>
+  </dialog>
+  <!-- Your public profile: the Profile app, embedded. -->
+  <dialog id="profile-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="profile-dialog-title">
+    <div class="solid-app">
+      <div class="solid-app-corner">
+        <form method="dialog">
+          <button class="solid-corner-button" aria-label="Close profile">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
+      </div>
+      <header class="solid-app-header">
+        <p class="solid-context">account</p>
+        <h2 class="solid-title" id="profile-dialog-title">profile</h2>
+      </header>
+      <div class="solid-view" data-solid-view="loading">
+        <iframe class="solid-view-frame" title="Your public profile"></iframe>
+        <div class="solid-view-loading">
+          <div class="solid-progress" aria-hidden="true">
+            <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+          </div>
+          <p class="solid-status">loading your profile…</p>
+        </div>
+        <div class="solid-alert solid-alert-error solid-view-failed">
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Your profile did not load</p>
+            <p class="solid-alert-text">Open Profile on a page of its own instead.</p>
+          </div>
+          <div class="solid-alert-actions"><a class="solid-button" href="profile.html">Open Profile</a></div>
+        </div>
+      </div>
+    </div>
   </dialog>
 
   <script src="../dist/workbench.js"></script>

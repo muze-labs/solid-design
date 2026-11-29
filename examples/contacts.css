@@ -46,4 +46,8 @@
   .contact-me {
     margin-block-end: 1rem;
   }
+  /* Without an account there is no card of your own. */
+  [data-account="signed-out"] .contact-me {
+    display: none;
+  }
 }

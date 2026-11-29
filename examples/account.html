@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account · Solid Workbench</title>
+  <link rel="stylesheet" href="theds.css">
+  <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="account.css">
+  <script>
+    // Apply saved light/dark, accent and accessibility choices before the first paint; otherwise follow the system.
+    const savedMode = localStorage.getItem('solid-guide-mode');
+    if (savedMode && /^(light|dark)$/.test(savedMode)) document.documentElement.classList.add(`ds-${savedMode}mode`);
+    const savedAccent = localStorage.getItem('solid-guide-accent');
+    if (savedAccent && /^#[0-9a-f]{6}$/i.test(savedAccent)) {
+      document.documentElement.classList.add('solid-accent-custom');
+      document.documentElement.style.setProperty('--solid-custom-accent', savedAccent);
+    } else if (savedAccent && /^[a-z]+$/.test(savedAccent)) {
+      document.documentElement.classList.add(`solid-accent-${savedAccent}`);
+    }
+    const savedScale = localStorage.getItem('solid-guide-text-scale');
+    if (savedScale && /^(90|100|110|120)$/.test(savedScale) && savedScale !== '100') document.documentElement.style.fontSize = `${savedScale}%`;
+    if (localStorage.getItem('solid-guide-density') === 'compact') document.documentElement.classList.add('solid-density-compact');
+    if (localStorage.getItem('solid-guide-motion') === 'reduce') document.documentElement.classList.add('solid-reduce-motion');
+    if (localStorage.getItem('solid-guide-contrast') === 'high') document.documentElement.classList.add('solid-high-contrast');
+    // Inside the account dialog of another app (account.html?dialog): the host draws the close button.
+    if (new URLSearchParams(location.search).has('dialog')) document.documentElement.classList.add('account-in-dialog');
+  </script>
+</head>
+<!--
+  Account: a dialog-only app, as in Solid Workbench. Every app opens it in its
+  account dialog (account.js); it also works as a page of its own. One view
+  shows at a time (data-account-view); account-app.js switches them.
+-->
+<body class="solid-theme">
+
+  <!-- Signed in: who, where the pod is, and what each way of leaving does. -->
+  <div class="solid-app account-view" data-account-view="connection" hidden>
+    <div class="solid-app-scroll">
+      <header class="solid-app-header">
+        <p class="solid-context">Solid Workbench</p>
+        <h1 class="solid-title">account</h1>
+      </header>
+      <div class="solid-app-content">
+        <header class="solid-record-head">
+          <span class="solid-record-picture" data-initials="SJ" aria-hidden="true" style="--solid-picture-background: #f4efe6; --solid-picture-text: #9a3412"></span>
+          <div class="solid-record-titles">
+            <p class="solid-context" data-account-kind>signed in as</p>
+            <h2 class="solid-section-title">Sam Jansen</h2>
+            <p class="solid-record-subtitle">sam.example/profile/card#me</p>
+            <p class="solid-record-aside" data-account-sync></p>
+          </div>
+        </header>
+        <div data-account-alert></div>
+        <ul class="solid-list solid-action-rows" data-account-actions></ul>
+        <dl class="solid-properties account-facts">
+          <div class="solid-property"><dt>your pod</dt><dd>sam.example</dd></div>
+          <div class="solid-property"><dt>signed in at</dt><dd>login.sam.example</dd></div>
+          <div class="solid-property"><dt>on this device</dt><dd data-account-device></dd></div>
+        </dl>
+      </div>
+    </div>
+    <nav class="solid-command-bar solid-app-bar" aria-label="Account">
+      <div class="solid-menu-scope">
+        <button type="button" class="solid-command solid-menu-trigger" popovertarget="account-example"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-horizontal"></use></svg>more</button>
+        <div class="solid-menu" id="account-example" popover>
+          <p class="solid-menu-heading" id="account-example-heading">try it in this example</p>
+          <ul role="list" aria-labelledby="account-example-heading">
+            <li><button type="button" class="solid-menu-item" data-example="offline">go offline</button></li>
+            <li><button type="button" class="solid-menu-item" data-example="expire">end the sign-in</button></li>
+            <li><button type="button" class="solid-menu-item" data-example="new">start as a new visitor</button></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Log out: what happens to what is on this device. -->
+  <div class="solid-app account-view" data-account-view="logout" hidden>
+    <div class="solid-app-scroll">
+      <header class="solid-app-header">
+        <p class="solid-context">Sam Jansen</p>
+        <h1 class="solid-title">log out</h1>
+      </header>
+      <form class="solid-app-content solid-fields" data-account-logout>
+        <p>Log out of Solid Workbench on this device. Your pod keeps everything that has synced, and you can sign in again any time.</p>
+        <div data-account-waiting-alert></div>
+        <fieldset class="solid-choices">
+          <legend class="solid-legend">Your things on this device</legend>
+          <ul class="solid-checklist">
+            <li><label class="solid-check-row"><input class="solid-choice-input" type="radio" name="device" value="keep" checked>
+              <span class="solid-check-text">keep them here<span class="solid-row-note">On your own device: signing in again is quicker, and they open offline.</span></span></label></li>
+            <li><label class="solid-check-row"><input class="solid-choice-input" type="radio" name="device" value="remove">
+              <span class="solid-check-text">remove them from this device<span class="solid-row-note">On a shared or borrowed device. Your pod keeps what has synced.</span></span></label></li>
+          </ul>
+          <p class="solid-error" data-account-remove-warning hidden></p>
+        </fieldset>
+        <p class="solid-actions solid-actions-start">
+          <button class="solid-button solid-button-primary" data-account-logout-submit>Log out</button>
+          <button type="button" class="solid-button" data-go="connection">Cancel</button>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- The sign-in has ended: not a failure, and nothing is lost. -->
+  <div class="solid-app account-view" data-account-view="signin-again" hidden>
+    <div class="solid-app-scroll">
+      <header class="solid-app-header">
+        <p class="solid-context">Sam Jansen</p>
+        <h1 class="solid-title">sign in again</h1>
+      </header>
+      <div class="solid-app-content">
+        <p>Your sign-in at login.sam.example has ended, so your pod can't take changes from this device for now.</p>
+        <p class="solid-sync solid-sync-pending"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#upload-cloud"></use></svg><span class="solid-sync-text">2 changes are kept on this device, and sync once you sign in</span></p>
+        <p class="solid-actions solid-actions-start">
+          <button type="button" class="solid-button solid-button-primary" data-sign-in="sam">Sign in</button>
+          <button type="button" class="solid-button" data-account-close>Not now</button>
+        </p>
+        <ul class="solid-list solid-action-rows">
+          <li><button type="button" class="solid-row" data-go="signin">use another account<span class="solid-row-note">Sam's changes wait on this device until Sam signs in.</span></button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- First visit: what a pod is, in a sentence, and three ways on. -->
+  <div class="solid-app account-view" data-account-view="welcome" hidden>
+    <div class="solid-app-scroll">
+      <header class="solid-app-header">
+        <p class="solid-context">Solid Workbench</p>
+        <h1 class="solid-title">welcome</h1>
+      </header>
+      <div class="solid-app-content">
+        <p class="account-lead">Workbench keeps your things, such as contacts, files and notes, in a pod: storage on the web that is yours.</p>
+        <p>You choose who keeps your pod and who may see what in it. Any Solid app can work with it, and Workbench keeps nothing itself.</p>
+        <ul class="solid-list account-ways">
+          <li><button type="button" class="solid-row" data-go="signin"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#log-in"></use></svg>sign in<span class="solid-row-note">with the pod you have</span></button></li>
+          <li><button type="button" class="solid-row" data-go="getpod"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#plus-circle"></use></svg>get a pod<span class="solid-row-note">choose who keeps your things</span></button></li>
+          <li><button type="button" class="solid-row" data-account-local><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#hard-drive"></use></svg>not now<span class="solid-row-note">start on this device, and move your things to a pod later</span></button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sign in: accounts used here first, then any address. -->
+  <div class="solid-app account-view" data-account-view="signin" hidden>
+    <div class="solid-app-scroll">
+      <header class="solid-app-header">
+        <p class="solid-context" data-account-signin-context>welcome</p>
+        <h1 class="solid-title">sign in</h1>
+      </header>
+      <div class="solid-app-content">
+        <div class="account-known" data-account-known>
+          <h2 class="solid-legend" id="known-heading">used on this device</h2>
+          <ul class="solid-list" aria-labelledby="known-heading">
+            <li><button type="button" class="solid-row" data-sign-in="sam"><span class="solid-row-picture" data-initials="SJ" aria-hidden="true" style="--solid-picture-background: #f4efe6; --solid-picture-text: #9a3412"></span>Sam Jansen<span class="solid-row-note">sam.example</span></button></li>
+          </ul>
+        </div>
+        <form class="solid-fields" data-account-signin novalidate>
+          <div class="solid-field">
+            <label class="solid-label" for="signin-address" data-account-address-label>Your WebID, or where your pod is</label>
+            <input class="solid-control" id="signin-address" name="address" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="sam.example" aria-describedby="signin-hint signin-error">
+            <p class="solid-hint" id="signin-hint">Your provider gave you this when you got your pod: your own address, such as sam.example, or your provider's, such as pods.example.</p>
+            <p class="solid-error" id="signin-error" hidden></p>
+          </div>
+          <p class="solid-actions solid-actions-start">
+            <button class="solid-button solid-button-primary">Sign in</button>
+            <button type="button" class="solid-button" data-go="back">Back</button>
+          </p>
+        </form>
+        <ul class="solid-list solid-action-rows account-other">
+          <li><button type="button" class="solid-row" data-go="getpod">new to Solid? get a pod<span class="solid-row-note">choose who keeps your things</span></button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signing in happens at the provider; this waits, and can be cancelled. -->
+  <div class="solid-app account-view" data-account-view="waiting" hidden>
+    <div class="solid-app-scroll">
+      <header class="solid-app-header">
+        <p class="solid-context">sign in</p>
+        <h1 class="solid-title">at <span data-account-provider>login.sam.example</span></h1>
+      </header>
+      <div class="solid-app-content">
+        <div class="solid-progress" aria-hidden="true">
+          <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+        </div>
+        <p class="solid-status" role="status">Finish signing in at <span data-account-provider>login.sam.example</span>, in the window that opened. This waits for you.</p>
+        <p class="solid-caption">No window? Your browser may have blocked it: allow pop-ups for this site, then open it again.</p>
+        <p class="solid-actions solid-actions-start">
+          <button type="button" class="solid-button" data-account-reopen>Open it again</button>
+          <button type="button" class="solid-button" data-go="back">Cancel</button>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Get a pod: no provider is chosen for you. -->
+  <div class="solid-app account-view" data-account-view="getpod" hidden>
+    <div class="solid-app-scroll">
+      <header class="solid-app-header">
+        <p class="solid-context">welcome</p>
+        <h1 class="solid-title">get a pod</h1>
+      </header>
+      <form class="solid-app-content solid-fields" data-account-getpod>
+        <p>Choose who keeps your pod. Apps work the same with each of them, and you can move your things to another later.</p>
+        <fieldset class="solid-choices">
+          <legend class="solid-legend">Keep my pod with</legend>
+          <ul class="solid-checklist">
+            <li><label class="solid-check-row"><input class="solid-choice-input" type="radio" name="provider" value="pods.example" required>
+              <span class="solid-check-text">Community Pods<span class="solid-row-note">pods.example · free · run by volunteers · in the Netherlands</span></span></label></li>
+            <li><label class="solid-check-row"><input class="solid-choice-input" type="radio" name="provider" value="podhosting.example">
+              <span class="solid-check-text">Pod Hosting<span class="solid-row-note">podhosting.example · paid · with backups and support · in Germany</span></span></label></li>
+            <li><label class="solid-check-row"><input class="solid-choice-input" type="radio" name="provider" value="organisation">
+              <span class="solid-check-text">my work or school<span class="solid-row-note">If they give you a pod, ask them for its address and sign in with it.</span></span></label></li>
+            <li><label class="solid-check-row"><input class="solid-choice-input" type="radio" name="provider" value="own">
+              <span class="solid-check-text">my own server<span class="solid-row-note">Install a Solid server where you like, then sign in with its address.</span></span></label></li>
+          </ul>
+          <p class="solid-error" id="provider-error" hidden>Choose who keeps your pod.</p>
+        </fieldset>
+        <p class="solid-caption">Listed from a public directory of Solid providers. Workbench is not one of them, and doesn't choose for you.</p>
+        <p class="solid-actions solid-actions-start">
+          <button class="solid-button solid-button-primary" data-account-getpod-submit>Continue</button>
+          <button type="button" class="solid-button" data-go="back">Back</button>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Making the account happens at the provider, in a tab of its own. -->
+  <div class="solid-app account-view" data-account-view="handoff" hidden>
+    <div class="solid-app-scroll">
+      <header class="solid-app-header">
+        <p class="solid-context">get a pod</p>
+        <h1 class="solid-title">at <span data-account-chosen>pods.example</span></h1>
+      </header>
+      <div class="solid-app-content">
+        <ol class="account-steps">
+          <li>Make your account at <span data-account-chosen>pods.example</span>, in a new tab: a name and a password.</li>
+          <li>Note your WebID, the address of your profile. You sign in with it, here and in other Solid apps.</li>
+          <li>Come back to this tab and sign in. Anything you started on this device moves to your new pod.</li>
+        </ol>
+        <p class="solid-actions solid-actions-start">
+          <button type="button" class="solid-button solid-button-primary" data-account-open-provider>Open pods.example</button>
+          <button type="button" class="solid-button" data-go="back">Back</button>
+        </p>
+        <ul class="solid-list solid-action-rows" data-account-made hidden>
+          <li><button type="button" class="solid-row" data-account-made-signin>I have my account: sign in<span class="solid-row-note" data-account-chosen>pods.example</span></button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="../dist/workbench.js"></script>
+  <script>SolidWorkbenchDesign.init();</script>
+  <script src="account-app.js"></script>
+</body>
+</html>
