@@ -2,7 +2,7 @@
 
 Each component's markup and use is documented in [docs/](docs/README.md); the CSS keeps only short comments.
 
-An HTML and CSS extension for The DS. Open **[the component guide](examples/index.html)** for live examples, their markup and guidance on when to use each pattern. The example apps put the components together: [People](examples/contacts.html), [Files](examples/files.html), the [Viewer](examples/viewer.html), [Zett](examples/zett.html), [Notebook](examples/notebook.html) and the [Launcher](examples/launcher.html). They are mockups of design and navigation, with pretend data. Agents building apps with this design system should read [AGENTS.md](AGENTS.md) first: it explains the choices that are settled, and why. Run `npm run dev` and open <http://127.0.0.1:8000/> to view them. The pages use root-relative paths such as `/assets/feather-icons.svg`, so they need the server rather than `file://`.
+An HTML and CSS extension for The DS. Open **[the component guide](examples/index.html)** for live examples, their markup and guidance on when to use each pattern. The example apps put the components together: [People](examples/contacts.html), [Files](examples/files.html), the [Viewer](examples/viewer.html), [Profile](examples/profile.html), [Zett](examples/zett.html), [Notebook](examples/notebook.html) and the [Launcher](examples/launcher.html). They are mockups of design and navigation, with pretend data. Agents building apps with this design system should read [AGENTS.md](AGENTS.md) first: it explains the choices that are settled, and why. Run `npm run dev` and open <http://127.0.0.1:8000/> to view them. The pages use root-relative paths such as `/assets/feather-icons.svg`, so they need the server rather than `file://`.
 
 ## Using the extension
 
@@ -289,6 +289,7 @@ The dev server serves the repository root and redirects `/` to the guide. Set `P
 | `examples/contacts.html`, `contacts*.js`, `contacts.css` | The People example: collections of address books in one list, contact cards on Zett's model, editing in place, and other apps' embeds on the cards |
 | `examples/files.html`, `.css`, `.js`, `files-data.js` | The Files example and the file picker: pods linked to workspaces, a files index, views per kind of file, uploads. `files-data.js` holds the pretend pods and app manifests the other examples use too |
 | `examples/files-views.js` | How a file shows, shared by Files and the Viewer: its views, open in its app, and loading, failed and try again |
+| `examples/profile.html`, `profile.js`, `profile.css`, `profile-data.js` | The Profile example: your public profile, read and edited in place, with accounts elsewhere and a QR code of your WebID to share |
 | `examples/viewer.html`, `viewer.js`, `viewer.css` | The Viewer example: one file on its own page or embedded, and what a link finds when there is no file: moved, deleted, not shared with you, no answer, nothing there |
 | `examples/zett.html`, `.css`, `.js`, `zett-data.js` | The Zett example: editing any linked data as lines of property and value, collections of resources, and a trail through the links |
 | `examples/notebook.html`, `.css`, `.js` | The Notebook example: a document of linked-data cells (text, values, code, views of files) |

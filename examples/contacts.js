@@ -470,4 +470,9 @@
     refilter();
     update();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  // Your own row stays out of a search: it finds people in the books.
+  document.getElementById('contact-search')?.addEventListener('input', event => {
+    const me = document.querySelector('[data-contact-me]');
+    if (me) me.hidden = Boolean(event.target.value.trim());
+  });
 })();

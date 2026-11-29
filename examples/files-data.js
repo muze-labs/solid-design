@@ -187,7 +187,7 @@
       label: 'Agenda', icon: 'calendar', types: ['text/turtle'],
       find: node => node.facts?.events?.length ? { noun: 'Agenda', count: node.facts.events.length, unit: n => `${n} ${n === 1 ? 'event' : 'events'}` } : null
     },
-    profile: { label: 'Profile', icon: 'user', types: ['text/turtle'], find: node => node.kind === 'profile' ? { noun: 'Profile' } : null }
+    profile: { label: 'Profile', icon: 'user', href: 'profile.html', types: ['text/turtle'], find: node => node.kind === 'profile' ? { noun: 'Profile' } : null }
   };
   const VIEWS = {
     text: { label: 'text', icon: 'file-text' },

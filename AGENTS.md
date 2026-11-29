@@ -75,6 +75,12 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 - **A view that fails says so in its place** (`src/view.css`), with try again and another way to the file; a view of something not shared with you is `blocked`, without try again.
 - **The Viewer** shows one file on its own page, or in another app with `?embedded`. Its actions are buttons at the top, as on a detail page, so a view's own bar is the only one at the bottom.
 
+### Profile
+
+- **Profile is your public profile, and says so.** It is the document at your WebID, which anyone can read. It reads like a contact card and edits in place like one, with the sync states under the name and "discard changes" while a change has not reached the pod.
+- **Profile stays small.** It holds what Workbench's Profile already edits (name, nickname, pronouns, role and organisation, phone, email, website, address, birthday, about me, colours), plus accounts elsewhere and a QR code of your WebID to share. A CV, skills and languages, which SolidOS also puts in the profile, wait for an app of their own. People you know (`foaf:knows`) are chosen from People. Anything else in the document shows under "more" and is kept.
+- **Your own card in People** is the first row, above the index, and out of a search. It shows your public profile's lines with "public profile" as their source, and links to Profile to edit them.
+
 ### Linked data, viewing and editing
 
 - **Cards use friendly names only.** A record shows as lines of a property and its value, the Zett card model, so any linked data can show. Technical terms (`schema:memberOf`) stay in the data for later and don't show in views. A property with several values is one line per value in the data; the card shows them together.
@@ -137,7 +143,6 @@ These aren't designed yet. Don't treat their absence as a decision.
 - **People:**
   - Groups.
   - "Shared with" on a contact.
-  - A me card.
   - Recent.
   - Pin to home from People and from notebook values.
   - vCard import.

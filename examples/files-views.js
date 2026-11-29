@@ -83,7 +83,7 @@
     if (view === 'people' && node.book) return `<div class="files-preview files-fill">${embedded(`contacts.html?embedded&book=${node.book}`, node.title, 'People did not answer in time.', { href: 'contacts.html', label: 'Open in People' })}</div>`;
     if (view === 'people') return `<div class="files-preview solid-prose">${node.facts.people ? list(node.facts.people) : `<p>Contact groups:</p>${list(node.facts.groups)}`}</div>`;
     if (view === 'agenda') return `<div class="files-preview solid-prose">${list(node.facts.events)}<p class="solid-caption">Agenda has no example yet; this is what it finds here.</p></div>`;
-    if (view === 'profile') return `<div class="files-preview solid-prose"><p><strong>${esc(node.facts.profile.name)}</strong></p><p>Storage:</p>${list(node.facts.profile.storage)}<p class="solid-caption">Profile has no example yet; this is what it finds here.</p></div>`;
+    if (view === 'profile') return `<div class="files-preview solid-prose"><p><strong>${esc(node.facts.profile.name)}</strong></p><p>Storage:</p>${list(node.facts.profile.storage)}<p class="solid-caption">Open it in <a href="profile.html">Profile</a> to see all of it and edit it.</p></div>`;
     if (view === 'zett') return `<div class="files-preview files-fill">${embedded(`zett.html?embedded&file=${encodeURIComponent(address)}`, node.name, 'Zett did not answer in time.', { href: `zett.html?file=${encodeURIComponent(address)}`, label: 'Open in Zett' })}</div>`;
     // Text: what the file says, as it is, with its own toolbar at the bottom.
     // A file kept elsewhere (an SVG) is fetched.

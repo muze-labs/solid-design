@@ -53,7 +53,8 @@
       const where = [contact.address.street, contact.address.city].filter(Boolean).join(', ');
       add(contact.type === 'person' ? 'map home' : 'map', `https://www.openstreetmap.org/search?query=${encodeURIComponent([where, contact.address.country].filter(Boolean).join(', '))}`, where, bookOf(contact.address), true);
     }
-    if (contact.webid) add('view public profile', contact.webid, contact.webid.replace(/^https?:\/\//, ''), null, true);
+    // Your own public profile opens in Profile, to see and edit it.
+    if (contact.webid) add(contact.me ? 'edit your public profile' : 'view public profile', contact.me ? 'profile.html' : contact.webid, contact.webid.replace(/^https?:\/\//, ''), null, !contact.me);
     return rows.length ? `<ul class="solid-list solid-action-rows">${rows.join('')}</ul>` : '';
   }
 
@@ -116,6 +117,23 @@
   });
   const termLabel = term => Z?.TERMS[term] || term.split(/[:#/]/).pop().replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
 
+  // Your own card: what the address book keeps about you, then what your
+  // public profile says, each line naming where it comes from. The profile
+  // is edited in Profile.
+  function publicProfile() {
+    const P = window.SolidProfile;
+    if (!P) return '';
+    const from = value => `${value}<span class="solid-collection-source">public profile</span>`;
+    const lines = [
+      ...P.phones.map(([kind, number]) => line(kind, from(esc(number)))),
+      ...P.emails.map(([kind, address]) => line(kind, from(esc(address)))),
+      ...P.websites.map(site => line('website', from(`<a href="${esc(site)}" target="_blank" rel="noopener">${esc(site.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</a>`))),
+      ...P.accounts.map(([service, name, href]) => line(service, from(`<a href="${esc(href)}" target="_blank" rel="noopener">${esc(name)}</a>`))),
+      P.note && line('about me', from(esc(P.note)))
+    ].filter(Boolean).join('');
+    return section('public profile', `<dl class="solid-properties">${lines}</dl><p class="solid-caption">Anyone can read these. Change them in <a href="profile.html">Profile</a>.</p>`);
+  }
+
   function card(contact) {
     const isPerson = contact.type === 'person';
     const at = isPerson && contact.organisation && C.byId[contact.organisation];
@@ -159,6 +177,7 @@
       ${section('about', about && `<dl class="solid-properties">${about}</dl>`)}
       ${section('people', people.length && `<ul class="solid-list contact-people">${people.map(each => `<li data-in="${esc(each.in.join(' '))}"><a class="solid-row" href="#${esc(each.id)}">${picture(each, 'solid-row-picture')}${esc(each.name)}<span class="solid-row-note">${esc([each.role, each.me && 'you'].filter(Boolean).join(' · '))}</span></a></li>`).join('')}</ul>`)}
       ${section('more', more && `<dl class="solid-properties">${more}</dl>`)}
+      ${contact.me ? publicProfile() : ''}
       ${section('links', links && `<dl class="solid-properties">${links}</dl>`)}
       <div data-origins></div>
     </article>`;
@@ -181,6 +200,9 @@
     master.querySelector('#letters').innerHTML = letters.map(letter => groups.some(([each]) => each === letter)
       ? `<a class="solid-jump" href="#${groupId(letter)}">${letter}</a>`
       : `<a class="solid-jump" role="link" aria-disabled="true">${letter}</a>`).join('');
+    // You, first: your own card, kept out of the search.
+    const me = C.CONTACTS.find(contact => contact.me);
+    if (me) master.querySelector('#letters').insertAdjacentHTML('beforebegin', `<ul class="solid-list contact-me" data-contact-me><li><a id="row-me" class="solid-row" href="#${esc(me.id)}">${picture(me, 'solid-row-picture')}${esc(me.name)}<span class="solid-row-note">you</span></a></li></ul>`);
     master.querySelector('[data-solid-empty]').insertAdjacentHTML('beforebegin', groups.map(([letter, contacts]) => groupHTML(letter, contacts.map(row).join(''))).join(''));
     master.parentElement.insertAdjacentHTML('beforeend', sorted.map(card).join(''));
     E?.watch(master.parentElement);
