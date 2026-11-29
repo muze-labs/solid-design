@@ -8,7 +8,8 @@ The [README](README.md) is the reference for using the components. The [componen
 
 | Where | What | Notes |
 | --- | --- | --- |
-| `src/*.css` | The components, one file per family | The comment above each rule says when to use it and gives its markup. Treat these comments as the API documentation. |
+| `src/*.css` | The components, one file per family | The comment above each rule says when to use it and gives its markup. Treat these comments as the API documentation. Newer components keep their CSS comments light and document their use in `docs/<component>.md`. |
+| `docs/*.md` | Component documentation | Markup, use and keyboard for components whose CSS comments are kept light (so far: `record`). |
 | `js/*.mjs` | Optional enhancements | `SolidWorkbenchDesign.init(root)` enhances everything under `root`, and is safe to call again on new content. |
 | `dist/` | Built bundles | Generated: don't edit. `npm run build` writes them; `npm run dev` rebuilds on change. |
 | `examples/parts/*.html` | Guide fragments | Edit these and `examples/guide.template.html`, not `examples/index.html`, which is generated. |
@@ -68,7 +69,7 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 - **Cards use friendly names only.** A record shows as lines of a property and its value, the Zett card model, so any linked data can show. Technical terms (`schema:memberOf`) stay in the data for later and don't show in views. A property with several values is one line per value in the data; the card shows them together.
 - **Rows that act come first** on a card: call, text, email, visit, map, view public profile, as on a phone.
 - **Editing is a mode, in place.** Edit is a toggle (in the app bar, and Edit/Done on the card). While it's on, every record you open shows its editor where its card was. You can still navigate, and changes save as you go: no dialogs, no save button per record.
-- **Editors follow Zett's model.**
+- **Editors follow Zett's model,** built with the editable record component (`src/record.css`), which People's editor and Zett's sheet both use.
   - Lines that read as text until you're on them.
   - Enter in a value adds a line; Enter in a property moves to its value.
   - Up and down move between lines in the same column; Backspace on an empty line removes it.
@@ -107,7 +108,7 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 ## Writing
 
 - **Interface text:** plain words, lowercase titles and commands, sentences for notes.
-- **Comments** say why a rule or script exists and when to use it, as in `src/`. Keep that style when you add components.
+- **Comments** say why a rule or script exists, briefly. Keep CSS comments light and put a new component's markup and use in `docs/<component>.md`, as `src/record.css` does.
 - **Unfinished parts:** say so in the interface (for example, "Not in this example yet") rather than leaving a dead control.
 
 ## Still open

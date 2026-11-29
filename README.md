@@ -102,6 +102,8 @@ The [Contacts example](examples/contacts.html) uses the shell.
 
 **Forms.** Group a longer form in `solid-form-group` fieldsets with a `solid-form-title` legend. Repeated values, such as email addresses, go in a `solid-value-list` inside a group marked `data-solid-values="Email address"`, with a `<template>` row, a `data-solid-add` button and `data-solid-remove` buttons. A `solid-file` input chooses files. Show a record that is not being edited as a `solid-properties` list of `solid-property` label and value pairs.
 
+**Editable records.** Where editing is a mode in place of a record's view, as in People or Zett, use a `solid-record` instead of a form: lines of a property and its value that read as text until edited, with link values, locked lines and the collection's colour per line. See [docs/record.md](docs/record.md).
+
 An edit form is a `solid-frame-dialog`: its `<form method="dialog">` is the scrolling area, and save and cancel are commands in its application bar, linked with `form="…"`; give cancel and the corner's close button `formnovalidate` and an empty value. Settings take effect as soon as they change and need no save.
 
 ## Thumbnail strips and reordering

@@ -84,16 +84,16 @@
   const rid = resource => { if (!resourceIds.has(resource)) resourceIds.set(resource, `r${resourceIds.size + 1}`); return resourceIds.get(resource); };
   function line(term, value, resource, locked) {
     const found = Z.isLink(value) && Z.find(value);
-    return `<div class="zett-line">
-      <span class="zett-prop-cell"><input class="zett-prop" value="${esc(Z.termLabel(term))}" data-term="${esc(term)}" list="zett-terms" aria-label="Property" autocomplete="off"${locked ? ' readonly' : ''}>${termHint(term)}</span>
-      <span class="zett-value-cell"><input class="zett-value" value="${esc(written(value, resource))}" aria-label="${esc(Z.termLabel(term))}" autocomplete="off"${locked ? ' readonly' : ''}${found ? ` data-link="${esc(value)}"` : ''}>${found ? `<a class="zett-follow" href="#${sid(value)}" title="Follow (Ctrl+Enter)">${esc(Z.nameOf(found.subject))}</a>` : ''}</span>
+    return `<div class="zett-line solid-record-line">
+      <span class="zett-prop-cell"><input class="zett-prop solid-record-prop" value="${esc(Z.termLabel(term))}" data-term="${esc(term)}" list="zett-terms" aria-label="Property" autocomplete="off"${locked ? ' readonly' : ''}>${termHint(term)}</span>
+      <input class="zett-value solid-record-value" value="${esc(written(value, resource))}" aria-label="${esc(Z.termLabel(term))}" autocomplete="off"${locked ? ' readonly' : ''}${found ? ` data-link="${esc(value)}"` : ''}>${found ? `<a class="zett-follow solid-record-follow" href="#${sid(value)}" title="Follow to ${esc(Z.nameOf(found.subject))} (Ctrl+Enter)">${commandIcon('arrow-right')}<span class="solid-record-follow-name">${esc(Z.nameOf(found.subject))}</span></a>` : ''}
     </div>`;
   }
   function entry(resource, subject, locked) {
     const id = sid(subject.id);
     const type = Z.typeOf(subject);
     const others = resources().filter(each => each !== resource && writable(each));
-    return `<section class="zett-entry" id="${id}" tabindex="-1" aria-label="${esc(Z.nameOf(subject))}" data-entry="${esc(subject.id)}">
+    return `<section class="zett-entry solid-record" id="${id}" tabindex="-1" aria-label="${esc(Z.nameOf(subject))}" data-entry="${esc(subject.id)}">
       <div class="zett-entry-head">
         <input class="zett-subject" value="${esc(written(subject.id, resource))}" aria-label="Address of ${esc(Z.nameOf(subject))}" autocomplete="off"${locked ? ' readonly' : ''}>
         <input class="zett-type" value="${esc(type.label)}" aria-label="Kind of ${esc(Z.nameOf(subject))}" list="zett-types" autocomplete="off"${locked ? ' readonly' : ''}>${termHint(subject.type)}
@@ -400,9 +400,9 @@
       event.preventDefault();
       if (column === '.zett-prop') { line.querySelector('.zett-value').focus(); return; }
       if (input.readOnly) return;
-      line.insertAdjacentHTML('afterend', `<div class="zett-line zett-line-new">
-        <span class="zett-prop-cell"><input class="zett-prop" value="" list="zett-terms" aria-label="Property" autocomplete="off" placeholder="property"></span>
-        <span class="zett-value-cell"><input class="zett-value" value="" aria-label="Value" autocomplete="off"></span>
+      line.insertAdjacentHTML('afterend', `<div class="zett-line zett-line-new solid-record-line">
+        <span class="zett-prop-cell"><input class="zett-prop solid-record-prop" value="" list="zett-terms" aria-label="Property" autocomplete="off" placeholder="property"></span>
+        <input class="zett-value solid-record-value" value="" aria-label="Value" autocomplete="off">
       </div>`);
       line.nextElementSibling.querySelector('.zett-prop').focus();
       changed(sheet);

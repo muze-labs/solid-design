@@ -1,0 +1,163 @@
+<!-- Ada de Vries, combined from two address books: Studio (yours) and Atelier Zuid team (shared with you to read). -->
+<div class="solid-record" id="record-ada">
+  <section class="solid-record-group" aria-labelledby="record-ada-name">
+    <h3 class="solid-record-heading" id="record-ada-name">name</h3>
+    <div class="solid-record-lines">
+      <div class="solid-record-line">
+        <label class="solid-record-prop" for="record-ada-first">first name</label>
+        <input class="solid-record-value" id="record-ada-first" value="Ada" autocomplete="off">
+      </div>
+      <div class="solid-record-line">
+        <label class="solid-record-prop" for="record-ada-last">last name</label>
+        <input class="solid-record-value" id="record-ada-last" value="de Vries" autocomplete="off">
+      </div>
+      <div class="solid-record-line">
+        <label class="solid-record-prop" for="record-ada-org">organisation</label>
+        <input class="solid-record-value" id="record-ada-org" value="Studio Noord" list="record-organisations" autocomplete="off" aria-describedby="record-ada-org-note">
+        <a class="solid-record-follow" href="#record" title="Open Studio Noord (Ctrl+Enter)">
+          <svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-right"></use></svg>
+          <span class="solid-record-follow-name">Studio Noord</span>
+        </a>
+        <p class="solid-record-note" id="record-ada-org-note">Links to Studio Noord.</p>
+      </div>
+    </div>
+  </section>
+  <section class="solid-record-group" aria-labelledby="record-ada-phone" data-record-add-label="Phone number">
+    <h3 class="solid-record-heading" id="record-ada-phone">phone</h3>
+    <div class="solid-record-lines">
+      <div class="solid-record-line">
+        <input class="solid-record-prop" value="mobile" list="record-phone-kinds" aria-label="Kind of phone number" placeholder="kind" autocomplete="off">
+        <input class="solid-record-value" type="tel" value="+31 6 1234 5678" aria-label="Phone number" autocomplete="off">
+        <button type="button" class="solid-record-remove" aria-label="Remove mobile" title="Remove">
+          <svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+        <p class="solid-record-note">In <span class="solid-collection-text solid-accent-teal">Studio address book</span></p>
+      </div>
+      <div class="solid-record-line solid-record-locked">
+        <span class="solid-record-prop">work</span>
+        <span class="solid-record-value"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#lock"></use></svg>+31 20 123 4567</span>
+        <p class="solid-record-note"><span class="solid-collection-text solid-accent-violet">Atelier Zuid team</span> is shared with you to read.</p>
+      </div>
+    </div>
+    <button type="button" class="solid-record-add" data-record-add>
+      <svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#plus"></use></svg>add phone number
+    </button>
+  </section>
+  <section class="solid-record-group" aria-labelledby="record-ada-more" data-record-add-label="Value" data-record-add-type="text">
+    <h3 class="solid-record-heading" id="record-ada-more">more</h3>
+    <div class="solid-record-lines">
+      <div class="solid-record-line">
+        <input class="solid-record-prop" value="birthday" list="record-properties" aria-label="Property" placeholder="property" autocomplete="off">
+        <input class="solid-record-value" type="date" value="1990-04-12" aria-label="birthday" autocomplete="off">
+        <button type="button" class="solid-record-remove" aria-label="Remove birthday" title="Remove">
+          <svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+        <p class="solid-record-note">In <span class="solid-collection-text solid-accent-teal">Studio address book</span></p>
+      </div>
+      <div class="solid-record-line">
+        <input class="solid-record-prop" value="knows" list="record-properties" aria-label="Property" placeholder="property" autocomplete="off">
+        <input class="solid-record-value" value="https://bea.example/profile#me" aria-label="knows" autocomplete="off">
+        <a class="solid-record-follow" href="#record" title="Open Bea van Dijk (Ctrl+Enter)">
+          <svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-right"></use></svg>
+          <span class="solid-record-follow-name">Bea van Dijk</span>
+        </a>
+        <button type="button" class="solid-record-remove" aria-label="Remove knows" title="Remove">
+          <svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+        <p class="solid-record-note">In <span class="solid-collection-text solid-accent-teal">Studio address book</span></p>
+      </div>
+    </div>
+    <button type="button" class="solid-record-add" data-record-add>
+      <svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#plus"></use></svg>add property
+    </button>
+  </section>
+</div>
+<datalist id="record-organisations"><option value="Studio Noord"><option value="Atelier Zuid"></datalist>
+<datalist id="record-phone-kinds"><option value="mobile"><option value="work"><option value="home"></datalist>
+<datalist id="record-properties"><option value="birthday"><option value="knows"><option value="nickname"><option value="website"></datalist>
+<p class="solid-caption" id="record-ada-status" role="status">Enter in a value adds a line; Backspace on an empty line removes it.</p>
+<script>
+  // Guide only: typing along the lines. An app does the same and saves each
+  // change to the resource the line comes from.
+  (() => {
+    const record = document.getElementById('record-ada');
+    const status = document.getElementById('record-ada-status');
+    const fields = line => [...line.querySelectorAll('input.solid-record-prop, input.solid-record-value')];
+    const lines = () => [...record.querySelectorAll('.solid-record-line')];
+    // A new line in a group is a blank copy of its first line that can be
+    // edited, kept from the start so a group can be emptied and filled again.
+    const blanks = new Map();
+    for (const group of record.querySelectorAll('.solid-record-group:has([data-record-add])')) {
+      const blank = group.querySelector('.solid-record-line:not(.solid-record-locked)').cloneNode(true);
+      blank.querySelector('.solid-record-note')?.remove();
+      for (const input of fields(blank)) input.value = '';
+      const value = blank.querySelector('.solid-record-value');
+      value.setAttribute('aria-label', group.dataset.recordAddLabel || 'Value');
+      if (group.dataset.recordAddType) value.type = group.dataset.recordAddType;
+      blank.querySelector('.solid-record-follow')?.remove();
+      blank.querySelector('.solid-record-remove').setAttribute('aria-label', 'Remove line');
+      blanks.set(group, blank);
+    }
+    function addLine(group, after) {
+      const line = blanks.get(group).cloneNode(true);
+      after ? after.after(line) : group.querySelector('.solid-record-lines').append(line);
+      line.querySelector('input').focus();
+      status.textContent = 'Line added.';
+    }
+    function removeLine(line) {
+      const all = lines();
+      const before = all[all.indexOf(line) - 1];
+      const group = line.closest('.solid-record-group');
+      line.remove();
+      (before?.querySelector('input.solid-record-value') || group.querySelector('[data-record-add]'))?.focus();
+      status.textContent = 'Line removed.';
+    }
+    // Typing in a field with matching suggestions: the browser's list has the keys.
+    const suggesting = input => input.list && input.value && [...input.list.options].some(option => option.value !== input.value && option.value.toLowerCase().includes(input.value.toLowerCase()));
+    record.addEventListener('keydown', event => {
+      const input = event.target;
+      if (!input.matches('input') || event.isComposing) return;
+      if (input.list && (event.altKey || (['ArrowUp', 'ArrowDown', 'Enter'].includes(event.key) && !event.ctrlKey && !event.metaKey && suggesting(input)))) return;
+      const line = input.closest('.solid-record-line');
+      const inProp = input.matches('.solid-record-prop');
+      if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+        const follow = line.querySelector('.solid-record-follow');
+        if (follow) { event.preventDefault(); follow.click(); }
+        return;
+      }
+      if (event.key === 'Enter' && !event.shiftKey && !event.altKey) {
+        event.preventDefault();
+        if (inProp) return line.querySelector('input.solid-record-value')?.focus();
+        const group = line.closest('.solid-record-group');
+        if (group.querySelector('[data-record-add]')) return addLine(group, line);
+        const all = lines();
+        all[all.indexOf(line) + 1]?.querySelector('input.solid-record-value')?.focus();
+        return;
+      }
+      if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        // The next line that has a field in this column; locked lines are skipped.
+        const all = lines();
+        const step = event.key === 'ArrowUp' ? -1 : 1;
+        let index = all.indexOf(line) + step;
+        while (all[index] && !all[index].querySelector(inProp ? 'input.solid-record-prop' : 'input.solid-record-value')) index += step;
+        const to = all[index]?.querySelector(inProp ? 'input.solid-record-prop' : 'input.solid-record-value');
+        if (!to) return;
+        event.preventDefault();
+        to.focus();
+        // Email, date and URL fields have no caret position to set.
+        if (['text', 'tel', 'search'].includes(to.type)) to.setSelectionRange(to.value.length, to.value.length);
+        return;
+      }
+      if (event.key === 'Backspace' && line.querySelector('.solid-record-remove') && fields(line).every(each => !each.value)) {
+        event.preventDefault();
+        removeLine(line);
+      }
+    });
+    record.addEventListener('click', event => {
+      const add = event.target.closest('[data-record-add]');
+      if (add) return addLine(add.closest('.solid-record-group'));
+      const remove = event.target.closest('.solid-record-remove');
+      if (remove) removeLine(remove.closest('.solid-record-line'));
+    });
+  })();
+</script>
