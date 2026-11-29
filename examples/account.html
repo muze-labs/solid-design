@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account · Solid Workbench</title>
+  <link rel="stylesheet" href="theds.css">
+  <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="account.css">
+  <script>
+    // Apply saved light/dark, accent and accessibility choices before the first paint; otherwise follow the system.
+    const savedMode = localStorage.getItem('solid-guide-mode');
+    if (savedMode && /^(light|dark)$/.test(savedMode)) document.documentElement.classList.add(`ds-${savedMode}mode`);
+    const savedAccent = localStorage.getItem('solid-guide-accent');
+    if (savedAccent && /^#[0-9a-f]{6}$/i.test(savedAccent)) {
+      document.documentElement.classList.add('solid-accent-custom');
+      document.documentElement.style.setProperty('--solid-custom-accent', savedAccent);
+    } else if (savedAccent && /^[a-z]+$/.test(savedAccent)) {
+      document.documentElement.classList.add(`solid-accent-${savedAccent}`);
+    }
+    const savedScale = localStorage.getItem('solid-guide-text-scale');
+    if (savedScale && /^(90|100|110|120)$/.test(savedScale) && savedScale !== '100') document.documentElement.style.fontSize = `${savedScale}%`;
+    if (localStorage.getItem('solid-guide-density') === 'compact') document.documentElement.classList.add('solid-density-compact');
+    if (localStorage.getItem('solid-guide-motion') === 'reduce') document.documentElement.classList.add('solid-reduce-motion');
+    if (localStorage.getItem('solid-guide-contrast') === 'high') document.documentElement.classList.add('solid-high-contrast');
+  </script>
+</head>
+<body class="solid-theme account">
+  <!-- Each screen is a fragment: #account (signed in), #sign-in, #get-a-pod
+       and #session-ended. The first shows when none is the target. -->
+
+  <section class="account-screen solid-app" id="account" aria-labelledby="account-title">
+    <div class="solid-app-scroll">
+      <header class="solid-app-header">
+        <p class="solid-context">Solid Workbench</p>
+        <h1 class="solid-title" id="account-title">account</h1>
+      </header>
+      <div class="solid-app-content">
+        <header class="solid-record-head">
+          <span class="solid-record-picture solid-record-picture-plain" aria-hidden="true">SJ</span>
+          <div class="solid-record-titles">
+            <p class="solid-context">signed in</p>
+            <h2 class="solid-section-title">Sam Jansen</h2>
+            <p class="solid-record-aside solid-sync solid-sync-pending" role="status" data-account-sync><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#upload-cloud"></use></svg><span class="solid-sync-text">3 changes waiting to sync</span></p>
+          </div>
+        </header>
+        <dl class="solid-properties">
+          <div class="solid-property"><dt>WebID</dt><dd><a href="profile.html">https://sam.example/profile/card#me</a></dd></div>
+          <div class="solid-property"><dt>Signed in with</dt><dd>pods.example</dd></div>
+          <div class="solid-property"><dt>Storage</dt><dd><a href="files.html">sam.example</a>, <a href="files.html">studio.example</a></dd></div>
+        </dl>
+        <p class="solid-caption">Your changes are saved on this device first. Disconnecting or signing out keeps them here; they sync when you're signed in as Sam Jansen again.</p>
+      </div>
+    </div>
+    <nav class="solid-command-bar solid-app-bar" aria-label="Account">
+      <button type="button" class="solid-command" data-account-disconnect><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud-off"></use></svg><span>disconnect</span></button>
+      <a class="solid-command" href="#sign-in"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#users"></use></svg>switch</a>
+      <button type="button" class="solid-command" commandfor="sign-out" command="show-modal"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#log-out"></use></svg>sign out</button>
+      <div class="solid-menu-scope">
+        <button type="button" class="solid-command solid-menu-trigger" popovertarget="account-more"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-horizontal"></use></svg>more</button>
+        <div class="solid-menu" id="account-more" popover>
+          <ul role="list">
+            <li><a class="solid-menu-item" href="profile.html">your profile</a></li>
+            <li><a class="solid-menu-item" href="preferences.html">preferences</a></li>
+          </ul>
+          <p class="solid-menu-heading" id="states-heading">in this example</p>
+          <ul role="list" aria-labelledby="states-heading">
+            <li><a class="solid-menu-item" href="#session-ended">sign-in ended</a></li>
+            <li><a class="solid-menu-item" href="#sign-in">signed out</a></li>
+            <li><a class="solid-menu-item" href="index.html">component guide</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </section>
+
+
+  <section class="account-screen solid-app" id="sign-in" aria-labelledby="sign-in-title">
+    <div class="solid-app-scroll">
+      <header class="solid-app-header">
+        <p class="solid-context">Solid Workbench</p>
+        <h1 class="solid-title" id="sign-in-title">sign in</h1>
+      </header>
+      <div class="solid-app-content">
+        <form class="solid-fields" action="#account" data-sign-in>
+          <fieldset class="solid-choices">
+            <legend class="solid-legend">Signed in on this device before</legend>
+            <ul class="solid-list" role="list">
+              <li><a class="solid-row" href="#account" data-sign-in-as><span class="solid-row-picture solid-row-picture-plain" data-initials="SJ" aria-hidden="true"></span>Sam Jansen<span class="solid-row-note">sam.example · 3 changes waiting to sync</span></a></li>
+              <li><a class="solid-row" href="#account" data-sign-in-as><span class="solid-row-picture solid-row-picture-plain" data-initials="SN" aria-hidden="true"></span>Studio Noord<span class="solid-row-note">studio.example</span></a></li>
+            </ul>
+          </fieldset>
+          <div class="solid-field">
+            <label class="solid-label" for="sign-in-address">Someone else: your WebID or provider</label>
+            <input class="solid-control" id="sign-in-address" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" required placeholder="you.example or https://you.example/profile/card#me" aria-describedby="sign-in-hint">
+            <p class="solid-hint" id="sign-in-hint">Your provider's sign-in page opens, and then you come back here.</p>
+          </div>
+          <div class="solid-actions solid-actions-start">
+            <button class="solid-button solid-button-primary">Sign in</button>
+          </div>
+        </form>
+        <p class="account-other">No pod yet? <a href="#get-a-pod">Get a pod</a>.</p>
+      </div>
+    </div>
+    <nav class="solid-command-bar solid-app-bar" aria-label="Sign in">
+      <a class="solid-command" href="#get-a-pod"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#plus-circle"></use></svg>get a pod</a>
+    </nav>
+  </section>
+
+
+  <section class="account-screen solid-app" id="get-a-pod" aria-labelledby="get-a-pod-title">
+    <div class="solid-app-scroll">
+      <header class="solid-app-header">
+        <p class="solid-context">Sign in</p>
+        <h1 class="solid-title" id="get-a-pod-title">get a pod</h1>
+      </header>
+      <div class="solid-app-content">
+        <p>A pod keeps your data: people, files, notebooks. A provider runs it for you, and you sign up with them. Workbench works the same with every provider, and the apps never keep your data themselves.</p>
+        <ul class="solid-list" role="list">
+          <li><a class="solid-row" href="https://pods.example/" target="_blank" rel="noopener"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#server"></use></svg>Community pods<span class="solid-row-note">pods.example · Run by volunteers. Free, up to 1 GB.</span></a></li>
+          <li><a class="solid-row" href="https://cooperative.example/" target="_blank" rel="noopener"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#server"></use></svg>Data co-operative<span class="solid-row-note">cooperative.example · Owned by its members, in the Netherlands. A few euros a month.</span></a></li>
+          <li><a class="solid-row" href="https://host.example/" target="_blank" rel="noopener"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#server"></use></svg>Your own server<span class="solid-row-note">host.example · For people who run their own. The software is free.</span></a></li>
+        </ul>
+        <p class="solid-caption">Each opens the provider's sign-up page in a new tab. Once you have an account there, <a href="#sign-in">sign in</a> with its address. Any Solid provider works, also one that isn't listed: these come from the Workbench catalogue.</p>
+      </div>
+    </div>
+    <nav class="solid-command-bar solid-app-bar" aria-label="Get a pod">
+      <a class="solid-command" href="#sign-in"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#log-in"></use></svg>sign in</a>
+    </nav>
+  </section>
+
+
+  <section class="account-screen solid-app" id="session-ended" aria-labelledby="session-ended-title">
+    <div class="solid-app-scroll">
+      <header class="solid-app-header">
+        <p class="solid-context">Solid Workbench</p>
+        <h1 class="solid-title" id="session-ended-title">sign in again</h1>
+      </header>
+      <div class="solid-app-content">
+        <div class="solid-alert solid-alert-warning" role="status">
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#log-in"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Sign in to sync</p>
+            <p class="solid-alert-text">Your sign-in with pods.example has ended, as sign-ins do after a while. 3 changes are kept on this device and sync as soon as you're signed in.</p>
+          </div>
+        </div>
+        <header class="solid-record-head">
+          <span class="solid-record-picture solid-record-picture-plain" aria-hidden="true">SJ</span>
+          <div class="solid-record-titles">
+            <p class="solid-context">signed in before</p>
+            <h2 class="solid-section-title">Sam Jansen</h2>
+            <p class="solid-record-subtitle">sam.example</p>
+          </div>
+        </header>
+        <div class="solid-actions solid-actions-start">
+          <a class="solid-button solid-button-primary" href="#account" data-sign-in-as>Sign in again</a>
+          <a class="solid-button" href="#sign-in">Someone else</a>
+        </div>
+        <p class="solid-caption">Your provider's sign-in page opens, and then you come back where you were. What you were writing is kept on this device in the meantime, so nothing is lost on the way. Signing in as someone else leaves Sam's changes waiting here for Sam.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <dialog id="sign-out" class="solid-form-dialog solid-frame-dialog" aria-labelledby="sign-out-title">
+    <form method="dialog" class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <button class="solid-corner-button" aria-label="Close" value="cancel" formnovalidate>
+          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+      </div>
+      <div class="solid-app-scroll">
+        <header class="solid-app-header">
+          <p class="solid-context">Sam Jansen</p>
+          <h2 class="solid-title" id="sign-out-title">sign out</h2>
+        </header>
+        <div class="solid-app-content solid-fields">
+          <p>Your data stays in your pods. The apps on this device stop reading and writing it until someone signs in.</p>
+          <div class="solid-alert solid-alert-warning">
+            <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#upload-cloud"></use></svg>
+            <div class="solid-alert-body">
+              <p class="solid-alert-title">3 changes haven't reached your pod</p>
+              <p class="solid-alert-text">They're kept on this device and sync when you sign in again as Sam Jansen.</p>
+            </div>
+          </div>
+          <label class="solid-choice"><input class="solid-choice-input" type="checkbox" name="forget" data-forget> Also remove Sam's data from this device</label>
+          <p class="solid-hint" data-forget-note hidden>For a shared or borrowed device. The 3 changes that haven't synced are lost.</p>
+        </div>
+      </div>
+      <nav class="solid-command-bar solid-app-bar" aria-label="Sign out">
+        <button class="solid-command" value="sign-out"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#log-out"></use></svg>sign out</button>
+        <button class="solid-command" value="cancel" formnovalidate><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>cancel</button>
+      </nav>
+    </form>
+  </dialog>
+
+  <script src="../dist/workbench.js"></script>
+  <script>SolidWorkbenchDesign.init();</script>
+  <script src="account-app.js"></script>
+</body>
+</html>

@@ -148,7 +148,6 @@
     for (const article of view.querySelectorAll(':scope > .solid-detail')) if (!keep.has(article.id)) article.remove();
     SolidWorkbenchDesign.init(document);
     master.dispatchEvent(new Event('solid-filter'));
-    renderIndexStatus();
     loadOpened();
   }
 
@@ -261,13 +260,8 @@
     SolidWorkbenchDesign.notify(`Moved to ${F.nameOf(to)}.`, { title: node.name });
   }
 
-  // Renaming in the detail's title, and the preferences.
+  // Renaming in the detail's title.
   document.addEventListener('change', event => {
-    const box = event.target.closest('[data-pod-link]');
-    if (box) {
-      F.setLinked(box.dataset.podLink, box.checked);
-      return;
-    }
     const input = event.target.closest('[data-files-rename]');
     if (!input) return;
     const address = input.dataset.filesRename;
@@ -380,30 +374,8 @@
   }, true);
 
   // Preferences: the pods linked to this workspace, and the files index.
-  function renderIndexStatus() {
-    let files = 0, known = 0;
-    F.eachFile((address, node) => { if (F.typeOf(node) === 'text/turtle') { files++; if (F.indexEntry(address)) known++; } });
-    document.querySelector('[data-index-status]').textContent = `Kept in your personal storage, at sam.example/settings/files-index.ttl, with a copy in this browser. It knows what ${known} of ${files} linked data files hold.`;
-  }
-  document.querySelector('[data-index-update]').addEventListener('click', () => {
-    let n = 0;
-    F.eachFile((address, node) => { if (F.typeOf(node) === 'text/turtle') { F.indexFile(address, node); n++; } });
-    renderIndexStatus();
-    render();
-    SolidWorkbenchDesign.notify(`${n} linked data files matched against the apps' shapes.`, { title: 'Index updated' });
-  });
-  function renderPreferences() {
-    renderIndexStatus();
-    const linked = F.linkedPods();
-    document.querySelector('[data-pod-links]').innerHTML = Object.entries(F.PODS).map(([id, pod]) =>
-      `<li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" data-pod-link="${id}"${linked.includes(id) ? ' checked' : ''}><span class="solid-check-text">${esc(pod.label)}<span class="solid-row-note">${esc([pod.address.replace(/^https:\/\/|\/$/g, ''), pod.owner, pod.readOnly && 'read only'].filter(Boolean).join(' · '))}</span></span></label></li>`).join('');
-  }
-  document.getElementById('preferences-dialog').addEventListener('toggle', event => { if (event.newState === 'open') renderPreferences(); });
-  renderPreferences();
-
   // Another workspace uses its own pod.
   document.addEventListener('solid-workspace', () => {
-    renderPreferences();
     go(F.PODS[F.currentPod()].address);
   });
 

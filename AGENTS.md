@@ -15,7 +15,7 @@ The [README](README.md) explains the goals, setup and links to every component's
 | `js/*.mjs` | Optional enhancements | `SolidWorkbenchDesign.init(root)` enhances everything under `root`, and is safe to call again on new content. |
 | `dist/` | Built bundles | Generated: don't edit. `npm run build` writes them; `npm run dev` rebuilds on change. |
 | `examples/parts/*.html` | Guide fragments | Edit these and `examples/guide.template.html`, not `examples/index.html`, which is generated. |
-| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Viewer, Profile, Zett, Notebook, Launcher, Preferences (`preferences.html`, `preferences-app.*`), and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
+| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Viewer, Profile, Account, Zett, Notebook, Launcher, Preferences (`preferences.html`, `preferences-app.*`), and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
 
 The example apps' data, pods, files index, capability bus and saving are pretend: in-memory data, `localStorage`, one page standing in for many apps. Copy their markup, layout and interaction. Don't copy their data handling as if it were a real Solid client.
 
@@ -85,6 +85,13 @@ The example apps' data, pods, files index, capability bus and saving are pretend
   - Search sits behind a `search` command in the bottom bar and filters across both pivots; `ArrowUp` / `ArrowDown` / `Home` / `End` navigate between sections (`js/list-detail.mjs`).
 - **Highlight colour leads with the palette plus custom colour.** Appearance uses `solid-colour-picker` (default adaptive blue + 20 WP8 accent tiles + native `<input type="color">` tile wired to `solid-accent-custom` and `--solid-custom-accent`), alongside flat visual theme cards (browser default, light, dark) and workspace background presets.
 - **Settings apply immediately** with the unified sync mark (`solid-sync`) and conflict review under the section heading, and always state their scope (all apps & workspaces vs. selected workspace without switching the active workspace).
+
+- **Apps have no preferences of their own.** An app's preferences are its section of the Preferences app, opened in the same wide dialog as from the Launcher, at that section (`preferences.html?embedded#app-people`, `examples/preferences-dialog.js`).
+
+### Account
+
+- **Signing in takes a WebID or a provider in one field,** after the accounts used on this device before ([docs/account.md](docs/account.md)). Signing up happens at a provider; Workbench lists some and says any Solid provider works.
+- **Signing in again loses nothing:** changes are on the device first, so the provider's redirect is safe, and the screen says so. Disconnect pauses, sign out ends; both keep unsynced changes, and removing them from the device is a separate choice that says what is lost.
 
 ### Profile
 

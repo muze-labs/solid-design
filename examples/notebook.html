@@ -124,31 +124,42 @@
       </div>
       <nav class="solid-command-bar solid-app-bar" aria-label="Account">
         <button type="button" class="solid-command" data-connection-toggle><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud-off"></use></svg><span>disconnect</span></button>
+        <a class="solid-command" href="account.html"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#user"></use></svg>account</a>
       </nav>
     </form>
   </dialog>
 
-  <dialog id="preferences-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="preferences-title">
-    <form method="dialog" class="solid-app solid-app-fit">
+  <dialog id="preferences-dialog" class="solid-form-dialog solid-frame-dialog solid-dialog-wide" aria-labelledby="preferences-title">
+    <div class="solid-app">
       <div class="solid-app-corner">
-        <button class="solid-corner-button" aria-label="Close preferences">
-          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
-        </button>
+        <form method="dialog">
+          <button class="solid-corner-button" aria-label="Close preferences">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
       </div>
-      <div class="solid-app-scroll">
-        <header class="solid-app-header">
-          <p class="solid-context">Notebook</p>
-          <h2 class="solid-title" id="preferences-title">preferences</h2>
-        </header>
-        <div class="solid-app-content solid-fields">
-          <label class="solid-switch-field">
-            <span class="solid-switch-label">Dark mode</span>
-            <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
-            <input class="solid-switch" data-mode-switch type="checkbox" role="switch">
-          </label>
+      <header class="solid-app-header">
+        <p class="solid-context">Notebook</p>
+        <h2 class="solid-title" id="preferences-title">preferences</h2>
+      </header>
+      <div class="solid-view" data-preferences-src="preferences.html?embedded" data-solid-view="loading">
+        <iframe class="solid-view-frame" title="Preferences"></iframe>
+        <div class="solid-view-loading">
+          <div class="solid-progress" aria-hidden="true">
+            <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+          </div>
+          <p class="solid-status">loading preferences…</p>
+        </div>
+        <div class="solid-alert solid-alert-error solid-view-failed">
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Preferences did not load</p>
+            <p class="solid-alert-text">Open preferences in its own page instead.</p>
+          </div>
+          <div class="solid-alert-actions"><a class="solid-button" href="preferences.html">Open preferences</a></div>
         </div>
       </div>
-    </form>
+    </div>
   </dialog>
 
 
@@ -159,6 +170,7 @@
   <script src="notebook.js"></script>
   <script>SolidWorkbenchDesign.init();</script>
   <script src="preferences.js"></script>
+  <script src="preferences-dialog.js"></script>
   <script src="account.js"></script>
 </body>
 </html>
