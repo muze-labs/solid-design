@@ -118,9 +118,10 @@
     place.innerHTML = `<span class="solid-sync ${mark[0]}" role="status">${icon(mark[1], ' solid-sync-icon')}<span class="solid-sync-text">${mark[2]}</span></span>${state === 'offline' ? '<span class="share-sync-note">Changes to who can open it take effect once they reach your pod.</span>' : ''}`;
   }
 
-  // People to share with: everyone in People, with their WebID where known.
-  document.getElementById('share-people').innerHTML = S.people()
-    .map(each => `<option value="${esc(each.name)}" label="${esc(each.webid ? each.webid.replace(/^https?:\/\//, '') : 'no WebID in People yet')}"></option>`).join('');
+  // People to share with: those in People with a WebID. Typing the name of
+  // someone without one still says what to do.
+  document.getElementById('share-people').innerHTML = S.people().filter(each => each.webid)
+    .map(each => `<option value="${esc(each.name)}" label="${esc(each.webid.replace(/^https?:\/\//, ''))}"></option>`).join('');
 
   const form = document.querySelector('[data-share-add]');
   const field = form.elements.who;
