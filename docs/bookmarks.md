@@ -31,7 +31,7 @@ The app bar has **search**, **filter** (your collections, as in People), **save*
 
 - **A bookmark** opens with its kind (web page, place in a document, feed) and title, its [sync mark](sync.md) after a change, then [action rows](action-rows.md): **open**, **open in documents** for a place in a PDF, **open where you found it** when it came from a feed or someone else, **read in feeds** for a feed. Below them the note, summary, tags, save date and collection, with who can read it. **also saved by** lists others' saves of the same page, each with their own words and date.
 - **Someone else's bookmark** looks the same, says whose it is, and has **Save** instead of **Edit**. Saving it makes a bookmark of your own, dated today, that keeps a link to where you found it.
-- **A tag** shows each page once, with every save of it underneath: who, when, their note and their spelling of the tags. **Saved by** narrows it to one person.
+- **A tag** shows each page once, with every save of it underneath: who, when, their note and their spelling of the tags. **saved by**, a quiet button with a menu of the people in it, narrows it to one person.
 - **A person** opens with a [record head](record-head.md), a switch for their saves in feeds, and a checklist of their collections you can read. A checked collection adds its bookmarks, old ones too, to tags and search. Following asks nothing of them and doesn't tell them.
 - **A feed entry** has **open**, the discussion where there is one, and **Save**. Reading it saves nothing.
 

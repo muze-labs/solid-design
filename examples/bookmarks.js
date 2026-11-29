@@ -169,10 +169,16 @@
       <div class="solid-actions solid-actions-start"><a class="solid-button" href="#row-tag-${slug(tag.key)}">Back</a></div>
       <p class="solid-context">tag</p>
       <h2 class="solid-section-title" id="tag-title-${slug(tag.key)}">${esc(tag.label)}</h2>
-      ${people.length > 1 ? `<div class="solid-field bm-from"><label class="solid-label" for="tag-from-${slug(tag.key)}">Saved by</label>
-        <select class="solid-control" id="tag-from-${slug(tag.key)}" data-bm-from>
-          <option value="">everyone</option>${people.map(webid => `<option value="${esc(webid)}">${esc(nameOf(webid))}</option>`).join('')}
-        </select></div>` : ''}
+      ${people.length > 1 ? `<div class="solid-menu-scope bm-from">
+        <button type="button" class="solid-button solid-button-quiet solid-menu-trigger" popovertarget="tag-from-${slug(tag.key)}" data-bm-from-label>saved by everyone</button>
+        <div class="solid-menu" id="tag-from-${slug(tag.key)}" popover>
+          <p class="solid-menu-heading" id="tag-from-${slug(tag.key)}-heading">saved by</p>
+          <ul role="list" aria-labelledby="tag-from-${slug(tag.key)}-heading">
+            <li><button type="button" class="solid-menu-item" data-bm-from="" aria-current="true">everyone</button></li>
+            ${people.map(webid => `<li><button type="button" class="solid-menu-item" data-bm-from="${esc(webid)}">${esc(nameOf(webid))}</button></li>`).join('')}
+          </ul>
+        </div>
+      </div>` : ''}
       <ul class="solid-list bm-targets">${targets.map(saves => `<li class="bm-target">
         <a class="solid-row" href="#b-${esc(saves[0].id)}">${icon(KINDS[saves[0].kind].icon)}${esc(saves[0].title)}<span class="solid-row-note">${esc(whereOf(saves[0]))}${saves.length > 1 ? ` · ${saves.length} saves` : ''}</span></a>
         <ul class="bm-saves">${saves.map(save).join('')}</ul>
@@ -186,11 +192,19 @@
     const tags = bookmark.tags.join(', ');
     return `<li data-bm-by="${esc(owner)}"><a class="bm-save" href="#b-${esc(bookmark.id)}">${picture(owner, 'bm-save-picture')}<span class="bm-save-who">${esc(nameOf(owner))} · ${esc(B.dateLabel(bookmark.saved))}</span>${bookmark.note ? `<span class="bm-save-note">${esc(bookmark.note)}</span>` : ''}<span class="bm-save-tags">${coloured(bookmark.collection)}${tags ? ` · ${esc(tags)}` : ''}</span></a></li>`;
   }
-  document.addEventListener('change', event => {
+  // Saved by: a choice in a menu, as workspaces are; the button says it.
+  document.addEventListener('click', event => {
     const from = event.target.closest('[data-bm-from]');
     if (!from) return;
     const article = from.closest('article');
-    for (const item of article.querySelectorAll('[data-bm-by]')) item.hidden = Boolean(from.value) && item.dataset.bmBy !== from.value;
+    const who = from.dataset.bmFrom;
+    for (const item of from.closest('ul').querySelectorAll('[data-bm-from]')) item.toggleAttribute('aria-current', item === from);
+    for (const item of from.closest('ul').querySelectorAll('[aria-current]')) item.setAttribute('aria-current', 'true');
+    const label = article.querySelector('[data-bm-from-label]');
+    label.textContent = `saved by ${who ? nameOf(who) : 'everyone'}`;
+    from.closest('[popover]').hidePopover();
+    label.focus();
+    for (const item of article.querySelectorAll('[data-bm-by]')) item.hidden = Boolean(who) && item.dataset.bmBy !== who;
     for (const target of article.querySelectorAll('.bm-target')) target.hidden = !target.querySelector('[data-bm-by]:not([hidden])');
   });
 

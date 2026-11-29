@@ -40,8 +40,7 @@
 
   /* A tag: each page once, its saves under it, in line with its text. */
   .bm-from {
-    max-inline-size: 20rem;
-    margin-block: 1rem;
+    margin-block: 0.5rem 1rem;
   }
   .bm-target + .bm-target {
     margin-block-start: 0.75rem;
