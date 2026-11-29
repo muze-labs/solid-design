@@ -4,17 +4,25 @@
 
 ## A list and its detail
 
-On a narrow layout they form a horizontal strip of two panes: swipe between them, or follow a row's link and the strip scrolls to its detail. On a wide layout they sit side by side. Either way each pane scrolls vertically on its own.
+Place the master section (`.solid-master`) and its detail sections (`.solid-detail`) directly inside `.solid-list-detail`. Give every detail a unique fragment ID and `tabindex="-1"`, and a plain return link back to its row.
 
-The layout is at most as tall as the viewport. Give it a height (for example as a flex item filling the app below its header) to make it fill exactly that space. Its own container query cannot restyle it, so the strip settings stay on in the wide layout, where the panes fit and nothing scrolls.
+- Each row links to its detail (`href="#ada"`), or to an element inside a longer detail (give that target `tabindex="-1"` so it scrolls into view and receives focus).
+- Browser Back and Forward traverse the actual links. Apps with an existing hash router can use the visual classes and let their router own navigation.
+- On a narrow container (measured by the component's own width, so a narrow embedded view also gets the phone layout on a wide screen), list and detail form a horizontal strip of two panes: swipe between them, or follow a row and the strip scrolls smoothly to its detail (instantly with `prefers-reduced-motion`).
+- On a wide container they sit side by side, and each pane scrolls vertically on its own.
+
+The layout is at most as tall as the viewport by default. Give it a height—for example as a flex item filling the app below its header, or by setting `--solid-list-detail-height`.
 
 ## `.solid-list-detail-page`
 
-Inside `.solid-app-scroll` the app scrolls the list and, on a narrow layout, the strip. The detail sticks below the app header and scrolls on its own when it is longer than the space left.
+Inside `.solid-app-scroll` (see [App shell](app.md)), the app scrolls the list and, on a narrow layout, the strip. The detail sticks below the app header (`--solid-sticky-top`) and scrolls on its own when it is longer than the remaining height.
 
 ## Bars per pane
 
-On a page, the list can keep its bars (application bar, search) at its own end, in `.solid-pane-end`, and a detail its toolbar at its start. Each bar is only as wide as its pane and goes where the pane goes, so bars never stack: not with each other, and not with a view shown inside the detail that has bars of its own. A detail can start with a row of buttons (`solid-actions`) instead of a toolbar; it stays at the top in the same way.
+On a page, each pane can carry its own bars so toolbars never stack—not with each other, and not with a view shown inside the detail that has bars of its own:
+
+- Put the list's search bar and application bar in `.solid-pane-end` at the end of `.solid-master`. The list fills the height below the header, so its bars sit at the bottom even when the list is short and match only the list's width.
+- Start a `.solid-detail` with a row of text buttons (`solid-actions`) or a `solid-command-bar solid-app-bar` toolbar, which sticks to the top of the detail while it scrolls.
 
 ```html
 <section class="solid-master">
@@ -30,4 +38,10 @@ On a page, the list can keep its bars (application bar, search) at its own end, 
 </article>
 ```
 
-The list fills the height below the header, so its bars sit at the bottom even when it is short, and stay there while it scrolls. The detail's toolbar stays at its top while the detail scrolls.
+## Optional script behaviour
+
+With the optional script (`js/list-detail.mjs`):
+
+- Opening a detail keeps the list's scroll position in place, slides only the detail pane into view, manages focus on open and return, tracks the current row, and dispatches `solid-detail-change`.
+- **Keyboard navigation.** When focus is on a `.solid-row[href]` in `.solid-master`, `ArrowDown`, `ArrowUp`, `Home` and `End` move focus between visible rows.
+- **Local mode (`data-solid-list-local`).** Inside an embedded iframe or dialog where changing `location.hash` would scroll the outer page or conflict with the host's fragment, add `data-solid-list-local` to `.solid-list-detail`: details switch via `data-solid-current` instead of `:target`.

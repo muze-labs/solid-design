@@ -2,6 +2,8 @@
 
 `src/sync.css` · class `solid-sync` · live in the [component guide](../examples/index.html#sync)
 
+> **Needs explicit specification:** The set of sync states below was inferred from design documents and existing apps in Solid Workbench. Replace this draft mapping once Solid Workbench defines an explicit, canonical list of sync states and their explanations.
+
 Workbench apps are local-first: every change is saved on the device first and sent to the pod when it can be. People should always be able to see where their change has got to, and what to do when it is stuck, without having to think about requests, caches or tokens. One set of states, with the same icons and words in every app, does that.
 
 There are two parts:
@@ -24,7 +26,7 @@ There are two parts:
 
 The last three need the reader, so they are the only ones in colour: warning for sign-in and conflict, error for not saved. Their text is in the normal text colour, the rest is muted. The icon and the words carry the state; the colour only adds to it.
 
-"Not saved" is an extra state beside the six asked for: Workbench already meets it when a pod answers 403, and without it that case would hide under "pending" forever.
+"Not saved" covers writes a pod refuses (for example `403` when the reader may only read the resource), so those cases do not stay hidden under "pending" forever.
 
 ## Which state applies
 
@@ -116,9 +118,9 @@ Apply the choices with one command (**keep these**). The kept version is written
 - Always say the change is kept when something is stuck.
 - Use the same words in every app. An app can name its destination ("saved to Studio contacts") but not rename a state.
 
-## From Workbench today
+## From Workbench today (inferred)
 
-Workbench already reaches each of these states, with its own words per app. These map onto the set:
+This mapping was inferred from existing Solid Workbench apps and design documents, and needs to be reconciled against an explicit state list and explanation from Solid Workbench:
 
 | Workbench today | State |
 | --- | --- |

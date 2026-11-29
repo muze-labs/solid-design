@@ -82,6 +82,22 @@
       --solid-press: 1;
     }
   }
+  /* Explicit preference overrides: density, reduced motion and high contrast. */
+  .solid-theme.solid-density-compact,
+  :where(.solid-density-compact) .solid-theme {
+    --solid-space: 1.15rem;
+  }
+  .solid-theme.solid-reduce-motion,
+  :where(.solid-reduce-motion) .solid-theme {
+    --solid-duration: 0s;
+    --solid-press: 1;
+  }
+  .solid-theme.solid-high-contrast,
+  :where(.solid-high-contrast) .solid-theme {
+    --solid-muted: var(--solid-text);
+    --solid-divider: var(--solid-text);
+    --solid-border: var(--solid-text);
+  }
 }
 
 @layer base {

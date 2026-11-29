@@ -82,6 +82,22 @@
       --solid-press: 1;
     }
   }
+  /* Explicit preference overrides: density, reduced motion and high contrast. */
+  .solid-theme.solid-density-compact,
+  :where(.solid-density-compact) .solid-theme {
+    --solid-space: 1.15rem;
+  }
+  .solid-theme.solid-reduce-motion,
+  :where(.solid-reduce-motion) .solid-theme {
+    --solid-duration: 0s;
+    --solid-press: 1;
+  }
+  .solid-theme.solid-high-contrast,
+  :where(.solid-high-contrast) .solid-theme {
+    --solid-muted: var(--solid-text);
+    --solid-divider: var(--solid-text);
+    --solid-border: var(--solid-text);
+  }
 }
 
 @layer base {
@@ -229,8 +245,12 @@
     --solid-on-accent: #000000;
   }
   /* Any colour. More in docs/accents.md. */
-  .solid-accent-custom.solid-accent-custom {
+  .solid-accent-custom.solid-accent-custom,
+  :where(.solid-accent-custom) .solid-theme {
     --solid-on-accent: oklch(from var(--solid-accent) clamp(0, (0.565 - l) * 1000, 1) 0 0);
+  }
+  :where(.solid-accent-custom) .solid-theme {
+    --solid-accent: var(--solid-custom-accent, light-dark(#0050ef, #1ba1e2));
   }
 }
 
@@ -1949,9 +1969,10 @@
     outline: 2px solid var(--solid-focus);
     outline-offset: 2px;
   }
-  /* Show the panel that is or holds the target, otherwise the first. */
-  .solid-pivot:has(> .solid-pivot-panel:target, > .solid-pivot-panel :target) > .solid-pivot-panel:not(:target, :has(:target)),
-  .solid-pivot:not(:has(> .solid-pivot-panel:target, > .solid-pivot-panel :target)) > .solid-pivot-panel ~ .solid-pivot-panel {
+  /* Show the panel that is or holds the target, otherwise the first.
+   * Local pivots (data-solid-pivot-ready) switch panels with hidden instead. */
+  .solid-pivot:not([data-solid-pivot-ready]):has(> .solid-pivot-panel:target, > .solid-pivot-panel :target) > .solid-pivot-panel:not(:target, :has(:target)),
+  .solid-pivot:not([data-solid-pivot-ready]):not(:has(> .solid-pivot-panel:target, > .solid-pivot-panel :target)) > .solid-pivot-panel ~ .solid-pivot-panel {
     display: none;
   }
 }
@@ -2437,8 +2458,9 @@
   }
   .solid-detail { display: none; }
   /* A row can also link to something inside a detail, such as one entry in
-   * a longer document; that detail shows, scrolled to it. */
-  .solid-detail:is(:target, :has(:target)) {
+   * a longer document; that detail shows, scrolled to it. Embedded views and
+   * dialogs can show a detail with data-solid-current instead of :target. */
+  .solid-detail:is(:target, :has(:target), [data-solid-current]) {
     display: block;
     animation: solid-enter var(--solid-duration) var(--solid-ease);
   }
@@ -2448,7 +2470,7 @@
     outline: none;
   }
   .solid-detail-empty { color: var(--solid-muted); }
-  .solid-list-detail:has(> .solid-detail:target, > .solid-detail :target) > .solid-detail-empty { display: none; }
+  .solid-list-detail:has(> .solid-detail:target, > .solid-detail :target, > .solid-detail[data-solid-current]) > .solid-detail-empty { display: none; }
 
   /* Inside .solid-app-scroll the app scrolls the list and, on a narrow
    * layout, the strip. More in docs/list-detail.md. */
@@ -2749,8 +2771,12 @@
     margin: 0;
     overflow: hidden;
   }
-  .solid-app > :not(.solid-app-scroll) {
+  .solid-app > :not(.solid-app-scroll, .solid-view) {
     flex: none;
+  }
+  .solid-app > .solid-view {
+    flex: 1;
+    min-block-size: 0;
   }
   .solid-app-fit {
     block-size: auto;
@@ -3770,6 +3796,11 @@
     --solid-app-height: min(36rem, calc(100dvh - 2rem));
     --solid-app-max-height: calc(100dvh - 2rem);
     overflow: hidden;
+  }
+  /* A wider frame dialog for split-pane views such as preferences. */
+  .solid-dialog-wide {
+    inline-size: min(56rem, calc(100% - 2rem));
+    --solid-app-height: min(44rem, calc(100dvh - 2rem));
   }
   /* While a dialog is modal, the page behind it does not scroll, also when
    * the wheel is used over a dialog with nothing to scroll. More in

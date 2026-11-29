@@ -51,9 +51,10 @@
     outline: 2px solid var(--solid-focus);
     outline-offset: 2px;
   }
-  /* Show the panel that is or holds the target, otherwise the first. */
-  .solid-pivot:has(> .solid-pivot-panel:target, > .solid-pivot-panel :target) > .solid-pivot-panel:not(:target, :has(:target)),
-  .solid-pivot:not(:has(> .solid-pivot-panel:target, > .solid-pivot-panel :target)) > .solid-pivot-panel ~ .solid-pivot-panel {
+  /* Show the panel that is or holds the target, otherwise the first.
+   * Local pivots (data-solid-pivot-ready) switch panels with hidden instead. */
+  .solid-pivot:not([data-solid-pivot-ready]):has(> .solid-pivot-panel:target, > .solid-pivot-panel :target) > .solid-pivot-panel:not(:target, :has(:target)),
+  .solid-pivot:not([data-solid-pivot-ready]):not(:has(> .solid-pivot-panel:target, > .solid-pivot-panel :target)) > .solid-pivot-panel ~ .solid-pivot-panel {
     display: none;
   }
 }

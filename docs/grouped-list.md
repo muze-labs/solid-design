@@ -2,9 +2,11 @@
 
 `src/grouped-list.css` · see it live in the [component guide](../examples/index.html#grouped-list)
 
-## A group that opens and closes
+Lead with the item name in large light type (`solid-row`), with an optional secondary detail (`solid-row-note`) when it helps distinguish similar items. Group headings (`solid-group-title`) display in the accent colour and in lowercase.
 
-A `<details>` with its heading in the summary, and how many it holds after it. Open by default; it closes without a script, and the keyboard and screen readers know it.
+## Collapsible groups
+
+Make a group a `<details class="solid-group" open>` with its heading (`solid-group-title`) and count (`solid-group-count`) in the `<summary>`, and the list inside. It opens and closes without a script, and keyboard and screen readers understand it natively.
 
 ```html
 <details class="solid-group" open>
@@ -13,26 +15,41 @@ A `<details>` with its heading in the summary, and how many it holds after it. O
 </details>
 ```
 
-With the filter script, a search opens the groups it finds something in, and closes them again when it is cleared.
+## Row icons
 
-## `.solid-row:has(> .solid-row-icon)`
-
-A row can lead with an icon for its kind, such as a folder or a file type, where people scan by kind: the icon spans the name and the note.
+A row can lead with a `solid-row-icon` for its kind, such as a folder or file type, where people scan by kind: the icon spans the name and the note.
 
 ```html
-<a class="solid-row" href="…"><svg class="ds-icon ds-icon-feather solid-row-icon"
-  aria-hidden="true">…</svg>Opening plan.md<span class="solid-row-note">Markdown · 2 KB</span></a>
+<a class="solid-row" href="…">
+  <svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true">…</svg>
+  Opening plan.md
+  <span class="solid-row-note">Markdown · 2 KB</span>
+</a>
 ```
 
-## A row can lead with a picture instead, such as a person's photo
+## Row pictures
 
-A row can lead with a picture instead, such as a person's photo: square, as tiles are. Where there is none, give initials (`data-initials`, kept out of the row's text so search does not find them) on grey: these are not buttons. `solid-row-picture-plain` is a second grey, for things that are not people, such as organisations. Colours someone chose in their profile go on their initials with `--solid-picture-background` and `--solid-picture-text`, as on the [record head](record-head.md).
+A row can lead with a picture instead, such as a person's photo (`solid-row-picture`): square, as tiles are, spanning the name and the note. Where there is no photo, put initials in `data-initials` (kept out of the row's text so search does not match them) on grey, since a picture is not a button. `solid-row-picture-plain` is a second grey for things that are not people, such as organisations. Colours someone chose in their profile go on their initials with `--solid-picture-background` and `--solid-picture-text`, as on the [record head](record-head.md).
 
-The picture lines up with the list's edge, so in a letter list the pictures stand in one column with the initial tiles, the same size, with the same gap between all of them: 0.625rem, a little more than between the tiles of the index, as rows carry two lines of text.
+The picture lines up with the list's edge, so in a letter list pictures stand in one column with the initial tiles: the same size, with the same `0.625rem` gap throughout.
 
 ```html
-<a class="solid-row" href="…"><img class="solid-row-picture" src="…" alt="">Ada de Vries
-  <span class="solid-row-note">Studio Noord</span></a>
-<a class="solid-row" href="…"><span class="solid-row-picture" data-initials="BV"
-  aria-hidden="true"></span>Bea van Dijk<span class="solid-row-note">…</span></a>
+<a class="solid-row" href="…">
+  <img class="solid-row-picture" src="…" alt="">Ada de Vries
+  <span class="solid-row-note">Studio Noord</span>
+</a>
+<a class="solid-row" href="…">
+  <span class="solid-row-picture" data-initials="BV" aria-hidden="true"></span>Bea van Dijk
+  <span class="solid-row-note">Studio Noord</span>
+</a>
 ```
+
+## Optional filtering
+
+Mark a list container with `data-solid-filter` to enable live filtering with the optional script (`js/filter.mjs`):
+
+- Put the search input inside a hidden `data-solid-search` label (or in a `solid-search-bar` opened by a `data-solid-search-toggle` command).
+- Mark each group with `data-solid-group` and supply a `data-solid-results` live status element for announced counts.
+- Add a `data-solid-empty` [empty state](empty.md) for when a search finds nothing.
+
+Filtering matches row text including secondary notes, opens closed `<details class="solid-group">` elements while matches exist (and restores them when cleared), and opens a closed group if a row inside it is targeted. For merged collections, it also listens to checkboxes with `data-solid-collection` (see [Collections](collections.md)); dispatch a `solid-filter` event on the list after updating items or checkboxes from script.

@@ -2,7 +2,7 @@
 
 `src/pivot.css` · see it live in the [component guide](../examples/index.html#pivot)
 
-Views of one subject side by side, switched by their headers or by swiping the content sideways. Headers are one or two lowercase words in large light type; the current one is in full colour.
+Views of one subject side by side, switched by their headers or by swiping the content sideways. Headers are one or two lowercase words in large light type; the current one is in full colour. Keep content that pans sideways, such as a map, out of tabs.
 
 ```html
 <div class="solid-pivot">
@@ -15,8 +15,14 @@ Views of one subject side by side, switched by their headers or by swiping the c
 </div>
 ```
 
-Without the script the headers are links: the panel that is (or holds) the URL target shows, otherwise the first. The script turns them into tabs with arrow keys, swiping and a sliding transition.
+Without the script, the headers are plain links: the panel that is, or contains, the URL `:target` shows, otherwise the first panel shows.
 
-## Switching panels with a view transition (set up by the script)
+## Optional script behaviour
 
-Switching panels with a view transition (set up by the script): the old panel slides away and the new one comes in from the side it lies on. The transition belongs to `<html>`, outside the theme element, so the motion values carry their defaults as fallbacks.
+With the optional script (`js/pivot.mjs`):
+
+- Headers become ARIA tabs with a single Tab stop, Arrow Left/Right, Home and End.
+- Sideways swiping on the content switches tabs, and panels slide with a view transition unless `prefers-reduced-motion` is set. (The transition belongs to `<html>`, outside the theme element, so motion values carry defaults as fallbacks.)
+- Switching replaces the URL fragment instead of pushing history, so Back leaves the page.
+- A panel takes focus itself only when it contains no focusable elements.
+- **Local mode (`data-solid-pivot-local`).** When a pivot lives inside a [list-detail](list-detail.md) sidebar (such as Preferences' `system` / `applications` tabs) or inside an embedded iframe, add `data-solid-pivot-local` so panels switch via `hidden` without overwriting the page's fragment. Dispatches `solid-pivot-change` and listens for `solid-pivot-select` (`{ detail: { id } }` or `{ detail: { index } }`). Without the script, `:target` still works.

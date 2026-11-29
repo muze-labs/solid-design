@@ -2,14 +2,23 @@
 
 `src/toolbar.css` · see it live in the [component guide](../examples/index.html#toolbar)
 
-## `.solid-floating-bar`
-
-A floating toolbar for commands on a selection, such as text formatting. It is a popover (popover="manual") in the application bar's chrome, holding `solid-command` buttons. The optional script shows it below the selection, or above when there is no room, inside the visible part of the screen and above a phone keyboard; below, because phones show their own selection tools above a selection. An accent edge and a small arrow on the side facing the selection point at it: at its middle, or for a selection over several lines at its end. Place it right after the content it acts on, so Tab reaches it from there.
+A floating toolbar (`solid-floating-bar`, a `popover="manual"` with `role="toolbar"`) holds commands for a selection, such as text formatting, in the application bar's chrome. Its `solid-command` buttons show a short lowercase label below their icon and reflect active state with `aria-pressed`.
 
 ```html
 <div contenteditable data-solid-selection-bar="format-bar">…</div>
 <div class="solid-floating-bar" id="format-bar" popover="manual"
      role="toolbar" aria-label="Format text">
-  <button class="solid-command" aria-pressed="false">…icon…bold</button>
+  <button type="button" class="solid-command" aria-pressed="false">…icon…bold</button>
 </div>
 ```
+
+Place the toolbar immediately after the editable element so Tab reaches it next.
+
+## Optional script behaviour (`js/selection-bar.mjs`)
+
+- Name the toolbar's ID on the editable element with `data-solid-selection-bar`. The script shows the toolbar while text is selected and focus is in the text or the toolbar.
+- Appears below the selection by default (because phones show their own selection tools above a selection), flipping above near the bottom of the screen, always staying within the viewport and above a phone keyboard.
+- An accent edge and small arrow point at the selection (its middle, or its end for multi-line selections where the cursor usually sits).
+- Pressing buttons preserves the text selection; Arrow keys move between commands; Escape returns focus to the text.
+- Fires `solid-selection` when the selection changes so the app can update `aria-pressed` states; the app implements what each command does.
+- For non-selection positioning, call `placeFloatingBar(bar, rect, { below, above })` (`below` and `above` are optional x coordinates for the arrow, defaulting to the middle of `rect`).

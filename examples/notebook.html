@@ -9,11 +9,21 @@
   <link rel="stylesheet" href="files.css">
   <link rel="stylesheet" href="notebook.css">
   <script>
-    // Apply saved light/dark and accent choices before the first paint; otherwise follow the system.
+    // Apply saved light/dark, accent and accessibility choices before the first paint; otherwise follow the system.
     const savedMode = localStorage.getItem('solid-guide-mode');
     if (savedMode && /^(light|dark)$/.test(savedMode)) document.documentElement.classList.add(`ds-${savedMode}mode`);
     const savedAccent = localStorage.getItem('solid-guide-accent');
-    if (savedAccent && /^[a-z]+$/.test(savedAccent)) document.documentElement.classList.add(`solid-accent-${savedAccent}`);
+    if (savedAccent && /^#[0-9a-f]{6}$/i.test(savedAccent)) {
+      document.documentElement.classList.add('solid-accent-custom');
+      document.documentElement.style.setProperty('--solid-custom-accent', savedAccent);
+    } else if (savedAccent && /^[a-z]+$/.test(savedAccent)) {
+      document.documentElement.classList.add(`solid-accent-${savedAccent}`);
+    }
+    const savedScale = localStorage.getItem('solid-guide-text-scale');
+    if (savedScale && /^(90|100|110|120)$/.test(savedScale) && savedScale !== '100') document.documentElement.style.fontSize = `${savedScale}%`;
+    if (localStorage.getItem('solid-guide-density') === 'compact') document.documentElement.classList.add('solid-density-compact');
+    if (localStorage.getItem('solid-guide-motion') === 'reduce') document.documentElement.classList.add('solid-reduce-motion');
+    if (localStorage.getItem('solid-guide-contrast') === 'high') document.documentElement.classList.add('solid-high-contrast');
     // Shown inside another app's view (notebook.html?embedded): leave the corner and title to the host.
     if (new URLSearchParams(location.search).has('embedded')) document.documentElement.classList.add('solid-embedded');
   </script>

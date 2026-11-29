@@ -106,7 +106,11 @@
     --solid-on-accent: #000000;
   }
   /* Any colour. More in docs/accents.md. */
-  .solid-accent-custom.solid-accent-custom {
+  .solid-accent-custom.solid-accent-custom,
+  :where(.solid-accent-custom) .solid-theme {
     --solid-on-accent: oklch(from var(--solid-accent) clamp(0, (0.565 - l) * 1000, 1) 0 0);
+  }
+  :where(.solid-accent-custom) .solid-theme {
+    --solid-accent: var(--solid-custom-accent, light-dark(#0050ef, #1ba1e2));
   }
 }

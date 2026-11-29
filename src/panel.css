@@ -127,6 +127,11 @@
     --solid-app-max-height: calc(100dvh - 2rem);
     overflow: hidden;
   }
+  /* A wider frame dialog for split-pane views such as preferences. */
+  .solid-dialog-wide {
+    inline-size: min(56rem, calc(100% - 2rem));
+    --solid-app-height: min(44rem, calc(100dvh - 2rem));
+  }
   /* While a dialog is modal, the page behind it does not scroll, also when
    * the wheel is used over a dialog with nothing to scroll. More in
    * docs/panel.md. */

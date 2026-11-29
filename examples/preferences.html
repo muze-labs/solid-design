@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preferences · Solid Workbench</title>
+  <link rel="stylesheet" href="theds.css">
+  <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="preferences-app.css">
+  <script>
+    // Apply saved appearance & accessibility choices before the first paint.
+    const root = document.documentElement;
+    const savedMode = localStorage.getItem('solid-guide-mode');
+    if (savedMode && /^(light|dark)$/.test(savedMode)) root.classList.add(`ds-${savedMode}mode`);
+    const savedAccent = localStorage.getItem('solid-guide-accent');
+    if (savedAccent && /^#[0-9a-f]{6}$/i.test(savedAccent)) {
+      root.classList.add('solid-accent-custom');
+      root.style.setProperty('--solid-custom-accent', savedAccent);
+    } else if (savedAccent && /^[a-z]+$/.test(savedAccent)) {
+      root.classList.add(`solid-accent-${savedAccent}`);
+    }
+    const savedScale = localStorage.getItem('solid-guide-text-scale');
+    if (savedScale && /^(90|100|110|120)$/.test(savedScale) && savedScale !== '100') root.style.fontSize = `${savedScale}%`;
+    if (localStorage.getItem('solid-guide-density') === 'compact') root.classList.add('solid-density-compact');
+    if (localStorage.getItem('solid-guide-motion') === 'reduce') root.classList.add('solid-reduce-motion');
+    if (localStorage.getItem('solid-guide-contrast') === 'high') root.classList.add('solid-high-contrast');
+    // Embedded inside another app's dialog (preferences.html?embedded&app=…):
+    // leave the corner and page title to the host.
+    if (new URLSearchParams(location.search).has('embedded')) root.classList.add('solid-embedded');
+  </script>
+</head>
+<body class="solid-theme solid-app">
+  <div class="solid-app-corner">
+    <button type="button" class="solid-corner-name" commandfor="account-dialog" command="show-modal" title="View your profile">Sam Jansen</button>
+    <button type="button" class="solid-corner-button" data-connection-status commandfor="account-dialog" command="show-modal" aria-label="Signed in. Open connection" title="Signed in">
+      <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud"></use></svg>
+    </button>
+    <div class="solid-menu-scope">
+      <button type="button" class="solid-corner-button solid-corner-marker solid-menu-trigger" popovertarget="account-menu" aria-label="Account and navigation" title="Account and navigation">
+        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#user"></use></svg>
+      </button>
+      <div class="solid-menu" id="account-menu" popover>
+        <ul role="list">
+          <li><button type="button" class="solid-menu-item" commandfor="account-dialog" command="show-modal">connection</button></li>
+          <li><a class="solid-menu-item" href="launcher.html">launcher</a></li>
+          <li><a class="solid-menu-item" href="profile.html">public profile</a></li>
+        </ul>
+        <p class="solid-menu-heading" id="workspaces-heading">workspaces</p>
+        <ul role="list" aria-labelledby="workspaces-heading">
+          <li><button type="button" class="solid-menu-item" data-workspace="studio" aria-current="true">studio</button></li>
+          <li><button type="button" class="solid-menu-item" data-workspace="home">home</button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <main class="solid-app-scroll">
+    <header class="solid-app-header">
+      <p class="solid-context">Solid Workbench</p>
+      <h1 class="solid-title">preferences</h1>
+    </header>
+
+    <div class="solid-list-detail solid-list-detail-page prefs-layout" id="prefs-layout">
+      <!-- Master pane: WP8 system / applications pivot + search + bottom command bar -->
+      <section class="solid-master prefs-master" id="sections" aria-label="Preferences sections">
+        <div class="solid-pivot prefs-pivot" id="prefs-pivot" data-solid-pivot-local>
+          <nav class="solid-pivot-headers" aria-label="Preference categories">
+            <a class="solid-pivot-header" href="#pivot-system" aria-selected="true">system</a>
+            <a class="solid-pivot-header" href="#pivot-applications">applications</a>
+          </nav>
+
+          <section class="solid-pivot-panel" id="pivot-system">
+            <ul class="solid-list" data-prefs-list="system">
+              <li>
+                <a class="solid-row" href="#appearance" data-keywords="theme dark light mode accent highlight colour color palette custom wallpaper background">
+                  <svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#droplet"></use></svg>
+                  appearance
+                  <span class="solid-row-note" data-summary="appearance">browser default · blue</span>
+                </a>
+              </li>
+              <li>
+                <a class="solid-row" href="#accessibility" data-keywords="text size font scale zoom density compact comfortable reduce motion high contrast accessibility">
+                  <svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#eye"></use></svg>
+                  accessibility
+                  <span class="solid-row-note" data-summary="accessibility">100% text · comfortable</span>
+                </a>
+              </li>
+              <li>
+                <a class="solid-row" href="#workspaces" data-keywords="workspace create rename delete studio home active default">
+                  <svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#layers"></use></svg>
+                  workspaces
+                  <span class="solid-row-note" data-summary="workspaces">studio · 2 workspaces</span>
+                </a>
+              </li>
+              <li>
+                <a class="solid-row" href="#language" data-keywords="language locale region english nederlands time clock 24-hour 12-hour date format week monday sunday">
+                  <svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#globe"></use></svg>
+                  language &amp; region
+                  <span class="solid-row-note" data-summary="language">English · 24-hour</span>
+                </a>
+              </li>
+              <li>
+                <a class="solid-row" href="#apps-default" data-keywords="open tabs windows default apps providers files recipients viewer text pdf annotation shortcut capability">
+                  <svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg>
+                  opening &amp; default apps
+                  <span class="solid-row-note" data-summary="apps-default">new tabs · built-in defaults</span>
+                </a>
+              </li>
+              <li>
+                <a class="solid-row" href="#storage" data-keywords="storage pod endpoints folder address book contacts launcher shortcuts resource url turtle">
+                  <svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#hard-drive"></use></svg>
+                  storage
+                  <span class="solid-row-note" data-summary="storage">studio · 2 endpoints</span>
+                </a>
+              </li>
+              <li>
+                <a class="solid-row" href="#about" data-keywords="about version webid preferences file cache diagnostics advanced turtle workspace state import shortcuts">
+                  <svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#info"></use></svg>
+                  about &amp; diagnostics
+                  <span class="solid-row-note" data-summary="about">Solid Workbench · alpha</span>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="solid-pivot-panel" id="pivot-applications">
+            <ul class="solid-list" data-prefs-list="applications">
+              <li>
+                <a class="solid-row" href="#app-launcher" data-keywords="launcher home screen background wallpaper waves shortcuts import">
+                  <svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#home"></use></svg>
+                  Launcher
+                  <span class="solid-row-note" data-summary="app-launcher">waves background · studio</span>
+                </a>
+              </li>
+              <li>
+                <a class="solid-row" href="#app-people" data-keywords="people contacts address book collections save to studio personal">
+                  <svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#users"></use></svg>
+                  People
+                  <span class="solid-row-note" data-summary="app-people">2 address books · Studio Noord</span>
+                </a>
+              </li>
+              <li>
+                <a class="solid-row" href="#app-files" data-keywords="files pods storage starting folder search index update">
+                  <svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#folder"></use></svg>
+                  Files
+                  <span class="solid-row-note" data-summary="app-files">2 pods · index up to date</span>
+                </a>
+              </li>
+              <li>
+                <a class="solid-row" href="#app-profile" data-keywords="profile public webid card colours photo">
+                  <svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#user"></use></svg>
+                  Profile
+                  <span class="solid-row-note" data-summary="app-profile">public profile at your WebID</span>
+                </a>
+              </li>
+              <li>
+                <a class="solid-row" href="#app-assistant" data-keywords="assistant external app grants permissions model bookmarks">
+                  <svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#sliders"></use></svg>
+                  Assistant
+                  <span class="solid-row-note" data-summary="app-assistant">external app · 2 grants</span>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+        <!-- Cross-section search results (shown while searching) -->
+        <div class="prefs-search-panel" id="prefs-search-panel" hidden>
+          <p class="solid-status prefs-search-count" role="status" data-prefs-search-count></p>
+          <ul class="solid-list" id="prefs-search-results"></ul>
+          <div class="solid-empty" id="prefs-search-empty" hidden>
+            <p class="solid-empty-title">no settings found</p>
+            <p class="solid-empty-text">Try a simpler word, such as colour, text, language, pod or default.</p>
+          </div>
+        </div>
+
+        <div class="solid-pane-end">
+          <div class="solid-search-bar" id="prefs-search-bar" hidden>
+            <label class="solid-search">
+              <svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>
+              <input class="solid-control solid-search-input" type="search" id="prefs-search-input" placeholder="Find a setting" title="Find a setting" aria-controls="prefs-search-results">
+            </label>
+          </div>
+          <nav class="solid-command-bar solid-app-bar" aria-label="Preferences">
+            <button type="button" class="solid-command" id="prefs-search-toggle" aria-controls="prefs-search-bar" aria-expanded="false">
+              <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>search
+            </button>
+            <div class="solid-menu-scope">
+              <button type="button" class="solid-command solid-menu-trigger" popovertarget="sync-sim-menu">
+                <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#refresh-cw"></use></svg>sync
+              </button>
+              <div class="solid-menu" id="sync-sim-menu" popover>
+                <p class="solid-menu-heading" id="sync-sim-heading">simulate sync state</p>
+                <ul role="list" aria-labelledby="sync-sim-heading">
+                  <li><button type="button" class="solid-menu-item" data-sim-sync="synced" aria-current="true">saved to your pod</button></li>
+                  <li><button type="button" class="solid-menu-item" data-sim-sync="offline">offline · waiting to sync</button></li>
+                  <li><button type="button" class="solid-menu-item" data-sim-sync="signin">sign in to sync</button></li>
+                  <li><button type="button" class="solid-menu-item" data-sim-sync="conflict">changed in two places</button></li>
+                  <li><button type="button" class="solid-menu-item" data-sim-sync="failed">not saved to your pod</button></li>
+                </ul>
+              </div>
+            </div>
+            <div class="solid-menu-scope">
+              <button type="button" class="solid-command solid-menu-trigger" popovertarget="prefs-more-menu">
+                <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-horizontal"></use></svg>more
+              </button>
+              <div class="solid-menu" id="prefs-more-menu" popover>
+                <ul role="list">
+                  <li><button type="button" class="solid-menu-item" id="prefs-preview-dialog-btn">preview as dialog</button></li>
+                  <li><button type="button" class="solid-menu-item" id="prefs-reset-appearance">reset appearance</button></li>
+                </ul>
+              </div>
+            </div>
+          </nav>
+        </div>
+      </section>
+
+      <!-- Placeholder when no detail is open (narrow fallback; JS selects #appearance on load) -->
+      <div class="solid-detail-empty">
+        <p class="solid-empty-title">choose a section</p>
+        <p class="solid-empty-text">Settings take effect as soon as you change them and sync to your pod.</p>
+      </div>
+
+      <!-- 1. APPEARANCE -->
+      <article class="solid-detail prefs-detail" id="appearance" tabindex="-1">
+        <div class="solid-actions solid-actions-start prefs-back-bar">
+          <a class="solid-button solid-button-quiet" href="#sections">
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-left"></use></svg>sections
+          </a>
+        </div>
+        <div class="prefs-detail-body">
+          <header class="prefs-detail-head">
+            <h2 class="solid-section-title">appearance</h2>
+            <p class="solid-caption">Theme and highlight colour apply across all apps and workspaces. Background belongs to the chosen workspace.</p>
+            <div data-sync-slot></div>
+          </header>
+
+          <div data-recovery-slot></div>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">theme</legend>
+            <div class="prefs-theme-choices" role="radiogroup" aria-label="Theme">
+              <label class="prefs-theme-card">
+                <input type="radio" name="prefs-theme" value="system" checked>
+                <span class="prefs-theme-swatch prefs-theme-swatch-system" aria-hidden="true"></span>
+                <span class="prefs-theme-name">Browser default</span>
+              </label>
+              <label class="prefs-theme-card">
+                <input type="radio" name="prefs-theme" value="light">
+                <span class="prefs-theme-swatch prefs-theme-swatch-light" aria-hidden="true"></span>
+                <span class="prefs-theme-name">Light</span>
+              </label>
+              <label class="prefs-theme-card">
+                <input type="radio" name="prefs-theme" value="dark">
+                <span class="prefs-theme-swatch prefs-theme-swatch-dark" aria-hidden="true"></span>
+                <span class="prefs-theme-name">Dark</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">highlight colour</legend>
+            <div class="solid-colour-picker" id="accent-colour-picker">
+              <div class="solid-colours">
+                <label class="solid-colour prefs-colour-default" title="default blue (cobalt in light, cyan in dark)">
+                  <input type="radio" name="prefs-accent" value="blue" data-accent-name="blue" aria-label="default blue" checked>
+                </label>
+                <label class="solid-colour" style="--solid-colour: #a4c400" title="lime"><input type="radio" name="prefs-accent" value="#a4c400" data-accent-name="lime" aria-label="lime"></label>
+                <label class="solid-colour" style="--solid-colour: #60a917" title="green"><input type="radio" name="prefs-accent" value="#60a917" data-accent-name="green" aria-label="green"></label>
+                <label class="solid-colour" style="--solid-colour: #008a00" title="emerald"><input type="radio" name="prefs-accent" value="#008a00" data-accent-name="emerald" aria-label="emerald"></label>
+                <label class="solid-colour" style="--solid-colour: #00aba9" title="teal"><input type="radio" name="prefs-accent" value="#00aba9" data-accent-name="teal" aria-label="teal"></label>
+                <label class="solid-colour" style="--solid-colour: #1ba1e2" title="cyan"><input type="radio" name="prefs-accent" value="#1ba1e2" data-accent-name="cyan" aria-label="cyan"></label>
+                <label class="solid-colour" style="--solid-colour: #0050ef" title="cobalt"><input type="radio" name="prefs-accent" value="#0050ef" data-accent-name="cobalt" aria-label="cobalt"></label>
+                <label class="solid-colour" style="--solid-colour: #6a00ff" title="indigo"><input type="radio" name="prefs-accent" value="#6a00ff" data-accent-name="indigo" aria-label="indigo"></label>
+                <label class="solid-colour" style="--solid-colour: #aa00ff" title="violet"><input type="radio" name="prefs-accent" value="#aa00ff" data-accent-name="violet" aria-label="violet"></label>
+                <label class="solid-colour" style="--solid-colour: #f472d0" title="pink"><input type="radio" name="prefs-accent" value="#f472d0" data-accent-name="pink" aria-label="pink"></label>
+                <label class="solid-colour" style="--solid-colour: #d80073" title="magenta"><input type="radio" name="prefs-accent" value="#d80073" data-accent-name="magenta" aria-label="magenta"></label>
+                <label class="solid-colour" style="--solid-colour: #a20025" title="crimson"><input type="radio" name="prefs-accent" value="#a20025" data-accent-name="crimson" aria-label="crimson"></label>
+                <label class="solid-colour" style="--solid-colour: #e51400" title="red"><input type="radio" name="prefs-accent" value="#e51400" data-accent-name="red" aria-label="red"></label>
+                <label class="solid-colour" style="--solid-colour: #fa6800" title="orange"><input type="radio" name="prefs-accent" value="#fa6800" data-accent-name="orange" aria-label="orange"></label>
+                <label class="solid-colour" style="--solid-colour: #f0a30a" title="amber"><input type="radio" name="prefs-accent" value="#f0a30a" data-accent-name="amber" aria-label="amber"></label>
+                <label class="solid-colour" style="--solid-colour: #e3c800" title="yellow"><input type="radio" name="prefs-accent" value="#e3c800" data-accent-name="yellow" aria-label="yellow"></label>
+                <label class="solid-colour" style="--solid-colour: #825a2c" title="brown"><input type="radio" name="prefs-accent" value="#825a2c" data-accent-name="brown" aria-label="brown"></label>
+                <label class="solid-colour" style="--solid-colour: #6d8764" title="olive"><input type="radio" name="prefs-accent" value="#6d8764" data-accent-name="olive" aria-label="olive"></label>
+                <label class="solid-colour" style="--solid-colour: #647687" title="steel"><input type="radio" name="prefs-accent" value="#647687" data-accent-name="steel" aria-label="steel"></label>
+                <label class="solid-colour" style="--solid-colour: #76608a" title="mauve"><input type="radio" name="prefs-accent" value="#76608a" data-accent-name="mauve" aria-label="mauve"></label>
+                <label class="solid-colour" style="--solid-colour: #87794e" title="taupe"><input type="radio" name="prefs-accent" value="#87794e" data-accent-name="taupe" aria-label="taupe"></label>
+                <label class="solid-colour solid-colour-other" title="Custom colour…">
+                  <input type="color" aria-label="Choose a custom highlight colour">
+                  <svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#plus"></use></svg>
+                </label>
+              </div>
+            </div>
+            <div class="prefs-accent-preview">
+              <span class="prefs-accent-chip" data-accent-label>default blue</span>
+              <span class="prefs-accent-sample">Links and headings adjust for contrast</span>
+            </div>
+          </fieldset>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">workspace background</legend>
+            <p class="solid-caption">Applies to the <strong data-editing-ws-name>studio</strong> workspace on the Launcher home screen.</p>
+            <div class="prefs-bg-grid" role="radiogroup" aria-label="Workspace background">
+              <label class="prefs-bg-option">
+                <input type="radio" name="prefs-bg" value="none">
+                <span class="prefs-bg-thumb">None</span>
+                <span class="prefs-bg-label">None</span>
+              </label>
+              <label class="prefs-bg-option">
+                <input type="radio" name="prefs-bg" value="waves" checked>
+                <img class="prefs-bg-thumb" src="images/backgrounds/bg6.jpg" alt="">
+                <span class="prefs-bg-label">Waves</span>
+              </label>
+              <label class="prefs-bg-option">
+                <input type="radio" name="prefs-bg" value="slate">
+                <span class="prefs-bg-thumb prefs-bg-thumb-slate" aria-hidden="true"></span>
+                <span class="prefs-bg-label">Slate</span>
+              </label>
+              <label class="prefs-bg-option">
+                <input type="radio" name="prefs-bg" value="horizon">
+                <span class="prefs-bg-thumb prefs-bg-thumb-horizon" aria-hidden="true"></span>
+                <span class="prefs-bg-label">Horizon</span>
+              </label>
+              <label class="prefs-bg-option">
+                <input type="radio" name="prefs-bg" value="dusk">
+                <span class="prefs-bg-thumb prefs-bg-thumb-dusk" aria-hidden="true"></span>
+                <span class="prefs-bg-label">Dusk</span>
+              </label>
+            </div>
+            <div class="solid-field-row">
+              <div class="solid-field">
+                <label class="solid-label" for="prefs-bg-url">Custom image URL<span class="solid-label-note">optional</span></label>
+                <input class="solid-control" id="prefs-bg-url" type="url" placeholder="https://pod.example/backgrounds/studio.jpg">
+              </div>
+              <div class="solid-field">
+                <label class="solid-label" for="prefs-bg-file">Upload image<span class="solid-label-note">optional</span></label>
+                <input class="solid-file" id="prefs-bg-file" type="file" accept="image/jpeg,image/png,image/webp">
+              </div>
+            </div>
+          </fieldset>
+        </div>
+      </article>
+
+      <!-- 2. ACCESSIBILITY -->
+      <article class="solid-detail prefs-detail" id="accessibility" tabindex="-1">
+        <div class="solid-actions solid-actions-start prefs-back-bar">
+          <a class="solid-button solid-button-quiet" href="#sections">
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-left"></use></svg>sections
+          </a>
+        </div>
+        <div class="prefs-detail-body">
+          <header class="prefs-detail-head">
+            <h2 class="solid-section-title">accessibility</h2>
+            <p class="solid-caption">Applies across all apps and workspaces.</p>
+            <div data-sync-slot></div>
+          </header>
+
+          <div data-recovery-slot></div>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">reading and spacing</legend>
+            <div class="solid-field">
+              <label class="solid-label" for="prefs-text-scale">Text size</label>
+              <span class="solid-slider-value"><output for="prefs-text-scale" id="prefs-text-scale-out">100</output>%</span>
+              <input class="solid-slider" id="prefs-text-scale" type="range" min="90" max="120" step="10" value="100">
+              <p class="solid-hint">Choose 90%, 100%, 110% or 120% to scale interface text across Workbench apps.</p>
+            </div>
+            <p class="prefs-text-sample">The quick brown fox jumps over the lazy dog — 12:34 · studio.example</p>
+            <fieldset class="solid-choices">
+              <legend class="solid-legend">Density</legend>
+              <label class="solid-choice"><input class="solid-choice-input" type="radio" name="prefs-density" value="comfortable" checked> Comfortable</label>
+              <label class="solid-choice"><input class="solid-choice-input" type="radio" name="prefs-density" value="compact"> Compact</label>
+            </fieldset>
+          </fieldset>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">vision and motion</legend>
+            <label class="solid-switch-field">
+              <span class="solid-switch-label">Reduce motion</span>
+              <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
+              <input class="solid-switch" id="prefs-reduce-motion" type="checkbox" role="switch">
+            </label>
+            <p class="solid-hint">Disables slide transitions and press scaling, even when your device allows motion.</p>
+            <label class="solid-switch-field">
+              <span class="solid-switch-label">High contrast</span>
+              <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
+              <input class="solid-switch" id="prefs-high-contrast" type="checkbox" role="switch">
+            </label>
+            <p class="solid-hint">Strengthens borders, dividers and secondary text for maximum legibility.</p>
+          </fieldset>
+        </div>
+      </article>
+
+      <!-- 3. WORKSPACES -->
+      <article class="solid-detail prefs-detail" id="workspaces" tabindex="-1">
+        <div class="solid-actions solid-actions-start prefs-back-bar">
+          <a class="solid-button solid-button-quiet" href="#sections">
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-left"></use></svg>sections
+          </a>
+        </div>
+        <div class="prefs-detail-body">
+          <header class="prefs-detail-head">
+            <h2 class="solid-section-title">workspaces</h2>
+            <p class="solid-caption">Each workspace has its own home screen, storage pods and default collections.</p>
+            <div data-sync-slot></div>
+          </header>
+
+          <div data-recovery-slot></div>
+
+          <div class="prefs-workspace-bar">
+            <div class="prefs-workspace-controls">
+              <div class="solid-field">
+                <label class="solid-label" for="ws-edit-select">Editing workspace</label>
+                <select class="solid-control" id="ws-edit-select" data-ws-select></select>
+              </div>
+              <button type="button" class="solid-button" data-ws-refresh>Refresh workspace settings</button>
+            </div>
+            <p class="solid-caption">Choosing here edits that workspace without switching your active workspace.</p>
+          </div>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">selected workspace</legend>
+            <div class="solid-field">
+              <label class="solid-label" for="ws-rename-input">Workspace title</label>
+              <input class="solid-control" id="ws-rename-input" maxlength="100" value="studio">
+            </div>
+            <p class="solid-actions solid-actions-start">
+              <button type="button" class="solid-button" id="ws-delete-btn" disabled>Delete workspace</button>
+            </p>
+            <p class="solid-caption" id="ws-delete-note">The default and active workspaces cannot be deleted. Linked files and address books are retained.</p>
+          </fieldset>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">new workspace</legend>
+            <div class="solid-field">
+              <label class="solid-label" for="ws-new-input">New workspace title</label>
+              <input class="solid-control" id="ws-new-input" maxlength="100" placeholder="e.g. Research">
+            </div>
+            <p class="solid-actions solid-actions-start">
+              <button type="button" class="solid-button solid-button-primary" id="ws-create-btn">Create workspace</button>
+            </p>
+          </fieldset>
+        </div>
+      </article>
+
+      <!-- 4. LANGUAGE & REGION -->
+      <article class="solid-detail prefs-detail" id="language" tabindex="-1">
+        <div class="solid-actions solid-actions-start prefs-back-bar">
+          <a class="solid-button solid-button-quiet" href="#sections">
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-left"></use></svg>sections
+          </a>
+        </div>
+        <div class="prefs-detail-body">
+          <header class="prefs-detail-head">
+            <h2 class="solid-section-title">language &amp; region</h2>
+            <p class="solid-caption">Applies across all apps and workspaces.</p>
+            <div data-sync-slot></div>
+          </header>
+
+          <div data-recovery-slot></div>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">language</legend>
+            <div class="solid-field">
+              <label class="solid-label" for="prefs-language">Preferred language</label>
+              <input class="solid-control" id="prefs-language" list="prefs-language-list" value="en" placeholder="en" aria-describedby="prefs-language-hint">
+              <datalist id="prefs-language-list">
+                <option value="en">English</option>
+                <option value="nl">Nederlands</option>
+                <option value="de">Deutsch</option>
+                <option value="fr">Français</option>
+                <option value="es">Español</option>
+              </datalist>
+              <p class="solid-hint" id="prefs-language-hint">Use a BCP 47 language tag such as en or nl. The interface currently uses English; this preference is shared across apps.</p>
+            </div>
+          </fieldset>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">dates and time</legend>
+            <fieldset class="solid-choices">
+              <legend class="solid-legend">Time format</legend>
+              <label class="solid-choice"><input class="solid-choice-input" type="radio" name="prefs-clock" value="24h" checked> 24-hour (14:30)</label>
+              <label class="solid-choice"><input class="solid-choice-input" type="radio" name="prefs-clock" value="12h"> 12-hour (2:30 PM)</label>
+            </fieldset>
+            <div class="solid-field">
+              <label class="solid-label" for="prefs-date-format">Date format</label>
+              <select class="solid-control" id="prefs-date-format">
+                <option value="locale" selected>Follow language (29 Nov 2026)</option>
+                <option value="dmy">DD/MM/YYYY (29/11/2026)</option>
+                <option value="ymd">YYYY-MM-DD (2026-11-29)</option>
+                <option value="mdy">MM/DD/YYYY (11/29/2026)</option>
+              </select>
+            </div>
+            <fieldset class="solid-choices">
+              <legend class="solid-legend">First day of the week</legend>
+              <label class="solid-choice"><input class="solid-choice-input" type="radio" name="prefs-weekstart" value="monday" checked> Monday</label>
+              <label class="solid-choice"><input class="solid-choice-input" type="radio" name="prefs-weekstart" value="sunday"> Sunday</label>
+            </fieldset>
+          </fieldset>
+        </div>
+      </article>
+
+      <!-- 5. OPENING & DEFAULT APPS -->
+      <article class="solid-detail prefs-detail" id="apps-default" tabindex="-1">
+        <div class="solid-actions solid-actions-start prefs-back-bar">
+          <a class="solid-button solid-button-quiet" href="#sections">
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-left"></use></svg>sections
+          </a>
+        </div>
+        <div class="prefs-detail-body">
+          <header class="prefs-detail-head">
+            <h2 class="solid-section-title">opening &amp; default apps</h2>
+            <p class="solid-caption">Applies across your workspaces under the selected WebID.</p>
+            <div data-sync-slot></div>
+          </header>
+
+          <div data-recovery-slot></div>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">opening applications</legend>
+            <fieldset class="solid-choices">
+              <legend class="solid-legend">Open applications in</legend>
+              <label class="solid-choice"><input class="solid-choice-input" type="radio" name="prefs-launch" value="tab" checked> New tabs</label>
+              <label class="solid-choice"><input class="solid-choice-input" type="radio" name="prefs-launch" value="window"> New windows</label>
+            </fieldset>
+          </fieldset>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">default apps per task</legend>
+            <p class="solid-caption">Select a task to choose an installed app from your Launcher shortcuts, enter a custom app URL, or reset to the built-in default.</p>
+            <div class="prefs-tasks" id="prefs-provider-tasks"></div>
+            <p class="solid-actions solid-actions-start">
+              <button type="button" class="solid-button" id="prefs-refresh-providers">Refresh available apps</button>
+            </p>
+            <p class="solid-status" role="status" id="prefs-provider-status"></p>
+          </fieldset>
+        </div>
+      </article>
+
+      <!-- 6. STORAGE -->
+      <article class="solid-detail prefs-detail" id="storage" tabindex="-1">
+        <div class="solid-actions solid-actions-start prefs-back-bar">
+          <a class="solid-button solid-button-quiet" href="#sections">
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-left"></use></svg>sections
+          </a>
+        </div>
+        <div class="prefs-detail-body">
+          <header class="prefs-detail-head">
+            <h2 class="solid-section-title">storage</h2>
+            <p class="solid-caption">Belongs to the selected workspace. Changes apply to apps on their next launch.</p>
+            <div data-sync-slot></div>
+          </header>
+
+          <div data-recovery-slot></div>
+
+          <div class="prefs-workspace-bar">
+            <div class="prefs-workspace-controls">
+              <div class="solid-field">
+                <label class="solid-label" for="storage-ws-select">Editing workspace</label>
+                <select class="solid-control" id="storage-ws-select" data-ws-select></select>
+              </div>
+              <button type="button" class="solid-button" data-ws-refresh>Refresh</button>
+            </div>
+            <p class="solid-caption">Choosing here edits that workspace without switching your active workspace.</p>
+          </div>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">pod endpoints</legend>
+            <div class="solid-field">
+              <label class="solid-label" for="storage-endpoints">Private storage endpoints (one URL per line)</label>
+              <textarea class="solid-control solid-textarea" id="storage-endpoints" rows="3"></textarea>
+            </div>
+          </fieldset>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">workspace resources</legend>
+            <div class="solid-field">
+              <label class="solid-label" for="storage-files-root">Files starting folder</label>
+              <input class="solid-control" id="storage-files-root" type="url">
+            </div>
+            <div class="solid-field">
+              <label class="solid-label" for="storage-contacts">People address book</label>
+              <input class="solid-control" id="storage-contacts" type="url">
+            </div>
+            <div class="solid-field">
+              <label class="solid-label" for="storage-launcher">Launcher shortcuts resource</label>
+              <input class="solid-control" id="storage-launcher" type="url">
+            </div>
+            <p class="solid-caption">Changing a location does not move existing data.</p>
+          </fieldset>
+        </div>
+      </article>
+
+      <!-- 7. ABOUT & DIAGNOSTICS -->
+      <article class="solid-detail prefs-detail" id="about" tabindex="-1">
+        <div class="solid-actions solid-actions-start prefs-back-bar">
+          <a class="solid-button solid-button-quiet" href="#sections">
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-left"></use></svg>sections
+          </a>
+        </div>
+        <div class="prefs-detail-body">
+          <header class="prefs-detail-head">
+            <h2 class="solid-section-title">about &amp; diagnostics</h2>
+            <p class="solid-caption">System overview, account references and workspace recovery.</p>
+            <div data-sync-slot></div>
+          </header>
+
+          <div data-recovery-slot></div>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">system</legend>
+            <dl class="solid-properties">
+              <div class="solid-property"><dt>Workbench</dt><dd>Solid Workbench 0.1.0 (alpha)</dd></div>
+              <div class="solid-property"><dt>Account</dt><dd>Sam Jansen</dd></div>
+              <div class="solid-property"><dt>WebID</dt><dd>https://sam.example/profile/card#me</dd></div>
+              <div class="solid-property"><dt>Preferences file</dt><dd>https://sam.example/settings/prefs.ttl</dd></div>
+              <div class="solid-property"><dt>Local device cache</dt><dd data-cache-summary>420 KB · 0 pending changes</dd></div>
+            </dl>
+          </fieldset>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">advanced and recovery</legend>
+            <div class="solid-field">
+              <label class="solid-label" for="about-ws-resource">Workspace state Turtle resource</label>
+              <input class="solid-control" id="about-ws-resource" type="url" value="https://sam.example/workbench/workspaces.ttl">
+            </div>
+            <p class="solid-caption">Import shortcuts from an earlier version on this device into the selected workspace. The previous copy is retained.</p>
+            <p class="solid-actions solid-actions-start">
+              <button type="button" class="solid-button" id="about-import-shortcuts">Import previous device shortcuts</button>
+              <button type="button" class="solid-button" id="about-diagnostics">Open Workbench diagnostics</button>
+            </p>
+          </fieldset>
+        </div>
+      </article>
+
+      <!-- APP 1: LAUNCHER -->
+      <article class="solid-detail prefs-detail" id="app-launcher" tabindex="-1">
+        <div class="solid-actions solid-actions-start prefs-back-bar">
+          <a class="solid-button solid-button-quiet" href="#sections">
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-left"></use></svg>applications
+          </a>
+        </div>
+        <div class="prefs-detail-body">
+          <header class="prefs-detail-head">
+            <p class="solid-context">application</p>
+            <h2 class="solid-section-title" data-preserve-case>Launcher</h2>
+            <p class="solid-caption">Home screen settings for the <strong data-editing-ws-name>studio</strong> workspace.</p>
+            <div data-sync-slot></div>
+          </header>
+
+          <div data-recovery-slot></div>
+
+          <div class="prefs-workspace-bar">
+            <div class="prefs-workspace-controls">
+              <div class="solid-field">
+                <label class="solid-label" for="launcher-ws-select">Editing workspace</label>
+                <select class="solid-control" id="launcher-ws-select" data-ws-select></select>
+              </div>
+            </div>
+            <p class="solid-caption">Choosing here edits that workspace without switching your active workspace.</p>
+          </div>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">home screen</legend>
+            <p class="solid-caption">Background is shared with <a href="#appearance">appearance</a> and updates the Launcher immediately.</p>
+            <fieldset class="solid-choices">
+              <legend class="solid-legend">Background style</legend>
+              <label class="solid-choice"><input class="solid-choice-input" type="radio" name="launcher-bg-mirror" value="waves" checked> Waves photo</label>
+              <label class="solid-choice"><input class="solid-choice-input" type="radio" name="launcher-bg-mirror" value="none"> Plain surface</label>
+            </fieldset>
+          </fieldset>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">shortcuts</legend>
+            <p class="solid-actions solid-actions-start">
+              <button type="button" class="solid-button" data-import-shortcuts>Import previous device shortcuts</button>
+              <a class="solid-button solid-button-quiet" href="launcher.html">Open Launcher</a>
+            </p>
+          </fieldset>
+        </div>
+      </article>
+
+      <!-- APP 2: PEOPLE -->
+      <article class="solid-detail prefs-detail" id="app-people" tabindex="-1">
+        <div class="solid-actions solid-actions-start prefs-back-bar">
+          <a class="solid-button solid-button-quiet" href="#sections">
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-left"></use></svg>applications
+          </a>
+        </div>
+        <div class="prefs-detail-body">
+          <header class="prefs-detail-head">
+            <p class="solid-context">application</p>
+            <h2 class="solid-section-title" data-preserve-case>People</h2>
+            <p class="solid-caption">Address books and defaults for the <strong data-editing-ws-name>studio</strong> workspace.</p>
+            <div data-sync-slot></div>
+          </header>
+
+          <div data-recovery-slot></div>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">address books in this workspace</legend>
+            <ul class="solid-checklist" id="people-books-list">
+              <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" name="people-book" value="studio" checked><span class="solid-check-text"><span class="solid-collection-text solid-accent-teal">Studio Noord</span><span class="solid-row-note">studio.example · 8 contacts</span></span></label></li>
+              <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" name="people-book" value="atelier" checked><span class="solid-check-text"><span class="solid-collection-text solid-accent-violet">Atelier Zuid team</span><span class="solid-row-note">shared with you · read only</span></span></label></li>
+              <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" name="people-book" value="personal"><span class="solid-check-text"><span class="solid-collection-text solid-accent-amber">Personal</span><span class="solid-row-note">sam.example · 5 contacts</span></span></label></li>
+            </ul>
+            <div class="solid-field">
+              <label class="solid-label" for="people-save-to">Save new contacts to</label>
+              <select class="solid-control" id="people-save-to">
+                <option value="studio" selected>Studio Noord</option>
+                <option value="personal">Personal</option>
+              </select>
+            </div>
+          </fieldset>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">default address book resource</legend>
+            <div class="solid-field">
+              <label class="solid-label" for="people-resource">Address book Turtle resource</label>
+              <input class="solid-control" id="people-resource" type="url" value="https://studio.example/Contacts/index.ttl">
+              <p class="solid-hint">Changing this location does not move existing contacts.</p>
+            </div>
+          </fieldset>
+        </div>
+      </article>
+
+      <!-- APP 3: FILES -->
+      <article class="solid-detail prefs-detail" id="app-files" tabindex="-1">
+        <div class="solid-actions solid-actions-start prefs-back-bar">
+          <a class="solid-button solid-button-quiet" href="#sections">
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-left"></use></svg>applications
+          </a>
+        </div>
+        <div class="prefs-detail-body">
+          <header class="prefs-detail-head">
+            <p class="solid-context">application</p>
+            <h2 class="solid-section-title" data-preserve-case>Files</h2>
+            <p class="solid-caption">Storage pods and search index for the <strong data-editing-ws-name>studio</strong> workspace.</p>
+            <div data-sync-slot></div>
+          </header>
+
+          <div data-recovery-slot></div>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">storage in this workspace</legend>
+            <ul class="solid-checklist" id="files-pods-list">
+              <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" name="files-pod" value="studio" checked><span class="solid-check-text">Studio Noord<span class="solid-row-note">https://studio.example/</span></span></label></li>
+              <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" name="files-pod" value="personal" checked><span class="solid-check-text">Personal pod<span class="solid-row-note">https://sam.example/</span></span></label></li>
+              <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" name="files-pod" value="atelier"><span class="solid-check-text">Atelier Zuid<span class="solid-row-note">shared with you · read only</span></span></label></li>
+            </ul>
+            <div class="solid-field">
+              <label class="solid-label" for="files-root-input">Starting folder</label>
+              <input class="solid-control" id="files-root-input" type="url" value="https://studio.example/Documents/">
+              <p class="solid-hint">Changing this location does not move existing files.</p>
+            </div>
+          </fieldset>
+
+          <fieldset class="solid-form-group">
+            <legend class="solid-form-title">files index</legend>
+            <p class="solid-caption" id="files-index-status">Indexed 48 files across 2 pods · updated today at 13:40.</p>
+            <p class="solid-actions solid-actions-start">
+              <button type="button" class="solid-button" id="files-index-update">Update the index</button>
+            </p>
+          </fieldset>
+        </div>
+      </article>
+
+      <!-- APP 4: PROFILE -->
+      <article class="solid-detail prefs-detail" id="app-profile" tabindex="-1">
+        <div class="solid-actions solid-actions-start prefs-back-bar">
+          <a class="solid-button solid-button-quiet" href="#sections">
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-left"></use></svg>applications
+          </a>
+        </div>
+        <div class="prefs-detail-body">
+          <header class="prefs-detail-head">
+            <p class="solid-context">application</p>
+            <h2 class="solid-section-title" data-preserve-case>Profile</h2>
+            <p class="solid-caption">Public profile at your WebID.</p>
+          </header>
+
+          <div class="solid-empty">
+            <p class="solid-empty-title">no extra settings for profile</p>
+            <p class="solid-empty-text">Your name, contact details, profile colours and WebID QR code are edited directly on your public profile.</p>
+            <a class="solid-button solid-button-primary" href="profile.html">Open Profile</a>
+          </div>
+        </div>
+      </article>
+
+      <!-- APP 5: ASSISTANT (Contributed external app section via solid-view) -->
+      <article class="solid-detail prefs-detail" id="app-assistant" tabindex="-1">
+        <div class="solid-actions solid-actions-start prefs-back-bar">
+          <a class="solid-button solid-button-quiet" href="#sections">
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-left"></use></svg>applications
+          </a>
+        </div>
+        <div class="prefs-detail-body">
+          <header class="prefs-detail-head">
+            <p class="solid-context">external application</p>
+            <h2 class="solid-section-title" data-preserve-case>Assistant</h2>
+            <p class="solid-caption">Contributed by assistant.example in an isolated frame. Host controls loading, failure and access states.</p>
+          </header>
+
+          <div class="solid-actions solid-actions-start" role="group" aria-label="Preview contributed section state">
+            <button type="button" class="solid-button solid-button-quiet" data-contrib-state="ready" aria-pressed="true">Ready</button>
+            <button type="button" class="solid-button solid-button-quiet" data-contrib-state="loading" aria-pressed="false">Loading</button>
+            <button type="button" class="solid-button solid-button-quiet" data-contrib-state="failed" aria-pressed="false">Failed</button>
+            <button type="button" class="solid-button solid-button-quiet" data-contrib-state="blocked" aria-pressed="false">Blocked</button>
+          </div>
+
+          <div class="solid-view prefs-contrib-view" id="assistant-contrib-view" data-solid-view="ready">
+            <div class="solid-view-frame prefs-contrib-inner">
+              <div class="solid-field">
+                <label class="solid-label" for="assistant-model">Preview model</label>
+                <select class="solid-control" id="assistant-model">
+                  <option value="topic-labels" selected>Topic labels (local)</option>
+                  <option value="title-labels">Title suggestions (local)</option>
+                </select>
+              </div>
+              <fieldset class="solid-form-group">
+                <legend class="solid-form-title">app grants</legend>
+                <ul class="prefs-grant-list">
+                  <li class="prefs-grant-item">
+                    <label class="solid-switch-field">
+                      <span class="solid-switch-label">Bookmarks · suggest topics</span>
+                      <span class="solid-switch-state" data-on="granted" data-off="revoked" aria-hidden="true"></span>
+                      <input class="solid-switch" type="checkbox" role="switch" checked data-grant-toggle>
+                    </label>
+                    <p class="solid-caption">https://bookmarks.example/ · 4 requests today</p>
+                  </li>
+                  <li class="prefs-grant-item">
+                    <label class="solid-switch-field">
+                      <span class="solid-switch-label">Notebook · suggest titles</span>
+                      <span class="solid-switch-state" data-on="granted" data-off="revoked" aria-hidden="true"></span>
+                      <input class="solid-switch" type="checkbox" role="switch" checked data-grant-toggle>
+                    </label>
+                    <p class="solid-caption">https://workbench.example/notebook/ · 1 request today</p>
+                  </li>
+                </ul>
+              </fieldset>
+            </div>
+
+            <div class="solid-view-loading">
+              <div class="solid-progress" role="progressbar" aria-label="Loading Assistant settings">
+                <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+              </div>
+              <p class="solid-status">loading Assistant settings…</p>
+            </div>
+
+            <div class="solid-alert solid-alert-error solid-view-failed" role="alert">
+              <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+              <div class="solid-alert-body">
+                <p class="solid-alert-title">Assistant settings did not load</p>
+                <p class="solid-alert-text">assistant.example did not answer in time. Your other preferences are unaffected.</p>
+              </div>
+              <div class="solid-alert-actions">
+                <button type="button" class="solid-button" data-contrib-retry>Retry section</button>
+                <button type="button" class="solid-button solid-button-quiet" data-contrib-discard>Discard section</button>
+              </div>
+            </div>
+
+            <div class="solid-alert solid-alert-warning solid-view-blocked" role="status">
+              <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#lock"></use></svg>
+              <div class="solid-alert-body">
+                <p class="solid-alert-title">Assistant settings are not shared with you</p>
+                <p class="solid-alert-text">Sign in to assistant.example or ask your workspace owner for access.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Account dialog (standalone mode) -->
+  <dialog id="account-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="account-title">
+    <form method="dialog" class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <button class="solid-corner-button" aria-label="Close account">
+          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+      </div>
+      <div class="solid-app-scroll">
+        <header class="solid-app-header">
+          <p class="solid-context">Account</p>
+          <h2 class="solid-title" id="account-title">Sam Jansen</h2>
+        </header>
+        <div class="solid-app-content">
+          <dl class="solid-properties">
+            <div class="solid-property"><dt>WebID</dt><dd>https://sam.example/profile/card#me</dd></div>
+            <div class="solid-property"><dt>Connection</dt><dd><output data-connection-state>Signed in</output></dd></div>
+          </dl>
+        </div>
+      </div>
+      <nav class="solid-command-bar solid-app-bar" aria-label="Account">
+        <a class="solid-command" href="profile.html"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#user"></use></svg>profile</a>
+        <button type="button" class="solid-command" data-connection-toggle><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud-off"></use></svg><span>disconnect</span></button>
+      </nav>
+    </form>
+  </dialog>
+
+  <!-- Dialog preview: shows Preferences hosted inside a wide modal frame dialog -->
+  <dialog id="preferences-modal-preview" class="solid-form-dialog solid-frame-dialog solid-dialog-wide" aria-labelledby="prefs-modal-title">
+    <div class="solid-app">
+      <div class="solid-app-corner">
+        <form method="dialog">
+          <button class="solid-corner-button" aria-label="Close preferences">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
+      </div>
+      <header class="solid-app-header">
+        <p class="solid-context">Solid Workbench</p>
+        <h2 class="solid-title" id="prefs-modal-title">preferences</h2>
+      </header>
+      <div class="solid-view" id="prefs-modal-view" data-solid-view="loading">
+        <iframe class="solid-view-frame" title="Preferences"></iframe>
+        <div class="solid-view-loading">
+          <div class="solid-progress" aria-hidden="true">
+            <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+          </div>
+          <p class="solid-status">loading preferences…</p>
+        </div>
+        <div class="solid-alert solid-alert-error solid-view-failed">
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Preferences did not load</p>
+            <p class="solid-alert-text">Try opening preferences again.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="../dist/workbench.js"></script>
+  <script src="preferences.js"></script>
+  <script src="account.js"></script>
+  <script src="preferences-app.js"></script>
+</body>
+</html>

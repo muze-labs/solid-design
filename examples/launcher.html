@@ -8,11 +8,21 @@
   <link rel="stylesheet" href="../dist/workbench.css">
   <link rel="stylesheet" href="launcher.css">
   <script>
-    // Apply saved light/dark and accent choices before the first paint; otherwise follow the system.
+    // Apply saved light/dark, accent and accessibility choices before the first paint; otherwise follow the system.
     const savedMode = localStorage.getItem('solid-guide-mode');
     if (savedMode && /^(light|dark)$/.test(savedMode)) document.documentElement.classList.add(`ds-${savedMode}mode`);
     const savedAccent = localStorage.getItem('solid-guide-accent');
-    if (savedAccent && /^[a-z]+$/.test(savedAccent)) document.documentElement.classList.add(`solid-accent-${savedAccent}`);
+    if (savedAccent && /^#[0-9a-f]{6}$/i.test(savedAccent)) {
+      document.documentElement.classList.add('solid-accent-custom');
+      document.documentElement.style.setProperty('--solid-custom-accent', savedAccent);
+    } else if (savedAccent && /^[a-z]+$/.test(savedAccent)) {
+      document.documentElement.classList.add(`solid-accent-${savedAccent}`);
+    }
+    const savedScale = localStorage.getItem('solid-guide-text-scale');
+    if (savedScale && /^(90|100|110|120)$/.test(savedScale) && savedScale !== '100') document.documentElement.style.fontSize = `${savedScale}%`;
+    if (localStorage.getItem('solid-guide-density') === 'compact') document.documentElement.classList.add('solid-density-compact');
+    if (localStorage.getItem('solid-guide-motion') === 'reduce') document.documentElement.classList.add('solid-reduce-motion');
+    if (localStorage.getItem('solid-guide-contrast') === 'high') document.documentElement.classList.add('solid-high-contrast');
   </script>
 </head>
 <body class="solid-theme solid-app launcher-page launcher-image">
@@ -114,32 +124,37 @@
     </form>
   </dialog>
 
-  <dialog id="preferences-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="preferences-title">
-    <form method="dialog" class="solid-app solid-app-fit">
+  <dialog id="preferences-dialog" class="solid-form-dialog solid-frame-dialog solid-dialog-wide" aria-labelledby="preferences-title">
+    <div class="solid-app">
       <div class="solid-app-corner">
-        <button class="solid-corner-button" aria-label="Close preferences">
-          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
-        </button>
+        <form method="dialog">
+          <button class="solid-corner-button" aria-label="Close preferences">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
       </div>
-      <div class="solid-app-scroll">
-        <header class="solid-app-header">
-          <p class="solid-context" data-workspace-name>studio</p>
-          <h2 class="solid-title" id="preferences-title">preferences</h2>
-        </header>
-        <div class="solid-app-content solid-fields">
-          <label class="solid-switch-field">
-            <span class="solid-switch-label">Dark mode</span>
-            <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
-            <input class="solid-switch" data-mode-switch type="checkbox" role="switch">
-          </label>
-          <fieldset class="solid-choices">
-            <legend class="solid-legend">Background</legend>
-            <label class="solid-choice"><input class="solid-choice-input" type="radio" name="background" value="waves" checked> Waves</label>
-            <label class="solid-choice"><input class="solid-choice-input" type="radio" name="background" value="none"> None</label>
-          </fieldset>
+      <header class="solid-app-header">
+        <p class="solid-context" data-workspace-name>studio</p>
+        <h2 class="solid-title" id="preferences-title">preferences</h2>
+      </header>
+      <div class="solid-view" id="launcher-preferences-view" data-solid-view="loading">
+        <iframe class="solid-view-frame" title="Preferences"></iframe>
+        <div class="solid-view-loading">
+          <div class="solid-progress" aria-hidden="true">
+            <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+          </div>
+          <p class="solid-status">loading preferences…</p>
+        </div>
+        <div class="solid-alert solid-alert-error solid-view-failed">
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Preferences did not load</p>
+            <p class="solid-alert-text">Open preferences in its own page instead.</p>
+          </div>
+          <div class="solid-alert-actions"><a class="solid-button" href="preferences.html">Open preferences</a></div>
         </div>
       </div>
-    </form>
+    </div>
   </dialog>
 
   <script src="../dist/workbench.js"></script>

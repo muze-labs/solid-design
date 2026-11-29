@@ -1,8 +1,10 @@
 # Solid Workbench Design: notes for agents
 
-This repository is a design system and a set of example apps for Solid Workbench: apps that keep their data in Solid pods. Use it when you build or change a Workbench app. This file tells you where things are and which design choices are settled, with the reasons, so you can follow them rather than redesign them.
+This repository builds a set of usable CSS-only UI components and documentation for Solid Workbench—apps that keep their data in Solid pods—so developers can build component libraries and new apps that fit in visually with Solid Workbench. It may eventually merge into Solid Workbench's `solid-design` package, but stays separate for now. Everything implemented so far is considered ready for adoption alongside Solid Workbench (alpha / pre-alpha), targeting current latest browsers until a stable release fixes a support baseline.
 
-The [README](README.md) is the reference for using the components. The [component guide](examples/index.html) shows each one live, with its markup. Run `npm run dev` and open <http://127.0.0.1:8000/>; the pages need the server, not `file://`.
+The architecture and interaction notes below—and the example apps in `examples/`—exist only to explain UI and UX design choices, not as a runtime or Solid client specification. This file records which design choices are settled, and why, so you can follow them rather than redesign them.
+
+The [README](README.md) explains the goals, setup and links to every component's documentation in [docs/](docs/README.md). The [component guide](examples/index.html) shows each component live, with its markup. Run `npm run dev` and open <http://127.0.0.1:8000/>; the pages need the server, not `file://`.
 
 ## Where things are
 
@@ -13,7 +15,7 @@ The [README](README.md) is the reference for using the components. The [componen
 | `js/*.mjs` | Optional enhancements | `SolidWorkbenchDesign.init(root)` enhances everything under `root`, and is safe to call again on new content. |
 | `dist/` | Built bundles | Generated: don't edit. `npm run build` writes them; `npm run dev` rebuilds on change. |
 | `examples/parts/*.html` | Guide fragments | Edit these and `examples/guide.template.html`, not `examples/index.html`, which is generated. |
-| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Viewer, Zett, Notebook, Launcher, and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
+| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Viewer, Profile, Zett, Notebook, Launcher, Preferences (`preferences.html`, `preferences-app.*`), and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
 
 The example apps' data, pods, files index, capability bus and saving are pretend: in-memory data, `localStorage`, one page standing in for many apps. Copy their markup, layout and interaction. Don't copy their data handling as if it were a real Solid client.
 
@@ -75,6 +77,15 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 - **A view that fails says so in its place** (`src/view.css`), with try again and another way to the file; a view of something not shared with you is `blocked`, without try again.
 - **The Viewer** shows one file on its own page, or in another app with `?embedded`. Its actions are buttons at the top, as on a detail page, so a view's own bar is the only one at the bottom.
 
+### Preferences
+
+- **WP8 `system` / `applications` pivot inside a responsive list-detail layout.** Preferences works both as a standalone app (`examples/preferences.html`) and embedded inside a wide modal frame dialog (`solid-form-dialog solid-frame-dialog solid-dialog-wide`).
+  - The `system` pivot holds shared and workspace-level sections (**appearance**, **accessibility**, **workspaces**, **language & region**, **opening & default apps**, **storage**, **about & diagnostics**), each row showing a live summary note (`solid-row-note`).
+  - The `applications` pivot lists individual apps (Launcher, People, Files, Profile, external contributed apps via `solid-view`).
+  - Search sits behind a `search` command in the bottom bar and filters across both pivots; `ArrowUp` / `ArrowDown` / `Home` / `End` navigate between sections (`js/list-detail.mjs`).
+- **Highlight colour leads with the palette plus custom colour.** Appearance uses `solid-colour-picker` (default adaptive blue + 20 WP8 accent tiles + native `<input type="color">` tile wired to `solid-accent-custom` and `--solid-custom-accent`), alongside flat visual theme cards (browser default, light, dark) and workspace background presets.
+- **Settings apply immediately** with the unified sync mark (`solid-sync`) and conflict review under the section heading, and always state their scope (all apps & workspaces vs. selected workspace without switching the active workspace).
+
 ### Profile
 
 - **Profile is your public profile, and says so.** It is the document at your WebID, which anyone can read. It reads like a contact card and edits in place like one, with the sync states under the name and "discard changes" while a change has not reached the pod.
@@ -101,7 +112,7 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 
 ### Sync and recovery
 
-- **One set of states in every app** (`src/sync.css`, [docs/sync.md](docs/sync.md)): saved on this device, waiting to sync, syncing, saved to your pod, offline, sign in to sync, changed in two places, not saved. Apps can name the destination ("saved to Studio contacts") but don't rename a state.
+- **One set of states in every app** (`src/sync.css`, [docs/sync.md](docs/sync.md)): saved on this device, waiting to sync, syncing, saved to your pod, offline, sign in to sync, changed in two places, not saved. Apps can name the destination ("saved to Studio contacts") but don't rename a state. *(Draft inferred from Solid Workbench design documents; needs an explicit canonical state list and explanation from Solid Workbench.)*
 - **Say where, not how:** "on this device", "in your pod". When something is stuck, always say the change is kept.
 - **Quiet unless it needs the reader.** Only sign-in, conflict and not saved take a colour, and they link to their recovery. Synced rows in a list show no mark.
 - **A pod that doesn't answer is pending, not failed.** Failed is a refusal that retrying won't fix.
@@ -134,7 +145,7 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 ## Writing
 
 - **Interface text:** plain words, lowercase titles and commands, sentences for notes.
-- **Comments** in CSS stay light: say briefly why a rule exists. Put a component's markup and use in `docs/<component>.md`, and add a line for it to `docs/README.md`.
+- **Comments** in CSS stay light: say briefly why a rule exists. Put a component's markup and use in `docs/<component>.md`, and add a link to it in `docs/README.md` and `README.md`.
 - **Unfinished parts:** say so in the interface (for example, "Not in this example yet") rather than leaving a dead control.
 
 ## Still open
@@ -148,6 +159,7 @@ These aren't designed yet. Don't treat their absence as a decision.
   - Pin to home from People and from notebook values.
   - vCard import.
   - Showing non-contact links in the editor by name rather than address.
+- **Sync states:** confirm an explicit canonical list of sync states and explanations against Solid Workbench (currently inferred from Workbench design docs in [docs/sync.md](docs/sync.md)).
 - **Sharing:** a sharing and security app for files and folders (WAC first, ACP later).
 - **Embeds:**
   - A confirmation of what an embed may read when it is pinned or inserted.
@@ -156,5 +168,4 @@ These aren't designed yet. Don't treat their absence as a decision.
 - **Smaller items:**
   - A toast with an action.
   - Auto-scroll while dragging.
-  - Keyboard navigation between Preferences sections.
   - Safari testing.

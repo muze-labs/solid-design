@@ -1,11 +1,16 @@
 import { scroller, scrollIntoViewInline, navigateKeepingScroll, isPlainClick } from './scroller.mjs';
 
-// Fragment links own navigation. This enhancement adds selection and focus, and
-// keeps the list where it is when a row opens its detail.
+// Fragment links own navigation. This enhancement adds selection, keyboard
+// movement between rows and focus handling, and keeps the list where it is
+// when a row opens its detail. With data-solid-list-local (such as inside an
+// embedded iframe or dialog), details switch via data-solid-current instead of
+// changing location.hash.
 export function enhanceListDetail(layout) {
   const doc = layout.ownerDocument;
   const win = doc.defaultView;
   const master = layout.querySelector('.solid-master');
+  const local = layout.hasAttribute('data-solid-list-local');
+  const details = () => [...layout.querySelectorAll(':scope > .solid-detail')];
 
   // The detail a fragment opens: the detail itself, or the one around it.
   const detailOf = element => {
@@ -13,15 +18,21 @@ export function enhanceListDetail(layout) {
     return detail?.parentElement === layout ? detail : null;
   };
 
-  function select(event) {
-    // Rapid Back/Forward can queue several changes before the browser paints.
-    if (event && event.newURL !== win.location.href) return;
-    const anchor = doc.getElementById(decodeURIComponent(win.location.hash.slice(1)));
+  let currentId = details().find(detail => detail.hasAttribute('data-solid-current'))?.id || '';
+
+  function applySelection(anchor, { previous = null, focusDetail = true } = {}) {
     const target = detailOf(anchor);
+    if (local) {
+      for (const detail of details()) {
+        if (detail === target) detail.setAttribute('data-solid-current', '');
+        else detail.removeAttribute('data-solid-current');
+      }
+      currentId = target ? target.id : '';
+    }
     const links = master?.querySelectorAll('.solid-row[href]') || [];
-    let previous;
     for (const link of links) {
-      if (target && link.hash === '#' + anchor.id) {
+      const linkId = decodeURIComponent(link.hash.slice(1));
+      if (target && anchor && linkId === anchor.id) {
         link.setAttribute('aria-current', 'true');
         // In a group that is closed: open it, so the current row shows.
         const group = link.closest('details:not([open])');
@@ -29,7 +40,6 @@ export function enhanceListDetail(layout) {
       } else {
         link.removeAttribute('aria-current');
       }
-      if (link.href === event?.oldURL) previous = link;
     }
     if (target && anchor !== target) {
       // Something inside the detail: scroll the detail pane to it, within the
@@ -38,13 +48,32 @@ export function enhanceListDetail(layout) {
       let box = anchor.parentElement;
       while (box !== target && !(/auto|scroll/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight)) box = box.parentElement;
       box.scrollTop += anchor.getBoundingClientRect().top - box.getBoundingClientRect().top - margin;
-      (anchor.matches('[tabindex], a[href], button, input, select, textarea') ? anchor : target).focus({ preventScroll: true });
+      if (focusDetail) (anchor.matches('[tabindex], a[href], button, input, select, textarea') ? anchor : target).focus({ preventScroll: true });
     } else if (target) {
-      target.focus({ preventScroll: true });
+      if (focusDetail) target.focus({ preventScroll: true });
     } else if (previous) {
-      const destination = doc.querySelector(':target');
+      const destination = local ? null : doc.querySelector(':target');
       if (!destination || master.contains(destination)) previous.focus();
     }
+    layout.dispatchEvent(new CustomEvent('solid-detail-change', {
+      bubbles: true,
+      detail: { id: target ? target.id : '', target }
+    }));
+  }
+
+  function select(event) {
+    if (local) {
+      const initial = currentId ? doc.getElementById(currentId) : null;
+      applySelection(initial, { focusDetail: false });
+      return;
+    }
+    // Rapid Back/Forward can queue several changes before the browser paints.
+    if (event && event.newURL !== win.location.href) return;
+    const anchor = doc.getElementById(decodeURIComponent(win.location.hash.slice(1)));
+    const links = master?.querySelectorAll('.solid-row[href]') || [];
+    let previous = null;
+    for (const link of links) if (link.href === event?.oldURL) previous = link;
+    applySelection(anchor, { previous, focusDetail: Boolean(event) || Boolean(anchor) });
   }
 
   // Opening a detail would make the browser scroll its target into view. When
@@ -55,14 +84,54 @@ export function enhanceListDetail(layout) {
   master?.addEventListener('click', event => {
     const link = event.target.closest('a[href^="#"]');
     if (!link || !isPlainClick(event)) return;
-    const detail = detailOf(doc.getElementById(decodeURIComponent(link.hash.slice(1))));
+    const anchor = doc.getElementById(decodeURIComponent(link.hash.slice(1)));
+    const detail = detailOf(anchor);
     if (!detail) return;
 
     event.preventDefault();
-    navigateKeepingScroll(win, link.hash, scroller(master));
+    if (local) {
+      applySelection(anchor, { focusDetail: true });
+    } else {
+      navigateKeepingScroll(win, link.hash, scroller(master));
+    }
     scrollIntoViewInline(detail);
   });
 
-  win.addEventListener('hashchange', select);
+  // In local mode, return links back to the master list scroll back without
+  // mutating location.hash.
+  if (local) {
+    layout.addEventListener('click', event => {
+      const link = event.target.closest('.solid-detail a[href^="#"]');
+      if (!link || !isPlainClick(event)) return;
+      const target = doc.getElementById(decodeURIComponent(link.hash.slice(1)));
+      if (!target || !master?.contains(target)) return;
+      event.preventDefault();
+      scrollIntoViewInline(master);
+      const returnRow = master.querySelector('.solid-row[aria-current="true"]') || target;
+      returnRow.focus({ preventScroll: true });
+    });
+  }
+
+  // Keyboard navigation between visible rows in the master list.
+  master?.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const row = doc.activeElement?.closest('.solid-row[href]');
+    if (!row || !master.contains(row)) return;
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    const rows = [...master.querySelectorAll('.solid-row[href]')].filter(each =>
+      !each.closest('[hidden]') && each.getClientRects().length > 0
+    );
+    const index = rows.indexOf(row);
+    if (index === -1 || rows.length < 2) return;
+    let next = index;
+    if (event.key === 'ArrowDown') next = (index + 1) % rows.length;
+    else if (event.key === 'ArrowUp') next = (index - 1 + rows.length) % rows.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = rows.length - 1;
+    event.preventDefault();
+    rows[next].focus();
+  });
+
+  if (!local) win.addEventListener('hashchange', select);
   select();
 }

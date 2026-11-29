@@ -1,35 +1,60 @@
 # Component documentation
 
-How to use each component: its markup, when to use it, and why it works the way it does. The CSS in `src/` keeps only short comments that point here. The [component guide](../examples/index.html) shows each one live.
+How to use each component: its markup, when to use it, why it works the way it does, and any optional JavaScript hooks. The CSS in `src/` keeps only short comments that point here. The [component guide](../examples/index.html) shows each one live.
 
-- [Colors](accents.md): `src/accents.css`
-- [Alerts](alert.md): `src/alert.css`
-- [App shell](app.md): `src/app.css`
-- [Breadcrumbs](breadcrumbs.md): `src/breadcrumbs.css`
-- [Cards](cards.md): `src/cards.css`
-- [Choices](choices.md): `src/choices.css`
-- [Collections](collections.md): `src/collections.css`
-- [Colour picker](colour-picker.md): `src/colour-picker.css`, `js/colour-picker.mjs`
-- [Text fields](field.md): `src/field.css`
-- [Grouped list](grouped-list.md): `src/grouped-list.css`
-- [Alphabet index](jump-index.md): `src/jump-index.css`
-- [List and detail](list-detail.md): `src/list-detail.css`
-- [Menus](menu.md): `src/menu.css`
-- [Panels and dialogs](panel.md): `src/panel.css`
-- [Tabs](pivot.md): `src/pivot.css`
-- [Progress](progress.md): `src/progress.css`
-- [Long-form text](prose.md): `src/prose.css`
-- [Editable record](record.md): `src/record.css`
-- [Record head](record-head.md): `src/record-head.css`
-- [Action rows](action-rows.md): `src/action-rows.css`
-- [Reordering](reorder.md): `src/reorder.css`
-- [Row actions](row-actions.md): `src/row-actions.css`
-- [Sync states](sync.md): `src/sync.css`
-- [Side panels](side-panel.md): `src/side-panel.css`
-- [Thumbnail strip](strip.md): `src/strip.css`
+## Theme and foundations
+
 - [Theme](theme.md): `src/theme.css`
-- [Editable title](title-edit.md): `src/title-edit.css`
-- [Toasts](toast.md): `src/toast.css`
-- [Floating toolbar](toolbar.md): `src/toolbar.css`
+- [Colors](accents.md): `src/accents.css`
+- [Headings](heading.md): `src/heading.css`
+- [Buttons](button.md): `src/button.css`
+
+## App and navigation
+
+- [App shell](app.md): `src/app.css`
+- [Command bar](command-bar.md): `src/command-bar.css`
+- [Menus](menu.md): `src/menu.css`
+- [Breadcrumbs](breadcrumbs.md): `src/breadcrumbs.css`
+- [Tabs](pivot.md): `src/pivot.css`
+- [List and detail](list-detail.md): `src/list-detail.css`
+- [Side panels](side-panel.md): `src/side-panel.css`
+- [Alphabet index](jump-index.md): `src/jump-index.css`
 - [Embedded view](view.md): `src/view.css`
 - [Embeds, the host's side](embed.md): `src/embed.css`
+
+## Documents
+
+- [Long-form text](prose.md): `src/prose.css`
+- [Editable title](title-edit.md): `src/title-edit.css`
+
+## Lists and collections
+
+- [Grouped list](grouped-list.md): `src/grouped-list.css`
+- [Collections](collections.md): `src/collections.css`
+- [Row actions](row-actions.md): `src/row-actions.css`
+- [Cards](cards.md): `src/cards.css`
+- [Thumbnail strip](strip.md): `src/strip.css`
+- [Reordering](reorder.md): `src/reorder.css`
+
+## Records
+
+- [Record head](record-head.md): `src/record-head.css`
+- [Action rows](action-rows.md): `src/action-rows.css`
+- [Editable record](record.md): `src/record.css`
+
+## Input
+
+- [Text fields](field.md): `src/field.css`
+- [Choices](choices.md): `src/choices.css`
+- [Colour picker](colour-picker.md): `src/colour-picker.css`, `js/colour-picker.mjs`
+- [Forms](form.md): `src/form.css`
+- [Floating toolbar](toolbar.md): `src/toolbar.css`
+
+## Messages and dialogs
+
+- [Progress](progress.md): `src/progress.css`
+- [Toasts](toast.md): `src/toast.css`
+- [Alerts](alert.md): `src/alert.css`
+- [Sync states](sync.md): `src/sync.css`
+- [Empty states](empty.md): `src/empty.css`
+- [Panels and dialogs](panel.md): `src/panel.css`

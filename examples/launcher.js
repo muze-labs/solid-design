@@ -57,21 +57,29 @@ function enhanceLauncher(home) {
 
 document.querySelectorAll('.launcher').forEach(enhanceLauncher);
 
-// The background preference: the waves image or none. It takes effect at once
-// and is remembered.
+// The background preference: the waves image or none. Updated live from
+// Preferences (in the embedded dialog or another tab) via localStorage.
 (() => {
   const body = document.body.classList;
   const showBackground = value => body.toggle('launcher-image', value !== 'none');
   const saved = localStorage.getItem('launcher-background');
-  if (saved === 'none' || saved === 'waves') {
-    document.querySelector(`input[name="background"][value="${saved}"]`).checked = true;
-    showBackground(saved);
+  if (saved === 'none' || saved === 'waves') showBackground(saved);
+  addEventListener('storage', event => {
+    if (event.key === 'launcher-background') showBackground(event.newValue || 'waves');
+  });
+
+  // Load the embedded Preferences app when the wide preferences dialog opens.
+  const dialog = document.getElementById('preferences-dialog');
+  const view = document.getElementById('launcher-preferences-view');
+  const frame = view?.querySelector('iframe');
+  function loadPrefs() {
+    if (!frame || frame.getAttribute('src')) return;
+    view.dataset.solidView = 'loading';
+    frame.setAttribute('src', 'preferences.html?embedded');
   }
-  for (const choice of document.querySelectorAll('input[name="background"]')) {
-    choice.addEventListener('change', () => {
-      localStorage.setItem('launcher-background', choice.value);
-      showBackground(choice.value);
-    });
+  dialog?.addEventListener('toggle', event => { if (event.newState === 'open') loadPrefs(); });
+  for (const opener of document.querySelectorAll('[commandfor="preferences-dialog"]')) {
+    opener.addEventListener('click', loadPrefs);
   }
 })();
 
