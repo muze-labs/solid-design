@@ -86,7 +86,7 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 - **Highlight colour leads with the palette plus custom colour.** Appearance uses `solid-colour-picker` (default adaptive blue + 20 WP8 accent tiles + native `<input type="color">` tile wired to `solid-accent-custom` and `--solid-custom-accent`), alongside flat visual theme cards (browser default, light, dark) and workspace background presets.
 - **Settings apply immediately** with the unified sync mark (`solid-sync`) and conflict review under the section heading, and always state their scope (all apps & workspaces vs. selected workspace without switching the active workspace).
 
-- **Apps have no preferences of their own.** An app's preferences are its section of the Preferences app, opened in the same wide dialog as from the Launcher, at that section (`preferences.html?embedded#app-people`, `examples/preferences-dialog.js`).
+- **Apps have no preferences of their own.** An app's preferences are its section of the Preferences app, opened in the same wide dialog as from the Launcher, at that section (`preferences.html?embedded&app=people`, `examples/preferences-dialog.js`). Name the section with `?app=`, not a fragment: inside the frame a fragment stays `:target`, so its section would show beside every other one.
 
 ### Launcher icons
 
