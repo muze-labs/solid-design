@@ -88,6 +88,11 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 
 - **Apps have no preferences of their own.** An app's preferences are its section of the Preferences app, opened in the same wide dialog as from the Launcher, at that section (`preferences.html?embedded#app-people`, `examples/preferences-dialog.js`).
 
+### Launcher icons
+
+- **Any app's icon in full colour on a transparent cell** ([docs/launcher-icons.md](docs/launcher-icons.md)). A background only when the app's manifest or the link's metadata gives one, or the person picks a colour. A favicon keeps its small size; no icon shows the first letter; a picture of your own fills the cell.
+- **Adding a link always goes through the add dialog**, also when pasted or dropped on the home screen, with a preview of how it will look.
+
 ### Account
 
 - **Signing in takes a WebID or a provider in one field,** after the accounts used on this device before ([docs/account.md](docs/account.md)). Signing up happens at a provider; Workbench lists some and says any Solid provider works.
