@@ -22,7 +22,7 @@
       opacity var(--solid-duration) var(--solid-ease),
       visibility var(--solid-duration);
   }
-  .solid-view:is([data-solid-view='loading'], [data-solid-view='failed']) > .solid-view-frame {
+  .solid-view:is([data-solid-view='loading'], [data-solid-view='failed'], [data-solid-view='blocked']) > .solid-view-frame {
     opacity: 0;
     visibility: hidden;
     transition: none;
@@ -47,11 +47,14 @@
     visibility: hidden;
   }
 
-  .solid-view > .solid-view-failed {
+  /* Failed (with try again) and blocked (not shared with you) take the
+   * frame's place. */
+  .solid-view > :is(.solid-view-failed, .solid-view-blocked) {
     align-self: start;
     margin: var(--solid-inset);
   }
-  .solid-view:not([data-solid-view='failed']) > .solid-view-failed {
+  .solid-view:not([data-solid-view='failed']) > .solid-view-failed,
+  .solid-view:not([data-solid-view='blocked']) > .solid-view-blocked {
     display: none;
   }
 }

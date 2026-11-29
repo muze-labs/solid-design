@@ -9,4 +9,16 @@
     );
     color: var(--solid-accent-text);
   }
+
+  /* Which collection a value on a combined record comes from: its name,
+   * under the value. More in docs/collections.md. */
+  .solid-collection-source {
+    display: block;
+    color: var(--solid-muted);
+    font-size: 0.875rem;
+    font-weight: normal;
+  }
+  .solid-collection-source.solid-collection-text {
+    color: var(--solid-accent-text);
+  }
 }

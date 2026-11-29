@@ -12,11 +12,12 @@
 //   with the term's name.
 (() => {
   const STUDIO = 'https://studio.example/Contacts/studio.ttl';
+  const CLIENTS = 'https://studio.example/Contacts/clients.ttl';
   const WERKPLAATS = 'https://studio.example/Contacts/werkplaats.ttl';
   const ATELIER = 'https://atelier-zuid.example/Team/contacts.ttl';
   const FAMILY = 'https://sam.example/Contacts/family.ttl';
   const CONFERENCE = 'https://events.example/design-week/attendees.ttl';
-  const FILES = { studio: STUDIO, werkplaats: WERKPLAATS, atelier: ATELIER, family: FAMILY, conference: CONFERENCE };
+  const FILES = { studio: STUDIO, clients: CLIENTS, werkplaats: WERKPLAATS, atelier: ATELIER, family: FAMILY, conference: CONFERENCE };
 
   // Organisations.
   const org = (id, name, kind, books, more = {}) => ({ id, type: 'organisation', name, kind, in: books, ...more });

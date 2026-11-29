@@ -42,7 +42,7 @@
   // The rows that act. A phone is called; a mobile also texted.
   function actions(contact) {
     const rows = [];
-    const add = (verb, href, note, book, external) => rows.push(`<li${fromBook(book)}><a class="solid-row" href="${esc(href)}"${external ? ' target="_blank" rel="noopener"' : ''}>${esc(verb)}<span class="solid-row-note"${fromBook(book)}>${esc(note)}</span></a></li>`);
+    const add = (verb, href, note, book, external) => rows.push(`<li${fromBook(book)}><a class="solid-row" href="${esc(href)}"${external ? ' target="_blank" rel="noopener"' : ''}>${esc(verb)}<span class="solid-row-note">${esc(note)}</span></a></li>`);
     for (const [type, number, book] of contact.phones || []) {
       add(`call ${type}`, `tel:${number.replace(/\s/g, '')}`, number, book);
       if (type === 'mobile') add('text', `sms:${number.replace(/\s/g, '')}`, number, book);
@@ -58,7 +58,7 @@
   }
 
   // Only the friendly name shows; the term stays with the line for later.
-  const line = (label, value, { term = '', book = null } = {}) => `<div class="solid-property"${fromBook(book)}${term ? ` data-term="${esc(term)}"` : ''}><dt${fromBook(book)}>${esc(label)}</dt><dd>${value}</dd></div>`;
+  const line = (label, value, { term = '', book = null } = {}) => `<div class="solid-property"${fromBook(book)}${term ? ` data-term="${esc(term)}"` : ''}><dt>${esc(label)}</dt><dd>${value}</dd></div>`;
   const section = (title, body) => body ? `<section class="solid-record-group contact-section" aria-label="${esc(title)}"><h3 class="solid-record-heading">${esc(title)}</h3>${body}</section>` : '';
 
   // A linked value: a contact opens its card; a subject Zett knows opens in
@@ -157,7 +157,7 @@
       </header>
       ${actions(contact)}
       ${section('about', about && `<dl class="solid-properties">${about}</dl>`)}
-      ${section('people', people.length && `<ul class="solid-list contact-people">${people.map(each => `<li data-in="${esc(each.in.join(' '))}"><a class="solid-row" href="#${esc(each.id)}">${picture(each, 'solid-row-picture')}${esc(each.name)}<span class="solid-row-note">${esc(each.role || '')}</span></a></li>`).join('')}</ul>`)}
+      ${section('people', people.length && `<ul class="solid-list contact-people">${people.map(each => `<li data-in="${esc(each.in.join(' '))}"><a class="solid-row" href="#${esc(each.id)}">${picture(each, 'solid-row-picture')}${esc(each.name)}<span class="solid-row-note">${esc([each.role, each.me && 'you'].filter(Boolean).join(' · '))}</span></a></li>`).join('')}</ul>`)}
       ${section('more', more && `<dl class="solid-properties">${more}</dl>`)}
       ${section('links', links && `<dl class="solid-properties">${links}</dl>`)}
       <div data-origins></div>

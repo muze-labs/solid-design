@@ -1,5 +1,6 @@
 // Example pages only: the account corner. The connection status button's icon
-// and label follow the connection, which the account dialog switches. Buttons
+// and label follow the connection, which the account dialog switches; the
+// body's data-connection says it to the page (online or offline). Buttons
 // open the dialogs with commandfor; older browsers get a fallback here.
 (() => {
   if (!('commandForElement' in HTMLButtonElement.prototype)) {
@@ -25,6 +26,7 @@
     if (state) state.value = text;
     toggle.querySelector('use').setAttribute('href', icon(connected ? 'cloud-off' : 'cloud'));
     toggle.querySelector('span').textContent = connected ? 'disconnect' : 'connect';
+    document.body.dataset.connection = connected ? 'online' : 'offline';
   });
 })();
 

@@ -15,14 +15,25 @@
       <a class="solid-button solid-button-quiet" href="contacts.html">Open in its own page</a>
     </div>
   </div>
+  <div class="solid-alert solid-alert-warning solid-view-blocked">
+    <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#lock"></use></svg>
+    <div class="solid-alert-body">
+      <p class="solid-alert-title">Clients is not shared with you</p>
+      <p class="solid-alert-text">It is in the atelier zuid storage of Julia Hendriks. Ask Julia for access.</p>
+    </div>
+    <div class="solid-alert-actions">
+      <button type="button" class="solid-button" data-view-retry>Back to contacts</button>
+    </div>
+  </div>
 </div>
 <p class="solid-actions solid-actions-start">
   <button type="button" class="solid-button" data-view-reload>Reload</button>
   <button type="button" class="solid-button solid-button-quiet" data-view-fail>Show the failure</button>
+  <button type="button" class="solid-button solid-button-quiet" data-view-block>Show blocked</button>
 </p>
 <script>
   // Guide only: open Contacts in embedded mode, a little late so the loading
-  // state shows, and switch to the failure state on request.
+  // state shows, and switch to the failed or blocked state on request.
   (() => {
     const view = document.getElementById('contacts-view');
     const frame = view.querySelector('.solid-view-frame');
@@ -33,6 +44,7 @@
     view.querySelector('[data-view-retry]').addEventListener('click', open);
     document.querySelector('[data-view-reload]').addEventListener('click', open);
     document.querySelector('[data-view-fail]').addEventListener('click', () => { view.dataset.solidView = 'failed'; });
+    document.querySelector('[data-view-block]').addEventListener('click', () => { view.dataset.solidView = 'blocked'; });
     open();
   })();
 </script>
