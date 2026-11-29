@@ -26,7 +26,7 @@ A row can lead with an icon for its kind, such as a folder or a file type, where
 
 ## A row can lead with a picture instead, such as a person's photo
 
-A row can lead with a picture instead, such as a person's photo: square, as tiles are. Where there is none, give initials (`data-initials`, kept out of the row's text so search does not find them) on grey: these are not buttons. `solid-row-picture-plain` is a second grey, for things that are not people, such as organisations.
+A row can lead with a picture instead, such as a person's photo: square, as tiles are. Where there is none, give initials (`data-initials`, kept out of the row's text so search does not find them) on grey: these are not buttons. `solid-row-picture-plain` is a second grey, for things that are not people, such as organisations. Colours someone chose in their profile go on their initials with `--solid-picture-background` and `--solid-picture-text`, as on the [record head](record-head.md).
 
 The picture lines up with the list's edge, so in a letter list the pictures stand in one column with the initial tiles, the same size, with the same gap between all of them: 0.625rem, a little more than between the tiles of the index, as rows carry two lines of text.
 

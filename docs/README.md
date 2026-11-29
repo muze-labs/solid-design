@@ -9,6 +9,7 @@ How to use each component: its markup, when to use it, and why it works the way 
 - [Cards](cards.md): `src/cards.css`
 - [Choices](choices.md): `src/choices.css`
 - [Collections](collections.md): `src/collections.css`
+- [Colour picker](colour-picker.md): `src/colour-picker.css`, `js/colour-picker.mjs`
 - [Text fields](field.md): `src/field.css`
 - [Grouped list](grouped-list.md): `src/grouped-list.css`
 - [Alphabet index](jump-index.md): `src/jump-index.css`

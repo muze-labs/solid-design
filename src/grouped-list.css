@@ -126,8 +126,8 @@
     inline-size: 3rem;
     block-size: 3rem;
     object-fit: cover;
-    background: var(--solid-chrome);
-    color: var(--solid-text);
+    background: var(--solid-picture-background, var(--solid-chrome));
+    color: var(--solid-picture-text, var(--solid-text));
     font-size: 1.125rem;
     font-weight: var(--solid-light);
     line-height: 1;
@@ -136,7 +136,7 @@
     content: attr(data-initials);
   }
   .solid-row > .solid-row-picture-plain {
-    background: var(--solid-close-surface);
+    background: var(--solid-picture-background, var(--solid-close-surface));
   }
   /* The current row is marked at the picture's edge, where the row starts. */
   .solid-row[aria-current='true'] > .solid-row-picture {

@@ -16,8 +16,8 @@
     inline-size: var(--solid-record-picture);
     block-size: var(--solid-record-picture);
     object-fit: cover;
-    background: var(--solid-chrome);
-    color: var(--solid-text);
+    background: var(--solid-picture-background, var(--solid-chrome));
+    color: var(--solid-picture-text, var(--solid-text));
     font-size: calc(var(--solid-record-picture) * 5 / 13);
     font-weight: var(--solid-light);
     line-height: 1;
@@ -27,7 +27,7 @@
     content: attr(data-initials);
   }
   .solid-record-picture-plain {
-    background: var(--solid-close-surface);
+    background: var(--solid-picture-background, var(--solid-close-surface));
   }
   .solid-record-titles {
     min-inline-size: 0;
