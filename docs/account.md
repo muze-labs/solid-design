@@ -115,7 +115,7 @@ The welcome says what a pod is in one sentence, without Solid terms, then offers
 
 Solid has no central account, so neither does Workbench:
 
-- **No provider is chosen for you.** List providers from a public directory as radio rows: name, address, price, who runs it and where. Add "my work or school" and "my own server", which lead to signing in with their address.
+- **No provider is chosen for you.** List providers from a public directory as radio rows: name, address, price, who runs it and where. The address links to the provider's website, in a new tab, so people can look before they choose; choosing the row is a separate click. Add "my work or school" and "my own server", which lead to signing in with their address.
 - Say that apps work the same with each, and that a pod can be moved later.
 - Making the account happens at the provider, in a new tab. The step lists what to do there (name and password, note your WebID), and to come back and sign in; anything started on this device moves to the new pod. **I have my account: sign in** fills in the provider.
 
