@@ -27,7 +27,7 @@
 
   function picture(contact, className) {
     if (contact.photo) return `<img class="${className}" src="${esc(contact.photo)}" alt="">`;
-    return `<span class="${className}${contact.type === 'organisation' ? ` ${className}-plain` : ''}" data-initials="${esc(C.initials(contact.name))}" aria-hidden="true"></span>`;
+    return `<span class="${className}${contact.type === 'organisation' ? ` ${className}-plain` : ''}" data-initials="${esc(C.initials(contact.name))}"${C.pictureStyle(contact)} aria-hidden="true"></span>`;
   }
   const cityOf = contact => contact.address?.city;
   function noteOf(contact) {

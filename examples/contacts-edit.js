@@ -181,7 +181,7 @@
   function pictureHTML(contact) {
     const picture = contact.photo
       ? `<img class="solid-record-picture" src="${esc(contact.photo)}" alt="">`
-      : `<span class="solid-record-picture${contact.type === 'organisation' ? ' solid-record-picture-plain' : ''}" data-initials="${esc(C.initials(contact.name))}" aria-hidden="true"></span>`;
+      : `<span class="solid-record-picture${contact.type === 'organisation' ? ' solid-record-picture-plain' : ''}" data-initials="${esc(C.initials(contact.name))}"${C.pictureStyle(contact)} aria-hidden="true"></span>`;
     return `<span class="contact-edit-picture" data-edit-picture>${picture}</span>`;
   }
 

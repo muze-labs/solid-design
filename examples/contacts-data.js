@@ -81,13 +81,13 @@
     person('sara', 'Sara Meijer', 'Strategist', 'studio-noord', ['studio']),
     person('tom', 'Tom Jansen', 'Father', null, ['family'], { address: { city: 'Utrecht', country: 'Netherlands' } }),
     person('vera', 'Vera de Wit', 'Project lead', 'werkplaats-west', ['werkplaats', 'family'], {
-      combine: 'webid', webid: 'https://vera.example/#me',
+      combine: 'webid', webid: 'https://vera.example/#me', colours: { background: '#1e3a5f', highlight: '#fde68a' },
       emails: [['work', 'vera@werkplaats.example'], ['home', 'vera@dewit.example', 'family']],
       birthday: ['30 August', 'family'], note: ['Friend of the family.', 'family'],
       more: [['ex:leads', 'https://studio.example/Projects/Werkplaats%20West/', 'leads'], ['schema:author', 'https://studio.example/Documents/Annual%20report.pdf', 'wrote']]
     }),
     person('vince', 'Vince Kok', 'Animator', 'studio-noord', ['studio', 'conference'], {
-      combine: 'webid', webid: 'https://vince.example/profile#me', emails: [['work', 'vince@studio.example']],
+      combine: 'webid', webid: 'https://vince.example/profile#me', colours: { background: '#d9f99d', highlight: '#d9f99d' }, emails: [['work', 'vince@studio.example']],
       more: [['schema:performerIn', 'Design Week', 'performs at', 'conference']]
     })
   ];
@@ -98,5 +98,21 @@
   // The address a record has in a book: the book's file and its fragment.
   const uriOf = (contact, book) => `${FILES[book]}#${contact.id}`;
 
-  window.SolidContacts = { CONTACTS, FILES, byId, initials, peopleAt, uriOf };
+  // The colours someone chose in their public profile, for their initials;
+  // yours come from your own profile (profile-data.js). Where the text would
+  // be hard to read on their background, dark or light text is used instead.
+  const luminance = hex => {
+    const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => { const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  function pictureStyle(contact) {
+    const colours = contact.me && window.SolidProfile ? window.SolidProfile.colours : contact.colours;
+    if (!/^#[0-9a-f]{6}$/i.test(colours?.background || '')) return '';
+    const text = /^#[0-9a-f]{6}$/i.test(colours.highlight || '') && contrast(colours.background, colours.highlight) >= 4.5 ? colours.highlight
+      : contrast(colours.background, '#000000') >= contrast(colours.background, '#ffffff') ? '#000000' : '#ffffff';
+    return ` style="--solid-picture-background: ${colours.background}; --solid-picture-text: ${text}"`;
+  }
+
+  window.SolidContacts = { CONTACTS, FILES, byId, initials, peopleAt, uriOf, pictureStyle };
 })();

@@ -30,7 +30,7 @@
 
   function picture() {
     return P.photo ? `<img class="solid-record-picture" src="${esc(P.photo)}" alt="">`
-      : `<span class="solid-record-picture" data-initials="${esc(C.initials(P.name))}" aria-hidden="true"></span>`;
+      : `<span class="solid-record-picture" data-initials="${esc(C.initials(P.name))}"${C.pictureStyle({ me: true })} aria-hidden="true"></span>`;
   }
   const organisation = () => C.byId[P.organisation];
   const pronouns = () => P.pronouns.filter(Boolean).slice(0, 2).join('/');
@@ -84,7 +84,7 @@
     main.innerHTML = `${head()}
       ${rows.length ? `<ul class="solid-list solid-action-rows">${rows.join('')}</ul>` : ''}
       ${section('about', about && `<dl class="solid-properties">${about}</dl>`)}
-      ${section('people you know', known.length && `<ul class="solid-list">${known.map(each => `<li><a class="solid-row" href="contacts.html#${esc(each.id)}">${each.photo ? `<img class="solid-row-picture" src="${esc(each.photo)}" alt="">` : `<span class="solid-row-picture" data-initials="${esc(C.initials(each.name))}" aria-hidden="true"></span>`}${esc(each.name)}<span class="solid-row-note">${esc(each.role || '')}</span></a></li>`).join('')}</ul>`)}
+      ${section('people you know', known.length && `<ul class="solid-list">${known.map(each => `<li><a class="solid-row" href="contacts.html#${esc(each.id)}">${each.photo ? `<img class="solid-row-picture" src="${esc(each.photo)}" alt="">` : `<span class="solid-row-picture" data-initials="${esc(C.initials(each.name))}"${C.pictureStyle(each)} aria-hidden="true"></span>`}${esc(each.name)}<span class="solid-row-note">${esc(each.role || '')}</span></a></li>`).join('')}</ul>`)}
       ${section('more', Object.keys(together).length && `<dl class="solid-properties">${Object.entries(together).map(([term, values]) => line(termLabel(term), esc(values.join(', ')))).join('')}</dl>`)}
       ${section('colours', `<dl class="solid-properties">${line('background', swatch(P.colours.background))}${line('highlight', swatch(P.colours.highlight))}</dl><p class="solid-caption">Apps that show your profile may use these.</p>`)}`;
   }
@@ -181,6 +181,9 @@
     P.knows = lines('knows').map(([, text]) => C.CONTACTS.find(each => each.name.toLowerCase() === text.toLowerCase())?.id || text);
     P.more = lines('more').map(([label, text]) => [Object.entries(TERMS).find(([, each]) => each === label)?.[0] || `ex:${label.replace(/\s+(\w)/g, (_, c) => c.toUpperCase())}`, text]);
     editor.closest('main').querySelector('[data-profile-name]').textContent = P.name;
+    // The picture shows the name's initials in the chosen colours.
+    const head = main.querySelector('.solid-record-head > .solid-record-picture');
+    if (head && !P.photo) head.outerHTML = picture();
     const hint = editor.querySelector('[data-hint="organisation"]');
     if (hint) hint.textContent = orgHint();
     send();
