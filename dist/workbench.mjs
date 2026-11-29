@@ -2250,7 +2250,288 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     outline-offset: 2px;
   }
 }
-`, "solid-choices": '@layer component {\n  /* An on/off switch for a setting that takes effect at once: its label above,\n   * the current state ("on" or "off", from data-on and data-off so they can be\n   * translated) and the switch below. The input is a native checkbox with\n   * role="switch"; the drawing uses backgrounds only.\n   *\n   *   <label class="solid-switch-field">\n   *     <span class="solid-switch-label">Show section headings</span>\n   *     <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>\n   *     <input class="solid-switch" type="checkbox" role="switch" checked>\n   *   </label> */\n  .solid-switch-field {\n    display: grid;\n    grid-template-columns: minmax(0, 1fr) auto;\n    align-items: center;\n    gap: 0 0.75rem;\n    margin: 0;\n    cursor: pointer;\n  }\n  .solid-switch-label {\n    grid-column: 1 / -1;\n    font-size: 0.9375rem;\n    color: var(--solid-muted);\n  }\n  .solid-switch-state {\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: var(--solid-target);\n  }\n  .solid-switch-state::before {\n    content: attr(data-off);\n  }\n  .solid-switch-field:has(.solid-switch:checked) .solid-switch-state::before {\n    content: attr(data-on);\n  }\n  .solid-switch {\n    appearance: none;\n    box-sizing: border-box;\n    flex: none;\n    inline-size: 3.5rem;\n    block-size: 1.75rem;\n    margin: 0;\n    border: var(--solid-stroke) solid var(--solid-text);\n    background-color: transparent;\n    /* The thumb: a bar in the text colour at the start, or the end when on. */\n    background-image: linear-gradient(var(--solid-text) 0 0);\n    background-repeat: no-repeat;\n    background-size: 0.875rem 100%;\n    background-position: left center;\n    cursor: pointer;\n    transition:\n      background-position var(--solid-duration) var(--solid-ease),\n      background-color var(--solid-duration) var(--solid-ease);\n  }\n  .solid-switch:dir(rtl) {\n    background-position: right center;\n  }\n  .solid-switch:checked {\n    border-color: var(--solid-accent-text);\n    background-color: var(--solid-accent);\n    background-image: linear-gradient(var(--solid-on-accent) 0 0);\n    background-position: right center;\n  }\n  .solid-switch:checked:dir(rtl) {\n    background-position: left center;\n  }\n  .solid-switch:disabled,\n  .solid-switch-field:has(.solid-switch:disabled) {\n    opacity: 0.4;\n    cursor: default;\n  }\n  @media (forced-colors: active) {\n    .solid-switch { appearance: auto; }\n  }\n\n  /* A slider for a value on a range where an approximate value is fine. Show\n   * the value next to it (an <output>); the finger hides the thumb. The script\n   * fills the track up to the thumb in browsers that do not do so themselves. */\n  .solid-slider {\n    appearance: none;\n    display: block;\n    inline-size: 100%;\n    block-size: var(--solid-target);\n    margin: 0;\n    padding: 0;\n    border: 0;\n    outline: none;\n    background: transparent;\n    cursor: pointer;\n  }\n  .solid-slider:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n  .solid-slider::-webkit-slider-runnable-track {\n    block-size: 0.75rem;\n    background: linear-gradient(to right, var(--solid-accent-text) var(--solid-value, 0%), var(--solid-chrome) 0);\n  }\n  .solid-slider:dir(rtl)::-webkit-slider-runnable-track {\n    background: linear-gradient(to left, var(--solid-accent-text) var(--solid-value, 0%), var(--solid-chrome) 0);\n  }\n  .solid-slider::-webkit-slider-thumb {\n    appearance: none;\n    inline-size: 0.75rem;\n    block-size: 1.75rem;\n    margin-block-start: -0.5rem;\n    border: 0;\n    border-radius: 0;\n    background: var(--solid-text);\n  }\n  .solid-slider::-moz-range-track {\n    block-size: 0.75rem;\n    background: var(--solid-chrome);\n  }\n  .solid-slider::-moz-range-progress {\n    block-size: 0.75rem;\n    background: var(--solid-accent-text);\n  }\n  .solid-slider::-moz-range-thumb {\n    inline-size: 0.75rem;\n    block-size: 1.75rem;\n    border: 0;\n    border-radius: 0;\n    background: var(--solid-text);\n  }\n  .solid-slider:disabled {\n    opacity: 0.4;\n    cursor: default;\n  }\n  .solid-slider-value {\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n  }\n\n  /* A checklist: choose several items from a list, each row with a checkbox,\n   * its name and an optional detail. */\n  .solid-checklist {\n    margin: 0;\n    padding: 0;\n    list-style: none;\n  }\n  .solid-checklist > li {\n    margin: 0;\n  }\n  .solid-check-row {\n    display: flex;\n    align-items: center;\n    gap: 0.75rem;\n    margin: 0;\n    min-block-size: var(--solid-target);\n    padding: 0.375rem 0.5rem;\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: 1.25;\n    cursor: pointer;\n  }\n  .solid-check-row:hover {\n    background: var(--solid-selected);\n  }\n  .solid-check-text {\n    display: grid;\n    min-inline-size: 0;\n    overflow-wrap: anywhere;\n  }\n}\n', "solid-form": "@layer component {\n  /* A group of related fields in a longer form, under a short heading. */\n  .solid-form-group {\n    display: grid;\n    gap: var(--solid-gap);\n    min-inline-size: 0;\n    margin: 0;\n    padding: 0;\n    border: 0;\n  }\n  .solid-form-group + .solid-form-group {\n    margin-block-start: calc(var(--solid-gap) * 1.5);\n  }\n  .solid-form-title {\n    margin: 0 0 0.25rem;\n    padding: 0;\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: 1.25;\n  }\n\n  /* Repeated values, such as several email addresses. The script adds and\n   * removes rows from a <template>; without it the rows are plain fields. */\n  .solid-value-list {\n    display: grid;\n    gap: 0.5rem;\n    margin: 0;\n    padding: 0;\n    list-style: none;\n  }\n  .solid-value-row {\n    display: flex;\n    align-items: center;\n    gap: 0.25rem;\n    margin: 0;\n  }\n  .solid-value-row > .solid-control {\n    flex: 1;\n  }\n  .solid-value-add {\n    justify-self: start;\n  }\n\n  /* Choose files: the native file field, with its button drawn like ours. */\n  .solid-file {\n    display: block;\n    inline-size: auto;\n    max-inline-size: 100%;\n    block-size: auto;\n    margin: 0;\n    padding: 0;\n    border: 0;\n    outline: none;\n    background: none;\n    font: inherit;\n    color: var(--solid-muted);\n  }\n  .solid-file:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n  .solid-file::file-selector-button {\n    min-block-size: var(--solid-target);\n    margin-inline-end: 0.75rem;\n    padding: 0.4375rem 1.25rem;\n    border: var(--solid-stroke) solid var(--solid-text);\n    border-radius: 0;\n    background: transparent;\n    color: var(--solid-text);\n    font: inherit;\n    font-weight: var(--solid-semibold);\n    cursor: pointer;\n  }\n  .solid-file:hover::file-selector-button {\n    background: var(--solid-selected);\n  }\n\n  /* Labelled values: a record shown rather than edited. Each label sits above\n   * its value, in the quieter label style of the form. */\n  .solid-properties {\n    display: grid;\n    gap: 0.75rem;\n    margin: 0;\n  }\n  .solid-property {\n    display: grid;\n    gap: 0.125rem;\n    min-inline-size: 0;\n  }\n  .solid-property > dt {\n    font-size: 0.9375rem;\n    color: var(--solid-muted);\n  }\n  .solid-property > dd {\n    margin: 0;\n    font-size: 1.125rem;\n    overflow-wrap: anywhere;\n  }\n}\n", "solid-grouped-list": `@layer component {
+`, "solid-choices": '@layer component {\n  /* An on/off switch for a setting that takes effect at once: its label above,\n   * the current state ("on" or "off", from data-on and data-off so they can be\n   * translated) and the switch below. The input is a native checkbox with\n   * role="switch"; the drawing uses backgrounds only.\n   *\n   *   <label class="solid-switch-field">\n   *     <span class="solid-switch-label">Show section headings</span>\n   *     <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>\n   *     <input class="solid-switch" type="checkbox" role="switch" checked>\n   *   </label> */\n  .solid-switch-field {\n    display: grid;\n    grid-template-columns: minmax(0, 1fr) auto;\n    align-items: center;\n    gap: 0 0.75rem;\n    margin: 0;\n    cursor: pointer;\n  }\n  .solid-switch-label {\n    grid-column: 1 / -1;\n    font-size: 0.9375rem;\n    color: var(--solid-muted);\n  }\n  .solid-switch-state {\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: var(--solid-target);\n  }\n  .solid-switch-state::before {\n    content: attr(data-off);\n  }\n  .solid-switch-field:has(.solid-switch:checked) .solid-switch-state::before {\n    content: attr(data-on);\n  }\n  .solid-switch {\n    appearance: none;\n    box-sizing: border-box;\n    flex: none;\n    inline-size: 3.5rem;\n    block-size: 1.75rem;\n    margin: 0;\n    border: var(--solid-stroke) solid var(--solid-text);\n    background-color: transparent;\n    /* The thumb: a bar in the text colour at the start, or the end when on. */\n    background-image: linear-gradient(var(--solid-text) 0 0);\n    background-repeat: no-repeat;\n    background-size: 0.875rem 100%;\n    background-position: left center;\n    cursor: pointer;\n    transition:\n      background-position var(--solid-duration) var(--solid-ease),\n      background-color var(--solid-duration) var(--solid-ease);\n  }\n  .solid-switch:dir(rtl) {\n    background-position: right center;\n  }\n  .solid-switch:checked {\n    border-color: var(--solid-accent-text);\n    background-color: var(--solid-accent);\n    background-image: linear-gradient(var(--solid-on-accent) 0 0);\n    background-position: right center;\n  }\n  .solid-switch:checked:dir(rtl) {\n    background-position: left center;\n  }\n  .solid-switch:disabled,\n  .solid-switch-field:has(.solid-switch:disabled) {\n    opacity: 0.4;\n    cursor: default;\n  }\n  @media (forced-colors: active) {\n    .solid-switch { appearance: auto; }\n  }\n\n  /* A slider for a value on a range where an approximate value is fine. Show\n   * the value next to it (an <output>); the finger hides the thumb. The script\n   * fills the track up to the thumb in browsers that do not do so themselves. */\n  .solid-slider {\n    appearance: none;\n    display: block;\n    inline-size: 100%;\n    block-size: var(--solid-target);\n    margin: 0;\n    padding: 0;\n    border: 0;\n    outline: none;\n    background: transparent;\n    cursor: pointer;\n  }\n  .solid-slider:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n  .solid-slider::-webkit-slider-runnable-track {\n    block-size: 0.75rem;\n    background: linear-gradient(to right, var(--solid-accent-text) var(--solid-value, 0%), var(--solid-chrome) 0);\n  }\n  .solid-slider:dir(rtl)::-webkit-slider-runnable-track {\n    background: linear-gradient(to left, var(--solid-accent-text) var(--solid-value, 0%), var(--solid-chrome) 0);\n  }\n  .solid-slider::-webkit-slider-thumb {\n    appearance: none;\n    inline-size: 0.75rem;\n    block-size: 1.75rem;\n    margin-block-start: -0.5rem;\n    border: 0;\n    border-radius: 0;\n    background: var(--solid-text);\n  }\n  .solid-slider::-moz-range-track {\n    block-size: 0.75rem;\n    background: var(--solid-chrome);\n  }\n  .solid-slider::-moz-range-progress {\n    block-size: 0.75rem;\n    background: var(--solid-accent-text);\n  }\n  .solid-slider::-moz-range-thumb {\n    inline-size: 0.75rem;\n    block-size: 1.75rem;\n    border: 0;\n    border-radius: 0;\n    background: var(--solid-text);\n  }\n  .solid-slider:disabled {\n    opacity: 0.4;\n    cursor: default;\n  }\n  .solid-slider-value {\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n  }\n\n  /* A checklist: choose several items from a list, each row with a checkbox,\n   * its name and an optional detail. */\n  .solid-checklist {\n    margin: 0;\n    padding: 0;\n    list-style: none;\n  }\n  .solid-checklist > li {\n    margin: 0;\n  }\n  .solid-check-row {\n    display: flex;\n    align-items: center;\n    gap: 0.75rem;\n    margin: 0;\n    min-block-size: var(--solid-target);\n    padding: 0.375rem 0.5rem;\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: 1.25;\n    cursor: pointer;\n  }\n  .solid-check-row:hover {\n    background: var(--solid-selected);\n  }\n  .solid-check-text {\n    display: grid;\n    min-inline-size: 0;\n    overflow-wrap: anywhere;\n  }\n}\n', "solid-record": `@layer component {
+  /* An editable record: lines of a property and its value, as in a contact,
+   * a profile or any linked data. The fields read as text, like the data they
+   * stand for, until you are on one: then it is marked as the place you
+   * type. Use it where editing is a mode in place of the record's view, with
+   * changes saved as they are made; use a form where editing is a separate
+   * step with save and cancel. Show the record as labelled values
+   * (solid-properties) when it is not being edited.
+   *
+   *   <div class="solid-record">
+   *     <section class="solid-record-group" aria-labelledby="ada-phone">
+   *       <h3 class="solid-record-heading" id="ada-phone">phone</h3>
+   *       <div class="solid-record-lines">
+   *         <div class="solid-record-line">
+   *           <input class="solid-record-prop" value="mobile" list="phone-kinds"
+   *                  aria-label="Kind of phone number" autocomplete="off">
+   *           <input class="solid-record-value" type="tel" value="+31 6 1234 5678"
+   *                  aria-label="Phone number" autocomplete="off">
+   *           <button type="button" class="solid-record-remove" aria-label="Remove mobile">\u2026x icon\u2026</button>
+   *         </div>
+   *       </div>
+   *       <button type="button" class="solid-record-add">\u2026plus icon\u2026add phone number</button>
+   *     </section>
+   *   </div>
+   *
+   * A line holds, in this order:
+   * - the property: a field with suggestions (an <input> with a <datalist>)
+   *   where people choose it, or a <label> or <span> where it is fixed. An
+   *   app may wrap the property in its own element, such as to add a hint.
+   * - the value: a field, or text on a locked line (below).
+   * - optionally a solid-record-follow link, where the value links to
+   *   another record, and a solid-record-remove button.
+   * - anything after these, such as a solid-record-note or another app's
+   *   view of the value, goes below the value.
+   *
+   * Link to records, don't only name them: a value that is another record
+   * (an organisation, a person) keeps its address in the data and shows its
+   * name, and the follow link opens it. Its title names the target; a
+   * solid-record-follow-name inside shows that name as well where the field
+   * shows the address, and gives way on a narrow record.
+   *
+   *   <a class="solid-record-follow" href="#studio-noord" title="Open Studio Noord">
+   *     \u2026arrow-right icon\u2026<span class="solid-record-follow-name">Studio Noord</span>
+   *   </a>
+   *
+   * A line from a collection shared with you to read, such as a read-only
+   * address book, is shown and locked: its value is text after a lock, and a
+   * note says why. Keep it in place among the lines it belongs with.
+   *
+   *   <div class="solid-record-line solid-record-locked">
+   *     <span class="solid-record-prop">work</span>
+   *     <span class="solid-record-value">\u2026lock icon\u2026+31 20 123 4567</span>
+   *     <p class="solid-record-note"><span class="solid-collection-text solid-accent-amber">Studio</span> is shared with you to read.</p>
+   *   </div>
+   *
+   * Where a record is combined from several collections, each line says
+   * where it comes from in a note, the collection's name in its colour
+   * (solid-collection-text with its accent class, as in Collections). Leave
+   * the note out where the record comes from one collection: then the colour
+   * tells nothing. A field with readonly, as in a resource you may only read,
+   * can still be reached and copied, and is not marked as a place to type.
+   *
+   * The record sizes its own lines: on a narrow record, as on a phone, the
+   * property column makes way. Set --solid-record-prop and
+   * --solid-record-prop-narrow on the record to change the property
+   * column's width, wide and narrow.
+   *
+   * Typing follows the lines, as in text; the app implements it, the guide
+   * demonstrates it. Enter in a value adds a line below it and moves to its
+   * property; Enter in a property moves to its value. Up and down move
+   * between lines in the same column. Backspace on an empty line removes
+   * it. Ctrl+Enter follows a link. Once someone has typed in a field with
+   * suggestions that match, up, down and Enter belong to the browser's
+   * list, and so do Alt with up or down. */
+  .solid-record {
+    --solid-record-prop: 10rem;
+    --solid-record-prop-narrow: 6.5rem;
+    container: solid-record / inline-size;
+  }
+  .solid-record-group {
+    margin-block: 1.25rem;
+  }
+  /* The record is its own container, so its margins don't reach outside it:
+   * the page spaces it. */
+  .solid-record > .solid-record-group:first-child {
+    margin-block-start: 0;
+  }
+  .solid-record > .solid-record-group:last-child {
+    margin-block-end: 0;
+  }
+  /* A quiet heading over a group, so the values lead. */
+  .solid-record-heading {
+    margin: 0 0 0.5rem;
+    color: var(--solid-muted);
+    font-size: 1rem;
+    font-weight: 400;
+    text-transform: lowercase;
+  }
+  .solid-record-line {
+    display: grid;
+    grid-template-columns: minmax(0, var(--solid-record-prop)) minmax(0, 1fr) auto auto;
+    align-items: baseline;
+    column-gap: 0.75rem;
+  }
+  /* What comes after the property and the value, other than the follow link
+   * and remove, belongs to the value and goes below it. */
+  .solid-record-line > :nth-child(n + 3):not(.solid-record-follow, .solid-record-remove) {
+    grid-column: 2 / -1;
+    min-inline-size: 0;
+  }
+  .solid-record-follow { grid-column: 3; }
+  .solid-record-remove { grid-column: 4; }
+
+  .solid-record :is(.solid-record-prop, .solid-record-value) {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: 2.25rem;
+    margin: 0;
+    padding: 0.25rem 0.375rem;
+    border: 0;
+    border-radius: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    transition: background-color var(--solid-duration) var(--solid-ease);
+  }
+  .solid-record .solid-record-prop {
+    color: var(--solid-muted);
+    font-size: 0.9375rem;
+  }
+  /* A fixed property is a label, in line with the typed ones. */
+  .solid-record :is(span, label).solid-record-prop {
+    display: flex;
+    align-items: center;
+  }
+  .solid-record .solid-record-value {
+    inline-size: 100%;
+    font-size: 1.125rem;
+    overflow-wrap: anywhere;
+  }
+  .solid-record :is(input, textarea).solid-record-prop {
+    inline-size: 100%;
+  }
+  .solid-record :is(input, textarea):is(.solid-record-prop, .solid-record-value):hover {
+    box-shadow: inset 0 -1px var(--solid-divider);
+  }
+  /* A text field always counts as keyboard focused, so the background and
+   * the accent line mark focus here, without an outline as well. */
+  .solid-record :is(input, textarea):is(.solid-record-prop, .solid-record-value):focus {
+    background: var(--solid-selected);
+    box-shadow: inset 0 -2px var(--solid-accent-text);
+  }
+  .solid-record :is(input, textarea):is(.solid-record-prop, .solid-record-value):read-only {
+    box-shadow: none;
+    cursor: default;
+  }
+  .solid-record :is(.solid-record-prop, .solid-record-value)::placeholder {
+    color: var(--solid-muted);
+    opacity: 0.7;
+  }
+
+  /* A locked line: its value is text after a lock. */
+  .solid-record-locked > .solid-record-value {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .solid-record-locked > .solid-record-value > svg {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    color: var(--solid-muted);
+  }
+
+  /* A note below the value: where the line comes from, why it is locked, or
+   * what a typed value will link to. */
+  .solid-record-note {
+    margin: 0 0 0.25rem 0.375rem;
+    color: var(--solid-muted);
+    font-size: 0.875rem;
+  }
+
+  .solid-record :is(.solid-record-follow, .solid-record-remove) {
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+  }
+  .solid-record-follow {
+    color: var(--solid-accent-text);
+    font-size: 0.875rem;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .solid-record-follow:hover > .solid-record-follow-name {
+    text-decoration: underline;
+  }
+  .solid-record-remove {
+    color: var(--solid-muted);
+  }
+  .solid-record :is(.solid-record-follow, .solid-record-remove):hover {
+    background: var(--solid-selected);
+  }
+  .solid-record :is(.solid-record-follow, .solid-record-remove):focus-visible {
+    outline-offset: -2px;
+  }
+  .solid-record :is(.solid-record-follow, .solid-record-remove) > svg {
+    flex: none;
+  }
+  .solid-record-follow-name {
+    padding-inline-end: 0.375rem;
+  }
+
+  /* Each group keeps a visible way to add a line. */
+  .solid-record-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-block-size: var(--solid-target);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--solid-accent-text);
+    font: inherit;
+    font-size: 0.9375rem;
+    text-transform: lowercase;
+    cursor: pointer;
+  }
+  .solid-record-add > svg {
+    flex: none;
+  }
+  .solid-record-add:hover {
+    text-decoration: underline;
+  }
+
+  /* With a finger, every line and button is a full target. */
+  @media (pointer: coarse) {
+    .solid-record :is(.solid-record-prop, .solid-record-value, .solid-record-follow, .solid-record-remove) {
+      min-block-size: var(--solid-target);
+    }
+    .solid-record :is(.solid-record-follow, .solid-record-remove) {
+      min-inline-size: var(--solid-target);
+    }
+  }
+
+  /* Narrow, as on a phone: the property column and the gaps make way, and a
+   * follow link shows only its arrow. */
+  @container solid-record (max-width: 30rem) {
+    .solid-record-line {
+      grid-template-columns: minmax(0, var(--solid-record-prop-narrow)) minmax(0, 1fr) auto auto;
+      column-gap: 0.25rem;
+    }
+    .solid-record-follow-name {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .solid-record :is(input, textarea):is(.solid-record-prop, .solid-record-value):focus {
+      outline: 2px solid Highlight;
+    }
+  }
+}
+`, "solid-form": "@layer component {\n  /* A group of related fields in a longer form, under a short heading. */\n  .solid-form-group {\n    display: grid;\n    gap: var(--solid-gap);\n    min-inline-size: 0;\n    margin: 0;\n    padding: 0;\n    border: 0;\n  }\n  .solid-form-group + .solid-form-group {\n    margin-block-start: calc(var(--solid-gap) * 1.5);\n  }\n  .solid-form-title {\n    margin: 0 0 0.25rem;\n    padding: 0;\n    font-size: 1.375rem;\n    font-weight: var(--solid-light);\n    line-height: 1.25;\n  }\n\n  /* Repeated values, such as several email addresses. The script adds and\n   * removes rows from a <template>; without it the rows are plain fields. */\n  .solid-value-list {\n    display: grid;\n    gap: 0.5rem;\n    margin: 0;\n    padding: 0;\n    list-style: none;\n  }\n  .solid-value-row {\n    display: flex;\n    align-items: center;\n    gap: 0.25rem;\n    margin: 0;\n  }\n  .solid-value-row > .solid-control {\n    flex: 1;\n  }\n  .solid-value-add {\n    justify-self: start;\n  }\n\n  /* Choose files: the native file field, with its button drawn like ours. */\n  .solid-file {\n    display: block;\n    inline-size: auto;\n    max-inline-size: 100%;\n    block-size: auto;\n    margin: 0;\n    padding: 0;\n    border: 0;\n    outline: none;\n    background: none;\n    font: inherit;\n    color: var(--solid-muted);\n  }\n  .solid-file:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n  .solid-file::file-selector-button {\n    min-block-size: var(--solid-target);\n    margin-inline-end: 0.75rem;\n    padding: 0.4375rem 1.25rem;\n    border: var(--solid-stroke) solid var(--solid-text);\n    border-radius: 0;\n    background: transparent;\n    color: var(--solid-text);\n    font: inherit;\n    font-weight: var(--solid-semibold);\n    cursor: pointer;\n  }\n  .solid-file:hover::file-selector-button {\n    background: var(--solid-selected);\n  }\n\n  /* Labelled values: a record shown rather than edited. Each label sits above\n   * its value, in the quieter label style of the form. */\n  .solid-properties {\n    display: grid;\n    gap: 0.75rem;\n    margin: 0;\n  }\n  .solid-property {\n    display: grid;\n    gap: 0.125rem;\n    min-inline-size: 0;\n  }\n  .solid-property > dt {\n    font-size: 0.9375rem;\n    color: var(--solid-muted);\n  }\n  .solid-property > dd {\n    margin: 0;\n    font-size: 1.125rem;\n    overflow-wrap: anywhere;\n  }\n}\n", "solid-grouped-list": `@layer component {
   /* Group headings in the accent colour; rows lead with large light type. */
   .solid-group-title {
     margin: 1.25rem 0 0.25rem;

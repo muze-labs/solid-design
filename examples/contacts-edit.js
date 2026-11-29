@@ -127,29 +127,29 @@
     const book = item ? lineBook(contact, group, item) : session.newBook;
     const at = index === null ? '' : ` data-index="${index}"`;
     const combined = contact.in.filter(P.shown).length > 1;
-    const from = !P.writable(book) ? `<p class="contact-edit-from"><span class="${colour(book)}">${esc(bookName(book))}</span> is shared with you to read.</p>`
-      : combined && book !== session.newBook ? `<p class="contact-edit-from">In <span class="${colour(book)}">${esc(bookName(book))}</span></p>` : '';
+    const from = !P.writable(book) ? `<p class="solid-record-note"><span class="${colour(book)}">${esc(bookName(book))}</span> is shared with you to read.</p>`
+      : combined && book !== session.newBook ? `<p class="solid-record-note">In <span class="${colour(book)}">${esc(bookName(book))}</span></p>` : '';
     const prop = group === 'more' ? (item ? labelOf(item[0], item[2]) : '') : KINDS[group] ? (item?.[0] || '') : def.prop;
     const raw = !item ? '' : group === 'more' ? item[1] : KINDS[group] ? item[1] : valueOf(item);
     const linked = C.byId[raw];
     const value = linked ? linked.name : raw;
     if (item && !P.writable(book)) {
-      return `<div class="contact-edit-line contact-edit-fixed" data-fixed data-group="${group}"${at}><span class="contact-edit-prop">${esc(prop)}</span><span class="contact-edit-text">${icon('lock')}${esc(value)}</span>${from}${group === 'more' ? Cards.embedded(raw) : ''}</div>`;
+      return `<div class="solid-record-line solid-record-locked" data-fixed data-group="${group}"${at}><span class="solid-record-prop">${esc(prop)}</span><span class="solid-record-value">${icon('lock')}${esc(value)}</span>${from}${group === 'more' ? Cards.embedded(raw) : ''}</div>`;
     }
     const propField = def.kinds
-      ? `<input class="contact-edit-prop" value="${esc(prop)}" list="${def.kinds}" aria-label="${group === 'more' ? 'Property' : `Kind of ${def.one}`}" placeholder="${group === 'more' ? 'property' : 'kind'}" autocomplete="off">`
-      : `<span class="contact-edit-prop">${esc(prop)}</span>`;
-    return `<div class="contact-edit-line" data-line data-group="${group}" data-book="${esc(book)}"${at}>
-      ${propField}<input class="contact-edit-value" type="${def.input || 'text'}" value="${esc(value)}" aria-label="${esc(group === 'more' ? (prop || 'Value') : def.one)}"${valueList(group, item) ? ` list="${valueList(group, item)}"` : ''} placeholder="${esc(def.placeholder || '')}" autocomplete="off">
+      ? `<input class="solid-record-prop" value="${esc(prop)}" list="${def.kinds}" aria-label="${group === 'more' ? 'Property' : `Kind of ${def.one}`}" placeholder="${group === 'more' ? 'property' : 'kind'}" autocomplete="off">`
+      : `<span class="solid-record-prop">${esc(prop)}</span>`;
+    return `<div class="solid-record-line" data-line data-group="${group}" data-book="${esc(book)}"${at}>
+      ${propField}<input class="solid-record-value" type="${def.input || 'text'}" value="${esc(value)}" aria-label="${esc(group === 'more' ? (prop || 'Value') : def.one)}"${valueList(group, item) ? ` list="${valueList(group, item)}"` : ''} placeholder="${esc(def.placeholder || '')}" autocomplete="off">
       ${linked ? follow(linked) : ''}
-      <button type="button" class="solid-row-action contact-edit-remove" data-edit-remove aria-label="Remove ${esc(def.one)}" title="Remove">${icon('x')}</button>
+      <button type="button" class="solid-record-remove" data-edit-remove aria-label="Remove ${esc(def.one)}" title="Remove">${icon('x')}</button>
       ${from}
       ${group === 'more' && raw ? Cards.embedded(raw) : ''}
     </div>`;
   }
   // The suggestions for a line's value: per property under "more".
   const valueList = (group, item) => group === 'more' ? (item ? valuesList(item[0]) : '') : GROUPS[group].values || '';
-  const follow = target => `<a class="contact-edit-follow" href="#${esc(target.id)}" title="Open ${esc(target.name)} (Ctrl+Enter)">${icon('arrow-right')}<span class="solid-sr-only">Open ${esc(target.name)}</span></a>`;
+  const follow = target => `<a class="solid-record-follow" href="#${esc(target.id)}" title="Open ${esc(target.name)} (Ctrl+Enter)">${icon('arrow-right')}<span class="solid-sr-only">Open ${esc(target.name)}</span></a>`;
 
   // A single value: a fixed property and its value; locked where its address
   // book is read only, left out where that is not shown.
@@ -158,25 +158,25 @@
     const book = bookOf(field) || contact.in[0];
     const value = valueOf(field) || '';
     if (field && !P.shown(book)) return '';
-    if (field && !P.writable(book)) return `<div class="contact-edit-line contact-edit-fixed"><span class="contact-edit-prop">${esc(prop)}</span><span class="contact-edit-text">${icon('lock')}${esc(value)}</span><p class="contact-edit-from"><span class="${colour(book)}">${esc(bookName(book))}</span> is shared with you to read.</p></div>`;
-    return `<div class="contact-edit-line" data-line data-single>
-      <label class="contact-edit-prop" for="edit-${contact.id}-${name}">${esc(prop)}</label>
-      <input class="contact-edit-value" id="edit-${contact.id}-${name}" name="${name}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}" autocomplete="off"${list ? ` list="${list}"` : ''}${hint ? ` aria-describedby="edit-${contact.id}-${name}-hint"` : ''}>
+    if (field && !P.writable(book)) return `<div class="solid-record-line solid-record-locked"><span class="solid-record-prop">${esc(prop)}</span><span class="solid-record-value">${icon('lock')}${esc(value)}</span><p class="solid-record-note"><span class="${colour(book)}">${esc(bookName(book))}</span> is shared with you to read.</p></div>`;
+    return `<div class="solid-record-line" data-line data-single>
+      <label class="solid-record-prop" for="edit-${contact.id}-${name}">${esc(prop)}</label>
+      <input class="solid-record-value" id="edit-${contact.id}-${name}" name="${name}" type="${type}" value="${esc(value)}" placeholder="${esc(placeholder)}" autocomplete="off"${list ? ` list="${list}"` : ''}${hint ? ` aria-describedby="edit-${contact.id}-${name}-hint"` : ''}>
       ${name === 'organisation' && C.byId[contact.organisation] ? follow(C.byId[contact.organisation]) : ''}
-      ${hint ? `<p class="contact-edit-from" id="edit-${contact.id}-${name}-hint" data-hint="${name}">${hint}</p>` : ''}
+      ${hint ? `<p class="solid-record-note" id="edit-${contact.id}-${name}-hint" data-hint="${name}">${hint}</p>` : ''}
     </div>`;
   }
 
   function group(session, name, items, title) {
     session.original[name] = items;
     const lines = items.map((item, index) => P.shown(lineBook(session.contact, name, item)) ? lineHTML(session, name, item, index) : '').join('');
-    return `<section class="contact-edit-group" data-group="${name}" aria-label="${esc(title)}">
-      <h3 class="contact-heading">${esc(title)}</h3>
-      <div class="contact-edit-lines">${lines}</div>
-      <button type="button" class="contact-edit-add" data-edit-add="${name}">${icon('plus')}${esc(GROUPS[name].add)}</button>
+    return `<section class="solid-record-group" data-group="${name}" aria-label="${esc(title)}">
+      <h3 class="solid-record-heading">${esc(title)}</h3>
+      <div class="solid-record-lines">${lines}</div>
+      <button type="button" class="solid-record-add" data-edit-add="${name}">${icon('plus')}${esc(GROUPS[name].add)}</button>
     </section>`;
   }
-  const section = (title, body, { heading = true } = {}) => `<section class="contact-edit-group" aria-label="${esc(title)}">${heading ? `<h3 class="contact-heading">${esc(title)}</h3>` : ''}${body}</section>`;
+  const section = (title, body, { heading = true } = {}) => `<section class="solid-record-group" aria-label="${esc(title)}">${heading ? `<h3 class="solid-record-heading">${esc(title)}</h3>` : ''}${body}</section>`;
 
   function pictureHTML(contact) {
     const picture = contact.photo
@@ -185,8 +185,8 @@
     return `<span class="contact-edit-picture" data-edit-picture>${picture}</span>`;
   }
 
-  const photoActions = contact => `<button type="button" class="contact-edit-add" data-edit-photo>${icon('image')}${contact.photo ? 'change photo' : 'add photo'}</button>
-    ${contact.photo ? `<button type="button" class="contact-edit-add" data-edit-photo-remove>${icon('x')}remove photo</button>` : ''}`;
+  const photoActions = contact => `<button type="button" class="solid-record-add" data-edit-photo>${icon('image')}${contact.photo ? 'change photo' : 'add photo'}</button>
+    ${contact.photo ? `<button type="button" class="solid-record-add" data-edit-photo-remove>${icon('x')}remove photo</button>` : ''}`;
 
   // The editor, in the card's place.
   function editorHTML(contact) {
@@ -211,7 +211,7 @@
           <p class="contact-edit-picture-actions" data-edit-photo-actions>${photoActions(c)}</p>
         </div>
       </header>
-      <div class="contact-edit" data-contact-editor="${esc(c.id)}">
+      <div class="contact-edit solid-record" data-contact-editor="${esc(c.id)}">
         ${section('name', person
           ? single(session, 'first', 'first name', first) + single(session, 'last', 'last name', rest.join(' ')) + single(session, 'role', 'role', c.role, { list: 'contact-roles' })
             + single(session, 'organisation', 'organisation', at?.name || '', { list: 'contact-organisations', hint: at ? `Links to ${esc(at.name)}.` : 'Links to its record; a new name adds one.' })
@@ -259,7 +259,7 @@
     for (const article of document.querySelectorAll('.contact-card[data-mode]:not([data-mode="view"])')) show(article);
     const open = current();
     show(open);
-    if (on) open?.querySelector('.contact-edit-value')?.focus({ preventScroll: true });
+    if (on) open?.querySelector('input.solid-record-value')?.focus({ preventScroll: true });
     else open?.querySelector('[data-contact-edit]')?.focus({ preventScroll: true });
   }
   document.addEventListener('click', event => {
@@ -316,19 +316,19 @@
     if (org) {
       const target = C.byId[contact.organisation];
       article.querySelector('[data-hint="organisation"]').textContent = target ? `Links to ${target.name}.` : 'Links to its record; a new name adds one.';
-      org.parentElement.querySelector('.contact-edit-follow')?.remove();
+      org.parentElement.querySelector('.solid-record-follow')?.remove();
       if (target) org.insertAdjacentHTML('afterend', follow(target));
     }
   }
 
   // A group's lines as they are now; lines not shown here as they were.
   function collect(session, editor, name) {
-    const lines = editor.querySelectorAll(`.contact-edit-group[data-group="${name}"] .contact-edit-line`);
+    const lines = editor.querySelectorAll(`.solid-record-group[data-group="${name}"] .solid-record-line`);
     const result = [];
     for (const line of lines) {
       if (line.matches('[data-fixed]')) { result.push(session.original[name][line.dataset.index]); continue; }
-      const prop = line.querySelector('input.contact-edit-prop')?.value.trim();
-      const value = line.querySelector('.contact-edit-value').value.trim();
+      const prop = line.querySelector('input.solid-record-prop')?.value.trim();
+      const value = line.querySelector('input.solid-record-value').value.trim();
       if (!value) continue;
       const book = line.dataset.book !== session.newBook ? line.dataset.book : null;
       if (name === 'more') {
@@ -353,8 +353,8 @@
     save(editor);
     // A value under "more" changed: the embed under it follows, if an app
     // can show what it now points at.
-    const line = event.target.closest('.contact-edit-line[data-group="more"]');
-    if (line && event.target.matches('.contact-edit-value')) {
+    const line = event.target.closest('.solid-record-line[data-group="more"]');
+    if (line && event.target.matches('input.solid-record-value')) {
       const text = event.target.value.trim();
       const raw = C.CONTACTS.find(each => each.name.toLowerCase() === text.toLowerCase())?.id || text;
       line.querySelector('.contact-embed-block')?.remove();
@@ -367,18 +367,18 @@
   const editorOf = element => element.closest('[data-contact-editor]');
   function addLine(editor, name, after = null) {
     const session = sessions.get(editor.dataset.contactEditor);
-    const box = editor.querySelector(`.contact-edit-group[data-group="${name}"] .contact-edit-lines`);
+    const box = editor.querySelector(`.solid-record-group[data-group="${name}"] .solid-record-lines`);
     const html = lineHTML(session, name, null, null);
     if (after) after.insertAdjacentHTML('afterend', html); else box.insertAdjacentHTML('beforeend', html);
     const line = after ? after.nextElementSibling : box.lastElementChild;
-    (line.querySelector('input.contact-edit-prop') || line.querySelector('.contact-edit-value')).focus();
+    (line.querySelector('input.solid-record-prop') || line.querySelector('input.solid-record-value')).focus();
     return line;
   }
   function removeLine(line, focusBefore = false) {
     const editor = editorOf(line);
     const all = [...editor.querySelectorAll('[data-line]')];
     const before = all[all.indexOf(line) - 1];
-    const next = focusBefore ? before?.querySelector('.contact-edit-value') : line.nextElementSibling?.querySelector('input') || line.closest('.contact-edit-group').querySelector('[data-edit-add]');
+    const next = focusBefore ? before?.querySelector('input.solid-record-value') : line.nextElementSibling?.querySelector('input') || line.closest('.solid-record-group').querySelector('[data-edit-add]');
     line.remove();
     next?.focus();
     save(editor);
@@ -390,7 +390,7 @@
     const add = event.target.closest('[data-edit-add]');
     if (add) return addLine(editor, add.dataset.editAdd);
     const remove = event.target.closest('[data-edit-remove]');
-    if (remove) return removeLine(remove.closest('.contact-edit-line'));
+    if (remove) return removeLine(remove.closest('.solid-record-line'));
     const session = sessions.get(editor.dataset.contactEditor);
     const article = editor.closest('.contact-card');
     const redrawPicture = () => {
@@ -433,21 +433,21 @@
     const editor = input.closest?.('[data-contact-editor]');
     if (!editor || !input.matches('input') || event.isComposing) return;
     if (input.list && (event.altKey || (['ArrowUp', 'ArrowDown', 'Enter'].includes(event.key) && !event.ctrlKey && !event.metaKey && suggesting(input)))) return;
-    const line = input.closest('.contact-edit-line');
+    const line = input.closest('.solid-record-line');
     const name = line.dataset.group;
-    const inProp = input.matches('.contact-edit-prop');
+    const inProp = input.matches('.solid-record-prop');
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-      const link = line.querySelector('.contact-edit-follow');
+      const link = line.querySelector('.solid-record-follow');
       if (link) { event.preventDefault(); save(editor, { quiet: true }); location.hash = link.hash; }
       return;
     }
     if (event.key === 'Enter' && !event.shiftKey && !event.altKey) {
       event.preventDefault();
-      if (inProp) { line.querySelector('.contact-edit-value').focus(); return; }
+      if (inProp) { line.querySelector('input.solid-record-value').focus(); return; }
       save(editor);
       if (GROUPS[name]) { addLine(editor, name, line); return; }
       const all = [...editor.querySelectorAll('[data-line]')];
-      all[all.indexOf(line) + 1]?.querySelector('.contact-edit-value').focus();
+      all[all.indexOf(line) + 1]?.querySelector('input.solid-record-value').focus();
       return;
     }
     if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
@@ -455,7 +455,7 @@
       const next = all[all.indexOf(line) + (event.key === 'ArrowUp' ? -1 : 1)];
       if (!next) return;
       event.preventDefault();
-      const to = (inProp && next.querySelector('input.contact-edit-prop')) || next.querySelector('.contact-edit-value');
+      const to = (inProp && next.querySelector('input.solid-record-prop')) || next.querySelector('input.solid-record-value');
       to.focus();
       // Email and address fields have no caret position to set.
       if (['text', 'tel', 'search'].includes(to.type)) to.setSelectionRange(to.value.length, to.value.length);
@@ -470,11 +470,11 @@
   // A property under "more" offers its own values.
   document.addEventListener('input', event => {
     const prop = event.target;
-    if (!prop.matches?.('[data-group="more"] input.contact-edit-prop')) return;
+    if (!prop.matches?.('[data-group="more"] input.solid-record-prop')) return;
     const name = prop.value.trim();
     const term = PROPERTIES.find(([, label]) => label === name.toLowerCase())?.[0]
       || C.CONTACTS.flatMap(each => each.more || []).find(([each, , label]) => labelOf(each, label) === name)?.[0];
-    const value = prop.closest('.contact-edit-line').querySelector('.contact-edit-value');
+    const value = prop.closest('.solid-record-line').querySelector('input.solid-record-value');
     if (term) {
       if (!document.getElementById(valuesList(term))) suggest(valuesList(term), []);
       value.setAttribute('list', valuesList(term));

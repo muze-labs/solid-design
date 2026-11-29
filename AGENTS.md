@@ -68,7 +68,7 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 - **Cards use friendly names only.** A record shows as lines of a property and its value, the Zett card model, so any linked data can show. Technical terms (`schema:memberOf`) stay in the data for later and don't show in views. A property with several values is one line per value in the data; the card shows them together.
 - **Rows that act come first** on a card: call, text, email, visit, map, view public profile, as on a phone.
 - **Editing is a mode, in place.** Edit is a toggle (in the app bar, and Edit/Done on the card). While it's on, every record you open shows its editor where its card was. You can still navigate, and changes save as you go: no dialogs, no save button per record.
-- **Editors follow Zett's model.**
+- **Editors follow Zett's model,** built with the editable record component (`src/record.css`), which People's editor and Zett's sheet both use.
   - Lines that read as text until you're on them.
   - Enter in a value adds a line; Enter in a property moves to its value.
   - Up and down move between lines in the same column; Backspace on an empty line removes it.
