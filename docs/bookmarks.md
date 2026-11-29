@@ -38,10 +38,11 @@ The example has about 270 bookmarks over two years, to show how the app stays us
 
 ## Reading a feed
 
-A saved feed, a person you follow and your own feed each open as a **reader** in the detail: entries one under another at reading width, a month at a time.
+A saved feed, a person you follow, your own feed and a tag each open as a **reader** in the detail: entries one under another at reading width, a month at a time.
 
 - **An entry** has where it is from (the site's icon and host) and its date, the title, which opens the page, and what it is about. A feed entry has **discussion** where there is one, and **save**. A save from someone also has their note, set apart from what the page says, their tags, **details** (the bookmark's own page) and **save**.
 - **Any month, two taps away.** The month is an accent tile, as in saved, with how many entries it has and how many months the feed has. Choosing it shows every month as tiles, a row per year; months without entries are dimmed, and the month shown is outlined. **older** and **newer** under the entries go one month on. Escape closes the index.
+- **Search** is a button at the top of the detail, after the main action, as search is a command in the app bar elsewhere. It opens a field above the reader that looks in every month of it (titles, summaries, notes, tags, sites and who saved it) and says how many it found in how many months. Escape in an empty field, or **Search** again, closes it and returns to the month. A real app asks the collection's index, or the kept entries of a feed, rather than loading every month.
 - **A month loads when chosen.** A collection's month is a resource of its own; so is a month of a feed's entries, which the app keeps as it reads them. A feed itself only carries its latest entries, so its older months are those kept since you first read it.
 - **A saved feed** starts with how it is doing: refreshed when, or that it didn't answer and what is shown. Under the reader, **about this feed** has the bookmark's own lines. An email-only newsletter says there is no feed to read yet.
 - **A person** opens on their reader, with following (their saves in feeds, and which of their collections show) under it.
@@ -63,7 +64,7 @@ A bookmark keeps its page's title, a summary and the site's icon in its collecti
 
 - **A bookmark** opens with its kind (web page, place in a document, feed) and title, its [sync mark](sync.md) after a change, then [action rows](action-rows.md): **open**, **open in documents** for a place in a PDF, **open where you found it** when it came from a feed or someone else, and **visit site** for a feed, whose page is its reader. Below them the note, summary with who wrote it, tags, save date and collection, with who can read it. **also saved by** lists others' saves of the same page, each with their own words and date.
 - **Someone else's bookmark** looks the same, says whose it is, and has **Save** instead of **Edit**. Saving it makes a bookmark of your own, dated today, that keeps a link to where you found it.
-- **A tag** shows each page once, with every save of it underneath: who, when, their note and their spelling of the tags. **saved by**, a quiet button with a menu of the people in it, narrows it to one person.
+- **A tag** reads by month too: in each month each page once, with that month's saves of it underneath (who, when, their note and their spelling of the tags). Saves without a date are the last month, **?**. **saved by**, a quiet button with a menu of the people in it, narrows it to one person, and the months follow.
 - **A person** opens with a [record head](record-head.md), a switch for their saves in feeds, and a checklist of their collections you can read. A checked collection adds its bookmarks, old ones too, to tags and search. Following asks nothing of them and doesn't tell them.
 - **A feed entry** has **open**, the discussion where there is one, and **Save**. Reading it saves nothing.
 
