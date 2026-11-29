@@ -29,6 +29,8 @@ The app bar has **search**, **filter** (your collections, as in People), **save*
 
 ## Details
 
+**Moving between details keeps the view.** A link from one detail to another, such as a bookmark's tag, opens that detail and leaves the list's view as it was. In WP8 a pivot is views of one page, not a step in history; a tapped link is a new page, and Back returns to the page you came from. So **Back** goes back: to the bookmark, in the view you left. A detail opened straight from its address goes back to its row, switching to the view it is in. The detail's context line (tag, person, web page) says what it is.
+
 - **A bookmark** opens with its kind (web page, place in a document, feed) and title, its [sync mark](sync.md) after a change, then [action rows](action-rows.md): **open**, **open in documents** for a place in a PDF, **open where you found it** when it came from a feed or someone else, **read in feeds** for a feed. Below them the note, summary, tags, save date and collection, with who can read it. **also saved by** lists others' saves of the same page, each with their own words and date.
 - **Someone else's bookmark** looks the same, says whose it is, and has **Save** instead of **Edit**. Saving it makes a bookmark of your own, dated today, that keeps a link to where you found it.
 - **A tag** shows each page once, with every save of it underneath: who, when, their note and their spelling of the tags. **saved by**, a quiet button with a menu of the people in it, narrows it to one person.

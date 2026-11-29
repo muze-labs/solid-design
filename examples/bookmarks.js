@@ -166,7 +166,7 @@
     }
     const people = [...new Set(tag.saves.map(each => collectionOf(each).owner))];
     return `<article class="solid-detail bm-detail" id="tag-${slug(tag.key)}" tabindex="-1" aria-labelledby="tag-title-${slug(tag.key)}">
-      <div class="solid-actions solid-actions-start"><a class="solid-button" href="#row-tag-${slug(tag.key)}">Back</a></div>
+      <div class="solid-actions solid-actions-start"><a class="solid-button" href="#row-tag-${slug(tag.key)}" data-bm-back>Back</a></div>
       <p class="solid-context">tag</p>
       <h2 class="solid-section-title" id="tag-title-${slug(tag.key)}">${esc(tag.label)}</h2>
       ${people.length > 1 ? `<div class="solid-menu-scope bm-from">
@@ -180,7 +180,7 @@
         </div>
       </div>` : ''}
       <ul class="solid-list bm-targets">${targets.map(saves => `<li class="bm-target">
-        <a class="solid-row" href="#b-${esc(saves[0].id)}">${icon(KINDS[saves[0].kind].icon)}${esc(saves[0].title)}<span class="solid-row-note">${esc(whereOf(saves[0]))}${saves.length > 1 ? ` · ${saves.length} saves` : ''}</span></a>
+        <a class="solid-row" href="#b-${esc(saves[0].id)}">${icon(KINDS[saves[0].kind].icon)}${esc(saves[0].title)}<span class="solid-row-note">${esc(whereOf(saves[0]))}<span data-bm-count>${saves.length > 1 ? ` · ${saves.length} saves` : ''}</span></span></a>
         <ul class="bm-saves">${saves.map(save).join('')}</ul>
       </li>`).join('')}</ul>
       <p class="solid-caption">Only bookmarks you may read: yours, and those of collections you show from people you follow.</p>
@@ -205,7 +205,11 @@
     from.closest('[popover]').hidePopover();
     label.focus();
     for (const item of article.querySelectorAll('[data-bm-by]')) item.hidden = Boolean(who) && item.dataset.bmBy !== who;
-    for (const target of article.querySelectorAll('.bm-target')) target.hidden = !target.querySelector('[data-bm-by]:not([hidden])');
+    for (const target of article.querySelectorAll('.bm-target')) {
+      const shown = target.querySelectorAll('[data-bm-by]:not([hidden])').length;
+      target.hidden = !shown;
+      target.querySelector('[data-bm-count]').textContent = shown > 1 ? ` · ${shown} saves` : '';
+    }
   });
 
   // feeds: followed people's saves and feed entries, by their own date.
@@ -259,7 +263,7 @@
     const saves = bookmarks.filter(each => collectionOf(each).owner === webid).sort(newestFirst);
     return `<article class="solid-detail bm-detail" id="${personId(webid)}" tabindex="-1" aria-labelledby="${personId(webid)}-name" data-bm-person="${esc(webid)}">
       <div class="solid-actions solid-actions-start">
-        <a class="solid-button" href="#${follow ? `row-${personId(webid)}` : 'bm-list'}">Back</a>
+        <a class="solid-button" href="#${follow ? `row-${personId(webid)}` : 'bm-list'}" data-bm-back>Back</a>
         <button type="button" class="solid-button" data-bm-unfollow="${esc(webid)}">${follow ? 'Unfollow' : 'Follow'}</button>
       </div>
       <header class="solid-record-head">
@@ -358,7 +362,7 @@
     const back = mine ? `#row-b-${bookmark.id}` : '#bm-list';
     return `<article class="solid-detail bm-detail" id="b-${esc(bookmark.id)}" tabindex="-1" aria-labelledby="b-title-${esc(bookmark.id)}"${editing ? ' data-bm-editing' : ''}>
       <div class="solid-actions solid-actions-start">
-        <a class="solid-button" href="${back}">Back</a>
+        <a class="solid-button" href="${back}" data-bm-back>Back</a>
         ${mine ? `<button type="button" class="solid-button" data-bm-toggle-edit="${esc(bookmark.id)}" aria-pressed="${editing}">${editing ? 'Done' : 'Edit'}</button>`
           : `<button type="button" class="solid-button solid-button-primary" data-bm-save-copy="${esc(bookmark.id)}">Save</button>`}
       </div>
@@ -376,7 +380,7 @@
     const source = byId[entry.source];
     return `<article class="solid-detail bm-detail" id="f-${esc(entry.id)}" tabindex="-1" aria-labelledby="f-title-${esc(entry.id)}">
       <div class="solid-actions solid-actions-start">
-        <a class="solid-button" href="#row-f-${esc(entry.id)}">Back</a>
+        <a class="solid-button" href="#row-f-${esc(entry.id)}" data-bm-back>Back</a>
         <button type="button" class="solid-button solid-button-primary" data-bm-save-entry="${esc(entry.id)}">Save</button>
       </div>
       <p class="solid-context">${esc(source.title)} · ${esc(B.dateLabel(entry.date))}</p>
@@ -635,4 +639,27 @@
     bookmarks.splice(0, bookmarks.length, ...bookmarks.filter(each => !isMine(each)));
   }
   renderAll();
+
+  // Back goes back. The pivot is a view of the list, not a step in history
+  // (WP8 pivots aren't pages), so a link from one detail to another leaves
+  // it as it was, and Back returns to the detail and the view you came from.
+  // Opened straight from an address, Back goes to the item's row, showing
+  // the view it is in.
+  let steps = 0;
+  addEventListener('hashchange', () => { steps++; });
+  document.addEventListener('click', event => {
+    const back = event.target.closest('[data-bm-back]');
+    if (!back) return;
+    if (steps > 0) {
+      event.preventDefault();
+      steps -= 2;
+      history.back();
+      return;
+    }
+    const row = document.getElementById(back.getAttribute('href').slice(1));
+    const panel = row?.closest('.solid-pivot-panel');
+    if (!panel || !panel.hidden) return;
+    const index = [...panel.parentElement.querySelectorAll(':scope > .solid-pivot-panel')].indexOf(panel);
+    document.querySelector('.bm-master .solid-pivot').dispatchEvent(new CustomEvent('solid-pivot-select', { detail: { index } }));
+  });
 })();
