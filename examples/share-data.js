@@ -26,6 +26,7 @@
     'https://sam.example/public/': { people: {}, public: 'view' },
     'https://studio.example/': { people: {} },
     'https://studio.example/Contacts/studio.ttl': { people: { 'https://julia.example/profile/card#me': 'edit' } },
+    'https://studio.example/Bookmarks/research.ttl': { people: { 'https://julia.example/profile/card#me': 'view', 'https://vera.example/#me': 'view' } },
     'https://studio.example/Documents/Annual%20report.pdf': { people: {}, public: 'view' },
     'https://studio.example/Projects/Werkplaats%20West/': { people: { 'https://julia.example/profile/card#me': 'edit', 'https://vince.example/profile#me': 'view' } },
     'https://studio.example/Projects/Werkplaats%20West/Floor%20plan.svg': { people: { 'https://julia.example/profile/card#me': 'edit', 'https://vince.example/profile#me': 'view', 'https://vera.example/#me': 'view' } }

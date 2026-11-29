@@ -1,0 +1,624 @@
+// Example page only: Bookmarks (bookmarks.html). Draws the four views of
+// the list and every detail from bookmarks-data.js, before the design
+// system's scripts enhance them, and shows saving, editing in place,
+// following and filtering. Nothing reaches a pod: changes are kept in
+// localStorage. See docs/bookmarks.md for the design.
+//
+// - saved: your own bookmarks, newest first, in your collections' colours.
+// - tags: yours and those of collections you follow, merged by word.
+// - feeds: saves of people you follow, and entries of feeds you saved.
+// - people: who you follow, and which of their collections you show.
+(() => {
+  const B = window.SolidBookmarks;
+  const S = window.SolidSharing;
+  const C = window.SolidContacts;
+  const esc = text => String(text ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+  const icon = (name, className = 'solid-row-icon') => `<svg class="ds-icon ds-icon-feather ${className}" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
+  const read = (key, fallback) => {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+  };
+  const write = (key, value) => {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private window: kept until reload */ }
+  };
+
+  // What changed since the example data: saves, edits, follows, filter.
+  const stored = read('solid-guide-bookmarks', { added: [], edits: {} });
+  const bookmarks = [...B.BOOKMARKS, ...stored.added].map(each => ({ ...each, ...(stored.edits[each.id] || {}) }));
+  const following = read('solid-guide-bookmarks-following', B.FOLLOWING);
+  const hidden = new Set(read('solid-guide-bookmarks-hidden', []));
+  const saveChanges = () => {
+    const original = new Set(B.BOOKMARKS.map(each => each.id));
+    write('solid-guide-bookmarks', {
+      added: bookmarks.filter(each => !original.has(each.id)),
+      edits: Object.fromEntries(bookmarks.filter(each => original.has(each.id) && stored.edits[each.id]).map(each => [each.id, stored.edits[each.id]]))
+    });
+  };
+
+  // Collections are coloured like lines on a metro map, never in the
+  // accent: one that has the accent's colour moves to a free one.
+  const PALETTE = ['teal', 'amber', 'magenta', 'violet', 'emerald', 'orange', 'crimson', 'indigo', 'olive', 'brown', 'cobalt', 'pink'];
+  const accent = localStorage.getItem('solid-guide-accent');
+  for (const collection of Object.values(B.COLLECTIONS)) {
+    if (collection.colour !== accent) continue;
+    const used = new Set(Object.values(B.COLLECTIONS).map(each => each.colour));
+    collection.colour = PALETTE.find(name => !used.has(name) && name !== accent);
+  }
+
+  const byId = Object.fromEntries(bookmarks.map(each => [each.id, each]));
+  const collectionOf = bookmark => B.COLLECTIONS[bookmark.collection];
+  const isMine = bookmark => collectionOf(bookmark).owner === B.SAM;
+  const myCollections = () => Object.entries(B.COLLECTIONS).filter(([, each]) => each.owner === B.SAM).map(([id]) => id);
+  const collectionsOf = webid => Object.entries(B.COLLECTIONS).filter(([, each]) => each.owner === webid).map(([id]) => id);
+  const coloured = (id, text = B.COLLECTIONS[id].name) => `<span class="solid-collection-text solid-accent-${B.COLLECTIONS[id].colour}">${esc(text)}</span>`;
+  // Others' bookmarks show in tags and search when you show their collection.
+  const subscribed = id => following[B.COLLECTIONS[id].owner]?.collections.includes(id);
+  const visible = bookmark => isMine(bookmark) || subscribed(bookmark.collection);
+  const slug = text => B.tagKey(text).replace(/[^a-z0-9]+/g, '-');
+  const personOf = webid => S.person(webid);
+  const nameOf = webid => webid === B.SAM ? 'you' : personOf(webid).name;
+  const personId = webid => `p-${personOf(webid).id}`;
+  function picture(webid, className) {
+    const contact = personOf(webid).contact;
+    if (contact?.photo) return `<img class="${className}" src="${esc(contact.photo)}" alt="">`;
+    const name = personOf(webid).name;
+    return `<span class="${className}" data-initials="${esc(contact ? C.initials(name) : name[0].toUpperCase())}"${contact ? C.pictureStyle(contact) : ''} aria-hidden="true"></span>`;
+  }
+
+  // Who can read a collection, from its access resource (share-data.js) for
+  // yours. Its bookmarks, notes, summaries and tags all share it.
+  function audience(id) {
+    const collection = B.COLLECTIONS[id];
+    if (collection.owner !== B.SAM) return { short: collection.audience, sentence: '' };
+    const now = S.effective(collection.file);
+    const names = Object.keys(now.people).map(webid => personOf(webid).name);
+    const listed = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0];
+    if (now.public) return { short: 'public', public: true, sentence: 'Anyone can read it, with its note, summary and tags.' };
+    if (names.length) return { short: `shared with ${listed}`, sentence: `${listed} can read it, with its note, summary and tags.` };
+    return { short: 'only you', sentence: 'Only you can read it.' };
+  }
+
+  const KINDS = {
+    page: { icon: 'globe', label: 'web page' },
+    place: { icon: 'file-text', label: 'place in a document' },
+    feed: { icon: 'rss', label: 'feed' }
+  };
+  function whereOf(bookmark) {
+    if (bookmark.kind === 'place') return `${bookmark.document.name} · page ${bookmark.document.page}`;
+    if (bookmark.kind === 'feed') return `feed · ${bookmark.site}`;
+    return B.hostOf(bookmark.target);
+  }
+  const tagsOf = bookmark => bookmark.tags.length ? ` · ${bookmark.tags.join(', ')}` : '';
+  const newestFirst = (a, b) => (b.saved || '').localeCompare(a.saved || '');
+
+  // saved: groups by period. The note and summary are searched but not
+  // shown in the row; hidden text is not read out.
+  function savedRow(bookmark) {
+    return `<li data-solid-in="${esc(bookmark.collection)}"><a class="solid-row" id="row-b-${esc(bookmark.id)}" href="#b-${esc(bookmark.id)}">${icon(KINDS[bookmark.kind].icon)}${esc(bookmark.title)}<span class="solid-row-note">${esc(whereOf(bookmark) + tagsOf(bookmark))}</span><span hidden>${esc([bookmark.note, bookmark.summary].filter(Boolean).join(' '))}</span></a></li>`;
+  }
+  function renderSaved() {
+    const mine = bookmarks.filter(isMine);
+    const dated = mine.filter(each => each.saved).sort(newestFirst);
+    const groups = [];
+    for (const bookmark of [...dated, ...mine.filter(each => !each.saved)]) {
+      const period = B.periodOf(bookmark.saved);
+      let group = groups.find(each => each.id === period.id);
+      if (!group) groups.push(group = { ...period, rows: [] });
+      group.rows.push(savedRow(bookmark));
+    }
+    document.querySelector('[data-bm-saved]').innerHTML = groups.map(group => `<section data-solid-group aria-labelledby="bm-group-${group.id}">
+      <h2 class="solid-group-title" id="bm-group-${group.id}">${esc(group.title)}</h2>
+      ${group.id === 'unknown' ? '<p class="solid-caption bm-group-note">Saved before dates were kept, in the order they came.</p>' : ''}
+      <ul class="solid-list">${group.rows.join('')}</ul>
+    </section>`).join('');
+    document.getElementById('bm-saved').dispatchEvent(new Event('solid-filter'));
+  }
+
+  // The filter: which of your collections show in saved, remembered.
+  function renderFilter() {
+    document.querySelector('[data-bm-filter]').innerHTML = myCollections().map(id => {
+      const count = bookmarks.filter(each => each.collection === id).length;
+      return `<li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" data-solid-collection="${id}" data-solid-accent="${B.COLLECTIONS[id].colour}" aria-controls="bm-saved"${hidden.has(id) ? '' : ' checked'}><span class="solid-check-text">${esc(B.COLLECTIONS[id].name)}<span class="solid-row-note solid-collection-text solid-accent-${B.COLLECTIONS[id].colour}">${esc(`${audience(id).short} · ${count} ${count === 1 ? 'bookmark' : 'bookmarks'}`)}</span></span></label></li>`;
+    }).join('');
+    document.querySelector('[data-bm-share-collections]').innerHTML = myCollections().map(id =>
+      `<li><button type="button" class="solid-row" data-share="${esc(B.COLLECTIONS[id].file)}">${icon('share-2')}share ${esc(B.COLLECTIONS[id].name)}<span class="solid-row-note">${esc(audience(id).short)}</span></button></li>`).join('');
+    const shown = myCollections().filter(id => !hidden.has(id));
+    document.querySelector('[data-bm-context]').textContent = shown.length === 1 ? B.COLLECTIONS[shown[0]].name
+      : shown.length === myCollections().length ? 'Solid Workbench' : `${shown.length} of ${myCollections().length} collections`;
+  }
+  document.addEventListener('change', event => {
+    const box = event.target.closest('[data-bm-filter] input[data-solid-collection]');
+    if (!box) return;
+    if (box.checked) hidden.delete(box.dataset.solidCollection); else hidden.add(box.dataset.solidCollection);
+    write('solid-guide-bookmarks-hidden', [...hidden]);
+    renderFilter();
+  });
+
+  // tags: one per word in any case; each author's spelling stays theirs.
+  function tagIndex() {
+    const tags = new Map();
+    for (const bookmark of bookmarks.filter(visible)) {
+      for (const tag of bookmark.tags) {
+        const key = B.tagKey(tag);
+        if (!tags.has(key)) tags.set(key, { key, label: tag, saves: [] });
+        const entry = tags.get(key);
+        if (isMine(bookmark)) entry.label = entry.mine ? entry.label : tag;
+        entry.mine ||= isMine(bookmark);
+        entry.saves.push(bookmark);
+      }
+    }
+    return [...tags.values()].sort((a, b) => b.saves.length - a.saves.length || a.key.localeCompare(b.key));
+  }
+  function renderTags() {
+    const tags = tagIndex();
+    document.querySelector('[data-bm-tags]').innerHTML = tags.map(tag => {
+      const people = [...new Set(tag.saves.map(each => collectionOf(each).owner))].map(nameOf);
+      return `<li><a class="solid-row" id="row-tag-${slug(tag.key)}" href="#tag-${slug(tag.key)}">${esc(tag.label)}<span class="solid-row-note">${tag.saves.length} ${tag.saves.length === 1 ? 'bookmark' : 'bookmarks'} · ${esc(people.join(', '))}</span></a></li>`;
+    }).join('');
+    document.querySelector('[data-bm-tag-list]').innerHTML = tags.filter(tag => tag.mine).map(tag => `<option value="${esc(tag.label)}">`).join('');
+    return tags;
+  }
+  // One tag: each page once, with every save of it under it.
+  function tagDetail(tag) {
+    const targets = [];
+    for (const bookmark of [...tag.saves].sort(newestFirst)) {
+      const same = targets.find(each => B.sameTarget(each[0], bookmark));
+      if (same) same.push(bookmark); else targets.push([bookmark]);
+    }
+    const people = [...new Set(tag.saves.map(each => collectionOf(each).owner))];
+    return `<article class="solid-detail bm-detail" id="tag-${slug(tag.key)}" tabindex="-1" aria-labelledby="tag-title-${slug(tag.key)}">
+      <div class="solid-actions solid-actions-start"><a class="solid-button" href="#row-tag-${slug(tag.key)}">Back</a></div>
+      <p class="solid-context">tag</p>
+      <h2 class="solid-section-title" id="tag-title-${slug(tag.key)}">${esc(tag.label)}</h2>
+      ${people.length > 1 ? `<div class="solid-field bm-from"><label class="solid-label" for="tag-from-${slug(tag.key)}">Saved by</label>
+        <select class="solid-control" id="tag-from-${slug(tag.key)}" data-bm-from>
+          <option value="">everyone</option>${people.map(webid => `<option value="${esc(webid)}">${esc(nameOf(webid))}</option>`).join('')}
+        </select></div>` : ''}
+      <ul class="solid-list bm-targets">${targets.map(saves => `<li class="bm-target">
+        <a class="solid-row" href="#b-${esc(saves[0].id)}">${icon(KINDS[saves[0].kind].icon)}${esc(saves[0].title)}<span class="solid-row-note">${esc(whereOf(saves[0]))}${saves.length > 1 ? ` · ${saves.length} saves` : ''}</span></a>
+        <ul class="bm-saves">${saves.map(save).join('')}</ul>
+      </li>`).join('')}</ul>
+      <p class="solid-caption">Only bookmarks you may read: yours, and those of collections you show from people you follow.</p>
+    </article>`;
+  }
+  // One save of a page: who, when, in what words.
+  function save(bookmark) {
+    const owner = collectionOf(bookmark).owner;
+    const tags = bookmark.tags.join(', ');
+    return `<li data-bm-by="${esc(owner)}"><a class="bm-save" href="#b-${esc(bookmark.id)}">${picture(owner, 'bm-save-picture')}<span class="bm-save-who">${esc(nameOf(owner))} · ${esc(B.dateLabel(bookmark.saved))}</span>${bookmark.note ? `<span class="bm-save-note">${esc(bookmark.note)}</span>` : ''}<span class="bm-save-tags">${coloured(bookmark.collection)}${tags ? ` · ${esc(tags)}` : ''}</span></a></li>`;
+  }
+  document.addEventListener('change', event => {
+    const from = event.target.closest('[data-bm-from]');
+    if (!from) return;
+    const article = from.closest('article');
+    for (const item of article.querySelectorAll('[data-bm-by]')) item.hidden = Boolean(from.value) && item.dataset.bmBy !== from.value;
+    for (const target of article.querySelectorAll('.bm-target')) target.hidden = !target.querySelector('[data-bm-by]:not([hidden])');
+  });
+
+  // feeds: followed people's saves and feed entries, by their own date.
+  const feedSources = () => bookmarks.filter(each => isMine(each) && each.kind === 'feed');
+  function feedItems() {
+    const sources = new Set(feedSources().map(each => each.id));
+    const entries = B.ENTRIES.filter(entry => sources.has(entry.source)).map(entry => ({ date: entry.date, entry }));
+    const saves = bookmarks.filter(each => !isMine(each) && following[collectionOf(each).owner]?.feed).map(bookmark => ({ date: bookmark.saved, bookmark }));
+    return [...entries, ...saves].sort((a, b) => b.date.localeCompare(a.date));
+  }
+  function renderFeeds() {
+    document.querySelector('[data-bm-sources]').innerHTML = feedSources().map(source => {
+      const status = B.SOURCES[source.id] || { state: 'ok', refreshed: 'just now' };
+      if (status.state === 'ok') return `<p class="solid-caption bm-source">${icon('check', 'bm-source-icon')}<span><a href="#b-${esc(source.id)}">${esc(source.title)}</a>: refreshed ${esc(status.refreshed)}</span></p>`;
+      if (status.state === 'retry') return `<p class="solid-caption bm-source">${icon('clock', 'bm-source-icon')}<span><a href="#b-${esc(source.id)}">${esc(source.title)}</a>: ${esc(status.reason)} Last refreshed ${esc(status.refreshed)}.</span></p>`;
+      return `<p class="solid-caption bm-source">${icon('slash', 'bm-source-icon')}<span><a href="#b-${esc(source.id)}">${esc(source.title)}</a>: ${esc(status.reason)}</span></p>`;
+    }).join('');
+    const groups = [];
+    for (const item of feedItems()) {
+      const period = B.periodOf(item.date);
+      let group = groups.find(each => each.id === period.id);
+      if (!group) groups.push(group = { ...period, rows: [] });
+      if (item.entry) {
+        const source = byId[item.entry.source];
+        group.rows.push(`<li><a class="solid-row" id="row-f-${esc(item.entry.id)}" href="#f-${esc(item.entry.id)}">${icon('rss')}${esc(item.entry.title)}<span class="solid-row-note">${esc(`${source.title} · ${B.hostOf(item.entry.target)} · ${B.dateLabel(item.date)}`)}</span></a></li>`);
+      } else {
+        const owner = collectionOf(item.bookmark).owner;
+        group.rows.push(`<li><a class="solid-row" href="#b-${esc(item.bookmark.id)}">${picture(owner, 'solid-row-picture')}${esc(item.bookmark.title)}<span class="solid-row-note">${esc(`${nameOf(owner)} saved · ${B.hostOf(item.bookmark.target)} · ${B.dateLabel(item.date)}`)}</span></a></li>`);
+      }
+    }
+    document.querySelector('[data-bm-feeds]').innerHTML = groups.length ? groups.map(group => `<section aria-labelledby="bm-feed-${group.id}">
+      <h2 class="solid-group-title" id="bm-feed-${group.id}">${esc(group.title)}</h2>
+      <ul class="solid-list">${group.rows.join('')}</ul>
+    </section>`).join('') : `<div class="solid-empty"><p class="solid-empty-title">nothing new</p><p class="solid-empty-text">Follow someone, or save a feed, to see what’s new here.</p></div>`;
+  }
+
+  // people: who you follow.
+  function renderPeople() {
+    const people = Object.keys(following);
+    document.querySelector('[data-bm-people]').innerHTML = people.length ? people.map(webid => {
+      const shown = following[webid].collections.length;
+      const note = [`${shown} of ${collectionsOf(webid).length} ${collectionsOf(webid).length === 1 ? 'collection' : 'collections'} shown`, following[webid].feed ? 'saves in feeds' : 'not in feeds'].join(' · ');
+      return `<li><a class="solid-row" id="row-${personId(webid)}" href="#${personId(webid)}">${picture(webid, 'solid-row-picture')}${esc(nameOf(webid))}<span class="solid-row-note">${esc(note)}</span></a></li>`;
+    }).join('') : '<li class="bm-lead">You don’t follow anyone yet.</li>';
+    const candidates = (C?.CONTACTS || []).filter(each => each.webid && !each.me && !following[each.webid]);
+    document.querySelector('[data-bm-follow-people]').innerHTML = candidates.map(each => `<option value="${esc(each.webid)}">${esc(each.name)}</option>`).join('');
+  }
+  function personDetail(webid) {
+    const contact = personOf(webid).contact;
+    const follow = following[webid];
+    const saves = bookmarks.filter(each => collectionOf(each).owner === webid).sort(newestFirst);
+    return `<article class="solid-detail bm-detail" id="${personId(webid)}" tabindex="-1" aria-labelledby="${personId(webid)}-name" data-bm-person="${esc(webid)}">
+      <div class="solid-actions solid-actions-start">
+        <a class="solid-button" href="#${follow ? `row-${personId(webid)}` : 'bm-list'}">Back</a>
+        <button type="button" class="solid-button" data-bm-unfollow="${esc(webid)}">${follow ? 'Unfollow' : 'Follow'}</button>
+      </div>
+      <header class="solid-record-head">
+        ${picture(webid, 'solid-record-picture')}
+        <div class="solid-record-titles">
+          <p class="solid-context">${follow ? 'you follow' : 'person'}</p>
+          <h2 class="solid-section-title" id="${personId(webid)}-name">${esc(nameOf(webid))}</h2>
+          ${contact ? `<p class="solid-record-subtitle"><a href="contacts.html#${esc(contact.id)}">open in People</a></p>` : ''}
+        </div>
+      </header>
+      ${follow ? `<label class="solid-switch-field">
+        <span class="solid-switch-label">Their saves in feeds</span>
+        <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
+        <input class="solid-switch" type="checkbox" role="switch" data-bm-feed="${esc(webid)}"${follow.feed ? ' checked' : ''}>
+      </label>
+      <fieldset class="solid-choices">
+        <legend class="solid-legend">Collections you can read</legend>
+        <ul class="solid-checklist">${collectionsOf(webid).map(id => `<li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" data-bm-subscribe="${id}"${subscribed(id) ? ' checked' : ''}><span class="solid-check-text">${esc(B.COLLECTIONS[id].name)}<span class="solid-row-note solid-collection-text solid-accent-${B.COLLECTIONS[id].colour}">${esc(B.COLLECTIONS[id].audience)}</span></span></label></li>`).join('')}</ul>
+        <p class="solid-caption">A collection you show adds its bookmarks to tags and search, with all it held before.</p>
+      </fieldset>` : ''}
+      <section class="solid-record-group" aria-labelledby="${personId(webid)}-saves">
+        <h3 class="solid-record-heading" id="${personId(webid)}-saves">their bookmarks</h3>
+        <ul class="solid-list">${saves.map(each => `<li><a class="solid-row" href="#b-${esc(each.id)}">${icon(KINDS[each.kind].icon)}${esc(each.title)}<span class="solid-row-note">${esc(`${B.hostOf(each.target)} · ${B.dateLabel(each.saved)}`)}</span></a></li>`).join('')}</ul>
+      </section>
+    </article>`;
+  }
+
+  // A bookmark: what it points at, why it was saved, and who can read it.
+  const syncStates = {};
+  function syncMark(bookmark) {
+    const state = syncStates[bookmark.id];
+    if (!state) return '';
+    const name = B.COLLECTIONS[bookmark.collection].name;
+    const marks = {
+      pending: ['solid-sync-pending solid-sync-busy', 'upload-cloud', 'syncing…'],
+      offline: ['solid-sync-offline', 'cloud-off', 'offline · waiting to sync'],
+      synced: ['solid-sync-synced', 'check', `saved to ${name}`]
+    };
+    const [className, iconName, words] = marks[state];
+    return `<p class="solid-sync ${className}" role="status">${icon(iconName, 'solid-sync-icon')}<span class="solid-sync-text">${esc(words)}</span></p>`;
+  }
+  function actionRows(bookmark) {
+    const rows = [];
+    const add = (verb, href, note, external = true) => rows.push(`<li><a class="solid-row" href="${esc(href)}"${external ? ' target="_blank" rel="noopener"' : ''}>${esc(verb)}<span class="solid-row-note">${esc(note)}</span></a></li>`);
+    if (bookmark.kind === 'place') add('open in documents', `documents.html#page-${bookmark.document.page}`, `${bookmark.document.name} · page ${bookmark.document.page}${bookmark.document.at ? ` · ${bookmark.document.at}` : ''}`, false);
+    else if (bookmark.kind === 'feed') {
+      const count = B.ENTRIES.filter(entry => entry.source === bookmark.id).length;
+      if (count) rows.push(`<li><button type="button" class="solid-row" data-bm-pivot="1">read in feeds<span class="solid-row-note">${count} new ${count === 1 ? 'entry' : 'entries'}</span></button></li>`);
+      add('visit site', `https://${bookmark.site}/`, bookmark.site);
+    }
+    else add('open', bookmark.target, B.hostOf(bookmark.target));
+    if (bookmark.via) add('open where you found it', bookmark.via.address, bookmark.via.name);
+    return `<ul class="solid-list solid-action-rows">${rows.join('')}</ul>`;
+  }
+  const line = (label, value) => value ? `<div class="solid-property"><dt>${esc(label)}</dt><dd>${value}</dd></div>` : '';
+  function savedLine(bookmark) {
+    if (bookmark.saved) return esc(B.dateLabel(bookmark.saved));
+    return `date unknown${bookmark.imported ? `<p class="solid-caption">Brought over from ${esc(bookmark.imported.from)} on ${esc(B.dateLabel(bookmark.imported.on))}, which kept no date.</p>` : ''}`;
+  }
+  function collectionLine(bookmark) {
+    const id = bookmark.collection;
+    if (!isMine(bookmark)) return `${coloured(id)}<p class="solid-caption">${esc(nameOf(B.COLLECTIONS[id].owner))}’s, ${esc(B.COLLECTIONS[id].audience)}. Only they can change it.</p>`;
+    return `${coloured(id)}<p class="solid-caption">${esc(audience(id).sentence)} <button type="button" class="solid-button solid-button-quiet" data-share="${esc(B.COLLECTIONS[id].file)}">Share collection</button></p>`;
+  }
+  function properties(bookmark) {
+    const tags = bookmark.tags.map(tag => `<a href="#tag-${slug(tag)}">${esc(tag)}</a>`).join(', ');
+    return `<dl class="solid-properties">
+      ${line('note', bookmark.note && esc(bookmark.note))}
+      ${line('summary', bookmark.summary && esc(bookmark.summary))}
+      ${line('tags', tags)}
+      ${line('saved', savedLine(bookmark))}
+      ${line('collection', collectionLine(bookmark))}
+    </dl>`;
+  }
+  // Editing is a mode, in place: fields where the lines were, saved as you go.
+  function editor(bookmark) {
+    const id = `edit-${bookmark.id}`;
+    return `<div class="solid-fields bm-editor">
+      <div class="solid-field"><label class="solid-label" for="${id}-title">Title</label><input class="solid-control" id="${id}-title" data-bm-edit="title" value="${esc(bookmark.title)}" autocomplete="off"></div>
+      <div class="solid-field"><label class="solid-label" for="${id}-note">Note<span class="solid-label-note">optional</span></label><textarea class="solid-control solid-textarea" id="${id}-note" data-bm-edit="note" rows="3">${esc(bookmark.note || '')}</textarea></div>
+      <div class="solid-field"><label class="solid-label" for="${id}-summary">Summary<span class="solid-label-note">optional</span></label><textarea class="solid-control solid-textarea" id="${id}-summary" data-bm-edit="summary" rows="3">${esc(bookmark.summary || '')}</textarea></div>
+      <div class="solid-field"><label class="solid-label" for="${id}-tags">Tags<span class="solid-label-note">optional</span></label><input class="solid-control" id="${id}-tags" data-bm-edit="tags" value="${esc(bookmark.tags.join(', '))}" list="bm-tag-list" autocomplete="off" aria-describedby="${id}-tags-hint"><p class="solid-hint" id="${id}-tags-hint">Commas between tags.</p></div>
+      <div class="solid-field"><label class="solid-label" for="${id}-collection">Collection</label><select class="solid-control" id="${id}-collection" data-bm-edit="collection" aria-describedby="${id}-audience">${collectionOptions(bookmark.collection)}</select><p class="solid-hint" id="${id}-audience" data-bm-edit-audience>${esc(audience(bookmark.collection).sentence)}</p></div>
+      <p class="solid-caption">Saved ${bookmark.saved ? esc(B.dateLabel(bookmark.saved)) : 'on an unknown date'}. Editing keeps that date.</p>
+    </div>`;
+  }
+  const collectionOptions = chosen => myCollections().map(id => `<option value="${id}"${id === chosen ? ' selected' : ''}>${esc(B.COLLECTIONS[id].name)} · ${esc(audience(id).short)}</option>`).join('');
+  function alsoSaved(bookmark) {
+    const others = bookmarks.filter(each => each.id !== bookmark.id && visible(each) && B.sameTarget(each, bookmark)).sort(newestFirst);
+    if (!others.length) return '';
+    return `<section class="solid-record-group" aria-label="Also saved by"><h3 class="solid-record-heading">also saved by</h3><ul class="bm-saves">${others.map(save).join('')}</ul></section>`;
+  }
+  function bookmarkDetail(bookmark, { editing = false } = {}) {
+    const mine = isMine(bookmark);
+    const owner = collectionOf(bookmark).owner;
+    const back = mine ? `#row-b-${bookmark.id}` : '#bm-list';
+    return `<article class="solid-detail bm-detail" id="b-${esc(bookmark.id)}" tabindex="-1" aria-labelledby="b-title-${esc(bookmark.id)}"${editing ? ' data-bm-editing' : ''}>
+      <div class="solid-actions solid-actions-start">
+        <a class="solid-button" href="${back}">Back</a>
+        ${mine ? `<button type="button" class="solid-button" data-bm-toggle-edit="${esc(bookmark.id)}" aria-pressed="${editing}">${editing ? 'Done' : 'Edit'}</button>`
+          : `<button type="button" class="solid-button solid-button-primary" data-bm-save-copy="${esc(bookmark.id)}">Save</button>`}
+      </div>
+      <p class="solid-context">${esc(KINDS[bookmark.kind].label)}${mine ? '' : ` · saved by ${esc(nameOf(owner))}`}</p>
+      <h2 class="solid-section-title bm-title" id="b-title-${esc(bookmark.id)}">${esc(bookmark.title)}</h2>
+      <div data-bm-sync>${mine ? syncMark(bookmark) : ''}</div>
+      ${actionRows(bookmark)}
+      ${editing ? editor(bookmark) : properties(bookmark)}
+      ${bookmark.kind === 'feed' && bookmark.emailOnly ? '<p class="solid-caption">Updates for an email-only newsletter need a delivery route, which isn’t in this example yet.</p>' : ''}
+      ${alsoSaved(bookmark)}
+    </article>`;
+  }
+  // A feed entry: not a bookmark until you save it.
+  function entryDetail(entry) {
+    const source = byId[entry.source];
+    return `<article class="solid-detail bm-detail" id="f-${esc(entry.id)}" tabindex="-1" aria-labelledby="f-title-${esc(entry.id)}">
+      <div class="solid-actions solid-actions-start">
+        <a class="solid-button" href="#row-f-${esc(entry.id)}">Back</a>
+        <button type="button" class="solid-button solid-button-primary" data-bm-save-entry="${esc(entry.id)}">Save</button>
+      </div>
+      <p class="solid-context">${esc(source.title)} · ${esc(B.dateLabel(entry.date))}</p>
+      <h2 class="solid-section-title bm-title" id="f-title-${esc(entry.id)}">${esc(entry.title)}</h2>
+      <ul class="solid-list solid-action-rows">
+        <li><a class="solid-row" href="${esc(entry.target)}" target="_blank" rel="noopener">open<span class="solid-row-note">${esc(B.hostOf(entry.target))}</span></a></li>
+        ${entry.discussion ? `<li><a class="solid-row" href="${esc(entry.discussion)}" target="_blank" rel="noopener">open the discussion<span class="solid-row-note">${esc(source.title)}</span></a></li>` : ''}
+      </ul>
+      <p class="solid-caption">Reading this adds nothing to your bookmarks. <strong>Save</strong> makes a bookmark of your own, dated today, that says where you found it.</p>
+    </article>`;
+  }
+
+  const layout = document.getElementById('bm-layout');
+  // A detail that is already there is changed in place, not replaced: the
+  // browser keeps :target on the element it navigated to.
+  function place(html) {
+    const fresh = document.createRange().createContextualFragment(html).firstElementChild;
+    const old = document.getElementById(fresh.id);
+    if (!old) {
+      layout.append(fresh);
+      return fresh;
+    }
+    old.replaceChildren(...fresh.childNodes);
+    old.toggleAttribute('data-bm-editing', fresh.hasAttribute('data-bm-editing'));
+    return old;
+  }
+  function renderDetails() {
+    const tags = tagIndex();
+    const people = new Set([...Object.keys(following), ...bookmarks.filter(each => !isMine(each)).map(each => collectionOf(each).owner)]);
+    const html = [
+      ...bookmarks.map(each => bookmarkDetail(each)),
+      ...tags.map(tagDetail),
+      ...[...people].map(personDetail),
+      ...B.ENTRIES.map(entryDetail)
+    ];
+    const kept = new Set(html.map(each => place(each).id));
+    // A tag nobody uses any more has no page.
+    for (const article of layout.querySelectorAll('.solid-detail')) {
+      if (!kept.has(article.id)) article.remove();
+    }
+  }
+  let drawn = false;
+  function renderAll() {
+    renderSaved();
+    renderFilter();
+    renderTags();
+    renderFeeds();
+    renderPeople();
+    renderDetails();
+    // The page's own init() enhances the first drawing; later ones here.
+    if (drawn) window.SolidWorkbenchDesign?.init?.(layout);
+    drawn = true;
+  }
+
+  // Saving: on the device at once, then to the collection's pod.
+  const online = () => document.body.dataset.connection !== 'offline';
+  function sync(bookmark) {
+    syncStates[bookmark.id] = online() ? 'pending' : 'offline';
+    showSync(bookmark);
+    if (!online()) return;
+    setTimeout(() => {
+      syncStates[bookmark.id] = 'synced';
+      showSync(bookmark);
+    }, 900);
+  }
+  const showSync = bookmark => {
+    const box = document.querySelector(`#b-${CSS.escape(bookmark.id)} [data-bm-sync]`);
+    if (box) box.innerHTML = syncMark(bookmark);
+  };
+  function remember(bookmark, change) {
+    Object.assign(bookmark, change);
+    if (B.BOOKMARKS.some(each => each.id === bookmark.id)) stored.edits[bookmark.id] = { ...(stored.edits[bookmark.id] || {}), ...change };
+    saveChanges();
+    sync(bookmark);
+  }
+  const splitTags = text => [...new Map(text.split(',').map(tag => tag.trim()).filter(Boolean).map(tag => [B.tagKey(tag), tag])).values()];
+
+  // Edit and Done; each field saves when it changes.
+  document.addEventListener('click', event => {
+    const toggle = event.target.closest('[data-bm-toggle-edit]');
+    if (!toggle) return;
+    const bookmark = byId[toggle.dataset.bmToggleEdit];
+    const editing = toggle.getAttribute('aria-pressed') !== 'true';
+    const fresh = place(bookmarkDetail(bookmark, { editing }));
+    window.SolidWorkbenchDesign?.init?.(fresh);
+    (editing ? fresh.querySelector('[data-bm-edit]') : fresh.querySelector('[data-bm-toggle-edit]')).focus();
+    if (!editing) {
+      renderSaved();
+      renderTags();
+      renderFilter();
+    }
+  });
+  document.addEventListener('change', event => {
+    const field = event.target.closest('[data-bm-edit]');
+    if (!field) return;
+    const bookmark = byId[field.closest('article').id.slice(2)];
+    const key = field.dataset.bmEdit;
+    if (key === 'title' && !field.value.trim()) {
+      field.value = bookmark.title;
+      return;
+    }
+    remember(bookmark, { [key]: key === 'tags' ? splitTags(field.value) : field.value.trim() });
+    if (key === 'collection') field.closest('article').querySelector('[data-bm-edit-audience]').textContent = audience(field.value).sentence;
+  });
+
+  // The save dialog: new, a copy of someone else's save, or a feed entry.
+  const dialog = document.getElementById('bm-save');
+  const form = document.getElementById('bm-save-form');
+  let via = null;
+  function showAudience() {
+    const id = form.collection.value;
+    const now = audience(id);
+    dialog.querySelector('[data-bm-save-audience]').textContent = now.sentence;
+    // Before anything is public, show exactly what anyone will read.
+    const preview = dialog.querySelector('[data-bm-save-preview]');
+    preview.hidden = !now.public;
+    if (now.public) {
+      const target = form.target.value.trim();
+      const fields = [['title', form.title.value.trim() || (target ? B.hostOf(target) : '')], ['address', target], ['note', form.note.value.trim()], ['summary', form.summary.value.trim()], ['tags', splitTags(form.tags.value).join(', ')]];
+      dialog.querySelector('[data-bm-save-preview-body]').innerHTML = `<dl class="solid-properties">${fields.filter(([, value]) => value).map(([label, value]) => line(label, esc(value))).join('')}</dl>`;
+    }
+  }
+  function openSave({ target = '', title = '', from = null } = {}) {
+    form.reset();
+    via = from;
+    form.collection.innerHTML = collectionOptions(localStorage.getItem('solid-guide-bookmarks-save-to') || 'reading');
+    form.target.value = target;
+    form.title.value = title;
+    const note = dialog.querySelector('[data-bm-save-via]');
+    note.hidden = !from;
+    note.textContent = from ? `Found through ${from.name}. Your bookmark keeps a link to it.` : '';
+    document.getElementById('bm-save-target-error').hidden = true;
+    form.target.removeAttribute('aria-invalid');
+    showAudience();
+    dialog.showModal();
+    (target ? form.note : form.target).focus();
+  }
+  form.addEventListener('input', showAudience);
+  form.addEventListener('submit', event => {
+    if (event.submitter?.value !== 'save') return;
+    const target = form.target.value.trim();
+    if (!/^https?:\/\/\S+$/.test(target)) {
+      event.preventDefault();
+      form.target.setAttribute('aria-invalid', 'true');
+      document.getElementById('bm-save-target-error').hidden = false;
+      form.target.focus();
+      return;
+    }
+    const now = new Date();
+    const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const bookmark = {
+      id: `new-${now.getTime()}`, collection: form.collection.value, saved: `${B.TODAY}T${time}`, target, kind: 'page',
+      title: form.title.value.trim() || B.hostOf(target), tags: splitTags(form.tags.value),
+      ...(form.note.value.trim() ? { note: form.note.value.trim() } : {}),
+      ...(form.summary.value.trim() ? { summary: form.summary.value.trim() } : {}),
+      ...(via ? { via } : {})
+    };
+    localStorage.setItem('solid-guide-bookmarks-save-to', bookmark.collection);
+    bookmarks.push(bookmark);
+    byId[bookmark.id] = bookmark;
+    saveChanges();
+    renderAll();
+    // Show it where it now is: first in saved.
+    document.querySelector('.bm-master .solid-pivot').dispatchEvent(new CustomEvent('solid-pivot-select', { detail: { index: 0 } }));
+    location.hash = `b-${bookmark.id}`;
+    sync(bookmark);
+  });
+  document.addEventListener('click', event => {
+    if (event.target.closest('[data-bm-new]')) openSave();
+    const copy = event.target.closest('[data-bm-save-copy]');
+    if (copy) {
+      const original = byId[copy.dataset.bmSaveCopy];
+      openSave({ target: original.target, title: original.title, from: { name: nameOf(collectionOf(original).owner), address: `${B.COLLECTIONS[original.collection].file}#${original.id}` } });
+    }
+    const entryButton = event.target.closest('[data-bm-save-entry]');
+    if (entryButton) {
+      const entry = B.ENTRIES.find(each => each.id === entryButton.dataset.bmSaveEntry);
+      openSave({ target: entry.target, title: entry.title, from: { name: byId[entry.source].title, address: entry.discussion || byId[entry.source].target } });
+    }
+    const later = event.target.closest('[data-bm-later]');
+    if (later) {
+      const what = { import: 'Importing a browser’s bookmarks', topics: 'Suggesting topics', check: 'Checking links' }[later.dataset.bmLater];
+      window.SolidWorkbenchDesign?.notify?.(`${what} is not in this example yet. docs/bookmarks.md says what it will do.`, { title: 'not in this example yet' });
+    }
+    const pivot = event.target.closest('[data-bm-pivot]');
+    if (pivot) document.querySelector('.bm-master .solid-pivot').dispatchEvent(new CustomEvent('solid-pivot-select', { detail: { index: Number(pivot.dataset.bmPivot) } }));
+  });
+
+  // Following: by WebID. The person isn't told.
+  const followDialog = document.getElementById('bm-follow');
+  const followForm = document.getElementById('bm-follow-form');
+  followForm.addEventListener('submit', event => {
+    if (event.submitter?.value !== 'follow') return;
+    const typed = followForm.who.value.trim();
+    const contact = C?.CONTACTS.find(each => each.webid === typed || each.name.toLocaleLowerCase() === typed.toLocaleLowerCase());
+    const webid = contact?.webid || (/^https:\/\/\S+$/.test(typed) ? typed : '');
+    const error = document.getElementById('bm-follow-error');
+    error.hidden = Boolean(webid);
+    if (!webid) {
+      event.preventDefault();
+      error.textContent = contact ? `${contact.name} has no WebID in People, so there is nothing to follow yet.` : 'Choose someone in People, or paste a WebID.';
+      followForm.who.setAttribute('aria-invalid', 'true');
+      return;
+    }
+    following[webid] = { feed: true, collections: collectionsOf(webid) };
+    write('solid-guide-bookmarks-following', following);
+    renderAll();
+    location.hash = personId(webid);
+    if (!collectionsOf(webid).length) window.SolidWorkbenchDesign?.notify?.(`${nameOf(webid)} shares no bookmarks with you yet. You’ll see them here when they do.`);
+  });
+  followDialog.addEventListener('close', () => {
+    followForm.reset();
+    followForm.who.removeAttribute('aria-invalid');
+    document.getElementById('bm-follow-error').hidden = true;
+  });
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-bm-unfollow]');
+    if (!button) return;
+    const webid = button.dataset.bmUnfollow;
+    if (following[webid]) delete following[webid];
+    else following[webid] = { feed: true, collections: collectionsOf(webid) };
+    write('solid-guide-bookmarks-following', following);
+    renderAll();
+    document.querySelector(`[data-bm-unfollow="${CSS.escape(webid)}"]`)?.focus();
+  });
+  document.addEventListener('change', event => {
+    const feed = event.target.closest('[data-bm-feed]');
+    const box = event.target.closest('[data-bm-subscribe]');
+    if (!feed && !box) return;
+    if (feed) following[feed.dataset.bmFeed].feed = feed.checked;
+    if (box) {
+      const follow = following[B.COLLECTIONS[box.dataset.bmSubscribe].owner];
+      follow.collections = follow.collections.filter(id => id !== box.dataset.bmSubscribe).concat(box.checked ? [box.dataset.bmSubscribe] : []);
+    }
+    write('solid-guide-bookmarks-following', following);
+    renderSaved();
+    renderTags();
+    renderFeeds();
+    renderPeople();
+  });
+
+  // Sharing a collection changes who can read all of it: say so again.
+  document.addEventListener('solid-sharing', () => {
+    renderFilter();
+    for (const hint of document.querySelectorAll('[data-bm-edit-audience]')) {
+      hint.textContent = audience(hint.closest('article').querySelector('[data-bm-edit="collection"]').value).sentence;
+    }
+    for (const article of layout.querySelectorAll('.solid-detail[id^="b-"]:not([data-bm-editing])')) {
+      const bookmark = byId[article.id.slice(2)];
+      if (bookmark && isMine(bookmark)) article.querySelector('.solid-properties').outerHTML = properties(bookmark);
+    }
+  });
+
+  // ?state=empty: someone who has saved nothing yet.
+  if (new URLSearchParams(location.search).get('state') === 'empty') {
+    bookmarks.splice(0, bookmarks.length, ...bookmarks.filter(each => !isMine(each)));
+  }
+  renderAll();
+})();

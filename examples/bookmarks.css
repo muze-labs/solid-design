@@ -1,0 +1,109 @@
+/* Example only: what is particular to Bookmarks. More in docs/bookmarks.md. */
+@layer page {
+  .bm-lead {
+    margin-block: 0 1rem;
+    color: var(--solid-muted);
+  }
+  .bm-group-note {
+    margin-block: 0 0.25rem;
+  }
+  .bm-title {
+    text-transform: none;
+  }
+  .bm-detail > .solid-properties,
+  .bm-detail > .bm-editor,
+  .bm-detail > .solid-record-group,
+  .bm-detail > .solid-choices,
+  .bm-detail > .solid-switch-field {
+    margin-block: 1.5rem;
+  }
+  .bm-detail .solid-properties .solid-caption {
+    margin-block: 0.25rem 0;
+  }
+
+  /* Feed sources: each says when it last refreshed, so quiet and broken differ. */
+  .bm-sources {
+    margin-block-end: 1rem;
+  }
+  .bm-source {
+    display: grid;
+    grid-template-columns: 1em 1fr;
+    gap: 0.5rem;
+    margin-block: 0 0.25rem;
+  }
+  .bm-source-icon {
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+    translate: 0 0.125em;
+  }
+
+  /* A tag: each page once, its saves under it, in line with its text. */
+  .bm-from {
+    max-inline-size: 20rem;
+    margin-block: 1rem;
+  }
+  .bm-target + .bm-target {
+    margin-block-start: 0.75rem;
+  }
+  .bm-saves {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bm-target > .bm-saves {
+    padding-inline-start: calc(var(--solid-row-icon-size, 1.5rem) + 0.625rem);
+  }
+  .bm-save {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    column-gap: 0.625rem;
+    align-items: start;
+    padding-block: 0.25rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .bm-save:hover .bm-save-who,
+  .bm-save:focus-visible .bm-save-who {
+    color: var(--solid-accent-text);
+  }
+  /* A small picture, as on rows: initials on grey, not a button. */
+  .bm-save-picture {
+    box-sizing: border-box;
+    grid-row: span 3;
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    object-fit: cover;
+    background: var(--solid-picture-background, var(--solid-chrome));
+    color: var(--solid-picture-text, var(--solid-text));
+    font-size: 0.75rem;
+    line-height: 1;
+  }
+  .bm-save-picture::before {
+    content: attr(data-initials);
+  }
+  .bm-save-who,
+  .bm-save-note,
+  .bm-save-tags {
+    grid-column: 2;
+  }
+  .bm-save-who,
+  .bm-save-tags {
+    color: var(--solid-muted);
+    font-size: 0.875rem;
+  }
+
+  /* Before saving publicly: exactly what anyone will read. */
+  .bm-preview {
+    padding: 0.75rem;
+    border-inline-start: 3px solid var(--solid-divider);
+    background: var(--solid-chrome);
+  }
+  .bm-preview > .solid-legend {
+    margin-block-start: 0;
+  }
+}

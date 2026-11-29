@@ -64,6 +64,7 @@ Example apps with notes of their own:
 - [Account, profile and sign-in](account.md): `examples/account.html` and the corner of every app
 - [Sharing](sharing.md): `examples/share.html`, and share… in Files
 - [Documents](documents.md): `examples/documents.html`
+- [Bookmarks](bookmarks.md): `examples/bookmarks.html`
 - [Presenter](presenter.md): `examples/presenter.html`
 - [Notebook](notebook.md): collections and states in `examples/notebook.html`
 - [Launcher icons](launcher-icons.md): shortcuts in `examples/launcher.html`
