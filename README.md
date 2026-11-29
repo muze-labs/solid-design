@@ -106,6 +106,8 @@ The [Contacts example](examples/contacts.html) uses the shell.
 
 **Editable records.** Where editing is a mode in place of a record's view, as in People or Zett, use a `solid-record` instead of a form: lines of a property and its value that read as text until edited, with link values, locked lines and the collection's colour per line. See [docs/record.md](docs/record.md).
 
+**Record heads and action rows.** Open a record's view with a `solid-record-head`: its picture (or initials) square beside the title. Then list what you can do with it as `solid-action-rows`: call, text, email, map, each a row with the verb and its value. See [docs/record-head.md](docs/record-head.md) and [docs/action-rows.md](docs/action-rows.md).
+
 An edit form is a `solid-frame-dialog`: its `<form method="dialog">` is the scrolling area, and save and cancel are commands in its application bar, linked with `form="…"`; give cancel and the corner's close button `formnovalidate` and an empty value. Settings take effect as soon as they change and need no save.
 
 ## Thumbnail strips and reordering
@@ -146,7 +148,7 @@ The embedded app runs in **embedded mode**: `solid-embedded` on its `<html>` or 
 
 ## Embeds and widgets
 
-Home screen widgets and views in notebooks or on contact cards are **embeds**: small views an app offers of what it holds. The examples work out how they behave; the markup and scripts are example code ([embeds.js](examples/embeds.js) for the host, [embed-page.js](examples/embed-page.js) for an app's side), not part of the bundle yet.
+Home screen widgets and views in notebooks or on contact cards are **embeds**: small views an app offers of what it holds. What the host draws is a component, `src/embed.css`: the frame, its loading, failed and blocked states, the sizes of its box, and the slot under a value with the choice of app (see [docs/embed.md](docs/embed.md)). The scripts are example code ([embeds.js](examples/embeds.js) for the host, [embed-page.js](examples/embed-page.js) for an app's side), and so is an app's own embed page ([embed.css](examples/embed.css)).
 
 - **Iframes, from any domain.** An embed is always a cross-origin frame, so no app runs code on the host's domain.
 - **Look in the address, the rest over a bus.** The embed's address carries only `mode` (light or dark) and `fill` (the colour of its box, as `oklch()`). What it shows and may read comes over a MessageChannel: the host grants it, and serves the reads with the user's session.
@@ -287,7 +289,7 @@ The dev server serves the repository root and redirects `/` to the guide. Set `P
 | `examples/zett.html`, `.css`, `.js`, `zett-data.js` | The Zett example: editing any linked data as lines of property and value, collections of resources, and a trail through the links |
 | `examples/notebook.html`, `.css`, `.js` | The Notebook example: a document of linked-data cells (text, values, code, views of files) |
 | `examples/launcher.html`, `.css`, `.js` | The Launcher example: a workspace's home screen of shortcuts and widgets with an account corner, with its own styles and script |
-| `examples/embeds.js`, `embeds.css` | Embeds, the host side: the embeds apps offer, their shapes, frames, the capability bus and the loading, failed and blocked states |
+| `examples/embeds.js` | Embeds, the host side: the embeds apps offer, their shapes, the capability bus and loading order. The frame and its states are `src/embed.css` |
 | `examples/embed.html`, `embed-page.js`, `embed.css` | Embeds, an app's side: one page standing in for every app's embed pages, served from the other local address so it runs cross-origin |
 | `examples/account.js` | Example-only account corner: connection and workspaces |
 | `examples/images/backgrounds/` | The Launcher's background (bg6.jpg, from Solid Workbench's Launcher presets; see its README) |

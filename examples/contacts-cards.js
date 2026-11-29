@@ -54,12 +54,12 @@
       add(contact.type === 'person' ? 'map home' : 'map', `https://www.openstreetmap.org/search?query=${encodeURIComponent([where, contact.address.country].filter(Boolean).join(', '))}`, where, bookOf(contact.address), true);
     }
     if (contact.webid) add('view public profile', contact.webid, contact.webid.replace(/^https?:\/\//, ''), null, true);
-    return rows.length ? `<ul class="solid-list contact-actions">${rows.join('')}</ul>` : '';
+    return rows.length ? `<ul class="solid-list solid-action-rows">${rows.join('')}</ul>` : '';
   }
 
   // Only the friendly name shows; the term stays with the line for later.
   const line = (label, value, { term = '', book = null } = {}) => `<div class="solid-property"${fromBook(book)}${term ? ` data-term="${esc(term)}"` : ''}><dt${fromBook(book)}>${esc(label)}</dt><dd>${value}</dd></div>`;
-  const section = (title, body) => body ? `<section class="contact-section" aria-label="${esc(title)}"><h3 class="contact-heading">${esc(title)}</h3>${body}</section>` : '';
+  const section = (title, body) => body ? `<section class="solid-record-group contact-section" aria-label="${esc(title)}"><h3 class="solid-record-heading">${esc(title)}</h3>${body}</section>` : '';
 
   // A linked value: a contact opens its card; a subject Zett knows opens in
   // Zett; any other address is a link. A file is named by its name.
@@ -93,9 +93,9 @@
     if (!candidates.length) return '';
     const key = candidates.join(' ');
     const chosen = candidates.includes(choices()[key]) ? choices()[key] : candidates[0];
-    return `<div class="contact-embed-block" data-embed-value="${esc(value)}">
-      ${candidates.length > 1 ? `<span class="contact-embed-choices" role="group" aria-label="Show with">${candidates.map(name => `<button type="button" class="contact-embed-choice" data-embed-choice="${esc(name)}" aria-pressed="${name === chosen}">${esc(E.EMBEDS[name].app.toLowerCase())}</button>`).join('')}</span>` : ''}
-      <div class="contact-embed" data-size="${HEIGHTS[E.EMBEDS[chosen].size]}">${E.frame(chosen, value.includes('#') ? { item: value } : { source: value })}</div>
+    return `<div class="solid-embed-slot" data-embed-value="${esc(value)}">
+      ${candidates.length > 1 ? `<div class="solid-embed-choices" role="group" aria-label="Show with">${candidates.map(name => `<button type="button" class="solid-embed-choice" data-embed-choice="${esc(name)}" aria-pressed="${name === chosen}">${esc(E.EMBEDS[name].app.toLowerCase())}</button>`).join('')}</div>` : ''}
+      <div class="solid-embed-box" data-size="${HEIGHTS[E.EMBEDS[chosen].size]}">${E.frame(chosen, value.includes('#') ? { item: value } : { source: value })}</div>
     </div>`;
   }
   // Choosing another app: this embed changes, and the others with the same
@@ -146,13 +146,13 @@
           </ul></div>
         </div>
       </div>
-      <header class="contact-head">
-        ${picture(contact, 'contact-picture')}
-        <div class="contact-names">
+      <header class="solid-record-head">
+        ${picture(contact, 'solid-record-picture')}
+        <div class="solid-record-titles">
           <p class="solid-context">${isPerson ? (contact.me ? 'you' : 'person') : `organisation${contact.kind ? ` · ${esc(contact.kind)}` : ''}`}</p>
           <h2 class="solid-section-title" id="name-${esc(contact.id)}">${esc(contact.name)}</h2>
-          ${isPerson && (contact.role || at) ? `<p class="contact-role">${esc(contact.role || '')}${at ? `${contact.role ? ' at ' : ''}<a href="#${esc(at.id)}">${esc(at.name)}</a>` : ''}</p>` : ''}
-          ${contact.pronouns ? `<p class="contact-pronouns">${esc(contact.pronouns)}</p>` : ''}
+          ${isPerson && (contact.role || at) ? `<p class="solid-record-subtitle">${esc(contact.role || '')}${at ? `${contact.role ? ' at ' : ''}<a href="#${esc(at.id)}">${esc(at.name)}</a>` : ''}</p>` : ''}
+          ${contact.pronouns ? `<p class="solid-record-aside">${esc(contact.pronouns)}</p>` : ''}
         </div>
       </header>
       ${actions(contact)}

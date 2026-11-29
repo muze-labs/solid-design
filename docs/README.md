@@ -19,6 +19,8 @@ How to use each component: its markup, when to use it, and why it works the way 
 - [Progress](progress.md): `src/progress.css`
 - [Long-form text](prose.md): `src/prose.css`
 - [Editable record](record.md): `src/record.css`
+- [Record head](record-head.md): `src/record-head.css`
+- [Action rows](action-rows.md): `src/action-rows.css`
 - [Reordering](reorder.md): `src/reorder.css`
 - [Row actions](row-actions.md): `src/row-actions.css`
 - [Side panels](side-panel.md): `src/side-panel.css`
@@ -28,3 +30,4 @@ How to use each component: its markup, when to use it, and why it works the way 
 - [Toasts](toast.md): `src/toast.css`
 - [Floating toolbar](toolbar.md): `src/toolbar.css`
 - [Embedded view](view.md): `src/view.css`
+- [Embeds, the host's side](embed.md): `src/embed.css`

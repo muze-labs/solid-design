@@ -128,7 +128,7 @@
   function viewBody(cell) {
     const node = F.find(cell.source);
     const embed = E.forView(cell.view);
-    if (node && embed && sizeOf(cell) !== 'full') return `<div class="nb-embed" data-size="${sizeOf(cell)}">${E.frame(embed, { source: cell.source })}</div>`;
+    if (node && embed && sizeOf(cell) !== 'full') return `<div class="solid-embed-box" data-size="${sizeOf(cell)}">${E.frame(embed, { source: cell.source })}</div>`;
     if (!node || !cell.view) return `<div class="solid-alert solid-alert-warning nb-denied" role="status">
         <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#lock"></use></svg>
         <div class="solid-alert-body"><p class="solid-alert-title">${esc(fileName(cell.source))} is not shared with you</p><p class="solid-alert-text">It is at ${esc(cell.source.replace(/^https:\/\//, ''))}. Ask its owner for access to see it here.</p></div>
@@ -526,7 +526,7 @@
       cellEl.querySelector('.nb-size-scope').outerHTML = sizeControl(cell, cellEl.id);
       // Between embed sizes the frame stays and the embed adapts; to or from
       // full, the view changes.
-      const embedEl = cellEl.querySelector('.nb-embed');
+      const embedEl = cellEl.querySelector('.solid-embed-box');
       if (embedEl && was !== 'full' && cell.size !== 'full') embedEl.dataset.size = cell.size;
       else cellEl.querySelector('.nb-view-body').innerHTML = viewBody(cell);
       SolidWorkbenchDesign.init(cellEl);
