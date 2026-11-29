@@ -15,7 +15,7 @@ The [README](README.md) explains the goals, setup and links to every component's
 | `js/*.mjs` | Optional enhancements | `SolidWorkbenchDesign.init(root)` enhances everything under `root`, and is safe to call again on new content. |
 | `dist/` | Built bundles | Generated: don't edit. `npm run build` writes them; `npm run dev` rebuilds on change. |
 | `examples/parts/*.html` | Guide fragments | Edit these and `examples/guide.template.html`, not `examples/index.html`, which is generated. |
-| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Viewer, Profile, Zett, Notebook, Launcher, Preferences (`preferences.html`, `preferences-app.*`), Account (`account.html`, `account-app.js`; the corner in `account.js`), and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
+| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Viewer, Documents, Presenter, Profile, Account (`account.html`, `account-app.js`; the corner in `account.js`), Zett, Notebook, Launcher, Preferences (`preferences.html`, `preferences-app.*`), and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
 
 The example apps' data, pods, files index, capability bus and saving are pretend: in-memory data, `localStorage`, one page standing in for many apps. Copy their markup, layout and interaction. Don't copy their data handling as if it were a real Solid client.
 
@@ -86,6 +86,23 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 - **Highlight colour leads with the palette plus custom colour.** Appearance uses `solid-colour-picker` (default adaptive blue + 20 WP8 accent tiles + native `<input type="color">` tile wired to `solid-accent-custom` and `--solid-custom-accent`), alongside flat visual theme cards (browser default, light, dark) and workspace background presets.
 - **Settings apply immediately** with the unified sync mark (`solid-sync`) and conflict review under the section heading, and always state their scope (all apps & workspaces vs. selected workspace without switching the active workspace).
 
+- **Apps have no preferences of their own.** An app's preferences are its section of the Preferences app, opened in the same wide dialog as from the Launcher, at that section (`preferences.html?embedded#app-people`, `examples/preferences-dialog.js`).
+
+### Launcher icons
+
+- **Any app's icon in full colour on a transparent cell** ([docs/launcher-icons.md](docs/launcher-icons.md)). A background only when the app's manifest or the link's metadata gives one, or the person picks a colour. A favicon keeps its small size; no icon shows the first letter; a picture of your own fills the cell.
+- **Adding a link always goes through the add dialog**, also when pasted or dropped on the home screen, with a preview of how it will look.
+
+### Documents
+
+- **Notes are kept in layers** ([docs/documents.md](docs/documents.md)): My notes, private in your pod, and shared layers such as Project review, each with its own colour and shown or hidden as one. The composer says who will read a note; a note syncs like any other change.
+- **Reading modes keep your place:** one after another, one at a time, or two side by side, at page width or whole page. Pages are paper, white in light and dark alike.
+
+### Presenter
+
+- **A slide has a title and one more region: text, or a view drawn by the app that keeps it** ([docs/presenter.md](docs/presenter.md)), as an embed that stays up to date. Thumbnails show a view as its app's icon and name.
+- **Opened without a deck, Presenter starts one on this device,** from a template, until it is saved to a pod. Presenting is on this device: full screen, slides on black.
+
 ### Profile
 
 - **Profile is your public profile, and says so.** It is the document at your WebID, which anyone can read. It reads like a contact card and edits in place like one, with the sync states under the name and "discard changes" while a change has not reached the pod.
@@ -120,6 +137,7 @@ The example apps' data, pods, files index, capability bus and saving are pretend
   - Don't build a custom suggestion popup, even though the native one can't be styled yet.
   - Once the user has typed and the list has other matches, up, down and Enter belong to the browser's list; so do Alt with up or down.
 - **Notebook is not a Markdown editor.** It's a document of linked-data cells: text, values, JavaScript code (with SimplyFlow signals and effects in the real app) and views of anything Files can show. Its own header scrolls away so the cells get the room.
+- **Notebooks come from collections,** as people come from address books ([docs/notebook.md](docs/notebook.md)): a group per collection, the collections dialog to choose which show, and open by address. A value changed in two places shows both under the cell until you choose.
 
 ### Sync and recovery
 
@@ -175,6 +193,8 @@ These aren't designed yet. Don't treat their absence as a decision.
   - Real provider discovery and the directory the provider list comes from.
   - Moving work started on this device ("not now") into a new pod: what is asked, and when.
   - Switching between several accounts kept on one device.
+  - Forgetting an account used on this device before.
+  - Choosing which provider a WebID uses when its profile names several.
 - **Sharing:** a sharing and security app for files and folders (WAC first, ACP later).
 - **Embeds:**
   - A confirmation of what an embed may read when it is pinned or inserted.

@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Annual report · Documents · Solid Workbench</title>
+  <link rel="stylesheet" href="theds.css">
+  <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="documents.css">
+  <script>
+    // Apply saved light/dark, accent and accessibility choices before the first paint; otherwise follow the system.
+    const savedMode = localStorage.getItem('solid-guide-mode');
+    if (savedMode && /^(light|dark)$/.test(savedMode)) document.documentElement.classList.add(`ds-${savedMode}mode`);
+    const savedAccent = localStorage.getItem('solid-guide-accent');
+    if (savedAccent && /^#[0-9a-f]{6}$/i.test(savedAccent)) {
+      document.documentElement.classList.add('solid-accent-custom');
+      document.documentElement.style.setProperty('--solid-custom-accent', savedAccent);
+    } else if (savedAccent && /^[a-z]+$/.test(savedAccent)) {
+      document.documentElement.classList.add(`solid-accent-${savedAccent}`);
+    }
+    const savedScale = localStorage.getItem('solid-guide-text-scale');
+    if (savedScale && /^(90|100|110|120)$/.test(savedScale) && savedScale !== '100') document.documentElement.style.fontSize = `${savedScale}%`;
+    if (localStorage.getItem('solid-guide-density') === 'compact') document.documentElement.classList.add('solid-density-compact');
+    if (localStorage.getItem('solid-guide-motion') === 'reduce') document.documentElement.classList.add('solid-reduce-motion');
+    if (localStorage.getItem('solid-guide-contrast') === 'high') document.documentElement.classList.add('solid-high-contrast');
+    // Shown inside another app's view (zett.html?embedded&file=…): leave the corner and title to the host.
+    if (new URLSearchParams(location.search).has('embedded')) document.documentElement.classList.add('solid-embedded');
+  </script>
+</head>
+<body class="solid-theme solid-app documents">
+  <div class="solid-app-corner">
+    <button type="button" class="solid-corner-name" data-account-name commandfor="profile-dialog" command="show-modal" title="View your profile">Sam Jansen</button>
+    <button type="button" class="solid-corner-button" data-connection-status commandfor="account-dialog" command="show-modal" aria-label="Connected. Open account" title="Connected">
+      <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud"></use></svg>
+    </button>
+    <div class="solid-menu-scope">
+      <button type="button" class="solid-corner-button solid-corner-marker solid-menu-trigger" popovertarget="account-menu" aria-label="Account and preferences" title="Account and preferences">
+        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#user"></use></svg>
+      </button>
+      <div class="solid-menu" id="account-menu" popover>
+        <ul role="list">
+          <li data-account-signed-in><button type="button" class="solid-menu-item" commandfor="profile-dialog" command="show-modal">profile</button></li>
+          <li><button type="button" class="solid-menu-item" commandfor="account-dialog" command="show-modal">account</button></li>
+          <li><button type="button" class="solid-menu-item" commandfor="preferences-dialog" command="show-modal">preferences</button></li>
+        </ul>
+        <p class="solid-menu-heading" id="workspaces-heading">workspaces</p>
+        <ul role="list" aria-labelledby="workspaces-heading">
+          <li><button type="button" class="solid-menu-item" data-workspace="studio" aria-current="true">studio</button></li>
+          <li><button type="button" class="solid-menu-item" data-workspace="home">home</button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="solid-sides documents-sides">
+    <aside class="solid-side solid-side-start" id="documents-contents" aria-labelledby="contents-title" style="--solid-side-size: 15rem">
+      <header class="solid-side-header">
+        <h2 class="solid-side-title" id="contents-title">contents</h2>
+        <button type="button" class="solid-side-close" data-solid-side-close aria-label="Close contents"><svg class="ds-icon ds-icon-feather " aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg></button>
+      </header>
+      <div class="solid-side-content">
+        <div class="solid-pivot documents-pivot">
+          <nav class="solid-pivot-headers" aria-label="Contents">
+            <a class="solid-pivot-header" href="#documents-outline">outline</a>
+            <a class="solid-pivot-header" href="#documents-thumbs">pages</a>
+            <a class="solid-pivot-header" href="#documents-bookmarks">bookmarks</a>
+          </nav>
+          <section class="solid-pivot-panel" id="documents-outline" aria-label="Outline">
+            <nav aria-label="Outline">
+              <ul class="solid-side-links" data-outline>
+                  <li><a href="#page-1" aria-current="true">Annual report 2026</a></li>
+                  <li><a href="#page-2">Visitors per month</a></li>
+                  <li><a href="#page-3">A word from the board</a></li>
+                  <li><a href="#page-4">Projects</a></li>
+                  <li><a href="#page-5">Finances</a></li>
+                  <li><a href="#page-6">Plans for next year</a></li>
+              </ul>
+            </nav>
+          </section>
+          <section class="solid-pivot-panel" id="documents-thumbs" aria-label="Pages">
+            <ol class="solid-strip solid-card-portrait documents-strip" aria-label="Pages">
+                <li><a class="solid-thumb" href="#page-1" aria-current="true" data-thumb="1"><span class="solid-thumb-preview documents-thumb" aria-hidden="true"></span><span class="solid-thumb-title">Annual report 2026</span></a></li>
+                <li><a class="solid-thumb" href="#page-2" data-thumb="2"><span class="solid-thumb-preview documents-thumb" aria-hidden="true"></span><span class="solid-thumb-title">Visitors per month</span></a></li>
+                <li><a class="solid-thumb" href="#page-3" data-thumb="3"><span class="solid-thumb-preview documents-thumb" aria-hidden="true"></span><span class="solid-thumb-title">A word from the board</span></a></li>
+                <li><a class="solid-thumb" href="#page-4" data-thumb="4"><span class="solid-thumb-preview documents-thumb" aria-hidden="true"></span><span class="solid-thumb-title">Projects</span></a></li>
+                <li><a class="solid-thumb" href="#page-5" data-thumb="5"><span class="solid-thumb-preview documents-thumb" aria-hidden="true"></span><span class="solid-thumb-title">Finances</span></a></li>
+                <li><a class="solid-thumb" href="#page-6" data-thumb="6"><span class="solid-thumb-preview documents-thumb" aria-hidden="true"></span><span class="solid-thumb-title">Plans for next year</span></a></li>
+            </ol>
+          </section>
+          <section class="solid-pivot-panel" id="documents-bookmarks" aria-label="Bookmarks">
+            <ul class="solid-side-links" data-bookmarks>
+              <li><a href="#page-5">Finances<span class="solid-row-note">page 5</span></a></li>
+            </ul>
+            <p class="solid-caption documents-panel-note" data-bookmarks-empty hidden>No bookmarks yet. Bookmark a page with <strong>bookmark</strong> under more.</p>
+            <p class="solid-caption documents-panel-note">Bookmarks are yours, kept with your notes on this document.</p>
+          </section>
+        </div>
+      </div>
+      <div class="solid-side-handle" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="documents-contents" aria-label="Contents width"></div>
+    </aside>
+
+    <main class="solid-sides-main documents-main" data-documents-main>
+      <header class="solid-app-header documents-header">
+        <p class="solid-context">Documents · Studio / Documents</p>
+        <h1 class="solid-title documents-title">Annual report</h1>
+      </header>
+      <div class="documents-pages" data-mode="continuous" tabindex="0" aria-label="Pages of Annual report" data-solid-selection-bar="documents-selection" data-documents-pages>
+          <article class="documents-page" id="page-1" data-page="1" aria-label="Page 1">
+            <h2>Annual report 2026</h2>
+            <p>The year of Studio Noord, Werkplaats West and Atelier Zuid: three workshops under one roof, and the first full year of the shared print lab.</p><p>This report looks back on what we made, who came to make it with us, and what it cost. It ends with our plans for next year.</p><p><mark class="documents-mark documents-layer-private" data-note="n1">More than four thousand people visited the workshops this year</mark>, twice as many as we planned for.</p>
+            <span class="documents-page-number" aria-hidden="true">1</span>
+          </article>
+          <article class="documents-page" id="page-2" data-page="2" aria-label="Page 2">
+            <h2>Visitors per month</h2>
+            <figure class="documents-figure"><img src="images/chart.svg" alt="Bar chart of visitors per month, highest in March and October."><span class="documents-region documents-layer-private" data-note="n2" style="inset: 8% 62% 40% 6%" aria-label="Region with a note"></span></figure><p>The opening in March brought the most visitors. Courses kept the numbers steady through the summer, and the autumn open days brought a second peak.</p><p>Most visitors came from the neighbourhood; one in five came for a course.</p>
+            <span class="documents-page-number" aria-hidden="true">2</span>
+          </article>
+          <article class="documents-page" id="page-3" data-page="3" aria-label="Page 3">
+            <h2>A word from the board</h2>
+            <p>Thanks to everyone who helped build the workshop: the volunteers who laid the floors, the neighbours who lent their tools and the municipality, whose grant made the print lab possible.</p><p>We are proud of what this place has become: a workshop where anyone can learn to make things.</p>
+            <span class="documents-page-number" aria-hidden="true">3</span>
+          </article>
+          <article class="documents-page" id="page-4" data-page="4" aria-label="Page 4">
+            <h2>Projects</h2>
+            <p>The print lab opened in March with two large printers and a laser cutter. <mark class="documents-mark documents-layer-shared" data-note="n3">The wood workshop added a second table saw in June, after the waiting list for courses passed sixty people.</mark></p><p>The summer school ran for four weeks, with thirty students from three schools in the city.</p>
+            <span class="documents-page-number" aria-hidden="true">4</span>
+          </article>
+          <article class="documents-page" id="page-5" data-page="5" aria-label="Page 5">
+            <h2>Finances</h2>
+            <p>Income came from courses, rentals and the municipal grant. Courses brought in more than half, rentals a quarter.</p><p>The grant ends after next year. We are looking for partners to keep the print lab open to everyone.</p>
+            <span class="documents-page-number" aria-hidden="true">5</span>
+          </article>
+          <article class="documents-page" id="page-6" data-page="6" aria-label="Page 6">
+            <h2>Plans for next year</h2>
+            <p>A second print lab, a longer opening on weekdays, and a course for teachers so that schools can come on their own.</p><p>We will report on these in the spring.</p>
+            <span class="documents-page-number" aria-hidden="true">6</span>
+          </article>
+      </div>
+      <div class="solid-floating-bar" id="documents-selection" popover="manual" role="toolbar" aria-label="Note on the selection">
+        <button type="button" class="solid-command" data-selection-highlight><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#edit-3"></use></svg>highlight</button>
+        <button type="button" class="solid-command" data-selection-comment><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#message-square"></use></svg>comment</button>
+      </div>
+    </main>
+
+    <aside class="solid-side solid-side-end" id="documents-notes" aria-labelledby="notes-title" style="--solid-side-size: 20rem">
+      <header class="solid-side-header">
+        <h2 class="solid-side-title" id="notes-title">notes</h2>
+        <button type="button" class="solid-side-close" data-solid-side-close aria-label="Close notes"><svg class="ds-icon ds-icon-feather " aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg></button>
+      </header>
+      <div class="solid-side-content documents-notes">
+        <fieldset class="solid-choices documents-layers">
+          <legend class="solid-legend">Show notes from</legend>
+          <label class="solid-choice"><input class="solid-choice-input" type="checkbox" data-layer-toggle="private" checked> <span class="solid-collection-text solid-accent-teal">My notes</span><span class="solid-row-note">private · 2</span></label>
+          <label class="solid-choice"><input class="solid-choice-input" type="checkbox" data-layer-toggle="shared" checked> <span class="solid-collection-text solid-accent-amber">Project review</span><span class="solid-row-note">shared with 4 people · 1</span></label>
+        </fieldset>
+        <form class="documents-composer solid-fields" data-composer hidden>
+          <p class="solid-label">New note on <span data-composer-anchor>page 1</span></p>
+          <blockquote class="documents-quote" data-composer-quote></blockquote>
+          <div class="solid-field">
+            <label class="solid-label" for="composer-to">Write to</label>
+            <select class="solid-control" id="composer-to" data-composer-to aria-describedby="composer-to-hint">
+              <option value="private" selected>My notes (private)</option>
+              <option value="shared">Project review (shared with 4 people)</option>
+            </select>
+            <p class="solid-hint" id="composer-to-hint" data-composer-hint>Only you can read it.</p>
+          </div>
+          <div class="solid-field">
+            <label class="solid-label" for="composer-text">Note</label>
+            <textarea class="solid-control solid-textarea" id="composer-text" rows="4" data-composer-text></textarea>
+            <p class="solid-hint" data-composer-draft hidden><span class="solid-sync solid-sync-local"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#hard-drive"></use></svg><span class="solid-sync-text">draft saved on this device</span></span></p>
+          </div>
+          <div class="solid-actions solid-actions-start">
+            <button class="solid-button solid-button-primary">Add</button>
+            <button type="button" class="solid-button" data-composer-cancel>Cancel</button>
+          </div>
+        </form>
+        <ol class="documents-notes-list" role="list" data-notes>
+              <li><article class="documents-note" id="note-n1" data-note-card="n1" data-layer="private" aria-label="Highlight on page 1">
+                <header class="documents-note-head">
+                  <a class="documents-note-anchor" href="#page-1" data-note-go="n1">page 1</a>
+                  <div class="solid-menu-scope">
+                    <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="note-menu-n1" aria-label="More for this note"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
+                    <div class="solid-menu" id="note-menu-n1" popover><ul role="list">
+                      <li><button type="button" class="solid-menu-item" data-note-copy="n1">copy to Project review…</button></li>
+                      <li><button type="button" class="solid-menu-item" data-note-delete="n1">delete</button></li>
+                    </ul></div>
+                  </div>
+                </header>
+                <blockquote class="documents-quote">More than four thousand people visited the workshops this year</blockquote>
+                <p class="documents-note-meta"><span class="solid-collection-text solid-accent-teal">My notes</span> · you · 2 Nov</p>
+                
+                
+              </article></li>
+              <li><article class="documents-note" id="note-n2" data-note-card="n2" data-layer="private" aria-label="Note on region on page 2">
+                <header class="documents-note-head">
+                  <a class="documents-note-anchor" href="#page-2" data-note-go="n2">region on page 2</a>
+                  <div class="solid-menu-scope">
+                    <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="note-menu-n2" aria-label="More for this note"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
+                    <div class="solid-menu" id="note-menu-n2" popover><ul role="list">
+                      <li><button type="button" class="solid-menu-item" data-note-copy="n2">copy to Project review…</button></li>
+                      <li><button type="button" class="solid-menu-item" data-note-delete="n2">delete</button></li>
+                    </ul></div>
+                  </div>
+                </header>
+                <p class="documents-note-body">Check these numbers against the ticket sales before the board meeting.</p>
+                <p class="documents-note-meta"><span class="solid-collection-text solid-accent-teal">My notes</span> · you · 2 Nov</p>
+                
+                
+              </article></li>
+              <li><article class="documents-note" id="note-n3" data-note-card="n3" data-layer="shared" aria-label="Note on page 4">
+                <header class="documents-note-head">
+                  <a class="documents-note-anchor" href="#page-4" data-note-go="n3">page 4</a>
+                  <div class="solid-menu-scope">
+                    <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="note-menu-n3" aria-label="More for this note"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
+                    <div class="solid-menu" id="note-menu-n3" popover><ul role="list">
+                      
+                      
+                    </ul></div>
+                  </div>
+                </header>
+                <blockquote class="documents-quote">The wood workshop added a second table saw in June, after the waiting list for courses passed sixty people.</blockquote><p class="documents-note-body">Is sixty still right? It was fifty-two when we ordered the saw.</p>
+                <p class="documents-note-meta"><span class="solid-collection-text solid-accent-amber">Project review</span> · Julia Hendriks · 3 Nov</p>
+                <ol class="documents-replies" role="list">
+                  <li><p class="documents-note-body">Can we say how long the waiting list is now? The council will ask.</p><p class="documents-note-meta">Ada de Vries · yesterday</p></li>
+                  <li><p class="documents-note-body">About forty, down from sixty. I'll add it.</p><p class="documents-note-meta">you · today 10:12 · <span class="solid-sync solid-sync-pending"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#upload-cloud"></use></svg><span class="solid-sync-text">waiting to sync</span></span></p></li>
+                </ol>
+                <button type="button" class="solid-button documents-reply" data-note-reply="n3">Reply</button>
+              </article></li>
+        </ol>
+      </div>
+      <div class="solid-side-handle" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="documents-notes" aria-label="Notes width"></div>
+    </aside>
+  </div>
+
+  <div class="solid-search-bar documents-find" id="documents-find" hidden>
+    <div class="solid-search">
+      <svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>
+      <input class="solid-control solid-search-input" type="search" autocomplete="off" aria-label="Find in Annual report" data-find-input>
+    </div>
+    <p class="solid-status" role="status" data-find-status></p>
+    <button type="button" class="solid-row-action" data-find-step="-1" aria-label="Previous match" disabled><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#chevron-up"></use></svg></button>
+    <button type="button" class="solid-row-action" data-find-step="1" aria-label="Next match" disabled><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#chevron-down"></use></svg></button>
+  </div>
+  <nav class="solid-command-bar solid-app-bar" aria-label="Annual report">
+    <p class="documents-page-status" data-page-status>page 1 of 6</p>
+    <button type="button" class="solid-command" data-solid-side-toggle aria-controls="documents-contents" aria-expanded="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#list"></use></svg>contents</button>
+    <button type="button" class="solid-command" data-find-toggle aria-controls="documents-find" aria-expanded="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>find</button>
+    <button type="button" class="solid-command" data-solid-side-toggle aria-controls="documents-notes" aria-expanded="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#message-square"></use></svg>notes</button>
+    <div class="solid-menu-scope">
+      <button type="button" class="solid-command solid-menu-trigger" popovertarget="documents-view"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#book-open"></use></svg>view</button>
+      <div class="solid-menu" id="documents-view" popover>
+        <p class="solid-menu-heading" id="mode-heading">pages</p>
+        <ul role="list" aria-labelledby="mode-heading">
+          <li><button type="button" class="solid-menu-item" data-mode-choice="continuous" aria-current="true">one below the other</button></li>
+          <li><button type="button" class="solid-menu-item" data-mode-choice="page">one at a time</button></li>
+          <li><button type="button" class="solid-menu-item" data-mode-choice="spread">two side by side</button></li>
+        </ul>
+        <p class="solid-menu-heading" id="zoom-heading">size</p>
+        <ul role="list" aria-labelledby="zoom-heading">
+          <li><button type="button" class="solid-menu-item" data-zoom-choice="width" aria-current="true">fit the width</button></li>
+          <li><button type="button" class="solid-menu-item" data-zoom-choice="page">whole page</button></li>
+        </ul>
+      </div>
+    </div>
+    <div class="solid-menu-scope">
+      <button type="button" class="solid-command solid-menu-trigger" popovertarget="documents-more"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-horizontal"></use></svg>more</button>
+      <div class="solid-menu" id="documents-more" popover>
+        <ul role="list">
+          <li><button type="button" class="solid-menu-item" data-bookmark>bookmark this page</button></li>
+          <li><button type="button" class="solid-menu-item" data-comment-document>note on the document</button></li>
+          <li><a class="solid-menu-item" href="files.html">show in files</a></li>
+          <li><a class="solid-menu-item" href="images/report.svg" download="Annual report.pdf">download the original</a></li>
+        </ul>
+        <p class="solid-menu-heading" id="states-heading">in this example</p>
+        <ul role="list" aria-labelledby="states-heading">
+          <li><a class="solid-menu-item" href="?state=loading">notes still loading</a></li>
+          <li><a class="solid-menu-item" href="?state=layer-failed">a layer that did not load</a></li>
+          <li><a class="solid-menu-item" href="?state=unsupported">a file Documents can't show</a></li>
+          <li><a class="solid-menu-item" href="index.html">component guide</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Account (account.html) draws its own header, as its title follows its steps. -->
+  <dialog id="account-dialog" class="solid-form-dialog solid-frame-dialog" aria-label="Account">
+    <div class="solid-app">
+      <div class="solid-app-corner">
+        <form method="dialog">
+          <button class="solid-corner-button" aria-label="Close account">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
+      </div>
+      <div class="solid-view" data-solid-view="loading">
+        <iframe class="solid-view-frame" title="Account"></iframe>
+        <div class="solid-view-loading">
+          <div class="solid-progress" aria-hidden="true">
+            <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+          </div>
+          <p class="solid-status">loading account…</p>
+        </div>
+        <div class="solid-alert solid-alert-error solid-view-failed">
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Account did not load</p>
+            <p class="solid-alert-text">Open it on a page of its own instead.</p>
+          </div>
+          <div class="solid-alert-actions"><a class="solid-button" href="account.html">Open account</a></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <!-- Your public profile: the Profile app, embedded. -->
+  <dialog id="profile-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="profile-dialog-title">
+    <div class="solid-app">
+      <div class="solid-app-corner">
+        <form method="dialog">
+          <button class="solid-corner-button" aria-label="Close profile">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
+      </div>
+      <header class="solid-app-header">
+        <p class="solid-context">account</p>
+        <h2 class="solid-title" id="profile-dialog-title">profile</h2>
+      </header>
+      <div class="solid-view" data-solid-view="loading">
+        <iframe class="solid-view-frame" title="Your public profile"></iframe>
+        <div class="solid-view-loading">
+          <div class="solid-progress" aria-hidden="true">
+            <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+          </div>
+          <p class="solid-status">loading your profile…</p>
+        </div>
+        <div class="solid-alert solid-alert-error solid-view-failed">
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Your profile did not load</p>
+            <p class="solid-alert-text">Open Profile on a page of its own instead.</p>
+          </div>
+          <div class="solid-alert-actions"><a class="solid-button" href="profile.html">Open Profile</a></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="preferences-dialog" class="solid-form-dialog solid-frame-dialog solid-dialog-wide" aria-labelledby="preferences-title">
+    <div class="solid-app">
+      <div class="solid-app-corner">
+        <form method="dialog">
+          <button class="solid-corner-button" aria-label="Close preferences">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
+      </div>
+      <header class="solid-app-header">
+        <p class="solid-context">Documents</p>
+        <h2 class="solid-title" id="preferences-title">preferences</h2>
+      </header>
+      <div class="solid-view" data-preferences-src="preferences.html?embedded" data-solid-view="loading">
+        <iframe class="solid-view-frame" title="Preferences"></iframe>
+        <div class="solid-view-loading">
+          <div class="solid-progress" aria-hidden="true">
+            <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+          </div>
+          <p class="solid-status">loading preferences…</p>
+        </div>
+        <div class="solid-alert solid-alert-error solid-view-failed">
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Preferences did not load</p>
+            <p class="solid-alert-text">Open preferences in its own page instead.</p>
+          </div>
+          <div class="solid-alert-actions"><a class="solid-button" href="preferences.html">Open preferences</a></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="copy-note" class="solid-form-dialog solid-frame-dialog" aria-labelledby="copy-note-title">
+    <div class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <form method="dialog"><button class="solid-corner-button" aria-label="Close"><svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg></button></form>
+      </div>
+      <div class="solid-app-scroll">
+        <header class="solid-app-header">
+          <p class="solid-context">Annual report</p>
+          <h2 class="solid-title" id="copy-note-title">copy to Project review</h2>
+        </header>
+        <form method="dialog" class="solid-app-content solid-fields">
+          <p>A copy goes to <strong>Project review</strong>, which 4 people can read: Ada de Vries, Julia Hendriks, Bram Visser and Mo Yilmaz. Your private note stays as it is, and its replies stay private.</p>
+          <div class="documents-copy-preview" data-copy-preview></div>
+          <div class="solid-actions solid-actions-start">
+            <button class="solid-button solid-button-primary" value="copy">Copy</button>
+            <button class="solid-button" value="cancel">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="../dist/workbench.js"></script>
+  <script>SolidWorkbenchDesign.init();</script>
+  <script src="preferences.js"></script>
+  <script src="account.js"></script>
+  <script src="preferences-dialog.js"></script>
+  <script src="documents.js"></script>
+</body>
+</html>

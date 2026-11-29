@@ -60,7 +60,6 @@ Each component has its own documentation file in [docs/](docs/README.md) coverin
 - [Alphabet index](docs/jump-index.md) (`src/jump-index.css`) — sticky letter tiles and A–Z jump grid
 - [Embedded view](docs/view.md) (`src/view.css`) — full iframe views with loading, failed and blocked states
 - [Embeds, the host's side](docs/embed.md) (`src/embed.css`) — cross-origin widget frames, sizes, host-drawn states and value slots
-- [Account, profile and sign-in](docs/account.md) (a pattern) — the account corner, the profile and account dialogs, log out and the welcome for someone who hasn't signed in
 
 ### Documents
 
@@ -149,7 +148,8 @@ The dev server serves the repository root and redirects `/` to the component gui
 | `examples/preferences.html`, `preferences-app.css`, `preferences-app.js` | Preferences mockup: WP8 `system` / `applications` pivot in list-detail, 20-colour + custom highlight picker, accessibility, workspaces, language & region, default apps, storage, about & diagnostics and per-app settings |
 | `examples/embeds.js` | Example host side of embeds: manifests, shapes, capability bus and loading order |
 | `examples/embed.html`, `embed-page.js`, `embed.css` | Example app side of embeds, served cross-origin from a second local address |
-| `examples/account.js` | Example-only account corner: connection and workspaces |
+| `examples/account.html`, `account-app.js`, `account.css` | Account mockup, a dialog-only app: connection, disconnect, switch account, log out, sign in again, and the welcome with sign in and get a pod |
+| `examples/account.js` | Example-only account corner: its connection states, the profile and account dialogs, the welcome on load, and workspaces |
 | `examples/images/backgrounds/` | Launcher background preset (`bg6.jpg`, from Solid Workbench's Launcher presets; see its [README](examples/images/backgrounds/README.md)) |
 | `examples/preferences.js`, `examples/images/` | Example-only light/dark and accent preferences, and sample images |
 | `assets/feather-icons.svg` | Feather icon sprite (MIT), copied from Solid Workbench |

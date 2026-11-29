@@ -54,7 +54,7 @@
   </div>
   <div class="solid-app-scroll">
     <header class="solid-app-header">
-      <p class="solid-context">Notebook</p>
+      <p class="solid-context" data-nb-context>Notebook</p>
       <h1 class="solid-title">notebooks</h1>
     </header>
     <div class="solid-list-detail solid-list-detail-page" data-nb-view>
@@ -63,6 +63,16 @@
         <div class="solid-empty" data-solid-empty hidden>
           <p class="solid-empty-title">nothing found</p>
           <p class="solid-empty-text">Check the spelling, or search for part of a title.</p>
+        </div>
+        <div class="solid-empty" data-solid-none hidden>
+          <p class="solid-empty-title">no notebooks here yet</p>
+          <p class="solid-empty-text">The collections shown have no notebooks. A new one goes to <span data-nb-new-place>Studio notebooks</span>.</p>
+          <button type="button" class="solid-button solid-button-primary" data-nb-new-in="">New notebook</button>
+        </div>
+        <div class="solid-empty" data-solid-none-shown hidden>
+          <p class="solid-empty-title">no collections shown</p>
+          <p class="solid-empty-text">Choose the collections to show notebooks from.</p>
+          <button type="button" class="solid-button solid-button-primary" commandfor="nb-collections" command="show-modal">Choose collections</button>
         </div>
         <div class="solid-pane-end">
           <div class="solid-search-bar" id="nb-search-bar" data-solid-search hidden>
@@ -74,11 +84,21 @@
           </div>
           <nav class="solid-command-bar solid-app-bar" aria-label="Notebooks">
             <button type="button" class="solid-command" data-solid-search-toggle aria-controls="nb-search-bar" aria-expanded="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>search</button>
+            <button type="button" class="solid-command" commandfor="nb-collections" command="show-modal"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#layers"></use></svg>collections</button>
             <button type="button" class="solid-command" data-nb-new-notebook><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#plus"></use></svg>new</button>
             <div class="solid-menu-scope">
               <button type="button" class="solid-command solid-menu-trigger" popovertarget="nb-more"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-horizontal"></use></svg>more</button>
               <div class="solid-menu" id="nb-more" popover>
                 <ul role="list">
+                  <li><button type="button" class="solid-menu-item" commandfor="nb-open-collection" command="show-modal">open a collection…</button></li>
+                </ul>
+                <p class="solid-menu-heading" id="nb-states-heading">in this example</p>
+                <ul role="list" aria-labelledby="nb-states-heading">
+                  <li><a class="solid-menu-item" href="?state=collection-failed">a collection that didn't load</a></li>
+                  <li><a class="solid-menu-item" href="?state=offline#nb-opening">editing offline</a></li>
+                  <li><a class="solid-menu-item" href="?state=recovered#nb-opening">changes made offline, back</a></li>
+                  <li><a class="solid-menu-item" href="?state=conflict#nb-opening">changed in two places</a></li>
+                  <li><a class="solid-menu-item" href="?state=failed#nb-rota">a notebook that didn't load</a></li>
                   <li><a class="solid-menu-item" href="index.html">component guide</a></li>
                 </ul>
               </div>
@@ -169,29 +189,104 @@
     </div>
   </dialog>
 
-  <dialog id="preferences-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="preferences-title">
+  <dialog id="preferences-dialog" class="solid-form-dialog solid-frame-dialog solid-dialog-wide" aria-labelledby="preferences-title">
+    <div class="solid-app">
+      <div class="solid-app-corner">
+        <form method="dialog">
+          <button class="solid-corner-button" aria-label="Close preferences">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
+      </div>
+      <header class="solid-app-header">
+        <p class="solid-context">Notebook</p>
+        <h2 class="solid-title" id="preferences-title">preferences</h2>
+      </header>
+      <div class="solid-view" data-preferences-src="preferences.html?embedded" data-solid-view="loading">
+        <iframe class="solid-view-frame" title="Preferences"></iframe>
+        <div class="solid-view-loading">
+          <div class="solid-progress" aria-hidden="true">
+            <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+          </div>
+          <p class="solid-status">loading preferences…</p>
+        </div>
+        <div class="solid-alert solid-alert-error solid-view-failed">
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Preferences did not load</p>
+            <p class="solid-alert-text">Open preferences in its own page instead.</p>
+          </div>
+          <div class="solid-alert-actions"><a class="solid-button" href="preferences.html">Open preferences</a></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="nb-collections" class="solid-form-dialog solid-frame-dialog" aria-labelledby="nb-collections-title">
     <form method="dialog" class="solid-app solid-app-fit">
       <div class="solid-app-corner">
-        <button class="solid-corner-button" aria-label="Close preferences">
-          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
-        </button>
+        <button class="solid-corner-button" aria-label="Close collections"><svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg></button>
       </div>
       <div class="solid-app-scroll">
         <header class="solid-app-header">
           <p class="solid-context">Notebook</p>
-          <h2 class="solid-title" id="preferences-title">preferences</h2>
+          <h2 class="solid-title" id="nb-collections-title">collections</h2>
         </header>
         <div class="solid-app-content solid-fields">
-          <label class="solid-switch-field">
-            <span class="solid-switch-label">Dark mode</span>
-            <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
-            <input class="solid-switch" data-mode-switch type="checkbox" role="switch">
-          </label>
+          <fieldset class="solid-choices">
+            <legend class="solid-legend">In this workspace</legend>
+            <ul class="solid-checklist" data-nb-collections="workspace"></ul>
+          </fieldset>
+          <fieldset class="solid-choices">
+            <legend class="solid-legend">Other collections</legend>
+            <ul class="solid-checklist" data-nb-collections="other"></ul>
+            <p class="solid-caption">Shown until you close Notebook.</p>
+          </fieldset>
+          <fieldset class="solid-choices" hidden>
+            <legend class="solid-legend">Opened just now</legend>
+            <ul class="solid-checklist" data-nb-collections="opened"></ul>
+            <p class="solid-caption">Shown until you close Notebook. To keep one, add it to this workspace in <a href="preferences.html">preferences</a>.</p>
+          </fieldset>
         </div>
       </div>
+      <nav class="solid-command-bar solid-app-bar" aria-label="Collections">
+        <button type="button" class="solid-command" commandfor="nb-open-collection" command="show-modal"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#folder"></use></svg>open</button>
+        <button type="button" class="solid-command" commandfor="preferences-dialog" command="show-modal"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#settings"></use></svg>preferences</button>
+      </nav>
     </form>
   </dialog>
 
+  <dialog id="nb-open-collection" class="solid-form-dialog solid-frame-dialog" aria-labelledby="nb-open-title">
+    <div class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <form method="dialog"><button class="solid-corner-button" value="" aria-label="Close without opening"><svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg></button></form>
+      </div>
+      <form class="solid-app-scroll" id="nb-open-form" method="dialog" novalidate>
+        <header class="solid-app-header">
+          <p class="solid-context">Collections</p>
+          <h2 class="solid-title" id="nb-open-title">open a collection</h2>
+        </header>
+        <div class="solid-app-content solid-fields">
+          <p>A collection lists notebooks, wherever they are. Open one someone shared with you by its address.</p>
+          <div class="solid-field">
+            <label class="solid-label" for="nb-open-address">Address of the collection</label>
+            <input class="solid-control" id="nb-open-address" type="url" required placeholder="https://studio.example/Notebooks/collection.ttl" aria-describedby="nb-open-error" data-nb-open-address>
+            <p class="solid-error" id="nb-open-error" data-nb-open-error hidden></p>
+          </div>
+          <label class="solid-choice">
+            <input class="solid-choice-input" type="checkbox" name="keep">
+            Add to the <span data-workspace-name>studio</span> workspace
+          </label>
+          <h3 class="solid-legend">Found in your pods</h3>
+          <ul class="solid-list" role="list" data-nb-found></ul>
+        </div>
+      </form>
+      <nav class="solid-command-bar solid-app-bar" aria-label="Open a collection">
+        <button class="solid-command" form="nb-open-form" value="open"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#check"></use></svg>open</button>
+        <button class="solid-command" form="nb-open-form" value="" formmethod="dialog"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>cancel</button>
+      </nav>
+    </div>
+  </dialog>
 
   <script src="../dist/workbench.js"></script>
   <script src="files-data.js"></script>
@@ -200,6 +295,7 @@
   <script src="notebook.js"></script>
   <script>SolidWorkbenchDesign.init();</script>
   <script src="preferences.js"></script>
+  <script src="preferences-dialog.js"></script>
   <script src="account.js"></script>
 </body>
 </html>

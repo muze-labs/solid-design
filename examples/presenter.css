@@ -1,0 +1,344 @@
+@layer page {
+  /* Presenter: a deck of slides, edited in place. Slides are drawn in their
+   * own colours, the same in light and dark. More in docs/presenter.md. */
+  .presenter-sides {
+    flex: 1;
+  }
+  .presenter-main {
+    display: flex;
+    flex-direction: column;
+  }
+  .presenter-deck-sync {
+    margin: 0;
+  }
+
+  /* The slide being edited: as large as the space allows, at 16:9. */
+  .presenter-stage {
+    container-type: size;
+    display: grid;
+    place-items: center;
+    flex: 1;
+    min-block-size: 12rem;
+    padding: 0.5rem var(--solid-inset) var(--solid-inset);
+  }
+  .presenter-stage > .presenter-slide {
+    inline-size: min(100cqi, 100cqb * 16 / 9);
+    box-shadow: 0 0.25rem 1.25rem rgb(0 0 0 / 0.2);
+  }
+
+  /* A slide. Text is sized to the slide, so a thumbnail, the editor and the
+   * full screen show the same thing. Black or white text, whichever reads
+   * better on the deck's background. */
+  .presenter-slide {
+    --presenter-bg: #243b53;
+    --presenter-on: oklch(from var(--presenter-bg) clamp(0, (0.565 - l) * 1000, 1) 0 0);
+    container-type: inline-size;
+    position: relative;
+    box-sizing: border-box;
+    display: grid;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--presenter-bg);
+    color: var(--presenter-on);
+    font-family: var(--solid-font);
+  }
+  /* Inside the slide, so its sizes are the slide's (a container can't
+   * measure itself). */
+  .presenter-slide-body {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 3cqi;
+    min-block-size: 0;
+    padding: 6cqi 7cqi;
+  }
+  .presenter-slide[hidden] {
+    display: none;
+  }
+  .presenter-region {
+    min-inline-size: 0;
+    min-block-size: 0;
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .presenter-region-title {
+    font-size: 5.5cqi;
+    font-weight: var(--solid-light);
+    line-height: 1.1;
+  }
+  .presenter-region-text {
+    font-size: 3cqi;
+    line-height: 1.4;
+  }
+  /* A title slide: both centred, the title larger. */
+  .presenter-slide[data-layout='title'] > .presenter-slide-body {
+    grid-template-rows: auto auto;
+    align-content: center;
+    gap: 2cqi;
+  }
+  .presenter-slide[data-layout='title'] .presenter-region-title {
+    font-size: 8cqi;
+  }
+  .presenter-slide[data-layout='title'] .presenter-region-text {
+    font-size: 3.2cqi;
+    opacity: 0.85;
+  }
+
+  /* Text regions edit in place. Empty ones say what goes there. */
+  .presenter-region[contenteditable] {
+    outline: 1px dashed transparent;
+    outline-offset: 1cqi;
+    cursor: text;
+  }
+  .presenter-region[contenteditable]:hover {
+    outline-color: color-mix(in oklab, var(--presenter-on) 45%, transparent);
+  }
+  .presenter-region[contenteditable]:focus {
+    outline: 2px solid var(--presenter-on);
+  }
+  .presenter-region:empty::before {
+    content: attr(data-placeholder);
+    opacity: 0.6;
+  }
+
+  /* A region showing something from the pod: the app that keeps it draws it
+   * in an embed, filled a shade off the background. */
+  .presenter-region-view {
+    position: relative;
+    display: grid;
+    --solid-embed-fill: color-mix(in oklab, var(--presenter-bg), var(--presenter-on) 10%);
+    --solid-embed-on-fill: var(--presenter-on);
+  }
+  .presenter-region-view > .solid-embed-frame {
+    min-block-size: 0;
+  }
+  .presenter-region-tools {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-end: 0.5rem;
+    z-index: 1;
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background: var(--solid-surface);
+    color: var(--solid-text);
+    font-size: 0.875rem;
+    opacity: 0;
+    transition: opacity var(--solid-duration) var(--solid-ease);
+  }
+  .presenter-region-view:is(:hover, :focus-within) > .presenter-region-tools {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    .presenter-region-tools {
+      opacity: 1;
+    }
+  }
+  .presenter-region-tools > .solid-button {
+    min-block-size: 2rem;
+    padding-block: 0;
+  }
+  .presenter-region-empty {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 1cqi;
+    border: 2px dashed color-mix(in oklab, var(--presenter-on) 45%, transparent);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: max(0.875rem, 2.4cqi);
+    cursor: pointer;
+  }
+  .presenter-region-empty:hover {
+    background: color-mix(in oklab, var(--presenter-on) 8%, transparent);
+  }
+  .presenter-region-empty:focus-visible {
+    outline: 2px solid var(--presenter-on);
+    outline-offset: -2px;
+  }
+  .presenter-region-empty > svg {
+    inline-size: max(1.5rem, 5cqi);
+    block-size: max(1.5rem, 5cqi);
+  }
+
+  /* In a thumbnail a view is its app's icon and name: thumbnails don't load
+   * embeds. */
+  .presenter-thumb-view {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 2cqi;
+    background: color-mix(in oklab, var(--presenter-bg), var(--presenter-on) 10%);
+    font-size: 5cqi;
+  }
+  .presenter-thumb-view > svg {
+    inline-size: 10cqi;
+    block-size: 10cqi;
+  }
+  .presenter-strip .solid-thumb-preview.presenter-slide {
+    display: grid;
+    border: 0;
+  }
+  .presenter-strip .solid-thumb-preview .presenter-region-view {
+    border-radius: 0;
+  }
+  /* The slide being dragged, and where it will go. */
+  .presenter-strip > li[data-dragging] {
+    opacity: 0.4;
+  }
+
+  /* Starting a deck: what to start with. */
+  .presenter-picker {
+    align-self: start;
+    inline-size: 100%;
+    max-inline-size: 60rem;
+  }
+  .presenter-picker[hidden] {
+    display: none;
+  }
+  .presenter-templates {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .presenter-templates > li {
+    margin: 0;
+  }
+  .presenter-template {
+    display: grid;
+    gap: 0.5rem;
+    inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: scale var(--solid-duration) var(--solid-ease);
+  }
+  .presenter-template:active {
+    scale: var(--solid-press);
+  }
+  .presenter-template:focus-visible {
+    outline: 2px solid var(--solid-focus);
+    outline-offset: 2px;
+  }
+  .presenter-template-name {
+    font-size: 1.25rem;
+    font-weight: var(--solid-light);
+  }
+  .presenter-template-note {
+    color: var(--solid-muted);
+    font-size: 0.875rem;
+  }
+  .presenter-template .presenter-slide {
+    border: 1px solid var(--solid-divider);
+  }
+  .presenter-template:hover .presenter-slide {
+    outline: 3px solid var(--solid-accent-text);
+    outline-offset: -3px;
+  }
+
+  /* Presenting on this screen: the slide alone on black, as large as it
+   * fits; the controls show when the pointer moves or a control has focus. */
+  .presenter-show {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    background: #000000;
+    color: #ffffff;
+  }
+  .presenter-show[hidden] {
+    display: none;
+  }
+  .presenter-show:focus {
+    outline: none;
+  }
+  .presenter-show-stage {
+    container-type: size;
+    display: grid;
+    place-items: center;
+    grid-area: 1 / 1;
+  }
+  .presenter-show-stage > .presenter-slide {
+    inline-size: min(100cqi, 100cqb * 16 / 9);
+  }
+  .presenter-show-controls {
+    grid-area: 1 / 1;
+    align-self: end;
+    justify-self: end;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    margin: 1rem;
+    padding: 0.25rem;
+    background: rgb(0 0 0 / 0.6);
+    opacity: 0;
+    transition: opacity var(--solid-duration) var(--solid-ease);
+  }
+  .presenter-show:is([data-pointer], :has(.presenter-show-controls:focus-within)) > .presenter-show-controls {
+    opacity: 1;
+  }
+  .presenter-show-button {
+    display: grid;
+    place-items: center;
+    inline-size: var(--solid-target);
+    block-size: var(--solid-target);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .presenter-show-button:hover {
+    background: rgb(255 255 255 / 0.15);
+  }
+  .presenter-show-button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: -2px;
+  }
+  .presenter-show-count {
+    min-inline-size: 3.5rem;
+    margin: 0;
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  /* The background dialog shows a slide in the colour chosen. */
+  .presenter-background-preview {
+    --presenter-on: oklch(from var(--presenter-bg, #243b53) clamp(0, (0.565 - l) * 1000, 1) 0 0);
+    container-type: inline-size;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 16 / 9;
+    max-inline-size: 20rem;
+    border: 1px solid var(--solid-divider);
+    background: var(--presenter-bg, #243b53);
+    color: var(--presenter-on);
+  }
+  .presenter-background-preview > span {
+    font-size: 7cqi;
+    font-weight: var(--solid-light);
+  }
+}
+@layer page {
+  /* On a phone the slide sits under the title, with room below to scroll. */
+  @media (max-width: 40rem) {
+    .presenter-stage {
+      align-items: start;
+    }
+  }
+}
+@layer page {
+  .presenter-picker-title {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+    font-weight: var(--solid-light);
+  }
+}
