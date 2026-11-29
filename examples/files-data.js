@@ -36,7 +36,7 @@
 
   const PODS = {
     personal: {
-      label: 'personal', address: 'https://sam.example/', owner: 'yours',
+      label: 'personal', address: 'https://sam.example/', owner: 'yours', free: 2e9,
       root: folder('', [
         folder('Agenda', [
           file('family.ttl', 'data', 800, 1, { title: 'Family agenda', facts: { events: ['Saturday 18:30 · Dinner at Lotte\'s', 'Sunday 11:00 · Market with Tom', 'Wednesday · Plants to Lotte'] } })
@@ -74,9 +74,11 @@
       ])
     },
     studio: {
-      label: 'studio', address: 'https://studio.example/', owner: 'yours',
+      label: 'studio', address: 'https://studio.example/', owner: 'yours', free: 25e6,
       root: folder('', [
         folder('Contacts', [
+          // Made for new clients, and nobody in it yet.
+          file('clients.ttl', 'data', 300, 1, { title: 'Clients', book: 'clients', facts: { addressBook: true, people: [] } }),
           file('studio.ttl', 'data', 5400, 0, { title: 'Studio address book', book: 'studio', facts: { people: ['Ada de Vries', 'Bea van Dijk', 'Dewi Prins', 'Julia Hendriks', 'Mila Bos', 'Sara Meijer', 'Vince Kok'] } }),
           file('werkplaats.ttl', 'data', 4300, 2, { title: 'Werkplaats West suppliers', book: 'werkplaats', facts: { people: ['3D Print Lab', 'Amir Bakker', 'Bram Visser', 'Jesse de Boer', 'Mo Yilmaz', 'Vera de Wit'] } })
         ]),
@@ -123,14 +125,17 @@
       ])
     },
     atelier: {
-      label: 'atelier zuid', address: 'https://atelier-zuid.example/', owner: 'shared by Julia Hendriks', readOnly: true,
+      label: 'atelier zuid', address: 'https://atelier-zuid.example/', owner: 'shared by Julia Hendriks', ownerName: 'Julia Hendriks', readOnly: true,
       root: folder('', [
+        // Listed, but not shared with you: you see that it is there, not what it holds.
+        folder('Clients', [file('Offer.pdf', 'pdf', 120000, 2)], { blocked: true }),
         folder('Team', [
           file('contacts.ttl', 'data', 3300, 4, { title: 'Atelier Zuid team', book: 'atelier', facts: { people: ['Ada de Vries', 'Anouk Smit', 'Daan Mulder', 'Julia Hendriks', 'Sam Jansen'] } }),
           file('agenda.ttl', 'data', 1400, 1, { title: 'Atelier Zuid agenda', facts: { events: ['Monday · Workshop day', 'Wednesday · Client visits', 'Friday 16:00 · Show and tell'] } })
         ]),
         folder('Notebooks', [
-          file('Rota.ttl', 'data', 1600, 3, { notebook: 'rota', facts: { notebook: true, cells: 4 } })
+          // Its Notebook view fails the first time, to show try again.
+          file('Rota.ttl', 'data', 1600, 3, { flaky: true, notebook: 'rota', facts: { notebook: true, cells: 4 } })
         ]),
         file('Schedule.md', 'markdown', 900, 1, { text: '# Schedule\n\n- Monday: workshop day\n- Wednesday: client visits\n- Friday: show and tell at 16:00' })
       ])
@@ -173,7 +178,7 @@
       label: 'People', icon: 'users', href: 'contacts.html', types: ['text/turtle'],
       find: node => {
         const facts = node.facts || {};
-        if (facts.people?.length) return { noun: 'Address book', count: facts.people.length, unit: people };
+        if (facts.people?.length || facts.addressBook) return { noun: 'Address book', count: facts.people?.length || 0, unit: people };
         if (facts.groups?.length) return { noun: 'Contact groups', count: facts.groups.length, unit: n => `${n} ${n === 1 ? 'group' : 'groups'}` };
         return null;
       }
@@ -182,7 +187,7 @@
       label: 'Agenda', icon: 'calendar', types: ['text/turtle'],
       find: node => node.facts?.events?.length ? { noun: 'Agenda', count: node.facts.events.length, unit: n => `${n} ${n === 1 ? 'event' : 'events'}` } : null
     },
-    profile: { label: 'Profile', icon: 'user', types: ['text/turtle'], find: node => node.kind === 'profile' ? { noun: 'Profile' } : null }
+    profile: { label: 'Profile', icon: 'user', href: 'profile.html', types: ['text/turtle'], find: node => node.kind === 'profile' ? { noun: 'Profile' } : null }
   };
   const VIEWS = {
     text: { label: 'text', icon: 'file-text' },
@@ -271,9 +276,38 @@
   // A place's name: a folder or file name, or the pod's own name at the top.
   const nameOf = address => isRoot(address) ? PODS[podOf(address)].label : find(address)?.name;
   const readOnly = address => Boolean(PODS[podOf(address)]?.readOnly);
+  // A place you may not read: its folder is listed, its contents are not.
+  const blocked = address => {
+    const pod = PODS[podOf(address)];
+    if (!pod) return false;
+    let node = pod.root;
+    for (const part of address.slice(pod.address.length).split('/').filter(Boolean)) {
+      if (node.blocked) return true;
+      node = node.children?.find(child => child.name === decodeURIComponent(part));
+      if (!node) return false;
+    }
+    return Boolean(node.blocked);
+  };
+
+  // What a link finds where there is no file to show. Deleting and moving
+  // leave a note in the folder (PDS Interop link metadata): deleted, with
+  // when, or moved, with where to. Neither is a failure, and neither is
+  // the same as a place you may not read or a pod that does not answer.
+  const LEFT = {
+    'https://studio.example/Documents/Old%20budget.md': { deleted: daysAgo(3) },
+    'https://studio.example/Floor%20plan.svg': { moved: 'https://studio.example/Projects/Werkplaats%20West/Floor%20plan.svg' }
+  };
+  // live, deleted, moved, blocked, unreachable (a pod that does not answer
+  // now), or missing (no file and no note: perhaps a wrong address).
+  function status(address) {
+    if (LEFT[address]) return { state: LEFT[address].deleted ? 'deleted' : 'moved', ...LEFT[address] };
+    if (!podOf(address)) return { state: 'unreachable' };
+    if (blocked(address)) return { state: 'blocked' };
+    return find(address) ? { state: 'live' } : { state: 'missing' };
+  }
   const sorted = nodes => [...nodes].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
   function list(address) {
-    const children = find(address)?.children || [];
+    const children = blocked(address) ? [] : find(address)?.children || [];
     return {
       folders: sorted(children.filter(child => child.kind === 'folder')),
       files: sorted(children.filter(child => child.kind !== 'folder'))
@@ -307,6 +341,7 @@
   }
   // The note under a name: what it is, then size or contents, then when.
   function note(node, address) {
+    if (node.blocked) return 'not shared with you';
     if (node.kind === 'folder') {
       const n = node.children.length;
       return `${n ? `${n} ${n === 1 ? 'item' : 'items'}` : 'empty'} · ${when(node.modified)}`;
@@ -316,7 +351,7 @@
     return [kind.label, kind.counts?.join(', ') || size(node.size), annotated && annotationText(annotated), when(node.modified)].filter(Boolean).join(' · ');
   }
   const icon = (kind, extra = '') => `<svg class="ds-icon ds-icon-feather${extra}" aria-hidden="true"><use href="/assets/feather-icons.svg#${KINDS[kind]?.icon || kind}"></use></svg>`;
-  const nodeIcon = (node, address, extra = '') => icon(kindOf(node, address).icon, extra);
+  const nodeIcon = (node, address, extra = '') => icon(node.blocked ? 'lock' : kindOf(node, address).icon, extra);
 
   // Linked data as text: what the file holds, written out as Turtle.
   function source(node, address) {
@@ -364,17 +399,20 @@
     parent.modified = added.modified;
     return join(folderAddress, added);
   }
-  function remove(address) {
+  function remove(address, { note = true } = {}) {
     const parent = find(parentOf(address));
     const node = find(address);
     if (!parent || !node) return null;
     parent.children.splice(parent.children.indexOf(node), 1);
+    if (note) LEFT[address] = { deleted: new Date().toISOString() };
     return node;
   }
   function move(address, toFolder) {
     if (find(address)?.kind === 'folder' && toFolder.startsWith(address)) return null;
-    const node = remove(address);
-    return node && add(toFolder, node);
+    const node = remove(address, { note: false });
+    const moved = node && add(toFolder, node);
+    if (moved) LEFT[address] = { moved };
+    return moved;
   }
 
   // Pods per workspace: the linked ones (a Files preference) and the one in
@@ -459,6 +497,107 @@
     }, { once: true }));
   }
 
+  // A file of the same name is already there: replace it, keep both (the new
+  // one gets a number) or skip it. Nothing is asked twice for one file.
+  function askConflict(name, folderAddress, context = 'Upload') {
+    const dialog = dialogFrom('files-conflict-dialog', `
+  <dialog id="files-conflict-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="files-conflict-title" aria-describedby="files-conflict-text">
+    <form class="solid-app solid-app-fit" method="dialog">
+      <div class="solid-app-corner">
+        <button class="solid-corner-button" value="" aria-label="Skip this file">
+          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+      </div>
+      <div class="solid-app-scroll">
+        <header class="solid-app-header">
+          <p class="solid-context" data-conflict-context></p>
+          <h2 class="solid-title" id="files-conflict-title">already here</h2>
+        </header>
+        <div class="solid-app-content">
+          <p id="files-conflict-text"></p>
+        </div>
+      </div>
+      <nav class="solid-command-bar solid-app-bar" aria-label="Already here">
+        ${commandHTML('copy', 'keep both', 'value="both"')}
+        ${commandHTML('refresh-cw', 'replace', 'value="replace"')}
+        ${commandHTML('skip-forward', 'skip', 'value=""')}
+      </nav>
+    </form>
+  </dialog>`);
+    dialog.querySelector('[data-conflict-context]').textContent = context;
+    dialog.querySelector('#files-conflict-text').textContent = `${nameOf(folderAddress)} already has a file called ${name}. Keep both, and the new one gets a number; or replace the one that is there.`;
+    dialog.showModal();
+    dialog.querySelector('[value="both"]').focus();
+    return new Promise(resolve => dialog.addEventListener('close', () => resolve(dialog.returnValue || null), { once: true }));
+  }
+
+  // Uploading is a change like any other: each file is kept on this device
+  // at once and sent to its pod when it can be, with the sync states
+  // (docs/sync.md) on its row. A pod that refuses a file, such as one that
+  // has no room left, is "not saved": trying again won't help, so the row
+  // says why and offers to remove it. Rows send solid-upload events on the
+  // document as they change.
+  const online = () => document.body.dataset.connection !== 'offline';
+  async function upload(folderAddress, files, { context = 'Upload' } = {}) {
+    const added = [];
+    for (const file of files) {
+      const parent = find(folderAddress);
+      const existing = parent.children.find(child => child.name === file.name && child.kind !== 'folder');
+      if (existing) {
+        const answer = await askConflict(file.name, folderAddress, context);
+        if (!answer) continue;
+        if (answer === 'replace') remove(join(folderAddress, existing), { note: false });
+      }
+      const address = add(folderAddress, { name: file.name, kind: kindOfName(file.name), size: file.size, upload: { state: 'pending', sent: 0 } });
+      added.push(address);
+    }
+    for (const address of added) send(address);
+    return added;
+  }
+  const changed = address => document.dispatchEvent(new CustomEvent('solid-upload', { detail: { address } }));
+  function send(address) {
+    const node = find(address);
+    if (!node?.upload || node.upload.timer) return;
+    const pod = PODS[podOf(address)];
+    if (!online()) { node.upload.state = 'offline'; return changed(address); }
+    node.upload.state = 'busy';
+    changed(address);
+    // About two seconds for any file, in steps.
+    node.upload.timer = setInterval(() => {
+      if (!find(address)) return clearInterval(node.upload.timer);
+      if (!online()) {
+        clearInterval(node.upload.timer);
+        node.upload = { ...node.upload, timer: 0, state: 'offline' };
+        return changed(address);
+      }
+      if (node.size > pod.free) {
+        clearInterval(node.upload.timer);
+        node.upload = { state: 'failed', reason: `too large: ${pod.label} has ${size(pod.free)} left` };
+        return changed(address);
+      }
+      node.upload.sent = Math.min(node.size, node.upload.sent + Math.max(1, node.size / 8));
+      if (node.upload.sent >= node.size) {
+        clearInterval(node.upload.timer);
+        pod.free -= node.size;
+        delete node.upload;
+      }
+      changed(address);
+    }, 250);
+  }
+  // Coming back online sends what waits.
+  new MutationObserver(() => { if (online()) eachFile(address => { if (find(address)?.upload?.state === 'offline') send(address); }); })
+    .observe(document.body, { attributes: true, attributeFilter: ['data-connection'] });
+  // The row's note while a file is on its way, or refused.
+  function uploadNote(node) {
+    const { state, sent = 0, reason } = node.upload;
+    const mark = (kind, iconName, text) => `<span class="solid-sync solid-sync-${kind}"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${iconName}"></use></svg><span class="solid-sync-text">${text}</span></span>`;
+    if (state === 'failed') return `${mark('failed', 'alert-circle', 'not saved to your pod')} · ${escape(reason)}`;
+    if (state === 'offline') return `${mark('offline', 'cloud-off', 'offline · waiting to sync')} · kept on this device`;
+    if (state === 'busy') return `${mark('pending solid-sync-busy', 'upload-cloud', 'syncing…')} ${size(sent)} of ${size(node.size)}`;
+    return mark('pending', 'upload-cloud', 'waiting to sync');
+  }
+  const uploadProgress = node => node.upload?.state === 'busy' ? `<progress class="solid-progress-bar solid-row-progress" max="${node.size}" value="${node.upload.sent}" aria-label="Sent of ${escape(node.name)}"></progress>` : '';
+
   // The storage page: one pod to use, the workspace's linked pods first.
   // Choosing one closes the page with it.
   function choosePod({ current, context = 'Files' } = {}) {
@@ -541,10 +680,12 @@
       <nav class="solid-command-bar solid-app-bar" aria-label="File picker">
         ${commandHTML('arrow-up', 'up', 'type="button" data-picker-up')}
         ${commandHTML('folder-plus', 'new folder', 'type="button" data-picker-new')}
+        ${commandHTML('upload', 'upload', 'type="button" data-picker-upload')}
         ${commandHTML('check', 'choose', 'form="file-picker-list" value="choose" data-picker-choose hidden')}
         ${commandHTML('save', 'save', 'form="file-picker-save" value="save" data-picker-save hidden')}
         ${commandHTML('x', 'cancel', 'form="file-picker-list" value="" formnovalidate')}
       </nav>
+      <input type="file" multiple hidden data-picker-files aria-label="Files to upload">
     </div>
   </dialog>`);
     const header = dialog.querySelector('[data-picker-header]');
@@ -560,22 +701,30 @@
       header.insertAdjacentHTML('afterbegin', location(at, { current: true }));
       header.querySelector('.solid-title').textContent = title || TITLES[mode];
       const { folders, files } = list(at);
-      const row = (node, attributes, extraNote = '') => `<li><button class="solid-row" ${attributes}>${nodeIcon(node, join(at, node), ' solid-row-icon')}${escape(node.name)}<span class="solid-row-note">${escape(extraNote || note(node, join(at, node)))}</span></button></li>`;
+      // A file on its way shows its sync state; it can be chosen already,
+      // as it is kept on this device. One the pod refused cannot.
+      const noteHTML = (node, extraNote) => extraNote ? escape(extraNote) : node.upload ? uploadNote(node) : escape(note(node, join(at, node)));
+      const row = (node, attributes, extraNote = '') => `<li><button class="solid-row" data-address="${escape(join(at, node))}" ${attributes}>${nodeIcon(node, join(at, node), ' solid-row-icon')}${escape(node.name)}<span class="solid-row-note">${noteHTML(node, extraNote)}</span>${uploadProgress(node)}</button></li>`;
       const group = (id, label, rows) => rows.length ? `<section data-solid-group aria-labelledby="${id}"><h4 class="solid-group-title" id="${id}">${label}</h4><ul class="solid-list">${rows.join('')}</ul></section>` : '';
       const fileRows = files.map(node => {
-        if (mode === 'folder') return row(node, 'type="button" disabled');
+        if (mode === 'folder' || node.upload?.state === 'failed') return row(node, 'type="button" disabled');
         if (mode === 'save') return row(node, `type="button" data-picker-name="${escape(node.name)}"`);
         return accepts(node) ? row(node, `value="${escape(join(at, node))}"`)
           : row(node, 'type="button" disabled', `${kindOf(node, join(at, node)).label}, not ${acceptLabel || 'this kind of file'}`);
       });
-      items.innerHTML = group('file-picker-folders', 'folders', folders.map(node => row(node, `type="button" data-picker-folder="${escape(join(at, node))}"`)))
-        + group('file-picker-files', 'files', fileRows)
-        + (folders.length || files.length ? '' : '<div class="solid-empty"><p class="solid-empty-title">this folder is empty</p></div>');
+      const pod = PODS[podOf(at)];
+      items.innerHTML = blocked(at)
+        ? `<div class="solid-empty"><p class="solid-empty-title">not shared with you</p><p class="solid-empty-text">${escape(pod.ownerName || pod.label)} has not shared ${escape(nameOf(at))} with you.</p></div>`
+        : group('file-picker-folders', 'folders', folders.map(node => row(node, node.blocked ? 'type="button" disabled' : `type="button" data-picker-folder="${escape(join(at, node))}"`)))
+          + group('file-picker-files', 'files', fileRows)
+          + (folders.length || files.length ? '' : `<div class="solid-empty"><p class="solid-empty-title">this folder is empty</p>${readOnly(at) || mode === 'save' ? '' : `<p class="solid-empty-text">${mode === 'open' ? 'Upload a file here, and it is chosen.' : 'Upload files here, or make a folder.'}</p>`}</div>`);
       dialog.querySelector('[data-picker-up]').disabled = !parentOf(at);
       // A pod someone else shares may be read only: nothing can be made or saved there.
-      dialog.querySelector('[data-picker-new]').disabled = readOnly(at);
-      dialog.querySelector('[data-picker-choose]').disabled = mode === 'folder' && readOnly(at);
-      dialog.querySelector('[data-picker-save]').disabled = readOnly(at);
+      const locked = readOnly(at) || blocked(at);
+      dialog.querySelector('[data-picker-new]').disabled = locked;
+      dialog.querySelector('[data-picker-upload]').disabled = locked;
+      dialog.querySelector('[data-picker-choose]').disabled = mode === 'folder' && locked;
+      dialog.querySelector('[data-picker-save]').disabled = locked;
       SolidWorkbenchDesign.init(header);
       dialog.querySelector('.solid-app-scroll').scrollTop = 0;
     }
@@ -590,10 +739,40 @@
     choose.hidden = mode !== 'folder';
     choose.querySelector('span').textContent = chooseLabel;
     dialog.querySelector('[data-picker-save]').hidden = mode !== 'save';
+    // Upload puts files in the folder you are in. To open a file, uploading
+    // one you can open is choosing it: the picker closes with it once sent.
+    dialog.querySelector('[data-picker-upload]').hidden = mode === 'save';
     saveForm.hidden = mode !== 'save';
+    const fileInput = dialog.querySelector('[data-picker-files]');
+    let opening = null;
+    fileInput.onchange = async () => {
+      const added = await upload(at, [...fileInput.files], { context: title || TITLES[mode] });
+      fileInput.value = '';
+      render();
+      const chosen = added.filter(address => accepts(find(address)));
+      if (mode === 'open' && added.length === 1 && chosen.length === 1) {
+        opening = chosen[0];
+        if (!find(opening).upload) SolidWorkbenchDesign.closeDialog(dialog, opening);
+      }
+      items.querySelector(`[data-address="${CSS.escape(added[0] || '')}"]`)?.focus();
+    };
+    // A row on its way changes in place, so focus stays where it is.
+    const onUpload = event => {
+      const address = event.detail.address;
+      const button = items.querySelector(`[data-address="${CSS.escape(address)}"]`);
+      const node = find(address);
+      if (!button || !node) return;
+      button.querySelector('.solid-row-note').innerHTML = node.upload ? uploadNote(node) : escape(note(node, address));
+      button.querySelector('.solid-row-progress')?.remove();
+      button.insertAdjacentHTML('beforeend', uploadProgress(node));
+      if (node.upload?.state === 'failed') button.disabled = true;
+      if (address === opening && !node.upload) SolidWorkbenchDesign.closeDialog(dialog, opening);
+    };
+    document.addEventListener('solid-upload', onUpload);
     nameInput.value = name;
 
     const onClick = event => {
+      if (event.target.closest('[data-picker-upload]')) return fileInput.click();
       const target = event.target.closest('[data-picker-folder], [data-folder], [data-picker-up], [data-picker-new], [data-picker-name], [data-switch-pod]');
       if (!target || !dialog.contains(target)) return;
       event.preventDefault();
@@ -618,6 +797,7 @@
     }
     return new Promise(resolve => dialog.addEventListener('close', () => {
       dialog.removeEventListener('click', onClick);
+      document.removeEventListener('solid-upload', onUpload);
       const value = dialog.returnValue;
       if (!value) resolve(null);
       else if (value === 'choose') resolve(at);
@@ -633,7 +813,7 @@
   });
 
   window.SolidFiles = {
-    KINDS, APPS, VIEWS, typeOf, textual, views, PODS, podOf, find, isRoot, list, join, parentOf, nameOf, readOnly, note, icon, nodeIcon, kindOf, source,
+    KINDS, APPS, VIEWS, blocked, status, upload, send, uploadNote, uploadProgress, askConflict, typeOf, textual, views, PODS, podOf, find, isRoot, list, join, parentOf, nameOf, readOnly, note, icon, nodeIcon, kindOf, source,
     match, indexEntry, indexFile, eachFile, annotationsOf, annotationText, escape, folderLink, location,
     add, remove, move, kindOfName, size, when, askName, choosePod, pick,
     workspace, linkedPods, setLinked, currentPod, useWorkspacePod

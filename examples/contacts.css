@@ -40,3 +40,10 @@
     margin: 0;
   }
 }
+
+@layer page {
+  /* Your own row, above the index. */
+  .contact-me {
+    margin-block-end: 1rem;
+  }
+}

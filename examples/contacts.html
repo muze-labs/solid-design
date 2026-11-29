@@ -55,6 +55,11 @@
           <p class="solid-empty-text">Check the spelling, or search for part of a name or organisation.</p>
         </div>
         <div class="solid-empty" data-solid-none hidden>
+          <p class="solid-empty-title">no one here yet</p>
+          <p class="solid-empty-text">These address books have no people yet.</p>
+          <button type="button" class="solid-button solid-button-primary" commandfor="new-contact" command="show-modal">New contact</button>
+        </div>
+        <div class="solid-empty" data-solid-none-shown hidden>
           <p class="solid-empty-title">no address books shown</p>
           <p class="solid-empty-text">Choose the address books to show people from.</p>
           <button type="button" class="solid-button solid-button-primary" commandfor="books-dialog" command="show-modal">Choose address books</button>
@@ -277,6 +282,7 @@
   <script src="files-data.js"></script>
   <script src="zett-data.js"></script>
   <script src="contacts-data.js"></script>
+  <script src="profile-data.js"></script>
   <script src="embeds.js"></script>
   <script src="contacts-cards.js"></script>
   <script src="contacts.js"></script>

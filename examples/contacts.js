@@ -17,12 +17,14 @@
   // its own address books, filter and place for new contacts.
   let WORKSPACE = localStorage.getItem('solid-guide-workspace') || 'studio';
   const DEFAULTS = {
-    studio: { books: ['studio', 'werkplaats', 'atelier'], saveTo: 'studio' },
-    home: { books: ['family'], saveTo: 'family' }
+    // Clients is new and still empty; it starts hidden.
+    studio: { books: ['studio', 'clients', 'werkplaats', 'atelier'], hidden: ['clients'], saveTo: 'studio' },
+    home: { books: ['family'], hidden: [], saveTo: 'family' }
   };
   const workspaceName = () => document.querySelector(`button[data-workspace="${WORKSPACE}"]`)?.textContent.trim() || WORKSPACE;
   const BOOKS = {
     studio: { name: 'Studio address book', colour: 'teal', owner: 'yours', home: 'studio', file: 'https://studio.example/Contacts/studio.ttl' },
+    clients: { name: 'Clients', colour: 'emerald', owner: 'yours', home: 'studio', file: 'https://studio.example/Contacts/clients.ttl' },
     werkplaats: { name: 'Werkplaats West suppliers', colour: 'amber', owner: 'yours', home: 'studio', file: 'https://studio.example/Contacts/werkplaats.ttl' },
     atelier: { name: 'Atelier Zuid team', colour: 'violet', owner: 'from Julia Hendriks', readOnly: true, home: 'studio', file: 'https://atelier-zuid.example/Team/contacts.ttl' },
     family: { name: 'Family', colour: 'magenta', owner: 'yours', home: 'home', file: 'https://sam.example/Contacts/family.ttl' },
@@ -85,9 +87,9 @@
     opened: new Set(read(sessionStorage, 'people-opened', []))
   };
   function loadWorkspace() {
-    const defaults = DEFAULTS[WORKSPACE] || { books: [], saveTo: '' };
+    const defaults = DEFAULTS[WORKSPACE] || { books: [], hidden: [], saveTo: '' };
     state.workspace = new Set(read(localStorage, `people-${WORKSPACE}-books`, defaults.books));
-    state.hidden = new Set(read(localStorage, `people-${WORKSPACE}-hidden`, []));
+    state.hidden = new Set(read(localStorage, `people-${WORKSPACE}-hidden`, defaults.hidden));
     state.saveTo = localStorage.getItem(`people-${WORKSPACE}-save-to`) || defaults.saveTo;
   }
   loadWorkspace();
@@ -153,14 +155,22 @@
     fill(document.querySelector('[data-save-to-default]'), ORDER.filter(id => known(id) && writable(id) && state.workspace.has(id)));
     const choices = ORDER.filter(id => writable(id) && shown(id));
     fill(document.querySelector('[data-save-to]'), choices);
-    document.querySelector('[commandfor="new-contact"]').disabled = choices.length === 0;
+    for (const button of document.querySelectorAll('[commandfor="new-contact"]')) button.disabled = choices.length === 0;
   }
 
   // The header names the one address book shown, or how many there are.
+  // When those hold no one, the empty list says which they are and where a
+  // new contact would go.
   function renderContext() {
     const ids = ORDER.filter(shown);
     document.querySelector('[data-collection-context]').textContent = ids.length === 1 ? BOOKS[ids[0]].name
       : `${workspaceName()} · ${ids.length ? `${ids.length} address books` : 'no address books'}`;
+    const names = ids.map(id => BOOKS[id].name);
+    const listed = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0] || '';
+    const into = ORDER.filter(id => shown(id) && writable(id));
+    const empty = document.querySelector('[data-solid-none]');
+    empty.querySelector('.solid-empty-text').textContent = `${listed} ${names.length > 1 ? 'have' : 'has'} no people yet.${into.length && names.length > 1 ? ` New contacts go to ${BOOKS[into.includes(state.saveTo) ? state.saveTo : into[0]].name}.` : ''}`;
+    empty.querySelector('[commandfor="new-contact"]').hidden = !into.length;
   }
 
   // Each contact names the shown address books it is in.
@@ -185,17 +195,19 @@
       change.disabled = !mine.length;
       change.title = mine.length ? '' : 'Shared with you to read';
     }
-    // Lines from one address book: hidden while it is, and in its colour
-    // where the card combines several.
+    // Lines from one address book: hidden while it is not shown. Where the
+    // card combines several, each value and action names its address book,
+    // in its colour; a line without one comes from the first.
     for (const part of article.querySelectorAll('li[data-in], .solid-property[data-in]')) {
       part.hidden = !part.dataset.in.split(/\s+/).some(shown);
     }
-    for (const part of article.querySelectorAll('.solid-row-note[data-in], dt[data-in]')) {
-      const book = part.dataset.in;
-      const colour = ids.length > 1 && shown(book);
-      part.className = part.className.replace(/\s*solid-(collection-text|accent-\S+)/g, '');
-      if (colour) part.classList.add('solid-collection-text', `solid-accent-${BOOKS[book].colour}`);
-      part.title = colour ? `From ${BOOKS[book].name}` : '';
+    for (const source of article.querySelectorAll('[data-source]')) source.remove();
+    if (ids.length > 1) {
+      const first = item.dataset.solidIn.split(/\s+/)[0];
+      for (const value of article.querySelectorAll('.solid-action-rows > li > .solid-row, .contact-section .solid-property > dd')) {
+        const book = value.closest('[data-in]')?.dataset.in || first;
+        if (shown(book)) value.insertAdjacentHTML('beforeend', `<span class="solid-collection-source ${coloured(book)}" data-source>${escape(BOOKS[book].name)}</span>`);
+      }
     }
   }
 
@@ -458,4 +470,9 @@
     refilter();
     update();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  // Your own row stays out of a search: it finds people in the books.
+  document.getElementById('contact-search')?.addEventListener('input', event => {
+    const me = document.querySelector('[data-contact-me]');
+    if (me) me.hidden = Boolean(event.target.value.trim());
+  });
 })();

@@ -85,11 +85,16 @@ export function enhanceFilter(list) {
       if (shown) updateIndex(index);
     }
     // An empty state in the list shows when a search finds nothing; another
-    // (data-solid-none) when the shown collections hold nothing.
+    // (data-solid-none) when the shown collections hold nothing. Where the
+    // list also has data-solid-none-shown, that one takes over while no
+    // collection is shown at all.
     const empty = list.querySelector('[data-solid-empty]');
     if (empty) empty.hidden = !query || count > 0 || inCollections === 0;
+    const noneShown = list.querySelector('[data-solid-none-shown]');
+    const nothingShown = Boolean(noneShown) && Boolean(shown) && shown.size === 0;
+    if (noneShown) noneShown.hidden = !nothingShown;
     const none = list.querySelector('[data-solid-none]');
-    if (none) none.hidden = inCollections > 0;
+    if (none) none.hidden = inCollections > 0 || nothingShown;
     const feedback = field?.querySelector('[data-solid-results]') || list.querySelector('[data-solid-results]');
     if (feedback) feedback.textContent = query ? `${count} ${count === 1 ? 'match' : 'matches'}` : '';
   }

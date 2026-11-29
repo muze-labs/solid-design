@@ -207,7 +207,7 @@
 </section>
 <section class="guide-pattern" id="view">
   <h2 class="solid-section-title">Embedded view</h2>
-  <p class="guide-description">Show another app or viewer inside this one, such as a document preview or an app opened from a launcher, in a frame that fills its area. While it loads, progress dots run along the top with a short status; once ready, the frame fades in. If it fails, say so in an error alert in its place, with a way to try again and another way to reach the content. The embedded app runs in embedded mode: it leaves the corner and the title to the host and keeps its own commands.</p>
+  <p class="guide-description">Show another app or viewer inside this one, such as a document preview or an app opened from a launcher, in a frame that fills its area. While it loads, progress dots run along the top with a short status; once ready, the frame fades in. If it fails, say so in an error alert in its place, with a way to try again and another way to reach the content. When it is not shared with the reader, a warning in its place says so, where it is and whom to ask, without a try again. The embedded app runs in embedded mode: it leaves the corner and the title to the host and keeps its own commands.</p>
   <div class="guide-specimen">
 <div class="solid-view guide-view" id="contacts-view" data-solid-view="loading">
   <iframe class="solid-view-frame" title="Contacts"></iframe>
@@ -226,14 +226,25 @@
       <a class="solid-button solid-button-quiet" href="contacts.html">Open in its own page</a>
     </div>
   </div>
+  <div class="solid-alert solid-alert-warning solid-view-blocked">
+    <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#lock"></use></svg>
+    <div class="solid-alert-body">
+      <p class="solid-alert-title">Clients is not shared with you</p>
+      <p class="solid-alert-text">It is in the atelier zuid storage of Julia Hendriks. Ask Julia for access.</p>
+    </div>
+    <div class="solid-alert-actions">
+      <button type="button" class="solid-button" data-view-retry>Back to contacts</button>
+    </div>
+  </div>
 </div>
 <p class="solid-actions solid-actions-start">
   <button type="button" class="solid-button" data-view-reload>Reload</button>
   <button type="button" class="solid-button solid-button-quiet" data-view-fail>Show the failure</button>
+  <button type="button" class="solid-button solid-button-quiet" data-view-block>Show blocked</button>
 </p>
 <script>
   // Guide only: open Contacts in embedded mode, a little late so the loading
-  // state shows, and switch to the failure state on request.
+  // state shows, and switch to the failed or blocked state on request.
   (() => {
     const view = document.getElementById('contacts-view');
     const frame = view.querySelector('.solid-view-frame');
@@ -244,6 +255,7 @@
     view.querySelector('[data-view-retry]').addEventListener('click', open);
     document.querySelector('[data-view-reload]').addEventListener('click', open);
     document.querySelector('[data-view-fail]').addEventListener('click', () => { view.dataset.solidView = 'failed'; });
+    document.querySelector('[data-view-block]').addEventListener('click', () => { view.dataset.solidView = 'blocked'; });
     open();
   })();
 </script>
@@ -265,14 +277,25 @@
       &lt;a class="solid-button solid-button-quiet" href="contacts.html"&gt;Open in its own page&lt;/a&gt;
     &lt;/div&gt;
   &lt;/div&gt;
+  &lt;div class="solid-alert solid-alert-warning solid-view-blocked"&gt;
+    &lt;svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#lock"&gt;&lt;/use&gt;&lt;/svg&gt;
+    &lt;div class="solid-alert-body"&gt;
+      &lt;p class="solid-alert-title"&gt;Clients is not shared with you&lt;/p&gt;
+      &lt;p class="solid-alert-text"&gt;It is in the atelier zuid storage of Julia Hendriks. Ask Julia for access.&lt;/p&gt;
+    &lt;/div&gt;
+    &lt;div class="solid-alert-actions"&gt;
+      &lt;button type="button" class="solid-button" data-view-retry&gt;Back to contacts&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
 &lt;/div&gt;
 &lt;p class="solid-actions solid-actions-start"&gt;
   &lt;button type="button" class="solid-button" data-view-reload&gt;Reload&lt;/button&gt;
   &lt;button type="button" class="solid-button solid-button-quiet" data-view-fail&gt;Show the failure&lt;/button&gt;
+  &lt;button type="button" class="solid-button solid-button-quiet" data-view-block&gt;Show blocked&lt;/button&gt;
 &lt;/p&gt;
 &lt;script&gt;
   // Guide only: open Contacts in embedded mode, a little late so the loading
-  // state shows, and switch to the failure state on request.
+  // state shows, and switch to the failed or blocked state on request.
   (() =&gt; {
     const view = document.getElementById('contacts-view');
     const frame = view.querySelector('.solid-view-frame');
@@ -283,6 +306,7 @@
     view.querySelector('[data-view-retry]').addEventListener('click', open);
     document.querySelector('[data-view-reload]').addEventListener('click', open);
     document.querySelector('[data-view-fail]').addEventListener('click', () =&gt; { view.dataset.solidView = 'failed'; });
+    document.querySelector('[data-view-block]').addEventListener('click', () =&gt; { view.dataset.solidView = 'blocked'; });
     open();
   })();
 &lt;/script&gt;</code></pre></details>
@@ -1115,7 +1139,7 @@
 </section>
 <section class="guide-pattern" id="collections">
   <h2 class="solid-section-title">Collections</h2>
-  <p class="guide-description">Show the items of several collections, such as address books, as one list, so people deal with contacts rather than files. Colour each collection like a line on a metro map, never in the accent colour: the note of an item takes the colour of the first shown collection it is in. When the same item appears in several collections, show it once, and say so on its detail page, which names the collections in their colours. Offer a filter page with a checkbox per collection: those of this workspace first, then those of other workspaces, then files opened just now. The choice is remembered. While one collection shows, the notes keep their usual grey and the header names it.</p>
+  <p class="guide-description">Show the items of several collections, such as address books, as one list, so people deal with contacts rather than files. Colour each collection like a line on a metro map, never in the accent colour: the note of an item takes the colour of the first shown collection it is in. When the same item appears in several collections, show it once, and say so on its detail page, which names the collections in their colours. On such a combined record, each value names the collection it comes from, under it, in its colour. An empty list says why: a search that found nothing, collections that hold no one yet (with a way to add the first), or no collections shown (with a way to choose them). Offer a filter page with a checkbox per collection: those of this workspace first, then those of other workspaces, then files opened just now. The choice is remembered. While one collection shows, the notes keep their usual grey and the header names it.</p>
   <div class="guide-specimen">
 <fieldset class="solid-choices">
   <legend class="solid-legend">Show address books</legend>
@@ -1139,7 +1163,7 @@
       <li data-solid-in="studio"><a class="solid-row" href="#collections">Bea van Dijk<span class="solid-row-note">Studio Noord</span></a></li>
     </ul>
   </section>
-  <div class="solid-empty" data-solid-none hidden>
+  <div class="solid-empty" data-solid-none-shown hidden>
     <p class="solid-empty-title">no address books shown</p>
     <p class="solid-empty-text">Choose one or more address books to see the people in them.</p>
   </div>
@@ -1150,6 +1174,11 @@
     <span class="solid-collection-text solid-accent-violet">Atelier Zuid team</span>
   </dd></div>
 </dl>
+<p class="solid-caption">On a combined record, each value names the address book it comes from:</p>
+<ul class="solid-list solid-action-rows">
+  <li><a class="solid-row" href="#collections">call mobile<span class="solid-row-note">+31 6 2143 8790</span><span class="solid-collection-source solid-collection-text solid-accent-violet">Atelier Zuid team</span></a></li>
+  <li><a class="solid-row" href="#collections">email work<span class="solid-row-note">ada@studio.example</span><span class="solid-collection-source solid-collection-text solid-accent-teal">Studio address book</span></a></li>
+</ul>
   </div>
   <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;fieldset class="solid-choices"&gt;
   &lt;legend class="solid-legend"&gt;Show address books&lt;/legend&gt;
@@ -1173,7 +1202,7 @@
       &lt;li data-solid-in="studio"&gt;&lt;a class="solid-row" href="#collections"&gt;Bea van Dijk&lt;span class="solid-row-note"&gt;Studio Noord&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
     &lt;/ul&gt;
   &lt;/section&gt;
-  &lt;div class="solid-empty" data-solid-none hidden&gt;
+  &lt;div class="solid-empty" data-solid-none-shown hidden&gt;
     &lt;p class="solid-empty-title"&gt;no address books shown&lt;/p&gt;
     &lt;p class="solid-empty-text"&gt;Choose one or more address books to see the people in them.&lt;/p&gt;
   &lt;/div&gt;
@@ -1183,7 +1212,12 @@
     &lt;span class="solid-collection-text solid-accent-teal"&gt;Studio address book&lt;/span&gt;&lt;br&gt;
     &lt;span class="solid-collection-text solid-accent-violet"&gt;Atelier Zuid team&lt;/span&gt;
   &lt;/dd&gt;&lt;/div&gt;
-&lt;/dl&gt;</code></pre></details>
+&lt;/dl&gt;
+&lt;p class="solid-caption"&gt;On a combined record, each value names the address book it comes from:&lt;/p&gt;
+&lt;ul class="solid-list solid-action-rows"&gt;
+  &lt;li&gt;&lt;a class="solid-row" href="#collections"&gt;call mobile&lt;span class="solid-row-note"&gt;+31 6 2143 8790&lt;/span&gt;&lt;span class="solid-collection-source solid-collection-text solid-accent-violet"&gt;Atelier Zuid team&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a class="solid-row" href="#collections"&gt;email work&lt;span class="solid-row-note"&gt;ada@studio.example&lt;/span&gt;&lt;span class="solid-collection-source solid-collection-text solid-accent-teal"&gt;Studio address book&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="row-actions">
   <h2 class="solid-section-title">Row actions</h2>
@@ -3063,7 +3097,7 @@
 </section>
 <section class="guide-pattern" id="file-picker">
   <h2 class="solid-section-title">File picker</h2>
-  <p class="guide-description">Let people choose a file, a place to save one, or a folder, from their storage rather than by typing an address. The picker is a list dialog: where you are at the top (the storage pod with a button to switch to another, then the folders as breadcrumbs), folders and files below, and up, new folder and cancel in the bar. Opening a folder shows it in place; choosing a file closes the picker with its address. To open a file, files of another kind are dimmed and say why. To save, a name field sits above the bar, and choosing an existing file takes its name. To choose a folder, files are dimmed and a command in the bar takes the folder you are in. In a storage pod you can only read, nothing can be made or saved.</p>
+  <p class="guide-description">Let people choose a file, a place to save one, or a folder, from their storage rather than by typing an address. The picker is a list dialog: where you are at the top (the storage pod with a button to switch to another, then the folders as breadcrumbs), folders and files below, and up, new folder and cancel in the bar. Opening a folder shows it in place; choosing a file closes the picker with its address. To open a file, files of another kind are dimmed and say why. To save, a name field sits above the bar, and choosing an existing file takes its name. To choose a folder, files are dimmed and a command in the bar takes the folder you are in. Upload puts files in the folder you are in, with their sync states in their rows; to open a file, uploading one you can open chooses it once it is sent. A folder that is not shared with you is dimmed. In a storage pod you can only read, nothing can be made, uploaded or saved.</p>
   <div class="guide-specimen">
 <p class="solid-actions solid-actions-start">
   <button type="button" class="solid-button" data-pick="open">Open a file</button>
@@ -3118,7 +3152,9 @@
           <p class="guide-description">Complete screens built from these components. They follow the light/dark and colour choices made here.</p>
           <ul class="solid-list">
             <li><a class="solid-row" href="contacts.html">Contacts<span class="solid-row-note">An address book in the app shell: a grouped list with sticky initials, list and detail, search and an application bar.</span></a></li>
-            <li><a class="solid-row" href="files.html">Files<span class="solid-row-note">The pod as folders and files: breadcrumbs as the way up, folders and files in two groups, a file's details beside the list, renaming in place, and a file picker that moves files and lets People open address books.</span></a></li>
+            <li><a class="solid-row" href="files.html">Files<span class="solid-row-note">The pod as folders and files: breadcrumbs as the way up, folders and files in two groups, a file's details beside the list, renaming in place, uploads with their sync states, folders not shared with you, and a file picker that moves files, uploads into the folder it shows and lets People open address books.</span></a></li>
+            <li><a class="solid-row" href="profile.html">Profile<span class="solid-row-note">Your public profile, as anyone reads it, edited in place with sync, and shared as a QR code of your WebID. Your own card in People links to it.</span></a></li>
+            <li><a class="solid-row" href="viewer.html">Viewer<span class="solid-row-note">One file on its own page, or inside another app: its views, open in its app, and what a link finds when there is no file to show: moved, deleted, not shared with you, a storage that does not answer, or nothing at all.</span></a></li>
             <li><a class="solid-row" href="notebook.html">Notebook<span class="solid-row-note">A document of cells kept as linked data: text with live references to values, values and code that recalculate, and views of any file Files can show, from People to a PDF.</span></a></li>
             <li><a class="solid-row" href="zett.html">Zett<span class="solid-row-note">Any linked data, edited by meaning: a collection brings resources together in one list, by kind and in each resource's colour, with a filter per resource. New things go into a resource you can change, the one you chose last.</span></a></li>
             <li><a class="solid-row" href="launcher.html">Launcher<span class="solid-row-note">A workspace home screen: shortcuts and widgets on square cells over a background, screens side by side with arrows between them, and the account name, connection status and a menu with preferences in the corner.</span></a></li>

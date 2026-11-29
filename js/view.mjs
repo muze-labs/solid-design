@@ -1,8 +1,9 @@
 // Embedded views. A view becomes "loading" when its frame gets a new address
 // and "ready" once the frame has loaded, unless it has data-solid-view-confirm:
 // then the app sets ready itself, for example after a handshake with the
-// embedded app. The app sets "failed". Each state is announced, using the
-// view's own loading status or failure alert, and the frame is inert while it
+// embedded app. The app sets "failed", or "blocked" when the reader may not
+// see what the view shows. Each state is announced, using the view's own
+// loading status or its alert for that state, and the frame is inert while it
 // is hidden. Focus inside the view that would disappear moves to the view.
 let views = 0;
 
@@ -31,11 +32,11 @@ export function enhanceView(view) {
     // Keep focus in place when what holds it is hidden: the frame while
     // loading, the alert's buttons once the view is ready again.
     const active = doc.activeElement;
-    if (view.contains(active) && active !== view && (active === frame ? hidden : state !== 'failed')) {
+    if (view.contains(active) && active !== view && (active === frame ? hidden : !['failed', 'blocked'].includes(state))) {
       view.focus({ preventScroll: true });
     }
     live.textContent = state === 'loading' ? textOf('.solid-view-loading')
-      : state === 'failed' ? (textOf('.solid-view-failed .solid-alert-body') || textOf('.solid-view-failed')) : '';
+      : ['failed', 'blocked'].includes(state) ? (textOf(`.solid-view-${state} .solid-alert-body`) || textOf(`.solid-view-${state}`)) : '';
   }
 
   new win.MutationObserver(update).observe(view, { attributes: true, attributeFilter: ['data-solid-view'] });

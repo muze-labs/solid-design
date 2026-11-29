@@ -13,7 +13,7 @@ The [README](README.md) is the reference for using the components. The [componen
 | `js/*.mjs` | Optional enhancements | `SolidWorkbenchDesign.init(root)` enhances everything under `root`, and is safe to call again on new content. |
 | `dist/` | Built bundles | Generated: don't edit. `npm run build` writes them; `npm run dev` rebuilds on change. |
 | `examples/parts/*.html` | Guide fragments | Edit these and `examples/guide.template.html`, not `examples/index.html`, which is generated. |
-| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Zett, Notebook, Launcher, and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
+| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Viewer, Zett, Notebook, Launcher, and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
 
 The example apps' data, pods, files index, capability bus and saving are pretend: in-memory data, `localStorage`, one page standing in for many apps. Copy their markup, layout and interaction. Don't copy their data handling as if it were a real Solid client.
 
@@ -58,11 +58,28 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 - **Combining records is visual only.** Records with the same URI, the same WebID, or a link with `owl:sameAs` show as one contact. Each record stays in its own resource, and changes go back to the resource they came from.
   - `sameAs` links can be edited and removed.
   - Lines from a collection shared with you to read show, locked.
+  - On a combined card each value and action names its collection under it, in its colour (`solid-collection-source`): the name tells, the colour links it to the list.
+- **An empty list says why.** A search that found nothing, collections that hold no one yet (with a way to add the first, and where it goes) and no collections shown (with a way to choose them) each have their own state.
 - **Records link, not name.** A person links to an organisation *record*, so other apps, such as project management, can follow the link.
 - **Pods belong to workspaces.** Files starts at a pod; there is nothing above it, and you switch pods as you switch collections.
   - There can be several search indexes. The files index lives in your pod, with a local copy.
   - App manifests declare the media types an app opens and the **shapes** it finds in linked data. A Turtle file is matched against those shapes when it is shown, and the result is indexed.
-- **Views follow what a file holds.** Every file has views from the apps that take it, plus text and Zett for linked data. The view chosen last is remembered per kind of file.
+- **Views follow what a file holds.** Every file has views from the apps that take it, plus text and Zett for linked data. The view chosen last is remembered per kind of file. Files and the Viewer share this (`examples/files-views.js`).
+
+### Files, uploads and the Viewer
+
+- **An upload is a change like any other.** It is kept on the device at once and synced, with the sync states in its row and a progress bar while it is sent (`solid-row-progress`). A pod that refuses it, for example because it has no room, is "not saved", with the reason and a way to remove it; offline, it waits. A name that is taken asks once: keep both, replace or skip.
+- **Upload in the picker is an open request.** The picker uploads into the folder it shows; in open mode one uploaded file you can open is chosen once sent.
+- **A link that finds no file says why, as each needs something else:** moved (followed, and said so), deleted (a note in its folder says when, so links end there), not shared with you (whose it is, and its address to ask for access), a storage that does not answer (not a failure: try again later), and nothing there (check the address). Deleting and moving leave those notes, following PDS Interop link metadata.
+- **A folder you may not read stays in its list**, with a lock and "not shared with you", and opens to that state, not to an empty folder. Search doesn't look inside it.
+- **A view that fails says so in its place** (`src/view.css`), with try again and another way to the file; a view of something not shared with you is `blocked`, without try again.
+- **The Viewer** shows one file on its own page, or in another app with `?embedded`. Its actions are buttons at the top, as on a detail page, so a view's own bar is the only one at the bottom.
+
+### Profile
+
+- **Profile is your public profile, and says so.** It is the document at your WebID, which anyone can read. It reads like a contact card and edits in place like one, with the sync states under the name and "discard changes" while a change has not reached the pod.
+- **Profile stays small.** It holds what Workbench's Profile already edits (name, nickname, pronouns, role and organisation, phone, email, website, address, birthday, about me, colours), plus accounts elsewhere and a QR code of your WebID to share. A CV, skills and languages, which SolidOS also puts in the profile, wait for an app of their own. People you know (`foaf:knows`) are chosen from People. Anything else in the document shows under "more" and is kept.
+- **Your own card in People** is the first row, above the index, and out of a search. It shows your public profile's lines with "public profile" as their source, and links to Profile to edit them.
 
 ### Linked data, viewing and editing
 
@@ -126,7 +143,6 @@ These aren't designed yet. Don't treat their absence as a decision.
 - **People:**
   - Groups.
   - "Shared with" on a contact.
-  - A me card.
   - Recent.
   - Pin to home from People and from notebook values.
   - vCard import.
