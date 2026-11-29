@@ -311,7 +311,7 @@
     const from = tagFrom[tag.key] || '';
     const id = `tag-${slug(tag.key)}`;
     return `<article class="solid-detail bm-detail" id="${id}" tabindex="-1" aria-labelledby="tag-title-${slug(tag.key)}">
-      <div class="solid-actions solid-actions-start"><a class="solid-button" href="#row-tag-${slug(tag.key)}" data-bm-back>Back</a>${searchButton(`tag:${tag.key}`)}</div>
+      <div class="solid-actions solid-actions-start"><a class="solid-button" href="#row-tag-${slug(tag.key)}" data-bm-back>Back</a></div>
       <p class="solid-context">tag</p>
       <h2 class="solid-section-title" id="tag-title-${slug(tag.key)}">${esc(tag.label)}</h2>
       ${people.length > 1 ? `<div class="solid-menu-scope bm-from">
@@ -325,6 +325,7 @@
       </div>` : ''}
       ${reader(`tag:${tag.key}`, 'Nothing with this tag yet.')}
       <p class="solid-caption">Only bookmarks you may read: yours, and those of collections you show from people you follow.</p>
+      ${readerBar(`tag:${tag.key}`)}
     </article>`;
   }
   // A month of a tag: each page once, its saves of that month under it.
@@ -422,7 +423,6 @@
     return `<article class="solid-detail bm-detail" id="${personId(webid)}" tabindex="-1" aria-labelledby="${personId(webid)}-name" data-bm-person="${esc(webid)}">
       <div class="solid-actions solid-actions-start">
         <a class="solid-button" href="#${follow ? `row-${personId(webid)}` : 'bm-feeds'}" data-bm-back>Back</a>
-        ${searchButton(`person:${webid}`)}
         <button type="button" class="solid-button" data-bm-unfollow="${esc(webid)}">${follow ? 'Unfollow' : 'Follow'}</button>
       </div>
       <header class="solid-record-head">
@@ -447,6 +447,7 @@
           <p class="solid-caption">A collection you show adds its bookmarks to tags and search, with all it held before.</p>
         </fieldset>
       </section>` : ''}
+      ${readerBar(`person:${webid}`)}
     </article>`;
   }
 
@@ -482,22 +483,39 @@
     return owned.filter(each => each.saved).map(bookmark => ({ date: bookmark.saved, bookmark }));
   }
   const readerId = key => `reader-${slug(key)}`;
-  // Search in a reader looks through every month of it, behind a Search
-  // button at the top of the detail, as search is behind a command in the
-  // app bar. In the example the months are at hand; a real app asks the
-  // collection's index (or the kept entries of a feed) instead of loading
-  // every month.
+  // Search in a reader looks through every month of it. As in the list, it
+  // is a search command in the detail's own bar at the bottom, with the
+  // search field opening directly above it. In the example the months are at
+  // hand; a real app asks the collection's index (or the kept entries of a
+  // feed) instead of loading every month.
   const readerQuery = {};
-  const searchButton = key => `<button type="button" class="solid-button" data-bm-search-toggle="${esc(key)}" aria-expanded="${Boolean(readerQuery[key])}" aria-pressed="${Boolean(readerQuery[key])}" aria-controls="${readerId(key)}-search">Search</button>`;
-  function reader(key, empty) {
+  function readerBar(key) {
     const id = readerId(key);
-    return `<section class="bm-reader" data-bm-reader="${esc(key)}" data-bm-empty="${esc(empty)}" aria-label="Reader">
-      <div class="solid-field bm-reader-search" id="${id}-search"${readerQuery[key] ? '' : ' hidden'}>
-        <label class="solid-label" for="${id}-query">Search ${key.startsWith('tag:') ? 'this tag' : key === 'me' ? 'your feed' : key.startsWith('person:') ? 'their bookmarks' : 'this feed'}</label>
-        <input class="solid-control" id="${id}-query" type="search" autocomplete="off" data-bm-reader-query value="${esc(readerQuery[key] || '')}" aria-describedby="${id}-count">
+    const what = key.startsWith('tag:') ? 'this tag' : key === 'me' ? 'your feed' : key.startsWith('person:') ? 'their bookmarks' : 'this feed';
+    return `<div class="solid-pane-end">
+      <div class="solid-search-bar" id="${id}-search"${readerQuery[key] ? '' : ' hidden'}>
+        <div class="solid-search">
+          ${icon('search', 'solid-search-icon')}
+          <input class="solid-control solid-search-input" type="search" autocomplete="off" title="Search ${what}" placeholder="Search ${what}" data-bm-reader-query aria-controls="${id}" value="${esc(readerQuery[key] || '')}">
+        </div>
+        <p class="solid-status" role="status" data-bm-reader-results>${esc(searchStatus(key))}</p>
       </div>
+      <nav class="solid-command-bar solid-app-bar" aria-label="Reader">
+        <button type="button" class="solid-command" data-bm-search-toggle aria-controls="${id}-search" aria-expanded="${Boolean(readerQuery[key])}">${icon('search', 'solid-command-icon')}search</button>
+      </nav>
+    </div>`;
+  }
+  function reader(key, empty) {
+    return `<section class="bm-reader" id="${readerId(key)}" data-bm-reader="${esc(key)}" data-bm-empty="${esc(empty)}" aria-label="Reader">
       <div data-bm-reader-body>${readerBody(key, empty)}</div>
     </section>`;
+  }
+  function searchStatus(key) {
+    const query = (readerQuery[key] || '').trim().toLocaleLowerCase();
+    if (!query) return '';
+    const found = readerItems(key).filter(item => matches(item, query.split(/\s+/)));
+    const months = new Set(found.map(monthOfItem)).size;
+    return found.length ? `${unit(key, found.length)} found, in ${months} ${months === 1 ? 'month' : 'months'}` : 'nothing found';
   }
   const monthOfItem = item => item.date ? item.date.slice(0, 7) : 'unknown';
   const byDate = (a, b) => (b.date || '').localeCompare(a.date || '');
@@ -513,10 +531,7 @@
     const query = (readerQuery[key] || '').trim().toLocaleLowerCase();
     if (query) {
       const found = items.filter(item => matches(item, query.split(/\s+/)));
-      const id = readerId(key);
-      const months = new Set(found.map(monthOfItem)).size;
-      return `<p class="solid-caption bm-reader-count" id="${id}-count" role="status">${esc(found.length ? `${unit(key, found.length)} found, in ${months} ${months === 1 ? 'month' : 'months'}` : 'Nothing found')}</p>
-        <div class="bm-entries">${found.length ? (key.startsWith('tag:') ? tagMonth(found) : found.map(entryCard).join('')) : `<p class="bm-lead">Nothing here matches “${esc(readerQuery[key].trim())}”. Search looks in titles, summaries, notes, tags and sites, in every month.</p>`}</div>`;
+      return `<div class="bm-entries">${found.length ? (key.startsWith('tag:') ? tagMonth(found) : found.map(entryCard).join('')) : `<p class="bm-lead">Nothing here matches “${esc(readerQuery[key].trim())}”. Search looks in titles, summaries, notes, tags and sites, in every month.</p>`}</div>`;
     }
     const months = [...new Set(items.map(monthOfItem))];
     if (!months.length) return `<p class="bm-lead">${esc(empty)}</p>`;
@@ -585,6 +600,8 @@
   }
   function drawReader(section, focus) {
     section.querySelector('[data-bm-reader-body]').innerHTML = readerBody(section.dataset.bmReader, section.dataset.bmEmpty);
+    const results = section.closest('article').querySelector('[data-bm-reader-results]');
+    if (results) results.textContent = searchStatus(section.dataset.bmReader);
     if (focus) section.querySelector('.bm-reader-tile')?.focus();
   }
   // The month tile opens the index in place of the entries; Escape or the
@@ -624,10 +641,9 @@
     openSearch(section, toggle, toggle.getAttribute('aria-expanded') !== 'true');
   });
   function openSearch(section, toggle, open) {
-    const box = section.querySelector('.bm-reader-search');
+    const box = section.closest('article').querySelector('.solid-search-bar');
     box.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-pressed', String(open));
     if (open) box.querySelector('input').focus();
     else {
       // Closing search clears it and returns to the month.
@@ -640,14 +656,14 @@
   document.addEventListener('input', event => {
     const field = event.target.closest('[data-bm-reader-query]');
     if (!field) return;
-    const section = field.closest('[data-bm-reader]');
+    const section = field.closest('article').querySelector('[data-bm-reader]');
     readerQuery[section.dataset.bmReader] = field.value;
     drawReader(section);
   });
   document.addEventListener('keydown', event => {
     const field = event.key === 'Escape' && event.target.closest('[data-bm-reader-query]');
     if (field && !field.value) {
-      openSearch(field.closest('[data-bm-reader]'), field.closest('article').querySelector('[data-bm-search-toggle]'), false);
+      openSearch(field.closest('article').querySelector('[data-bm-reader]'), field.closest('article').querySelector('[data-bm-search-toggle]'), false);
       return;
     }
     const index = event.key === 'Escape' && event.target.closest('.bm-reader-index');
@@ -660,7 +676,7 @@
   // Your own feed: what people who follow you read.
   function myFeedDetail() {
     return `<article class="solid-detail bm-detail" id="feed-me" tabindex="-1" aria-labelledby="feed-me-name">
-      <div class="solid-actions solid-actions-start"><a class="solid-button" href="#row-feed-me" data-bm-back>Back</a>${searchButton('me')}</div>
+      <div class="solid-actions solid-actions-start"><a class="solid-button" href="#row-feed-me" data-bm-back>Back</a></div>
       <header class="solid-record-head">
         ${picture(B.SAM, 'solid-record-picture')}
         <div class="solid-record-titles">
@@ -680,6 +696,7 @@
       </div>
       <p class="solid-caption">${esc(readAs === 'me' ? 'Everything you saved with a date. Each reader sees only the collections they may read.' : readAs === 'anyone' ? 'What anyone can read: your public collections.' : `What ${nameOf(readAs)} can read: your public collections and those shared with them.`)}</p>
       ${reader('me', readAs === 'me' ? 'Bookmarks you save show here.' : `${readerName(readAs)} can’t read any of your collections yet.`)}
+      ${readerBar('me')}
     </article>`;
   }
   document.addEventListener('click', event => {
@@ -829,7 +846,6 @@
         <a class="solid-button" href="${back}" data-bm-back>Back</a>
         ${mine ? `<button type="button" class="solid-button" data-bm-toggle-edit="${esc(bookmark.id)}" aria-pressed="${editing}">${editing ? 'Done' : 'Edit'}</button>`
           : `<button type="button" class="solid-button solid-button-primary" data-bm-save-copy="${esc(bookmark.id)}">Save</button>`}
-        ${bookmark.kind === 'feed' && !bookmark.emailOnly && !editing ? searchButton(`source:${bookmark.id}`) : ''}
       </div>
       <p class="solid-context">${bookmark.kind === 'page' ? siteImg(B.hostOf(bookmark.target)) : bookmark.kind === 'feed' ? siteImg(bookmark.site) : ''}${esc(KINDS[bookmark.kind].label)}${mine ? '' : ` · saved by ${esc(nameOf(owner))}`}</p>
       <h2 class="solid-section-title bm-title" id="b-title-${esc(bookmark.id)}">${esc(bookmark.title)}</h2>
@@ -839,6 +855,7 @@
       ${bookmark.kind === 'feed' && !editing ? `<h3 class="solid-record-heading bm-about">about this feed</h3>` : ''}
       ${editing ? editor(bookmark) : properties(bookmark)}
       ${alsoSaved(bookmark)}
+      ${bookmark.kind === 'feed' && !bookmark.emailOnly && !editing ? readerBar(`source:${bookmark.id}`) : ''}
     </article>`;
   }
   // A saved feed reads as a reader: how it is doing, then its entries.

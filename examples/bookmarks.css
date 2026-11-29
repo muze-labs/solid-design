@@ -180,12 +180,6 @@
   .bm-entries {
     margin-block-start: 0.75rem;
   }
-  .bm-reader-search {
-    margin-block-end: 1rem;
-  }
-  .bm-reader-search[hidden] {
-    display: none;
-  }
   /* A tag's month: pages, each with its saves under it. */
   .bm-entries > .bm-targets {
     margin: 0;
