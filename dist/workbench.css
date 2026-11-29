@@ -1,8 +1,7 @@
 @layer reset, setup, theme, base, component, page, utility;
 
-/* Registered colours resolve light-dark() on the theme element. Text boxes use
- * a light color-scheme in both modes and still receive the dark-mode values,
- * and the accent text can be derived from the chosen accent. */
+/* Registered colours resolve light-dark() on the theme element. More in
+ * docs/theme.md. */
 @property --solid-control-surface { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
 @property --solid-border { syntax: '<color>'; inherits: true; initial-value: #767676; }
 @property --solid-accent { syntax: '<color>'; inherits: true; initial-value: #0050ef; }
@@ -11,15 +10,8 @@
 @property --solid-error { syntax: '<color>'; inherits: true; initial-value: #c50f00; }
 
 @layer theme {
-  /* THE DS ADAPTER. Keep all --ds-* references in this section.
-   * Reapply .solid-theme at an independently themed boundary to resolve aliases
-   * against that boundary's host tokens. Override on the same element.
-   *
-   * The remaining values give the look: black or
-   * white surfaces, one accent colour, flat chrome, Segoe type in light weights
-   * for display sizes, and short exponential motion. Values that fall short of
-   * WCAG AA contrast in the original (subtle text, white on cyan) are adjusted.
-   */
+  /* The DS adapter: keep all --ds-* references in this section. More in
+   * docs/theme.md. */
   .solid-theme {
     --solid-space: var(--ds-space, 1.6rem);
 
@@ -35,8 +27,7 @@
     --solid-divider: light-dark(#cccccc, #333333);
     --solid-close-surface: light-dark(#d4d4d4, #333333);
     /* The accent as a fill (buttons, tiles) with readable text on it, and as
-     * text or thin lines on the page. The text shade follows the fill: darker on
-     * a light page, lighter on a dark one, keeping at least 4.5:1. */
+     * text or thin lines on the page. More in docs/theme.md. */
     --solid-accent: light-dark(#0050ef, #1ba1e2);
     --solid-on-accent: light-dark(#ffffff, #000000);
     --solid-accent-text: light-dark(
@@ -131,14 +122,7 @@
 }
 
 @layer theme {
-  /* Accent colours: a palette of twenty, plus the default blue. Each sets the
-   * colour as a fill and the black or white text that reads best on it. The
-   * accent as text on the page (--solid-accent-text) follows from the theme:
-   * darker on a light page, lighter on a dark one. Apply solid-accent-<name> to
-   * the themed element or an ancestor such as <html> to change the whole
-   * theme, or to one item, such as a home screen tile, to colour only that.
-   * The class is doubled so an element's own colour outranks one chosen on
-   * an ancestor, such as a swatch with its own colour on a themed page. */
+  /* Accent colours. More in docs/accents.md. */
   .solid-accent-blue.solid-accent-blue,
   :where(.solid-accent-blue) .solid-theme {
     --solid-accent: light-dark(#0050ef, #1ba1e2);
@@ -244,13 +228,7 @@
     --solid-accent: #87794e;
     --solid-on-accent: #000000;
   }
-  /* Any colour: set --solid-accent on the themed element itself (an oklch()
-   * colour, say) and add solid-accent-custom; the text on it turns black or
-   * white, whichever reads better. An embed takes the colour its host gives
-   * it this way.
-   *
-   *   <body class="solid-theme solid-accent-custom"
-   *     style="--solid-accent: oklch(0.66 0.11 195)"> */
+  /* Any colour. More in docs/accents.md. */
   .solid-accent-custom.solid-accent-custom {
     --solid-on-accent: oklch(from var(--solid-accent) clamp(0, (0.565 - l) * 1000, 1) 0 0);
   }
@@ -288,18 +266,7 @@
 }
 
 @layer component {
-  /* Long-form text: notes, documents and help pages, written as plain HTML.
-   * Lines stay at a comfortable length, headings are light like the page
-   * title, and the spacing follows the text size.
-   *
-   *   <article class="solid-prose">
-   *     <h2>Opening</h2>
-   *     <p>…</p>
-   *   </article>
-   *
-   * A wide table goes in <div class="solid-prose-scroll" tabindex="0"
-   * role="region" aria-label="…">, so it scrolls on its own on a phone and
-   * keyboard users can scroll it too. */
+  /* Long-form text. More in docs/prose.md. */
   .solid-prose {
     max-inline-size: 68ch;
     font-size: 1.0625rem;
@@ -481,18 +448,7 @@
   initial-value: transparent;
 }
 @layer component {
-  /* An editable title: a text field inside the heading, in the heading's own
-   * type. It looks like the title until pointed at or focused; while it is
-   * focused an accent line marks it as editable. The heading reads as the
-   * title and the field as a text field named by its label.
-   *
-   *   <h1 class="solid-title">
-   *     <input class="solid-title-input" value="Opening plan" aria-label="Title" required>
-   *   </h1>
-   *
-   * The change event saves it. With the optional script, Enter saves and
-   * Escape puts back the title from before editing; a required title cannot
-   * be saved empty. */
+  /* An editable title. More in docs/title-edit.md. */
   .solid-title-input {
     box-sizing: content-box;
     display: inline-block;
@@ -501,11 +457,7 @@
     min-inline-size: 3ch;
     max-inline-size: calc(100% - 0.5rem);
     /* A title's tight leading would clip descenders, as a field clips its
-     * text to its own line. The field takes a line just roomy enough for
-     * them. Above, a negative margin as large as the extra room keeps the
-     * space over the title, and the fill starts at the heading's top, so it
-     * does not reach over the line above. Below, the heading grows by that
-     * room, so what follows clears the descenders and the accent line. */
+     * text to its own line. More in docs/title-edit.md. */
     block-size: 1lh;
     margin-block: calc((var(--solid-title-line) - 1lh) / 2) 0;
     margin-inline: -0.25rem;
@@ -556,22 +508,7 @@
 }
 
 @layer component {
-  /* Breadcrumbs: the way back up, from the top to the parent of the current
-   * place. In a header it takes the place of the context line above the
-   * title, which names the current place. Names keep their own case.
-   *
-   *   <nav class="solid-breadcrumbs" aria-label="Folder location">
-   *     <ol>
-   *       <li><a class="solid-crumb" href="/">pod</a></li>
-   *       <li><a class="solid-crumb" href="/projects/">projects</a></li>
-   *     </ol>
-   *   </nav>
-   *   <h1 class="solid-title">studio</h1>
-   *
-   * Where the title does not name the current place, end with it as
-   * <li><a class="solid-crumb" aria-current="location">studio</a></li>.
-   * A trail that does not fit is cut off at the start, so the nearest
-   * places stay; the optional script puts the cut-off ones in a menu. */
+  /* Breadcrumbs. More in docs/breadcrumbs.md. */
   .solid-breadcrumbs {
     min-inline-size: 0;
     font-family: var(--solid-font);
@@ -783,56 +720,7 @@
 }
 
 @layer component {
-  /* An anchored menu: a native popover opened by its button with popovertarget.
-   * It sits below the button and flips above it when there is no room, so the
-   * same menu opens upwards from an application bar at the bottom. Items are
-   * short lowercase text: keep to five items of up to about twenty characters.
-   *
-   * Destinations go in a labelled <nav> with a list of links:
-   *
-   *   <div class="solid-menu-scope">
-   *     <button class="solid-command solid-menu-trigger" popovertarget="more">more</button>
-   *     <nav class="solid-menu" id="more" popover aria-label="More">
-   *       <ul>
-   *         <li><a class="solid-menu-item" href="settings.html">settings</a></li>
-   *       </ul>
-   *     </nav>
-   *   </div>
-   *
-   * Commands go in a <div> with a list of buttons. The list needs
-   * role="list" there: without bullets, Safari reads it as a list only
-   * inside a <nav>.
-   *
-   *   <div class="solid-menu" id="actions" popover>
-   *     <ul role="list">
-   *       <li><button class="solid-menu-item">delete</button></li>
-   *     </ul>
-   *   </div>
-   *
-   * A menu can hold groups: a list per group, any of them led by a short
-   * lowercase heading that labels its list. Put the everyday commands first
-   * and a set of choices, such as workspaces, after them. Choices of one kind, such
-   * as workspaces, mark the current one with aria-current; use their names
-   * as text, without icons, as on Windows Phone. A line divides each further
-   * group from the one before it.
-   *
-   *   <div class="solid-menu" id="account-menu" popover>
-   *     <ul role="list">
-   *       <li><button class="solid-menu-item">preferences</button></li>
-   *     </ul>
-   *     <p class="solid-menu-heading" id="workspaces-heading">workspaces</p>
-   *     <ul role="list" aria-labelledby="workspaces-heading">
-   *       <li><button class="solid-menu-item" aria-current="true">studio</button></li>
-   *       <li><button class="solid-menu-item">home</button></li>
-   *     </ul>
-   *   </div>
-   *
-   * The items stay ordinary links and buttons rather than ARIA menu items, so
-   * Tab works as everywhere else. The browser opens and closes the menu:
-   * Escape, an outside click or choosing an item closes it and returns focus
-   * to the button, whose popovertarget tells assistive technology whether it
-   * is open. The optional script adds Arrow Up and Down. Without anchor
-   * positioning the menu opens centred. */
+  /* An anchored menu. More in docs/menu.md. */
   .solid-menu-scope {
     anchor-scope: --solid-menu;
   }
@@ -961,21 +849,8 @@
 }
 
 @layer component {
-  /* A floating toolbar for commands on a selection, such as text formatting. It
-   * is a popover (popover="manual") in the application bar's chrome, holding
-   * solid-command buttons. The optional script shows it below the selection, or
-   * above when there is no room, inside the visible part of the screen and above
-   * a phone keyboard; below, because phones show their own selection tools
-   * above a selection. An accent edge and a small arrow on the side facing the
-   * selection point at it: at its middle, or for a selection over several
-   * lines at its end. Place it right after the content it acts on, so Tab
-   * reaches it from there.
-   *
-   *   <div contenteditable data-solid-selection-bar="format-bar">…</div>
-   *   <div class="solid-floating-bar" id="format-bar" popover="manual"
-   *        role="toolbar" aria-label="Format text">
-   *     <button class="solid-command" aria-pressed="false">…icon…bold</button>
-   *   </div> */
+  /* A floating toolbar for commands on a selection, such as text formatting.
+   * More in docs/toolbar.md. */
   .solid-floating-bar {
     --solid-bar-edge: 4px;
     /* Commands stack a short label below their icon, as in the application bar. */
@@ -1122,9 +997,8 @@
   @media (forced-colors: active) {
     select.solid-control { appearance: auto; background-image: none; }
   }
-  /* A field with a button right after it, such as showing a password. The
-   * button sits outside the box: password managers and browsers put their own
-   * buttons inside its end. */
+  /* A field with a button right after it, such as showing a password. More
+   * in docs/field.md. */
   .solid-input-group {
     display: flex;
     align-items: stretch;
@@ -1243,16 +1117,8 @@
 }
 
 @layer component {
-  /* An on/off switch for a setting that takes effect at once: its label above,
-   * the current state ("on" or "off", from data-on and data-off so they can be
-   * translated) and the switch below. The input is a native checkbox with
-   * role="switch"; the drawing uses backgrounds only.
-   *
-   *   <label class="solid-switch-field">
-   *     <span class="solid-switch-label">Show section headings</span>
-   *     <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
-   *     <input class="solid-switch" type="checkbox" role="switch" checked>
-   *   </label> */
+  /* An on/off switch for a setting that takes effect at once. More in
+   * docs/choices.md. */
   .solid-switch-field {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -1317,9 +1183,8 @@
     .solid-switch { appearance: auto; }
   }
 
-  /* A slider for a value on a range where an approximate value is fine. Show
-   * the value next to it (an <output>); the finger hides the thumb. The script
-   * fills the track up to the thumb in browsers that do not do so themselves. */
+  /* A slider for a value on a range where an approximate value is fine. More
+   * in docs/choices.md. */
   .solid-slider {
     appearance: none;
     display: block;
@@ -1716,17 +1581,7 @@
     color: var(--solid-accent-text);
     text-transform: lowercase;
   }
-  /* A group that opens and closes: a <details> with its heading in the
-   * summary, and how many it holds after it. Open by default; it closes
-   * without a script, and the keyboard and screen readers know it.
-   *
-   *   <details class="solid-group" open>
-   *     <summary><h2 class="solid-group-title">events</h2><span class="solid-group-count">6</span></summary>
-   *     <ul class="solid-list">…</ul>
-   *   </details>
-   *
-   * With the filter script, a search opens the groups it finds something in,
-   * and closes them again when it is cleared. */
+  /* A group that opens and closes. More in docs/grouped-list.md. */
   .solid-group > summary {
     display: flex;
     align-items: baseline;
@@ -1812,10 +1667,7 @@
     box-shadow: inset 4px 0 var(--solid-accent-text);
   }
   /* A row can lead with an icon for its kind, such as a folder or a file
-   * type, where people scan by kind: the icon spans the name and the note.
-   *
-   *   <a class="solid-row" href="…"><svg class="ds-icon ds-icon-feather solid-row-icon"
-   *     aria-hidden="true">…</svg>Opening plan.md<span class="solid-row-note">Markdown · 2 KB</span></a> */
+   * type, where people scan by kind. More in docs/grouped-list.md. */
   .solid-row:has(> .solid-row-icon) {
     grid-template-columns: auto minmax(0, 1fr);
     column-gap: 0.875rem;
@@ -1827,21 +1679,8 @@
     block-size: 1.75rem;
     stroke-width: 1.5;
   }
-  /* A row can lead with a picture instead, such as a person's photo: square,
-   * as tiles are. Where there is none, give initials (data-initials, kept out
-   * of the row's text so search does not find them) on grey: these are not
-   * buttons. solid-row-picture-plain is a second grey, for things that are
-   * not people, such as organisations.
-   *
-   * The picture lines up with the list's edge, so in a letter list the
-   * pictures stand in one column with the initial tiles, the same size, with
-   * the same gap between all of them: 0.625rem, a little more than between
-   * the tiles of the index, as rows carry two lines of text.
-   *
-   *   <a class="solid-row" href="…"><img class="solid-row-picture" src="…" alt="">Ada de Vries
-   *     <span class="solid-row-note">Studio Noord</span></a>
-   *   <a class="solid-row" href="…"><span class="solid-row-picture" data-initials="BV"
-   *     aria-hidden="true"></span>Bea van Dijk<span class="solid-row-note">…</span></a> */
+  /* A row can lead with a picture instead, such as a person's photo. More in
+   * docs/grouped-list.md. */
   .solid-row:has(> .solid-row-picture) {
     grid-template-columns: auto minmax(0, 1fr);
     column-gap: 0.875rem;
@@ -1903,22 +1742,7 @@
 }
 
 @layer component {
-  /* Tabs: views of one subject side by side, switched by their headers or by
-   * swiping the content sideways. Headers are one or two lowercase words in
-   * large light type; the current one is in full colour.
-   *
-   *   <div class="solid-pivot">
-   *     <nav class="solid-pivot-headers" aria-label="Settings">
-   *       <a class="solid-pivot-header" href="#settings-general">general</a>
-   *       <a class="solid-pivot-header" href="#settings-sync">sync</a>
-   *     </nav>
-   *     <section class="solid-pivot-panel" id="settings-general">…</section>
-   *     <section class="solid-pivot-panel" id="settings-sync">…</section>
-   *   </div>
-   *
-   * Without the script the headers are links: the panel that is (or holds)
-   * the URL target shows, otherwise the first. The script turns them into
-   * tabs with arrow keys, swiping and a sliding transition. */
+  /* Tabs. More in docs/pivot.md. */
   .solid-pivot {
     min-inline-size: 0;
   }
@@ -1977,10 +1801,8 @@
   }
 }
 
-/* Switching panels with a view transition (set up by the script): the old
- * panel slides away and the new one comes in from the side it lies on. The
- * transition belongs to <html>, outside the theme element, so the motion
- * values carry their defaults as fallbacks. */
+/* Switching panels with a view transition (set up by the script). More in
+ * docs/pivot.md. */
 @layer component {
   @keyframes solid-pivot-out {
     to { opacity: 0; translate: calc(-1 * var(--solid-pivot-shift, 3rem)) 0; }
@@ -1999,25 +1821,7 @@
 }
 
 @layer component {
-  /* Collection colours: in a list merged from several collections, the note
-   * below an item's name takes the colour of the first shown collection that
-   * lists it, so people see at a glance where it comes from. Give each
-   * collection one of the accent colours on its filter checkbox:
-   *
-   *   <input class="solid-choice-input" type="checkbox" checked
-   *          data-solid-collection="studio" data-solid-accent="teal"
-   *          aria-controls="people">
-   *
-   *   <li data-solid-in="studio atelier">
-   *     <a class="solid-row" href="#ada">Ada de Vries<span class="solid-row-note">Studio Noord</span></a>
-   *   </li>
-   *
-   * The filter script adds solid-collection-text and solid-accent-<name> to
-   * each note while more than one collection shows, and removes them while
-   * only one does: then the colour would tell nothing. Use the same classes
-   * wherever a collection is named, such as on the detail page and in the
-   * filter. The colour is a quick cue, not the only one: name the
-   * collections on the detail page. */
+  /* Collection colours. More in docs/collections.md. */
   .solid-collection-text {
     /* The accent class on this element changes the fill; derive the shade
      * for text from it here, as the theme does for the page. */
@@ -2030,19 +1834,7 @@
 }
 
 @layer component {
-  /* A row with its own actions: the row's link, then a button for a direct
-   * action (such as download), a "more" button with a menu of the row's
-   * actions, or both. With the script, a long press or right click on the row
-   * opens the same menu.
-   *
-   *   <li class="solid-row-item">
-   *     <a class="solid-row" href="…">Annual report</a>
-   *     <div class="solid-menu-scope solid-row-actions">
-   *       <button class="solid-row-action solid-menu-trigger" popovertarget="report-actions"
-   *               aria-label="More for Annual report">…icon…</button>
-   *       <div class="solid-menu" id="report-actions" popover><ul role="list">…</ul></div>
-   *     </div>
-   *   </li> */
+  /* A row with its own actions. More in docs/row-actions.md. */
   .solid-row-item {
     display: flex;
     align-items: stretch;
@@ -2099,26 +1891,7 @@
 }
 
 @layer component {
-  /* Cards: items shown by a preview, such as documents, slides or photos.
-   * Cards of different formats share a row at the same preview height, like a
-   * justified photo grid: each grows in proportion to its preview's aspect
-   * ratio, so rows fill the width without cropping a page or a slide. The last
-   * row keeps the natural height.
-   *
-   * Put the format on the list item: solid-card-portrait (a page, 1:√2),
-   * solid-card-landscape (16:9), solid-card-square, or --solid-card-ratio set
-   * to width divided by height (a number, such as 0.75). Rows aim for
-   * --solid-card-height.
-   *
-   *   <ul class="solid-cards" aria-label="Recent documents">
-   *     <li class="solid-card-portrait">
-   *       <a class="solid-card" href="report.pdf">
-   *         <img class="solid-card-preview" src="report.png" alt="">
-   *         <span class="solid-card-title">Annual report</span>
-   *         <span class="solid-card-note">PDF · 12 pages</span>
-   *       </a>
-   *     </li>
-   *   </ul> */
+  /* Cards. More in docs/cards.md. */
   .solid-cards {
     --solid-card-height: clamp(7rem, 20vw, 11rem);
     display: flex;
@@ -2202,19 +1975,7 @@
 }
 
 @layer component {
-  /* A thumbnail strip: numbered previews in order, such as slides or pages,
-   * with the current one marked (aria-current). Vertical by default, for a
-   * side panel; solid-strip-horizontal makes a scrolling row. The numbers come
-   * from the order, so they follow reordering. Set the preview format like a
-   * card's, with solid-card-portrait, -landscape, -square or --solid-card-ratio
-   * on the strip or an item.
-   *
-   *   <ol class="solid-strip solid-card-landscape" aria-label="Slides">
-   *     <li><button class="solid-thumb" aria-current="true">
-   *       <img class="solid-thumb-preview" src="…" alt="">
-   *       <span class="solid-thumb-title">Studio kick-off</span>
-   *     </button></li>
-   *   </ol> */
+  /* A thumbnail strip. More in docs/strip.md. */
   .solid-strip {
     display: grid;
     gap: 0.5rem;
@@ -2291,25 +2052,7 @@
 }
 
 @layer component {
-  /* Reordering a list, strip or grid. In reorder mode (data-solid-reordering
-   * on the list, set by the app or by any [data-solid-reorder-toggle] button,
-   * for example in a toolbar), each item shows its move buttons and a drag
-   * handle; otherwise taps and swipes work as usual.
-   *
-   * In a SimplyFlow app, dragging is SimplyFlow's (see below) and the move
-   * buttons call the app's commands. On a page without it, the optional script
-   * moves items, draws the insertion marker and announces the new position.
-   *
-   *   <ul class="solid-list" id="apps" data-solid-reorder aria-label="Pinned apps">
-   *     <li class="solid-reorder-item">
-   *       <a class="solid-row" href="…">Contacts</a>
-   *       <div class="solid-reorder-controls">
-   *         <button class="solid-row-action" data-solid-move="-1" aria-label="Move Contacts up">…</button>
-   *         <button class="solid-row-action" data-solid-move="1" aria-label="Move Contacts down">…</button>
-   *         <span class="solid-drag-handle" aria-hidden="true">…</span>
-   *       </div>
-   *     </li>
-   *   </ul> */
+  /* Reordering a list, strip or grid. More in docs/reorder.md. */
   [data-solid-reorder] {
     position: relative;
   }
@@ -2360,11 +2103,7 @@
     pointer-events: none;
   }
 
-  /* SimplyFlow drag and drop. A sorting drop target (data-simply-drop with
-   * data-simply-sort) marks where a drop will land: data-simply-drop-before on
-   * the item that will follow it, or data-simply-drop-end on the list itself.
-   * Both show the same insertion line. A plain drop target, such as a folder,
-   * shows a dashed outline while something is dragged over it. */
+  /* SimplyFlow drag and drop. More in docs/reorder.md. */
   [data-simply-sort='vertical'] > [data-simply-drop-before] {
     box-shadow: inset 0 4px var(--solid-accent-text);
   }
@@ -2427,10 +2166,7 @@
     scale: var(--solid-press);
   }
 
-  /* A list grouped by initial. Each group heading holds its initial as a tile
-   * that stays at the top while the group scrolls past. The tile links to the
-   * alphabet index. While the index is the URL target it replaces the list;
-   * choosing an initial targets that group and brings the list back. */
+  /* A list grouped by initial. More in docs/jump-index.md. */
   .solid-group-letter {
     position: sticky;
     inset-block-start: var(--solid-sticky-top);
@@ -2447,9 +2183,7 @@
   .solid-group-letter:focus {
     outline: none;
   }
-  /* Rows with pictures (solid-row-picture): tiles and pictures form one
-   * column, with the same gap between all of them (half above, half below
-   * each row's picture). */
+  /* Rows with pictures (solid-row-picture). More in docs/jump-index.md. */
   [data-solid-group]:has(> .solid-list .solid-row-picture) > .solid-group-letter {
     margin-block-start: 0.3125rem;
   }
@@ -2482,10 +2216,7 @@
 }
 
 /* Switching between a letter list and its index with a view transition (set
- * up by the script): the list steps back as the index comes forward, and the
- * other way round when an initial is chosen. Entering reverses the leaving
- * motion, so it decelerates. The transition belongs to <html>, outside the
- * theme element, so the motion values carry their defaults as fallbacks. */
+ * up by the script). More in docs/jump-index.md. */
 @layer component {
   @keyframes solid-letters-back {
     to { opacity: 0; scale: 0.9; }
@@ -2511,15 +2242,7 @@
 }
 
 @layer component {
-  /* A list and its detail. On a narrow layout they form a horizontal strip of
-   * two panes: swipe between them, or follow a row's link and the strip scrolls
-   * to its detail. On a wide layout they sit side by side. Either way each pane
-   * scrolls vertically on its own.
-   *
-   * The layout is at most as tall as the viewport. Give it a height (for example
-   * as a flex item filling the app below its header) to make it fill exactly
-   * that space. Its own container query cannot restyle it, so the strip settings
-   * stay on in the wide layout, where the panes fit and nothing scrolls. */
+  /* A list and its detail. More in docs/list-detail.md. */
   .solid-list-detail {
     container: solid-list-detail / inline-size;
     display: flex;
@@ -2560,9 +2283,8 @@
   .solid-detail-empty { color: var(--solid-muted); }
   .solid-list-detail:has(> .solid-detail:target, > .solid-detail :target) > .solid-detail-empty { display: none; }
 
-  /* Inside .solid-app-scroll the app scrolls the list and, on a narrow layout,
-   * the strip. The detail sticks below the app header and scrolls on its own
-   * when it is longer than the space left. */
+  /* Inside .solid-app-scroll the app scrolls the list and, on a narrow
+   * layout, the strip. More in docs/list-detail.md. */
   .solid-list-detail-page {
     overflow: visible;
     max-block-size: none;
@@ -2586,29 +2308,7 @@
     scroll-margin-block-start: var(--solid-sticky-top);
   }
 
-  /* Bars per pane. On a page, the list can keep its bars (application bar,
-   * search) at its own end, in .solid-pane-end, and a detail its toolbar at
-   * its start. Each bar is only as wide as its pane and goes where the pane
-   * goes, so bars never stack: not with each other, and not with a view
-   * shown inside the detail that has bars of its own. A detail can start
-   * with a row of buttons (solid-actions) instead of a toolbar; it stays at
-   * the top in the same way.
-   *
-   *   <section class="solid-master">
-   *     …rows…
-   *     <div class="solid-pane-end">
-   *       <div class="solid-search-bar" …>…</div>
-   *       <nav class="solid-command-bar solid-app-bar">…</nav>
-   *     </div>
-   *   </section>
-   *   <article class="solid-detail" id="…">
-   *     <nav class="solid-command-bar solid-app-bar" aria-label="…">…</nav>
-   *     …
-   *   </article>
-   *
-   * The list fills the height below the header, so its bars sit at the
-   * bottom even when it is short, and stay there while it scrolls. The
-   * detail's toolbar stays at its top while the detail scrolls. */
+  /* Bars per pane. More in docs/list-detail.md. */
   .solid-list-detail-page > .solid-master:has(> .solid-pane-end) {
     display: flex;
     flex-direction: column;
@@ -2643,31 +2343,7 @@
 
 @layer component {
   /* Side panels beside the main content, such as an outline at the start and
-   * notes at the end. A panel is content, so it sits on the page background
-   * like the rest, set apart by a divider and its small uppercase title; the
-   * grey chrome stays with the application bar and menus. Buttons elsewhere
-   * open and close it, and its inner edge can be dragged to resize it.
-   *
-   *   <div class="solid-sides">
-   *     <aside class="solid-side solid-side-start" id="outline" aria-labelledby="outline-title">
-   *       <header class="solid-side-header">
-   *         <h2 class="solid-side-title" id="outline-title">outline</h2>
-   *         <button class="solid-side-close" data-solid-side-close aria-label="Close outline">…x…</button>
-   *       </header>
-   *       <div class="solid-side-content">…</div>
-   *       <div class="solid-side-handle" role="separator" tabindex="0"
-   *            aria-orientation="vertical" aria-controls="outline" aria-label="Outline width"></div>
-   *     </aside>
-   *     <main class="solid-sides-main">…</main>
-   *   </div>
-   *
-   *   <button class="solid-command" data-solid-side-toggle aria-controls="outline"
-   *           aria-expanded="true">outline</button>
-   *
-   * A panel with the hidden attribute is closed. In a narrow layout (below
-   * 40rem) a panel lies over the content instead, at most 85% wide, slides in
-   * from its side and dims the content behind it; it cannot be resized there.
-   * --solid-side-size sets a panel's width. */
+   * notes at the end. More in docs/side-panel.md. */
   .solid-sides {
     container-type: inline-size;
     position: relative;
@@ -2840,9 +2516,7 @@
     user-select: none;
   }
 
-  /* Narrow: a panel lies over the content, as wide as it can be up to 20rem,
-   * slides in from its side and dims the content behind it. Tapping the
-   * dimmed content closes it (with the script). */
+  /* Narrow. More in docs/side-panel.md. */
   @container (max-width: 40rem) {
     .solid-side {
       position: absolute;
@@ -2895,29 +2569,7 @@
 }
 
 @layer component {
-  /* App shell. The title sits at the top,
-   * the view's commands in an application bar at the bottom, and global
-   * controls (account, connection, theme) in a corner at the top right.
-   *
-   *   <body class="solid-theme solid-app">
-   *     <div class="solid-app-corner">…corner buttons…</div>
-   *     <div class="solid-app-scroll">
-   *       <header class="solid-app-header">…context and title…</header>
-   *       …content…
-   *     </div>
-   *     <div class="solid-search-bar">…search field…</div>
-   *     <nav class="solid-command-bar solid-app-bar">…commands…</nav>
-   *   </body>
-   *
-   * The content area scrolls as one page, the full width of the app. The
-   * header sticks to the top: its context line and top spacing scroll away, so
-   * only the title stays. Content that sticks below the header (group initials,
-   * a detail pane) uses --solid-sticky-top, which is the stuck header's height.
-   * Bars after the scrolling area stay at the bottom, however short the content.
-   *
-   * The same frame builds a dialog (see .solid-frame-dialog): the corner holds
-   * its close button, the header its title, the bars its commands. Its height
-   * comes from --solid-app-height; solid-app-fit sizes it to its content. */
+  /* App shell. More in docs/app.md. */
   .solid-app {
     --solid-app-header-start: 1.25rem;
     /* The title's descenders reach about 0.11em below its line box; 2px more
@@ -2944,8 +2596,7 @@
   }
 
   /* One scroller for both axes, so sticky content works while scrolling down
-   * and while swiping a list-detail strip. Its height is available to content
-   * as 100cqb. */
+   * and while swiping a list-detail strip. More in docs/app.md. */
   .solid-app-scroll {
     container-type: size;
     /* --solid-sticky-top stays 0 unless an app header sticks in here. */
@@ -3008,18 +2659,7 @@
   }
 
   /* Global controls in the top-right corner, on the slanted surface of the
-   * dialog close button: for example the account name (solid-corner-name),
-   * the connection status and an account menu (solid-corner-button).
-   *
-   *   <div class="solid-app-corner">
-   *     <button class="solid-corner-name">Sam Jansen</button>
-   *     <button class="solid-corner-button" aria-label="Signed in">…cloud…</button>
-   *     <div class="solid-menu-scope">
-   *       <button class="solid-corner-button solid-corner-marker solid-menu-trigger"
-   *         popovertarget="account-menu" aria-label="Account and preferences">…user…</button>
-   *       <div class="solid-menu" id="account-menu" popover><ul role="list">…</ul></div>
-   *     </div>
-   *   </div> */
+   * dialog close button. More in docs/app.md. */
   .solid-app-corner {
     position: fixed;
     inset-block-start: 0;
@@ -3040,9 +2680,8 @@
   .solid-app-corner:dir(rtl) {
     clip-path: polygon(0 0, 0 100%, calc(100% - 15px) 100%, 100% 0);
   }
-  /* With a marker button (solid-corner-marker), usually the account menu, only
-   * that button sits on the slanted surface; the name and status stand beside
-   * it on the page. */
+  /* With a marker button (solid-corner-marker), usually the account menu,
+   * only that button sits on the slanted surface. More in docs/app.md. */
   .solid-app-corner:has(.solid-corner-marker) {
     padding: 0;
     background: transparent;
@@ -3050,9 +2689,7 @@
   }
   /* A lone button, such as a dialog's close button, is the slanted surface
    * itself, so pointing at it darkens the whole shape, as on the marker.
-   * In a dialog whose form has text fields, the close button has a form of
-   * its own (<form method="dialog">), so Enter in a field runs the form's own
-   * command, such as save, rather than closing; the form takes no space. */
+   * More in docs/app.md. */
   .solid-app-corner > form {
     display: contents;
   }
@@ -3128,10 +2765,7 @@
   @media (forced-colors: active) {
     .solid-app-corner { border: 1px solid CanvasText; }
   }
-  /* Embedded: the app runs inside another app's view (solid-embedded on the
-   * app frame or on <html>). The host shows the account and the place, so
-   * the corner goes and the header stays only for assistive technology,
-   * still naming the view. The application bar stays. */
+  /* Embedded. More in docs/app.md. */
   :is(.solid-embedded > .solid-app, .solid-app.solid-embedded) > .solid-app-corner {
     display: none;
   }
@@ -3156,9 +2790,7 @@
     }
   }
 
-  /* Low screens: a phone on its side, or a page zoomed in. The application
-   * bar moves to the end side so the content
-   * keeps its height, and the header and search bar take less of it. */
+  /* Low screens. More in docs/app.md. */
   @media (max-height: 30rem) and (min-aspect-ratio: 1/1) {
     .solid-app {
       --solid-title-size: 2rem;
@@ -3189,26 +2821,7 @@
 }
 
 @layer component {
-  /* An embedded view: another app or viewer shown in a frame inside this one,
-   * such as a document preview or an app opened from the launcher. While it
-   * loads, progress dots run along its top with a short status; once it is
-   * ready, the frame fades in. If it fails, an error alert takes its place,
-   * with a way to try again.
-   *
-   *   <div class="solid-view" data-solid-view="loading">
-   *     <iframe class="solid-view-frame" title="Opening plan.md" src="…"></iframe>
-   *     <div class="solid-view-loading">
-   *       <div class="solid-progress" aria-hidden="true">…five dots…</div>
-   *       <p class="solid-status">loading opening plan…</p>
-   *     </div>
-   *     <div class="solid-alert solid-alert-error solid-view-failed">…</div>
-   *   </div>
-   *
-   * data-solid-view is loading, ready or failed. Without it the frame simply
-   * shows. Give the view a height (or let a flex or grid parent stretch it);
-   * the frame fills it. The optional script sets loading when the frame's
-   * src changes and ready when it has loaded, announces each state, and keeps
-   * the frame out of reach while it is hidden. */
+  /* An embedded view. More in docs/view.md. */
   .solid-view {
     position: relative;
     display: grid;
@@ -3266,18 +2879,7 @@
 }
 
 @layer component {
-  /* Progress. For work of unknown length,
-   * dots in the accent colour run across: in quickly, together through the
-   * middle, out quickly. For work of known length, a native <progress> shows a
-   * thin bar. Label either one with what is happening, in the -ing form while it
-   * runs ("connecting…") and the past form when it stops ("paused", "canceled").
-   * Put important progress at the top of its view, for example as the first
-   * child of solid-app.
-   *
-   *   <div class="solid-progress" role="progressbar" aria-label="Connecting">
-   *     <span class="solid-progress-dot"></span> (five times)
-   *   </div>
-   *   <progress class="solid-progress-bar" value="40" max="100"></progress> */
+  /* Progress. More in docs/progress.md. */
   .solid-progress {
     container-type: inline-size;
     position: relative;
@@ -3350,13 +2952,7 @@
 }
 
 @layer component {
-  /* A toast: a short notice at the top of the screen, in a
-   * quiet card with an accent stripe. It sits at the top right, below the app
-   * corner (--solid-toast-top), and fades in. It stays ten seconds (longer while
-   * pointed at or focused). Use it sparingly, for a confirmation the reader can
-   * safely miss. Keep errors and anything to act on in the page. Show one with
-   * notify() from the script. --solid-toast-available-width can keep room free
-   * beside it, for example for a floating button. */
+  /* A toast. More in docs/toast.md. */
   .solid-toasts {
     position: fixed;
     inset: var(--solid-toast-top, 4rem) auto auto;
@@ -3436,23 +3032,7 @@
 }
 
 @layer component {
-  /* An alert: a message kept where the problem or the task is, for as long as
-   * it matters. A stripe and an icon in its colour mark the kind: an error, a
-   * warning (such as working offline), a success, or information, which may
-   * hold progress dots while work runs. The title says the same without colour.
-   *
-   *   <div class="solid-alert solid-alert-error" role="alert">
-   *     <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true">…</svg>
-   *     <div class="solid-alert-body">
-   *       <p class="solid-alert-title">Contacts not saved</p>
-   *       <p class="solid-alert-text">Your pod could not be reached.</p>
-   *     </div>
-   *     <div class="solid-alert-actions">…buttons…</div>
-   *   </div>
-   *
-   * Announce an alert that appears or changes: role="alert" for an error that
-   * needs attention now, role="status" otherwise, on an element that exists
-   * before its content changes. */
+  /* An alert. More in docs/alert.md. */
   .solid-alert {
     --solid-alert-color: var(--solid-accent-text);
     box-sizing: border-box;
@@ -3503,9 +3083,7 @@
     outline: none;
   }
 
-  /* An error summary: an error alert at the top of a form, listing the fields
-   * that need attention as links to them. The optional script fills it after a
-   * failed save and moves focus to it. */
+  /* An error summary. More in docs/alert.md. */
   .solid-error-summary-list {
     margin: 0.25rem 0 0;
     padding-inline-start: 1.25rem;
@@ -3645,11 +3223,8 @@
   .solid-close:focus-visible {
     outline-offset: -3px;
   }
-  /* A dialog uses the page surface throughout, for header and body alike. It
-   * slides in decelerating and leaves accelerating, as all motion here does.
-   * The optional script plays the leaving transition (data-solid-closing) before
-   * it closes the dialog. Without it, browsers that can keep a closing dialog in
-   * the top layer (overlay) animate it in CSS; others close it at once. */
+  /* A dialog uses the page surface throughout, for header and body alike.
+   * More in docs/panel.md. */
   .solid-form-dialog {
     background: var(--solid-surface);
     inline-size: min(34rem, calc(100% - 2rem));
@@ -3668,22 +3243,16 @@
   .solid-form-dialog .solid-panel-header {
     border-block-end: 0;
   }
-  /* A dialog built from the app frame (solid-app): the page header with a
-   * smaller title, the close button in the corner and commands in bars at the
-   * bottom. A list dialog has a fixed height; add solid-app-fit to the frame of
-   * a short one. */
+  /* A dialog built from the app frame (solid-app). More in docs/panel.md. */
   .solid-frame-dialog {
     --solid-title-size: clamp(2rem, 6vw, 2.75rem);
     --solid-app-height: min(36rem, calc(100dvh - 2rem));
     --solid-app-max-height: calc(100dvh - 2rem);
     overflow: hidden;
   }
-  /* While a dialog is modal, the page behind it does not scroll, also when the
-   * wheel is used over a dialog with nothing to scroll. The scrollbar's space
-   * stays, so the page does not shift. An app (solid-app on <body>) is left
-   * alone: it scrolls in its own area, so there is no page to stop, and
-   * changing the root's overflow would turn <body> into a scroll container,
-   * which Firefox rebuilds, losing the app's scroll position for a moment. */
+  /* While a dialog is modal, the page behind it does not scroll, also when
+   * the wheel is used over a dialog with nothing to scroll. More in
+   * docs/panel.md. */
   :root:has(.solid-form-dialog:modal):not(:has(> body.solid-app)) {
     overflow: hidden;
     scrollbar-gutter: stable;
@@ -3727,10 +3296,8 @@
     transition-duration: var(--solid-duration-exit);
     transition-timing-function: var(--solid-ease-exit);
   }
-  /* A dialog opened from another one takes its place, like a new page: with
-   * the script, the one below leaves as if closing (data-solid-covered) and
-   * returns when the new one starts to close. The page stays dimmed once:
-   * the new dialog (data-solid-stacked) adds no backdrop of its own. */
+  /* A dialog opened from another one takes its place, like a new page. More
+   * in docs/panel.md. */
   .solid-form-dialog[data-solid-covered] {
     opacity: 0;
     translate: 0 1rem;
@@ -3746,9 +3313,8 @@
   .solid-form-dialog[data-solid-stacked]::backdrop {
     background: transparent;
   }
-  /* Keep a closing dialog rendered, and in the top layer, while it fades out.
-   * Without overlay support it would leave the top layer at once and show in
-   * the page during the fade, so those browsers close it without one. */
+  /* Keep a closing dialog rendered, and in the top layer, while it fades
+   * out. More in docs/panel.md. */
   @supports (overlay: auto) {
     .solid-form-dialog {
       transition-property: opacity, translate, display, overlay;

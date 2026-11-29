@@ -1,5 +1,7 @@
 # Solid Workbench Design
 
+Each component's markup and use is documented in [docs/](docs/README.md); the CSS keeps only short comments.
+
 An HTML and CSS extension for The DS. Open **[the component guide](examples/index.html)** for live examples, their markup and guidance on when to use each pattern. The example apps put the components together: [People](examples/contacts.html), [Files](examples/files.html), [Zett](examples/zett.html), [Notebook](examples/notebook.html) and the [Launcher](examples/launcher.html). They are mockups of design and navigation, with pretend data. Agents building apps with this design system should read [AGENTS.md](AGENTS.md) first: it explains the choices that are settled, and why. Run `npm run dev` and open <http://127.0.0.1:8000/> to view them. The pages use root-relative paths such as `/assets/feather-icons.svg`, so they need the server rather than `file://`.
 
 ## Using the extension

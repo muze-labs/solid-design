@@ -1,16 +1,5 @@
 @layer component {
-  /* Progress. For work of unknown length,
-   * dots in the accent colour run across: in quickly, together through the
-   * middle, out quickly. For work of known length, a native <progress> shows a
-   * thin bar. Label either one with what is happening, in the -ing form while it
-   * runs ("connecting…") and the past form when it stops ("paused", "canceled").
-   * Put important progress at the top of its view, for example as the first
-   * child of solid-app.
-   *
-   *   <div class="solid-progress" role="progressbar" aria-label="Connecting">
-   *     <span class="solid-progress-dot"></span> (five times)
-   *   </div>
-   *   <progress class="solid-progress-bar" value="40" max="100"></progress> */
+  /* Progress. More in docs/progress.md. */
   .solid-progress {
     container-type: inline-size;
     position: relative;
