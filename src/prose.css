@@ -1,16 +1,5 @@
 @layer component {
-  /* Long-form text: notes, documents and help pages, written as plain HTML.
-   * Lines stay at a comfortable length, headings are light like the page
-   * title, and the spacing follows the text size.
-   *
-   *   <article class="solid-prose">
-   *     <h2>Opening</h2>
-   *     <p>…</p>
-   *   </article>
-   *
-   * A wide table goes in <div class="solid-prose-scroll" tabindex="0"
-   * role="region" aria-label="…">, so it scrolls on its own on a phone and
-   * keyboard users can scroll it too. */
+  /* Long-form text. More in docs/prose.md. */
   .solid-prose {
     max-inline-size: 68ch;
     font-size: 1.0625rem;

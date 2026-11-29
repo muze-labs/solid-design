@@ -8,8 +8,8 @@ The [README](README.md) is the reference for using the components. The [componen
 
 | Where | What | Notes |
 | --- | --- | --- |
-| `src/*.css` | The components, one file per family | The comment above each rule says when to use it and gives its markup. Treat these comments as the API documentation. Newer components keep their CSS comments light and document their use in `docs/<component>.md`. |
-| `docs/*.md` | Component documentation | Markup, use and keyboard for components whose CSS comments are kept light (so far: `record`). |
+| `src/*.css` | The components, one file per family | Comments are short: why a rule exists, and a pointer to the component's docs. |
+| `docs/*.md` | Component documentation | Markup, use and the reasons behind each component. Treat these as the API documentation. |
 | `js/*.mjs` | Optional enhancements | `SolidWorkbenchDesign.init(root)` enhances everything under `root`, and is safe to call again on new content. |
 | `dist/` | Built bundles | Generated: don't edit. `npm run build` writes them; `npm run dev` rebuilds on change. |
 | `examples/parts/*.html` | Guide fragments | Edit these and `examples/guide.template.html`, not `examples/index.html`, which is generated. |
@@ -108,7 +108,7 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 ## Writing
 
 - **Interface text:** plain words, lowercase titles and commands, sentences for notes.
-- **Comments** say why a rule or script exists, briefly. Keep CSS comments light and put a new component's markup and use in `docs/<component>.md`, as `src/record.css` does.
+- **Comments** in CSS stay light: say briefly why a rule exists. Put a component's markup and use in `docs/<component>.md`, and add a line for it to `docs/README.md`.
 - **Unfinished parts:** say so in the interface (for example, "Not in this example yet") rather than leaving a dead control.
 
 ## Still open
