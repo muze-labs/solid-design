@@ -1936,7 +1936,7 @@
     flex: none;
     min-block-size: var(--solid-target);
     color: var(--solid-muted);
-    font-size: clamp(1.75rem, 6cqi, 2.5rem);
+    font-size: clamp(1.25rem, 6.5cqi, 2.5rem);
     font-weight: var(--solid-light);
     line-height: 1.2;
     text-decoration: none;
