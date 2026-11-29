@@ -1,0 +1,178 @@
+<div class="solid-fields">
+  <ul class="guide-sync-states" role="list">
+    <li><p class="solid-sync solid-sync-local"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#hard-drive"></use></svg><span class="solid-sync-text">saved on this device</span></p></li>
+    <li><p class="solid-sync solid-sync-pending"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#upload-cloud"></use></svg><span class="solid-sync-text">waiting to sync</span></p></li>
+    <li><p class="solid-sync solid-sync-pending solid-sync-busy"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#upload-cloud"></use></svg><span class="solid-sync-text">syncing…</span></p></li>
+    <li><p class="solid-sync solid-sync-synced"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#check"></use></svg><span class="solid-sync-text">saved to Studio contacts</span></p></li>
+    <li><p class="solid-sync solid-sync-offline"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud-off"></use></svg><span class="solid-sync-text">offline · waiting to sync</span></p></li>
+    <li><button type="button" class="solid-sync solid-sync-signin"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#log-in"></use></svg><span class="solid-sync-text">sign in to sync</span></button></li>
+    <li><a class="solid-sync solid-sync-conflict" href="#sync-review"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-triangle"></use></svg><span class="solid-sync-text">changed in two places</span></a></li>
+    <li><a class="solid-sync solid-sync-failed" href="#sync-failed"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg><span class="solid-sync-text">not saved to your pod</span></a></li>
+  </ul>
+
+  <!-- A record and its sync state. The buttons below stand in for the network, the sign-in and another device. -->
+  <div class="guide-sync-demo" id="sync-demo">
+    <header class="solid-record-head">
+      <img class="solid-record-picture" src="images/people/ada.svg" alt="">
+      <div class="solid-record-titles">
+        <p class="solid-context">person</p>
+        <h3 class="solid-section-title">Ada de Vries</h3>
+        <p class="solid-record-aside solid-sync solid-sync-synced" role="status" data-sync-mark><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#check"></use></svg><span class="solid-sync-text">saved to Studio contacts</span></p>
+      </div>
+    </header>
+    <div class="solid-record">
+      <section class="solid-record-group" aria-labelledby="sync-ada-phone">
+        <h4 class="solid-record-heading" id="sync-ada-phone">phone</h4>
+        <div class="solid-record-lines">
+          <div class="solid-record-line">
+            <span class="solid-record-prop">work</span>
+            <input class="solid-record-value" type="tel" value="+31 20 123 4567" aria-label="Work phone number" autocomplete="off" data-sync-value>
+            <p class="solid-record-note" hidden data-sync-line><span class="solid-sync solid-sync-pending"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#upload-cloud"></use></svg><span class="solid-sync-text">waiting to sync</span></span></p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="guide-sync-controls">
+      <button type="button" class="solid-button" data-sync-toggle="online" aria-pressed="false">go offline</button>
+      <button type="button" class="solid-button" data-sync-toggle="signedIn" aria-pressed="false">end sign-in</button>
+      <button type="button" class="solid-button" data-sync-elsewhere>edit on another device</button>
+    </div>
+  </div>
+
+  <ul class="solid-list" role="list">
+    <li><a class="solid-row" href="#sync">Ada de Vries
+      <span class="solid-row-note"><span class="solid-sync solid-sync-pending solid-sync-compact"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#upload-cloud"></use></svg><span class="solid-sync-text">waiting to sync,</span></span> Designer</span></a></li>
+    <li><a class="solid-row" href="#sync">Amir Bakker
+      <span class="solid-row-note">Developer</span></a></li>
+    <li><a class="solid-row" href="#sync-review">Bea van Dijk
+      <span class="solid-row-note"><span class="solid-sync solid-sync-conflict solid-sync-compact"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-triangle"></use></svg><span class="solid-sync-text">changed in two places,</span></span> Editor</span></a></li>
+  </ul>
+
+  <div class="solid-alert solid-alert-warning" role="status">
+    <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud-off"></use></svg>
+    <div class="solid-alert-body">
+      <p class="solid-alert-title">Working offline</p>
+      <p class="solid-alert-text">3 changes are kept on this device. They sync when you are back online.</p>
+    </div>
+  </div>
+  <div class="solid-alert solid-alert-warning" role="status">
+    <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#log-in"></use></svg>
+    <div class="solid-alert-body">
+      <p class="solid-alert-title">Sign in to sync</p>
+      <p class="solid-alert-text">Your sign-in to your pod has ended. 3 changes are kept on this device until you sign in again.</p>
+    </div>
+    <div class="solid-alert-actions"><button type="button" class="solid-button solid-button-primary">Sign in</button></div>
+  </div>
+  <div class="solid-alert solid-alert-warning" role="status">
+    <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-triangle"></use></svg>
+    <div class="solid-alert-body">
+      <p class="solid-alert-title">Changed in two places</p>
+      <p class="solid-alert-text">Bea van Dijk was changed on another device while you edited here. Both versions are kept.</p>
+    </div>
+    <div class="solid-alert-actions"><a class="solid-button solid-button-primary" href="#sync-review">Review</a></div>
+  </div>
+  <div class="solid-alert solid-alert-error" role="status" id="sync-failed">
+    <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+    <div class="solid-alert-body">
+      <p class="solid-alert-title">Not saved to your pod</p>
+      <p class="solid-alert-text">Atelier Zuid team is shared with you to read. Your change is kept on this device.</p>
+    </div>
+    <div class="solid-alert-actions"><button type="button" class="solid-button">Save a copy</button></div>
+  </div>
+
+  <form class="solid-fields" id="sync-review" aria-labelledby="sync-review-title">
+    <h3 class="solid-group-title" id="sync-review-title">changed in two places</h3>
+    <p>Choose what to keep for Bea van Dijk. Everything else was the same.</p>
+    <fieldset class="solid-choices">
+      <legend class="solid-legend">job title</legend>
+      <ul class="solid-checklist">
+        <li><label class="solid-check-row"><input class="solid-choice-input" type="radio" name="sync-title" value="device" required>
+          <span class="solid-check-text">Senior editor<span class="solid-row-note">on this device · today 10:42</span></span></label></li>
+        <li><label class="solid-check-row"><input class="solid-choice-input" type="radio" name="sync-title" value="pod">
+          <span class="solid-check-text">Editor in chief<span class="solid-row-note">in your pod · today 10:40, from another device</span></span></label></li>
+      </ul>
+    </fieldset>
+    <fieldset class="solid-choices">
+      <legend class="solid-legend">email</legend>
+      <ul class="solid-checklist">
+        <li><label class="solid-check-row"><input class="solid-choice-input" type="radio" name="sync-email" value="both" checked>
+          <span class="solid-check-text">Keep both<span class="solid-row-note">bea@studionoord.nl and bea@vandijk.nl</span></span></label></li>
+        <li><label class="solid-check-row"><input class="solid-choice-input" type="radio" name="sync-email" value="device">
+          <span class="solid-check-text">bea@studionoord.nl<span class="solid-row-note">on this device · today 10:42</span></span></label></li>
+        <li><label class="solid-check-row"><input class="solid-choice-input" type="radio" name="sync-email" value="pod">
+          <span class="solid-check-text">bea@vandijk.nl<span class="solid-row-note">in your pod · today 10:40, from another device</span></span></label></li>
+      </ul>
+    </fieldset>
+    <div><button class="solid-button solid-button-primary">Keep these</button></div>
+  </form>
+</div>
+<script>
+  // Demonstration only: the states follow docs/sync.md's table, with a pretend pod.
+  (() => {
+    const demo = document.getElementById('sync-demo');
+    const mark = demo.querySelector('[data-sync-mark]');
+    const line = demo.querySelector('[data-sync-line]');
+    const value = demo.querySelector('[data-sync-value]');
+    const states = {
+      synced: ['check', 'saved to Studio contacts'],
+      pending: ['upload-cloud', 'waiting to sync'],
+      busy: ['upload-cloud', 'syncing…'],
+      offline: ['cloud-off', 'offline · waiting to sync'],
+      signin: ['log-in', 'sign in to sync'],
+      conflict: ['alert-triangle', 'changed in two places']
+    };
+    const world = { online: true, signedIn: true, elsewhere: false, waiting: false };
+    const kinds = ['synced', 'pending', 'busy', 'offline', 'signin', 'conflict'].map(state => 'solid-sync-' + state);
+    let timer;
+    function show(element, state) {
+      const [icon, words] = states[state];
+      element.classList.remove(...kinds);
+      element.classList.add(...(state === 'busy' ? ['solid-sync-pending', 'solid-sync-busy'] : ['solid-sync-' + state]));
+      element.querySelector('use').setAttribute('href', '/assets/feather-icons.svg#' + icon);
+      element.querySelector('.solid-sync-text').textContent = words;
+    }
+    function draw(state) {
+      show(mark, state);
+      line.hidden = state === 'synced';
+      show(line.firstElementChild, state);
+    }
+    function sync() {
+      clearTimeout(timer);
+      if (!world.waiting) return draw('synced');
+      if (!world.online) return draw('offline');
+      if (!world.signedIn) return draw('signin');
+      draw('busy');
+      timer = setTimeout(() => {
+        if (world.elsewhere) return draw('conflict');
+        world.waiting = false;
+        draw('synced');
+      }, 1200);
+    }
+    value.addEventListener('input', () => {
+      world.waiting = true;
+      draw('pending');
+      clearTimeout(timer);
+      timer = setTimeout(sync, 800);
+    });
+    for (const button of demo.querySelectorAll('[data-sync-toggle]')) {
+      button.addEventListener('click', () => {
+        const key = button.dataset.syncToggle;
+        world[key] = !world[key];
+        button.setAttribute('aria-pressed', String(!world[key]));
+        button.textContent = key === 'online' ? (world.online ? 'go offline' : 'go online') : (world.signedIn ? 'end sign-in' : 'sign in');
+        sync();
+      });
+    }
+    demo.querySelector('[data-sync-elsewhere]').addEventListener('click', () => {
+      world.elsewhere = true;
+    });
+    document.getElementById('sync-review').addEventListener('submit', event => {
+      event.preventDefault();
+      if (world.elsewhere) {
+        world.elsewhere = false;
+        sync();
+      }
+      SolidWorkbenchDesign.notify('Your choices are kept and syncing.', { title: 'Conflict resolved' });
+    });
+  })();
+</script>

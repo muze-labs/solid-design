@@ -81,6 +81,14 @@ The example apps' data, pods, files index, capability bus and saving are pretend
   - Once the user has typed and the list has other matches, up, down and Enter belong to the browser's list; so do Alt with up or down.
 - **Notebook is not a Markdown editor.** It's a document of linked-data cells: text, values, JavaScript code (with SimplyFlow signals and effects in the real app) and views of anything Files can show. Its own header scrolls away so the cells get the room.
 
+### Sync and recovery
+
+- **One set of states in every app** (`src/sync.css`, [docs/sync.md](docs/sync.md)): saved on this device, waiting to sync, syncing, saved to your pod, offline, sign in to sync, changed in two places, not saved. Apps can name the destination ("saved to Studio contacts") but don't rename a state.
+- **Say where, not how:** "on this device", "in your pod". When something is stuck, always say the change is kept.
+- **Quiet unless it needs the reader.** Only sign-in, conflict and not saved take a colour, and they link to their recovery. Synced rows in a list show no mark.
+- **A pod that doesn't answer is pending, not failed.** Failed is a refusal that retrying won't fix.
+- **A conflict keeps both** until the reader chooses, in a review of what differs. A property that can hold several values offers to keep both, by default. Never drop a change from an alert.
+
 ### Embeds and widgets
 
 - **Embeds are cross-origin iframes, always.** Apps from any domain must never run code on the host's origin. Even static HTML over a bus would need someone's script to stay live.

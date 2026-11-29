@@ -23,6 +23,7 @@ How to use each component: its markup, when to use it, and why it works the way 
 - [Action rows](action-rows.md): `src/action-rows.css`
 - [Reordering](reorder.md): `src/reorder.css`
 - [Row actions](row-actions.md): `src/row-actions.css`
+- [Sync states](sync.md): `src/sync.css`
 - [Side panels](side-panel.md): `src/side-panel.css`
 - [Thumbnail strip](strip.md): `src/strip.css`
 - [Theme](theme.md): `src/theme.css`

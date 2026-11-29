@@ -58,6 +58,9 @@
   .guide-sides > .solid-sides { flex: 1; }
   .guide-sides-text { padding: 0.5rem 1rem 1rem; font-size: 1rem; }
   .guide-frame { display: block; inline-size: 100%; block-size: 36rem; border: 0; }
+  .guide-sync-states { display: grid; gap: 0.25rem; margin: 0; padding: 0; list-style: none; }
+  .guide-sync-demo { padding-block: 0.5rem 1rem; border-block: 1px dashed var(--solid-divider); }
+  .guide-sync-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-block-start: 1rem; }
   .guide-specimen { padding: clamp(0.75rem, 3vw, 1.75rem); border: 1px solid var(--solid-divider); }
   .guide-code { background: var(--solid-chrome); }
   .guide-code summary { cursor: pointer; padding: 0.75rem 1rem; min-height: 44px; box-sizing: border-box; }
