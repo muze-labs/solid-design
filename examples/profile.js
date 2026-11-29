@@ -80,7 +80,7 @@
     const known = P.knows.map(id => C.byId[id]).filter(Boolean);
     const together = {};
     for (const [term, value] of P.more) (together[term] ||= []).push(value);
-    const swatch = colour => `<span class="profile-swatch" style="background:${esc(colour)}"></span>${esc(colour)}`;
+    const swatch = colour => `<span class="profile-swatch" style="background:${esc(colour)}"></span>${esc(colourName(colour))}`;
     main.innerHTML = `${head()}
       ${rows.length ? `<ul class="solid-list solid-action-rows">${rows.join('')}</ul>` : ''}
       ${section('about', about && `<dl class="solid-properties">${about}</dl>`)}
@@ -127,6 +127,24 @@
   const section = (title, body, heading = true) => `<section class="solid-record-group" aria-label="${esc(title)}">${heading ? `<h3 class="solid-record-heading">${esc(title)}</h3>` : ''}${body}</section>`;
   const orgHint = () => organisation() ? `Links to ${esc(organisation().name)} in People.` : 'Links to its record in People.';
 
+  // Colours: the style guide's palette first (src/accents.css), then colours
+  // from outside it that you chose, then any other colour by the device's
+  // own dialog (src/colour-picker.css).
+  const PALETTE = [['lime', '#a4c400'], ['green', '#60a917'], ['emerald', '#008a00'], ['teal', '#00aba9'], ['cyan', '#1ba1e2'], ['cobalt', '#0050ef'], ['indigo', '#6a00ff'], ['violet', '#aa00ff'], ['pink', '#f472d0'], ['magenta', '#d80073'], ['crimson', '#a20025'], ['red', '#e51400'], ['orange', '#fa6800'], ['amber', '#f0a30a'], ['yellow', '#e3c800'], ['brown', '#825a2c'], ['olive', '#6d8764'], ['steel', '#647687'], ['mauve', '#76608a'], ['taupe', '#87794e']];
+  const colourName = hex => PALETTE.find(([, each]) => each === hex)?.[0] || hex;
+  const added = new Set(Object.values(P.colours).filter(hex => !PALETTE.some(([, each]) => each === hex)));
+  function colourPicker(name, value) {
+    const tile = (label, hex, extra = '') => `<label class="solid-colour${extra}" style="--solid-colour: ${esc(hex)}" title="${esc(label)}"><input type="radio" name="${name}" value="${esc(hex)}" aria-label="${esc(label)}"${hex === value ? ' checked' : ''}></label>`;
+    return `<fieldset class="solid-colour-picker profile-colours">
+      <legend class="solid-record-prop">${esc(name)}</legend>
+      <div class="solid-colours">
+        ${PALETTE.map(([label, hex]) => tile(label, hex)).join('')}
+        ${[...added].map(hex => tile(hex, hex, ' solid-colour-added')).join('')}
+        <label class="solid-colour solid-colour-other" title="Other colour…"><input type="color" aria-label="Other ${esc(name)} colour…">${icon('plus')}</label>
+      </div>
+    </fieldset>`;
+  }
+
   function edit() {
     main.innerHTML = `${head()}
       <div class="solid-record profile-record" data-profile-editor>
@@ -143,7 +161,7 @@
         ${section('about', single('birthday', 'birthday', P.birthday, { placeholder: 'such as 14 May' }) + single('note', 'about me', P.note))}
         ${group('knows', P.knows, 'people you know', 'Others can see who you list here. Choose people from your address books.')}
         ${group('more', P.more, 'more')}
-        ${section('colours', single('background', 'background', P.colours.background, { type: 'color' }) + single('highlight', 'highlight', P.colours.highlight, { type: 'color' }))}
+        ${section('colours', colourPicker('background', P.colours.background) + colourPicker('highlight', P.colours.highlight) + '<p class="solid-record-note">Apps that show your profile may use these, such as for your initials.</p>')}
       </div>
       <datalist id="profile-people">${C.CONTACTS.filter(each => each.type === 'person' && !each.me).map(each => `<option value="${esc(each.name)}"></option>`).join('')}</datalist>
       <datalist id="profile-organisations">${C.CONTACTS.filter(each => each.type === 'organisation').map(each => `<option value="${esc(each.name)}"></option>`).join('')}</datalist>
@@ -172,7 +190,9 @@
     P.address = { street: value('street'), city: value('city'), country: value('country') };
     P.birthday = value('birthday');
     P.note = value('note');
-    P.colours = { background: value('background'), highlight: value('highlight') };
+    const colour = name => editor.querySelector(`input[name="${name}"]:checked`)?.value || P.colours[name];
+    P.colours = { background: colour('background'), highlight: colour('highlight') };
+    for (const each of Object.values(P.colours)) if (!PALETTE.some(([, hex]) => hex === each)) added.add(each);
     const lines = name => [...editor.querySelectorAll(`[data-group="${name}"] [data-line]`)].map(line => [line.querySelector('input.solid-record-prop')?.value.trim() || '', line.querySelector('input.solid-record-value').value.trim()]).filter(([, text]) => text);
     P.phones = lines('phones').map(([kind, text]) => [kind || 'other', text]);
     P.emails = lines('emails').map(([kind, text]) => [kind || 'other', text]);
@@ -208,7 +228,7 @@
   // property moves to its value, up and down move between lines.
   main.addEventListener('keydown', event => {
     const input = event.target;
-    if (!input.matches?.('[data-profile-editor] input') || event.isComposing || event.altKey) return;
+    if (!input.matches?.('[data-profile-editor] input:not([type="radio"], [type="color"])') || event.isComposing || event.altKey) return;
     const line = input.closest('[data-line]');
     const all = [...main.querySelectorAll('[data-line]')];
     if (event.key === 'Enter') {

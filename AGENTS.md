@@ -79,6 +79,7 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 
 - **Profile is your public profile, and says so.** It is the document at your WebID, which anyone can read. It reads like a contact card and edits in place like one, with the sync states under the name and "discard changes" while a change has not reached the pod.
 - **Profile stays small.** It holds what Workbench's Profile already edits (name, nickname, pronouns, role and organisation, phone, email, website, address, birthday, about me, colours), plus accounts elsewhere and a QR code of your WebID to share. A CV, skills and languages, which SolidOS also puts in the profile, wait for an app of their own. People you know (`foaf:knows`) are chosen from People. Anything else in the document shows under "more" and is kept.
+- **Colours lead with the palette.** Profile's background and highlight are chosen with the colour picker (`src/colour-picker.css`): the accent colours first, then any other colour by the device's own dialog. Initials in Profile and People show a person's colours, with black or white text where their highlight would be hard to read.
 - **Your own card in People** is the first row, above the index, and out of a search. It shows your public profile's lines with "public profile" as their source, and links to Profile to edit them.
 
 ### Linked data, viewing and editing
