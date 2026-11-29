@@ -139,6 +139,7 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 - **Who can read a bookmark is who can read its collection** (decided 29 November). A collection is one file with one audience, set with the Share dialog; saving chooses the collection, and says who will read it. Saving to a public collection first shows exactly what anyone will read.
 - **A save keeps its date.** Editing never changes it; bookmarks that never had one show "date unknown", last.
 - **Each save is its own record.** Tags and "also saved by" show saves of the same page together, each with its owner's words. Someone else's bookmark is saved as your own, with a link to where you found it.
+- **Large collections:** the app opens on recent (opened lately, kept on the device, and popular among those you follow). saved is a jump list of months and tags one of initials. A month is a resource per collection, loaded as it comes into view. Search stays a command in the app bar.
 - **Following is reading:** their saves in feeds is a switch, and each of their collections a checkbox for tags and search. They aren't told.
 
 ### Linked data, viewing and editing

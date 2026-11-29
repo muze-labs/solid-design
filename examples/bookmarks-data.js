@@ -97,6 +97,37 @@
     })
   ];
 
+  // A larger archive, so the example shows hundreds of saves: about two
+  // years of a few links a week, spread over your three collections. Made
+  // the same every time. August 2025 has none (a holiday), so its month in
+  // the jump list is dimmed.
+  const ARCHIVE = [
+    ['design', ['Grids that hold', 'Type scales for small screens', 'Designing empty states', 'Colour as meaning', 'Icons that explain themselves', 'Motion with a purpose', 'Line length and reading', 'Lowercase interfaces', 'Contrast without shadows', 'Pivot or panorama'], ['typeset.example', 'grids.example', 'motion.example']],
+    ['Solid', ['Access control, explained', 'Pods for teams', 'Type indexes in practice', 'Notifications on a pod', 'Linking records across pods', 'WebIDs for organisations', 'Moving between providers', 'Containers and slugs'], ['pods.example', 'linkeddata.example']],
+    ['local-first', ['Sync without a server', 'Conflicts people understand', 'Offline by default', 'CRDTs in plain words', 'Caches that tell the truth'], ['offline.example', 'sync.example']],
+    ['print lab', ['Paper weights compared', 'Laser cutting plywood', 'Screen printing at home', 'Inks that last', 'Binding a zine'], ['printlab.example', 'paper.example']],
+    ['writing', ['Short sentences', 'Writing help pages', 'Naming things', 'Plain words for settings', 'Errors that help'], ['words.example', 'docs.example']],
+    ['accessibility', ['Focus you can see', 'Screen readers and lists', 'Keyboard first', 'Forms that explain', 'Reduced motion'], ['a11y.example', 'inclusive.example']],
+    ['funding', ['Grants for makerspaces', 'Writing a budget', 'Community shares', 'Reporting to funders'], ['funds.example', 'commons.example']]
+  ];
+  let seed = 7;
+  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const pick = list => list[Math.floor(next() * list.length)];
+  const COLLECTION_IDS = ['reading', 'reading', 'research', 'links'];
+  for (let day = Date.parse('2025-01-03'); day < Date.parse('2026-11-01'); day += 86400000 * (1 + Math.floor(next() * 4))) {
+    const date = new Date(day).toISOString().slice(0, 10);
+    if (date.startsWith('2025-08')) continue;
+    const [tag, titles, sites] = pick(ARCHIVE);
+    const title = pick(titles);
+    const site = pick(sites);
+    const extra = next() < 0.3 ? [pick(ARCHIVE)[0]] : [];
+    const tags = [...new Set([tag, ...extra])];
+    const hour = String(7 + Math.floor(next() * 15)).padStart(2, '0');
+    const id = `a-${date}-${BOOKMARKS.length}`;
+    BOOKMARKS.push(bookmark(id, pick(COLLECTION_IDS), `${date}T${hour}:${next() < 0.5 ? '15' : '40'}`,
+      `https://${site}/${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`, title, { tags, ...(next() < 0.35 ? { note: 'Worth coming back to.' } : {}) }));
+  }
+
   // Entries of the feeds you bookmarked, by the source's own date.
   const ENTRIES = [
     { id: 'forum-release', source: 'forum', date: '2026-11-29T09:12', title: 'Notes from the November community call', target: 'https://forum.solidproject.org/' },
@@ -104,6 +135,9 @@
     { id: 'forum-migrate', source: 'forum', date: '2026-11-26T15:02', title: 'Moving a pod between providers', target: 'https://forum.solidproject.org/' },
     { id: 'hn-feeds', source: 'hn', date: '2026-11-25T18:20', title: 'RSS is still the best way to follow the web', target: 'https://blog.example.net/rss-still', discussion: 'https://news.ycombinator.com/' }
   ];
+  // What you opened lately on this device, newest first. Kept locally: it
+  // says what you read, which isn't for the pod to know unless you choose.
+  const OPENED = ['finances', 'protocol', 'metro', 'riso'];
   // How each feed source last refreshed. Quiet is not the same as broken.
   const SOURCES = {
     forum: { refreshed: '10 minutes ago', state: 'ok' },
@@ -140,7 +174,7 @@
   const sameTarget = (a, b) => a.target === b.target;
 
   window.SolidBookmarks = {
-    TODAY, SAM, JULIA, VERA, VINCE, COLLECTIONS, FOLLOWING, BOOKMARKS, ENTRIES, SOURCES,
+    TODAY, SAM, JULIA, VERA, VINCE, COLLECTIONS, FOLLOWING, BOOKMARKS, ENTRIES, SOURCES, OPENED, MONTHS,
     dateLabel, periodOf, tagKey, hostOf, sameTarget
   };
 })();

@@ -66,14 +66,23 @@
       <section class="solid-master bm-master" id="bm-list" aria-label="Bookmarks">
         <div class="solid-pivot" data-solid-pivot-local>
           <nav class="solid-pivot-headers" aria-label="Bookmarks">
+            <a class="solid-pivot-header" href="#bm-recent">recent</a>
             <a class="solid-pivot-header" href="#bm-saved">saved</a>
             <a class="solid-pivot-header" href="#bm-tags">tags</a>
             <a class="solid-pivot-header" href="#bm-feeds">feeds</a>
             <a class="solid-pivot-header" href="#bm-people">people</a>
           </nav>
 
-          <!-- Your own saves, newest first; undated ones last. -->
-          <section class="solid-pivot-panel" id="bm-saved" aria-label="Your bookmarks" data-solid-filter>
+          <!-- Where the app opens: what you opened lately, and what is popular. -->
+          <section class="solid-pivot-panel" id="bm-recent" aria-label="Recent and popular">
+            <div data-bm-recent></div>
+          </section>
+
+          <!-- All your saves: a jump list of months, newest first; undated
+               ones last. Months load as they come into view. -->
+          <section class="solid-pivot-panel solid-letter-list" id="bm-saved" aria-label="Your bookmarks" data-solid-filter>
+            <p id="bm-months-hint" hidden>Shows all months</p>
+            <nav class="solid-jump-index bm-months" id="bm-months" aria-label="Jump to month"></nav>
             <div data-bm-saved></div>
             <div class="solid-empty" data-solid-empty hidden>
               <p class="solid-empty-title">no bookmarks found</p>
@@ -92,9 +101,11 @@
           </section>
 
           <!-- Tags: yours and those of the collections you follow, as one. -->
-          <section class="solid-pivot-panel" id="bm-tags" aria-label="Tags">
+          <section class="solid-pivot-panel solid-letter-list" id="bm-tags" aria-label="Tags">
+            <p id="bm-letters-hint" hidden>Shows all initials</p>
+            <nav class="solid-jump-index" id="bm-letters" aria-label="Jump to initial"></nav>
             <p class="bm-lead">Your tags and those of the people you follow. The same word in any case is one tag.</p>
-            <ul class="solid-list" data-bm-tags></ul>
+            <div data-bm-tags></div>
           </section>
 
           <!-- What’s new: followed people’s saves and the feeds you saved. -->

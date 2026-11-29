@@ -95,23 +95,96 @@
   function savedRow(bookmark) {
     return `<li data-solid-in="${esc(bookmark.collection)}"><a class="solid-row" id="row-b-${esc(bookmark.id)}" href="#b-${esc(bookmark.id)}">${icon(KINDS[bookmark.kind].icon)}${esc(bookmark.title)}<span class="solid-row-note">${esc(whereOf(bookmark) + tagsOf(bookmark))}</span><span hidden>${esc([bookmark.note, bookmark.summary].filter(Boolean).join(' '))}</span></a></li>`;
   }
+  // saved is a jump list of months, newest first, as People is of
+  // initials: a month's tile opens the index of every month. Each month of a
+  // collection is a resource of its own on the pod, so only the months
+  // coming into view are loaded; the pod's listing says which months exist.
+  const MONTH_NAMES = B.MONTHS.map(name => name.slice(0, 3).toLowerCase());
+  const thisYear = B.TODAY.slice(0, 4);
+  const monthOf = bookmark => bookmark.saved ? bookmark.saved.slice(0, 7) : 'unknown';
+  // A month's tile names its year only when it isn't this year; the index
+  // says it to screen readers, so tile and heading read the same.
+  function monthLabel(month, yearClass) {
+    if (month === 'unknown') return '?';
+    const [year, number] = month.split('-');
+    return `${MONTH_NAMES[Number(number) - 1]}${year === thisYear ? '' : `<span class="${yearClass}"> ${year}</span>`}`;
+  }
+  const monthTitle = month => month === 'unknown' ? 'date unknown' : `${B.MONTHS[Number(month.slice(5)) - 1]} ${month.slice(0, 4)}`;
+  const loaded = new Set();
+  const monthsOfMine = () => {
+    const months = [...new Set(bookmarks.filter(isMine).filter(each => each.saved).map(monthOf))].sort().reverse();
+    return bookmarks.some(each => isMine(each) && !each.saved) ? [...months, 'unknown'] : months;
+  };
+  function monthRows(month) {
+    const rows = bookmarks.filter(each => isMine(each) && monthOf(each) === month);
+    if (month !== 'unknown') rows.sort(newestFirst);
+    return rows.map(savedRow).join('');
+  }
+  const loadingRow = month => `<li class="bm-month-loading" data-bm-load="${month}"><div class="solid-progress" aria-hidden="true">${'<span class="solid-progress-dot"></span>'.repeat(5)}</div><p class="solid-status">loading ${esc(monthTitle(month).toLowerCase())}…</p></li>`;
   function renderSaved() {
-    const mine = bookmarks.filter(isMine);
-    const dated = mine.filter(each => each.saved).sort(newestFirst);
-    const groups = [];
-    for (const bookmark of [...dated, ...mine.filter(each => !each.saved)]) {
-      const period = B.periodOf(bookmark.saved);
-      let group = groups.find(each => each.id === period.id);
-      if (!group) groups.push(group = { ...period, rows: [] });
-      group.rows.push(savedRow(bookmark));
-    }
-    document.querySelector('[data-bm-saved]').innerHTML = groups.map(group => `<section data-solid-group aria-labelledby="bm-group-${group.id}">
-      <h2 class="solid-group-title" id="bm-group-${group.id}">${esc(group.title)}</h2>
-      ${group.id === 'unknown' ? '<p class="solid-caption bm-group-note">Saved before dates were kept, in the order they came.</p>' : ''}
-      <ul class="solid-list">${group.rows.join('')}</ul>
+    const months = monthsOfMine();
+    // The newest months come with the app; the rest as they come into view.
+    for (const month of months.slice(0, 2)) loaded.add(month);
+    const years = [...new Set(months.filter(month => month !== 'unknown').map(month => month.slice(0, 4)))];
+    const tiles = years.map(year => `<p class="bm-index-year">${year}</p>${MONTH_NAMES.map((name, number) => {
+      const month = `${year}-${String(number + 1).padStart(2, '0')}`;
+      if (month > B.TODAY.slice(0, 7)) return '';
+      return months.includes(month)
+        ? `<a class="solid-jump" href="#bm-group-${month}">${monthLabel(month, 'solid-sr-only')}</a>`
+        : `<a class="solid-jump" role="link" aria-disabled="true">${monthLabel(month, 'solid-sr-only')}</a>`;
+    }).join('')}`).join('');
+    const unknown = months.includes('unknown') ? `<p class="bm-index-year">date unknown</p><a class="solid-jump" href="#bm-group-unknown">?</a>` : '';
+    document.getElementById('bm-months').innerHTML = tiles + unknown;
+    document.querySelector('[data-bm-saved]').innerHTML = months.map(month => `<section data-solid-group aria-labelledby="bm-group-${month}">
+      <h2 class="solid-group-letter" id="bm-group-${month}" tabindex="-1" aria-label="${esc(monthTitle(month))}"><a class="solid-jump" href="#bm-months" aria-describedby="bm-months-hint">${monthLabel(month, 'bm-tile-year')}</a></h2>
+      ${month === 'unknown' ? '<p class="solid-caption bm-group-note">Saved before dates were kept, in the order they came.</p>' : ''}
+      <ul class="solid-list" data-bm-month="${month}">${loaded.has(month) ? monthRows(month) : loadingRow(month)}</ul>
     </section>`).join('');
+    watchMonths();
     document.getElementById('bm-saved').dispatchEvent(new Event('solid-filter'));
   }
+  // A month loads when it comes into view: after a jump, or by scrolling.
+  // After a jump, months above the chosen one that load meanwhile would
+  // push it away: it is kept in place until they have.
+  let jumpedTo = null;
+  function loadMonth(month) {
+    if (loaded.has(month)) return;
+    loaded.add(month);
+    const list = document.querySelector(`[data-bm-month="${month}"]`);
+    if (list) list.innerHTML = monthRows(month);
+    document.getElementById('bm-saved').dispatchEvent(new Event('solid-filter'));
+    if (jumpedTo && list && list.compareDocumentPosition(jumpedTo) & Node.DOCUMENT_POSITION_FOLLOWING) {
+      jumpedTo.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
+  }
+  document.addEventListener('click', event => {
+    const tile = event.target.closest('#bm-months a[href]');
+    if (!tile) return;
+    const month = tile.hash.slice('#bm-group-'.length);
+    jumpedTo = document.getElementById(`bm-group-${month}`);
+    loadMonth(month);
+    setTimeout(() => { jumpedTo = null; }, 2000);
+  });
+  const monthWatcher = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      monthWatcher.unobserve(entry.target);
+      // The pretend pod answers a moment later.
+      setTimeout(() => loadMonth(entry.target.dataset.bmLoad), 450);
+    }
+  }) : null;
+  function watchMonths() {
+    for (const row of document.querySelectorAll('[data-bm-load]')) {
+      if (monthWatcher) monthWatcher.observe(row);
+      else loadMonth(row.dataset.bmLoad);
+    }
+  }
+  // Search looks in every month, so it loads them all; on a real pod an
+  // index in the pod answers instead (see docs/bookmarks.md).
+  document.addEventListener('click', event => {
+    if (!event.target.closest('[data-solid-search-toggle]')) return;
+    for (const month of monthsOfMine()) loadMonth(month);
+  });
 
   // The filter: which of your collections show in saved, remembered.
   function renderFilter() {
@@ -148,15 +221,73 @@
     }
     return [...tags.values()].sort((a, b) => b.saves.length - a.saves.length || a.key.localeCompare(b.key));
   }
+  // tags: a jump list of initials, as People.
+  const initialOf = tag => /^[a-z]/i.test(tag.key) ? tag.key[0] : '#';
   function renderTags() {
-    const tags = tagIndex();
-    document.querySelector('[data-bm-tags]').innerHTML = tags.map(tag => {
-      const people = [...new Set(tag.saves.map(each => collectionOf(each).owner))].map(nameOf);
-      return `<li><a class="solid-row" id="row-tag-${slug(tag.key)}" href="#tag-${slug(tag.key)}">${esc(tag.label)}<span class="solid-row-note">${tag.saves.length} ${tag.saves.length === 1 ? 'bookmark' : 'bookmarks'} · ${esc(people.join(', '))}</span></a></li>`;
-    }).join('');
+    const tags = tagIndex().sort((a, b) => a.key.localeCompare(b.key));
+    const letters = ['#', ...'abcdefghijklmnopqrstuvwxyz'];
+    const groups = letters.map(letter => [letter, tags.filter(tag => initialOf(tag) === letter)]).filter(([, list]) => list.length);
+    document.getElementById('bm-letters').innerHTML = letters.map(letter => groups.some(([each]) => each === letter)
+      ? `<a class="solid-jump" href="#bm-tags-${letter === '#' ? 'other' : letter}">${letter}</a>`
+      : `<a class="solid-jump" role="link" aria-disabled="true">${letter}</a>`).join('');
+    document.querySelector('[data-bm-tags]').innerHTML = groups.map(([letter, list]) => `<section aria-labelledby="bm-tags-${letter === '#' ? 'other' : letter}">
+      <h2 class="solid-group-letter" id="bm-tags-${letter === '#' ? 'other' : letter}" tabindex="-1"><a class="solid-jump" href="#bm-letters" aria-describedby="bm-letters-hint">${letter}</a></h2>
+      <ul class="solid-list">${list.map(tag => {
+        const people = [...new Set(tag.saves.map(each => collectionOf(each).owner))].map(nameOf);
+        return `<li><a class="solid-row" id="row-tag-${slug(tag.key)}" href="#tag-${slug(tag.key)}">${esc(tag.label)}<span class="solid-row-note">${tag.saves.length} ${tag.saves.length === 1 ? 'bookmark' : 'bookmarks'} · ${esc(people.join(', '))}</span></a></li>`;
+      }).join('')}</ul>
+    </section>`).join('');
     document.querySelector('[data-bm-tag-list]').innerHTML = tags.filter(tag => tag.mine).map(tag => `<option value="${esc(tag.label)}">`).join('');
     return tags;
   }
+
+  // recent: what you opened lately, and what is popular among the people
+  // you follow. Small and quick, so the app opens here.
+  const opened = read('solid-guide-bookmarks-opened', B.OPENED);
+  const POPULAR_DAYS = 30;
+  function popular() {
+    const since = new Date(Date.parse(B.TODAY) - POPULAR_DAYS * 86400000).toISOString().slice(0, 10);
+    const readable = bookmarks.filter(each => (visible(each) || following[collectionOf(each).owner]?.feed) && each.saved && each.saved >= since);
+    const targets = new Map();
+    for (const bookmark of readable) {
+      if (!targets.has(bookmark.target)) targets.set(bookmark.target, []);
+      targets.get(bookmark.target).push(bookmark);
+    }
+    return [...targets.values()]
+      .map(saves => [...new Map(saves.map(each => [collectionOf(each).owner, each])).values()])
+      .filter(saves => saves.length > 1)
+      .sort((a, b) => b.length - a.length || newestFirst(a[0], b[0]));
+  }
+  function renderRecent() {
+    const lately = opened.map(id => byId[id]).filter(Boolean);
+    const hot = popular();
+    document.querySelector('[data-bm-recent]').innerHTML = `
+      <section aria-labelledby="bm-recent-opened">
+        <h2 class="solid-group-title" id="bm-recent-opened">opened lately</h2>
+        ${lately.length ? `<ul class="solid-list">${lately.map(each => `<li><a class="solid-row" href="#b-${esc(each.id)}">${icon(KINDS[each.kind].icon)}${esc(each.title)}<span class="solid-row-note">${esc(whereOf(each))}</span></a></li>`).join('')}</ul>`
+          : '<p class="bm-lead">Bookmarks you open show here.</p>'}
+        <p class="solid-caption bm-group-note">Kept on this device only.</p>
+      </section>
+      <section aria-labelledby="bm-recent-popular">
+        <h2 class="solid-group-title" id="bm-recent-popular">popular</h2>
+        ${hot.length ? `<ul class="solid-list">${hot.map(saves => {
+          const first = saves.find(isMine) || saves[0];
+          return `<li><a class="solid-row" href="#b-${esc(first.id)}">${icon(KINDS[first.kind].icon)}${esc(first.title)}<span class="solid-row-note">${esc(`saved by ${saves.map(each => nameOf(collectionOf(each).owner)).join(', ')}`)}</span></a></li>`;
+        }).join('')}</ul>` : '<p class="bm-lead">Pages saved by more than one of you and the people you follow show here.</p>'}
+        <p class="solid-caption bm-group-note">Saved by more than one of you and the people you follow in the last ${POPULAR_DAYS} days.</p>
+      </section>`;
+  }
+  // Opening a bookmark's page counts as opened, here only.
+  document.addEventListener('click', event => {
+    const row = event.target.closest('.bm-detail .solid-action-rows a[href]');
+    const article = row?.closest('article[id^="b-"]');
+    if (!article) return;
+    const id = article.id.slice(2);
+    opened.splice(0, opened.length, id, ...opened.filter(each => each !== id).slice(0, 7));
+    write('solid-guide-bookmarks-opened', opened);
+    renderRecent();
+  });
+
   // One tag: each page once, with every save of it under it.
   function tagDetail(tag) {
     const targets = [];
@@ -311,7 +442,7 @@
     if (bookmark.kind === 'place') add('open in documents', `documents.html#page-${bookmark.document.page}`, `${bookmark.document.name} · page ${bookmark.document.page}${bookmark.document.at ? ` · ${bookmark.document.at}` : ''}`, false);
     else if (bookmark.kind === 'feed') {
       const count = B.ENTRIES.filter(entry => entry.source === bookmark.id).length;
-      if (count) rows.push(`<li><button type="button" class="solid-row" data-bm-pivot="1">read in feeds<span class="solid-row-note">${count} new ${count === 1 ? 'entry' : 'entries'}</span></button></li>`);
+      if (count) rows.push(`<li><button type="button" class="solid-row" data-bm-pivot="3">read in feeds<span class="solid-row-note">${count} new ${count === 1 ? 'entry' : 'entries'}</span></button></li>`);
       add('visit site', `https://${bookmark.site}/`, bookmark.site);
     }
     else add('open', bookmark.target, B.hostOf(bookmark.target));
@@ -427,6 +558,7 @@
     renderSaved();
     renderFilter();
     renderTags();
+    renderRecent();
     renderFeeds();
     renderPeople();
     renderDetails();
@@ -544,7 +676,7 @@
     saveChanges();
     renderAll();
     // Show it where it now is: first in saved.
-    document.querySelector('.bm-master .solid-pivot').dispatchEvent(new CustomEvent('solid-pivot-select', { detail: { index: 0 } }));
+    document.querySelector('.bm-master .solid-pivot').dispatchEvent(new CustomEvent('solid-pivot-select', { detail: { index: 1 } }));
     location.hash = `b-${bookmark.id}`;
     sync(bookmark);
   });
@@ -618,6 +750,7 @@
     write('solid-guide-bookmarks-following', following);
     renderSaved();
     renderTags();
+    renderRecent();
     renderFeeds();
     renderPeople();
   });
