@@ -23,6 +23,7 @@ On a page, each pane can carry its own bars so toolbars never stack—not with e
 
 - Put the list's search bar and application bar in `.solid-pane-end` at the end of `.solid-master`. The list fills the height below the header, so its bars sit at the bottom even when the list is short and match only the list's width.
 - Start a `.solid-detail` with a row of text buttons (`solid-actions`) or a `solid-command-bar solid-app-bar` toolbar, which sticks to the top of the detail while it scrolls.
+- A detail can also end with `.solid-pane-end`, for commands about what it shows, such as searching a long detail: a search bar opening directly above an application bar, as in the list. It stays at the bottom of the detail, however short the detail is. Keep its actions on the item (Back, Edit) at the top.
 
 ```html
 <section class="solid-master">

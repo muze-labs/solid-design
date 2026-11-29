@@ -15,7 +15,7 @@ The [README](README.md) explains the goals, setup and links to every component's
 | `js/*.mjs` | Optional enhancements | `SolidWorkbenchDesign.init(root)` enhances everything under `root`, and is safe to call again on new content. |
 | `dist/` | Built bundles | Generated: don't edit. `npm run build` writes them; `npm run dev` rebuilds on change. |
 | `examples/parts/*.html` | Guide fragments | Edit these and `examples/guide.template.html`, not `examples/index.html`, which is generated. |
-| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Viewer, Documents, Presenter, Profile, Account (`account.html`, `account-app.js`; the corner in `account.js`), Sharing (`share.html`, `share-app.js`, `share-data.js`; the dialog in `share-dialog.js`), Zett, Notebook, Launcher, Preferences (`preferences.html`, `preferences-app.*`), and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
+| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Viewer, Documents, Presenter, Profile, Account (`account.html`, `account-app.js`; the corner in `account.js`), Sharing (`share.html`, `share-app.js`, `share-data.js`; the dialog in `share-dialog.js`), Bookmarks (`bookmarks.html`, `bookmarks.js`, `bookmarks-data.js`), Zett, Notebook, Launcher, Preferences (`preferences.html`, `preferences-app.*`), and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
 
 The example apps' data, pods, files index, capability bus and saving are pretend: in-memory data, `localStorage`, one page standing in for many apps. Copy their markup, layout and interaction. Don't copy their data handling as if it were a real Solid client.
 
@@ -132,6 +132,19 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 - **Sharing takes a button; changes and stopping apply at once,** stopping with undo in the row. It says when someone can still open it because it is public. People aren't told yet, and the dialog says so, with the address to send.
 - **Someone else's file** says who shares it with you and to ask them; there is no form.
 
+### Bookmarks
+
+[docs/bookmarks.md](docs/bookmarks.md) has the screens and the reasons; Workbench's Social Bookmarks design has the product.
+
+- **Who can read a bookmark is who can read its collection** (decided 29 November). A collection is one file with one audience, set with the Share dialog; saving chooses the collection, and says who will read it. Saving to a public collection first shows exactly what anyone will read.
+- **A save keeps its date.** Editing never changes it; bookmarks that never had one show "date unknown", last.
+- **Each save is its own record.** Tags and "also saved by" show saves of the same page together, each with its owner's words. Someone else's bookmark is saved as your own, with a link to where you found it.
+- **Large collections:** the app opens on recent (opened lately, kept on the device, and popular among those you follow). saved is a jump list of months and tags one of initials. A month is a resource per collection, loaded as it comes into view. Search stays a command in the app bar.
+- **Who you follow lives in feeds,** above what's new from them: people and saved feeds in one collapsible group, with no view of their own.
+- **Following is reading:** their saves in feeds is a switch, and each of their collections a checkbox for tags and search. They aren't told.
+- **Feeds and tags read as a reader, a month at a time:** a saved feed, a person, your own feed and a tag open in the detail as entries with icon, title, summary and, for saves, the note (a tag groups each month's saves by page). The month is an accent tile that opens every month as tiles, so any month is two taps away. Search looks in every month, as in the list: a search command in the detail's own bar at the bottom, the field opening directly above it. Your own feed can be read as anyone or as each person it is shared with.
+- **Title, summary and icon come from the page and are kept in the bookmark.** The link metadata service gives title, description and icon; the assistant, when there is one, only suggests a summary, and the bookmark keeps who wrote it. Without an assistant the summary is written by hand, starting from the page's description if it has one.
+
 ### Linked data, viewing and editing
 
 - **Cards use friendly names only.** A record shows as lines of a property and its value, the Zett card model, so any linked data can show. Technical terms (`schema:memberOf`) stay in the data for later and don't show in views. A property with several values is one line per value in the data; the card shows them together.
@@ -212,6 +225,7 @@ These aren't designed yet. Don't treat their absence as a decision.
   - Groups, and apps you trust (`acl:origin`), in who can open something.
   - Sharing from a contact: choosing files to share with that person.
   - ACP pods, which need their own wording where they differ from WAC.
+- **Bookmarks:** browser import, suggested topics, link checks and updating summaries when a page changes, date-range search, Launcher shortcuts and widgets, delete with undo.
 - **Embeds:**
   - A confirmation of what an embed may read when it is pinned or inserted.
   - `changed` updates driven by Solid notifications.

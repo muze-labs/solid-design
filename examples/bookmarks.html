@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bookmarks · Solid Workbench</title>
+  <link rel="stylesheet" href="theds.css">
+  <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="bookmarks.css">
+  <script>
+    // Apply saved light/dark, accent and accessibility choices before the first paint; otherwise follow the system.
+    const savedMode = localStorage.getItem('solid-guide-mode');
+    if (savedMode && /^(light|dark)$/.test(savedMode)) document.documentElement.classList.add(`ds-${savedMode}mode`);
+    const savedAccent = localStorage.getItem('solid-guide-accent');
+    if (savedAccent && /^#[0-9a-f]{6}$/i.test(savedAccent)) {
+      document.documentElement.classList.add('solid-accent-custom');
+      document.documentElement.style.setProperty('--solid-custom-accent', savedAccent);
+    } else if (savedAccent && /^[a-z]+$/.test(savedAccent)) {
+      document.documentElement.classList.add(`solid-accent-${savedAccent}`);
+    }
+    const savedScale = localStorage.getItem('solid-guide-text-scale');
+    if (savedScale && /^(90|100|110|120)$/.test(savedScale) && savedScale !== '100') document.documentElement.style.fontSize = `${savedScale}%`;
+    if (localStorage.getItem('solid-guide-density') === 'compact') document.documentElement.classList.add('solid-density-compact');
+    if (localStorage.getItem('solid-guide-motion') === 'reduce') document.documentElement.classList.add('solid-reduce-motion');
+    if (localStorage.getItem('solid-guide-contrast') === 'high') document.documentElement.classList.add('solid-high-contrast');
+    // Shown inside another app's view (bookmarks.html?embedded): leave the corner and title to the host.
+    if (new URLSearchParams(location.search).has('embedded')) document.documentElement.classList.add('solid-embedded');
+  </script>
+</head>
+<!--
+  Bookmarks: links and places in documents you save, with a note on why,
+  in collections that each have one audience (only you, people you choose,
+  or anyone), and the saves of people you follow. bookmarks.js draws the
+  lists and details from bookmarks-data.js. See docs/bookmarks.md.
+-->
+<body class="solid-theme solid-app bookmarks" data-connection="online">
+  <div class="solid-app-corner">
+    <button type="button" class="solid-corner-name" data-account-name commandfor="profile-dialog" command="show-modal" title="View your profile">Sam Jansen</button>
+    <button type="button" class="solid-corner-button" data-connection-status commandfor="account-dialog" command="show-modal" aria-label="Connected. Open account" title="Connected">
+      <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud"></use></svg>
+    </button>
+    <div class="solid-menu-scope">
+      <button type="button" class="solid-corner-button solid-corner-marker solid-menu-trigger" popovertarget="account-menu" aria-label="Account and preferences" title="Account and preferences">
+        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#user"></use></svg>
+      </button>
+      <div class="solid-menu" id="account-menu" popover>
+        <ul role="list">
+          <li data-account-signed-in><button type="button" class="solid-menu-item" commandfor="profile-dialog" command="show-modal">profile</button></li>
+          <li><button type="button" class="solid-menu-item" commandfor="account-dialog" command="show-modal">account</button></li>
+          <li><button type="button" class="solid-menu-item" commandfor="preferences-dialog" command="show-modal">preferences</button></li>
+        </ul>
+        <p class="solid-menu-heading" id="workspaces-heading">workspaces</p>
+        <ul role="list" aria-labelledby="workspaces-heading">
+          <li><button type="button" class="solid-menu-item" data-workspace="studio" aria-current="true">studio</button></li>
+          <li><button type="button" class="solid-menu-item" data-workspace="home">home</button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="solid-app-scroll">
+    <header class="solid-app-header">
+      <p class="solid-context" data-bm-context>Solid Workbench</p>
+      <h1 class="solid-title">bookmarks</h1>
+    </header>
+    <div class="solid-list-detail solid-list-detail-page" id="bm-layout">
+      <section class="solid-master bm-master" id="bm-list" aria-label="Bookmarks">
+        <div class="solid-pivot" data-solid-pivot-local>
+          <nav class="solid-pivot-headers" aria-label="Bookmarks">
+            <a class="solid-pivot-header" href="#bm-recent">recent</a>
+            <a class="solid-pivot-header" href="#bm-saved">saved</a>
+            <a class="solid-pivot-header" href="#bm-tags">tags</a>
+            <a class="solid-pivot-header" href="#bm-feeds">feeds</a>
+          </nav>
+
+          <!-- Where the app opens: what you opened lately, and what is popular. -->
+          <section class="solid-pivot-panel" id="bm-recent" aria-label="Recent and popular">
+            <div data-bm-recent></div>
+          </section>
+
+          <!-- All your saves: a jump list of months, newest first; undated
+               ones last. Months load as they come into view. -->
+          <section class="solid-pivot-panel solid-letter-list" id="bm-saved" aria-label="Your bookmarks" data-solid-filter>
+            <p id="bm-months-hint" hidden>Shows all months</p>
+            <nav class="solid-jump-index bm-months" id="bm-months" aria-label="Jump to month"></nav>
+            <div data-bm-saved></div>
+            <div class="solid-empty" data-solid-empty hidden>
+              <p class="solid-empty-title">no bookmarks found</p>
+              <p class="solid-empty-text">Search looks in titles, sites, tags, notes and summaries of your own bookmarks. Try one word, or part of a site’s name.</p>
+            </div>
+            <div class="solid-empty" data-solid-none hidden>
+              <p class="solid-empty-title">nothing saved yet</p>
+              <p class="solid-empty-text" data-bm-none-text>Save a link, or bookmark a place in a document in Documents.</p>
+              <button type="button" class="solid-button solid-button-primary" data-bm-new>Save a link</button>
+            </div>
+            <div class="solid-empty" data-solid-none-shown hidden>
+              <p class="solid-empty-title">no collections shown</p>
+              <p class="solid-empty-text">Choose the collections to show bookmarks from.</p>
+              <button type="button" class="solid-button solid-button-primary" commandfor="bm-collections" command="show-modal">Choose collections</button>
+            </div>
+          </section>
+
+          <!-- Tags: yours and those of the collections you follow, as one. -->
+          <section class="solid-pivot-panel solid-letter-list" id="bm-tags" aria-label="Tags">
+            <p id="bm-letters-hint" hidden>Shows all initials</p>
+            <nav class="solid-jump-index" id="bm-letters" aria-label="Jump to initial"></nav>
+            <p class="bm-lead">Your tags and those of the people you follow. The same word in any case is one tag.</p>
+            <div data-bm-tags></div>
+          </section>
+
+          <!-- Who and what you follow (people and feeds you saved), then what’s new from them. -->
+          <section class="solid-pivot-panel" id="bm-feeds" aria-label="Feeds">
+            <details class="solid-group" open>
+              <summary><h2 class="solid-group-title">following</h2><span class="solid-group-count" data-bm-following-count></span></summary>
+              <ul class="solid-list" data-bm-following></ul>
+              <p class="solid-actions solid-actions-start"><button type="button" class="solid-button" commandfor="bm-follow" command="show-modal">Follow someone</button></p>
+            </details>
+            <div data-bm-feeds></div>
+            <p class="solid-caption bm-lead">Reading a feed saves nothing. <strong>save</strong> on an entry makes a bookmark of your own.</p>
+          </section>
+        </div>
+
+        <div class="solid-pane-end">
+          <div class="solid-search-bar" id="bm-search" data-solid-search hidden>
+            <div class="solid-search">
+              <svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>
+              <input class="solid-control solid-search-input" id="bm-search-input" type="search" autocomplete="off" title="Search your bookmarks" placeholder="Search your bookmarks" aria-controls="bm-saved">
+            </div>
+            <p class="solid-status" data-solid-results role="status"></p>
+          </div>
+          <nav class="solid-command-bar solid-app-bar" aria-label="Bookmarks">
+            <button type="button" class="solid-command" data-solid-search-toggle aria-controls="bm-search" aria-expanded="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>search</button>
+            <button type="button" class="solid-command" commandfor="bm-collections" command="show-modal"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#filter"></use></svg>filter</button>
+            <button type="button" class="solid-command" data-bm-new><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#plus"></use></svg>save</button>
+            <div class="solid-menu-scope">
+              <button type="button" class="solid-command solid-menu-trigger" popovertarget="bm-more"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-horizontal"></use></svg>more</button>
+              <div class="solid-menu" id="bm-more" popover>
+                <ul role="list">
+                  <li><button type="button" class="solid-menu-item" data-bm-later="import">import from a browser</button></li>
+                  <li><button type="button" class="solid-menu-item" data-bm-later="topics">suggest topics</button></li>
+                  <li><button type="button" class="solid-menu-item" data-bm-later="check">check links</button></li>
+                  <li><a class="solid-menu-item" href="index.html">component guide</a></li>
+                </ul>
+              </div>
+            </div>
+          </nav>
+        </div>
+      </section>
+      <p class="solid-detail-empty">Choose a bookmark, a tag or a person.</p>
+    </div>
+  </div>
+
+  <!-- Account (account.html) draws its own header, as its title follows its steps. -->
+  <dialog id="account-dialog" class="solid-form-dialog solid-frame-dialog" aria-label="Account">
+    <div class="solid-app">
+      <div class="solid-app-corner">
+        <form method="dialog">
+          <button class="solid-corner-button" aria-label="Close account">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
+      </div>
+      <div class="solid-view" data-solid-view="loading">
+        <iframe class="solid-view-frame" title="Account"></iframe>
+        <div class="solid-view-loading">
+          <div class="solid-progress" aria-hidden="true">
+            <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+          </div>
+          <p class="solid-status">loading account…</p>
+        </div>
+        <div class="solid-alert solid-alert-error solid-view-failed">
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Account did not load</p>
+            <p class="solid-alert-text">Open it on a page of its own instead.</p>
+          </div>
+          <div class="solid-alert-actions"><a class="solid-button" href="account.html">Open account</a></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <!-- Your public profile: the Profile app, embedded. -->
+  <dialog id="profile-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="profile-dialog-title">
+    <div class="solid-app">
+      <div class="solid-app-corner">
+        <form method="dialog">
+          <button class="solid-corner-button" aria-label="Close profile">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
+      </div>
+      <header class="solid-app-header">
+        <p class="solid-context">account</p>
+        <h2 class="solid-title" id="profile-dialog-title">profile</h2>
+      </header>
+      <div class="solid-view" data-solid-view="loading">
+        <iframe class="solid-view-frame" title="Your public profile"></iframe>
+        <div class="solid-view-loading">
+          <div class="solid-progress" aria-hidden="true">
+            <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+          </div>
+          <p class="solid-status">loading your profile…</p>
+        </div>
+        <div class="solid-alert solid-alert-error solid-view-failed">
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Your profile did not load</p>
+            <p class="solid-alert-text">Open Profile on a page of its own instead.</p>
+          </div>
+          <div class="solid-alert-actions"><a class="solid-button" href="profile.html">Open Profile</a></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="preferences-dialog" class="solid-form-dialog solid-frame-dialog solid-dialog-wide" aria-labelledby="preferences-title">
+    <div class="solid-app">
+      <div class="solid-app-corner">
+        <form method="dialog">
+          <button class="solid-corner-button" aria-label="Close preferences">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
+      </div>
+      <header class="solid-app-header">
+        <p class="solid-context">Bookmarks</p>
+        <h2 class="solid-title" id="preferences-title">preferences</h2>
+      </header>
+      <div class="solid-view" data-preferences-src="preferences.html?embedded" data-solid-view="loading">
+        <iframe class="solid-view-frame" title="Preferences"></iframe>
+        <div class="solid-view-loading">
+          <div class="solid-progress" aria-hidden="true">
+            <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+          </div>
+          <p class="solid-status">loading preferences…</p>
+        </div>
+        <div class="solid-alert solid-alert-error solid-view-failed">
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Preferences did not load</p>
+            <p class="solid-alert-text">Open preferences in its own page instead.</p>
+          </div>
+          <div class="solid-alert-actions"><a class="solid-button" href="preferences.html">Open preferences</a></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Sharing (share.html), the same dialog in every app that shares. -->
+  <dialog id="share-dialog" class="solid-form-dialog solid-frame-dialog" aria-label="Share">
+    <div class="solid-app">
+      <div class="solid-app-corner">
+        <form method="dialog">
+          <button class="solid-corner-button" aria-label="Close share">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
+      </div>
+      <div class="solid-view" data-solid-view="loading">
+        <iframe class="solid-view-frame" title="Share"></iframe>
+        <div class="solid-view-loading">
+          <div class="solid-progress" aria-hidden="true">
+            <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+          </div>
+          <p class="solid-status">loading sharing…</p>
+        </div>
+        <div class="solid-alert solid-alert-error solid-view-failed">
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Sharing did not load</p>
+            <p class="solid-alert-text">Open it on a page of its own instead.</p>
+          </div>
+          <div class="solid-alert-actions"><a class="solid-button" href="share.html">Open sharing</a></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+
+  <!-- Which of your collections show in saved. -->
+  <dialog id="bm-collections" class="solid-form-dialog solid-frame-dialog" aria-labelledby="bm-collections-title">
+    <form method="dialog" class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <button class="solid-corner-button" aria-label="Close collections">
+          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+        </button>
+      </div>
+      <div class="solid-app-scroll">
+        <header class="solid-app-header">
+          <p class="solid-context">Bookmarks</p>
+          <h2 class="solid-title" id="bm-collections-title">collections</h2>
+        </header>
+        <div class="solid-app-content solid-fields">
+          <fieldset class="solid-choices">
+            <legend class="solid-legend">Your collections</legend>
+            <ul class="solid-checklist" data-bm-filter></ul>
+          </fieldset>
+          <p class="solid-caption">Everyone who can read a collection can read every bookmark in it, with its note, summary and tags. To change who that is, use <strong>share</strong> on the collection.</p>
+          <ul class="solid-list" data-bm-share-collections></ul>
+          <p class="solid-caption">Collections of people you follow are chosen on their page, under <strong>people</strong>.</p>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Saving a link: only the address is needed. Editing an existing
+       bookmark happens in place, on its page. -->
+  <dialog id="bm-save" class="solid-form-dialog solid-frame-dialog" aria-labelledby="bm-save-title">
+    <div class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <form method="dialog">
+          <button class="solid-corner-button" value="" aria-label="Close without saving">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
+      </div>
+      <form class="solid-app-scroll" id="bm-save-form" method="dialog" novalidate>
+        <header class="solid-app-header">
+          <p class="solid-context">Bookmarks</p>
+          <h2 class="solid-title" id="bm-save-title">save a link</h2>
+        </header>
+        <div class="solid-app-content solid-fields">
+          <p class="solid-caption" data-bm-save-via hidden></p>
+          <div class="solid-field">
+            <label class="solid-label" for="bm-save-target">Address</label>
+            <input class="solid-control" id="bm-save-target" name="target" type="url" required placeholder="https://example.org/article" aria-describedby="bm-save-target-error">
+            <p class="solid-error" id="bm-save-target-error" hidden>Enter the full address, starting with https://</p>
+            <div data-bm-save-page aria-live="polite"></div>
+          </div>
+          <div class="solid-field">
+            <label class="solid-label" for="bm-save-name">Title<span class="solid-label-note">optional</span></label>
+            <input class="solid-control" id="bm-save-name" name="title" autocomplete="off" aria-describedby="bm-save-name-hint">
+            <p class="solid-hint" id="bm-save-name-hint">Read from the page, or type your own.</p>
+          </div>
+          <div class="solid-field">
+            <label class="solid-label" for="bm-save-summary">Summary<span class="solid-label-note">optional</span></label>
+            <textarea class="solid-control solid-textarea" id="bm-save-summary" name="summary" rows="3" aria-describedby="bm-save-summary-hint"></textarea>
+            <div data-bm-summary-controls></div>
+            <input type="hidden" name="summaryBy">
+          </div>
+          <div class="solid-field">
+            <label class="solid-label" for="bm-save-note">Note<span class="solid-label-note">optional</span></label>
+            <textarea class="solid-control solid-textarea" id="bm-save-note" name="note" rows="3" aria-describedby="bm-save-note-hint"></textarea>
+            <p class="solid-hint" id="bm-save-note-hint">Why you saved it.</p>
+          </div>
+          <div class="solid-field">
+            <label class="solid-label" for="bm-save-tags">Tags<span class="solid-label-note">optional</span></label>
+            <input class="solid-control" id="bm-save-tags" name="tags" autocomplete="off" list="bm-tag-list" aria-describedby="bm-save-tags-hint">
+            <p class="solid-hint" id="bm-save-tags-hint">Commas between tags.</p>
+          </div>
+          <div class="solid-field">
+            <label class="solid-label" for="bm-save-to">Save to</label>
+            <select class="solid-control" id="bm-save-to" name="collection" aria-describedby="bm-save-audience"></select>
+            <p class="solid-hint" id="bm-save-audience" data-bm-save-audience></p>
+          </div>
+          <div class="bm-preview" data-bm-save-preview hidden>
+            <p class="solid-legend">What anyone can read</p>
+            <div class="bm-preview-body" data-bm-save-preview-body></div>
+          </div>
+        </div>
+      </form>
+      <nav class="solid-command-bar solid-app-bar" aria-label="Save a link">
+        <button class="solid-command" form="bm-save-form" value="save"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#check"></use></svg>save</button>
+        <button class="solid-command" form="bm-save-form" value="" formnovalidate><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>cancel</button>
+      </nav>
+    </div>
+  </dialog>
+  <datalist id="bm-tag-list" data-bm-tag-list></datalist>
+
+  <!-- Following someone: by WebID, from People or pasted. -->
+  <dialog id="bm-follow" class="solid-form-dialog solid-frame-dialog" aria-labelledby="bm-follow-title">
+    <div class="solid-app solid-app-fit">
+      <div class="solid-app-corner">
+        <form method="dialog">
+          <button class="solid-corner-button" value="" aria-label="Close without following">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
+      </div>
+      <form class="solid-app-scroll" id="bm-follow-form" method="dialog" novalidate>
+        <header class="solid-app-header">
+          <p class="solid-context">Bookmarks</p>
+          <h2 class="solid-title" id="bm-follow-title">follow</h2>
+        </header>
+        <div class="solid-app-content solid-fields">
+          <div class="solid-field">
+            <label class="solid-label" for="bm-follow-who">Whose bookmarks</label>
+            <input class="solid-control" id="bm-follow-who" name="who" list="bm-follow-people" autocomplete="off" spellcheck="false" aria-describedby="bm-follow-hint bm-follow-error">
+            <p class="solid-hint" id="bm-follow-hint">Someone in People with a WebID, or a WebID itself.</p>
+            <p class="solid-error" id="bm-follow-error" hidden></p>
+          </div>
+          <datalist id="bm-follow-people" data-bm-follow-people></datalist>
+          <p class="solid-caption">You see what they make public, and what they share with you. They aren’t told that you follow them.</p>
+        </div>
+      </form>
+      <nav class="solid-command-bar solid-app-bar" aria-label="Follow">
+        <button class="solid-command" form="bm-follow-form" value="follow"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#check"></use></svg>follow</button>
+        <button class="solid-command" form="bm-follow-form" value="" formnovalidate><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>cancel</button>
+      </nav>
+    </div>
+  </dialog>
+
+  <script src="../dist/workbench.js"></script>
+  <script src="contacts-data.js"></script>
+  <script src="files-data.js"></script>
+  <script src="share-data.js"></script>
+  <script src="bookmarks-data.js"></script>
+  <script src="bookmarks.js"></script>
+  <script>SolidWorkbenchDesign.init();</script>
+  <script src="preferences.js"></script>
+  <script src="preferences-dialog.js"></script>
+  <script src="account.js"></script>
+  <script src="share-dialog.js"></script>
+</body>
+</html>
