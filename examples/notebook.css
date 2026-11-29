@@ -236,14 +236,6 @@
     inline-size: 1rem;
     block-size: 1rem;
   }
-  /* Embeds, on the accent as tiles are, as high as one, two or four home
-   * screen rows. */
-  .nb-embed {
-    display: grid;
-    block-size: 5.5rem;
-  }
-  .nb-embed[data-size='medium'] { block-size: 11.75rem; }
-  .nb-embed[data-size='large'] { block-size: 24rem; }
   .nb-frame {
     block-size: 24rem;
     outline: 1px solid var(--solid-divider);

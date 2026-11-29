@@ -1,15 +1,6 @@
-@layer page {
-  /* Example only: the host side of embeds (embeds.js). A frame fills the box
-   * the host gives it, in the fill colour (--solid-embed-fill, the accent
-   * unless the host sets another), which the embed is told as well. Until
-   * the embed is ready, the host shows the state over it:
-   *
-   *   loading  the app's icon and the title, dots along the top
-   *   failed   what did not load and why, try again, open the app
-   *   blocked  not shared with you, and where it is
-   *
-   * The states adapt to the box as embeds do: one cell shows only the icon
-   * (and try again); a low box puts everything on one line. */
+@layer component {
+  /* Another app's embed, the host's side: the frame and its loading, failed
+   * and blocked states. Markup and use: docs/embed.md. */
   .solid-embed-frame {
     container: solid-embed-frame / size;
     position: relative;
@@ -185,6 +176,68 @@
     }
     .solid-embed-frame:not([data-state='loading']) .solid-embed-state-label {
       display: none;
+    }
+  }
+
+  /* Sizes: as high as one, two or four rows of the launcher's square cells. */
+  .solid-embed-box {
+    --solid-embed-cell: 5.5rem;
+    --solid-embed-gap: 0.75rem;
+    display: grid;
+    block-size: var(--solid-embed-cell);
+  }
+  .solid-embed-box:is([data-size='medium'], [data-size='wide']) {
+    block-size: calc(2 * var(--solid-embed-cell) + var(--solid-embed-gap));
+  }
+  .solid-embed-box[data-size='large'] {
+    block-size: calc(4 * var(--solid-embed-cell) + 3 * var(--solid-embed-gap));
+  }
+
+  /* A slot under a value, with a choice of app where several fit. */
+  .solid-embed-slot {
+    display: grid;
+    gap: 0.375rem;
+    max-inline-size: 36rem;
+    margin-block: 0.5rem 0.25rem;
+  }
+  .solid-embed-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+  }
+  .solid-embed-choice {
+    min-block-size: 1.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--solid-muted);
+    font: inherit;
+    font-size: 0.9375rem;
+    text-transform: lowercase;
+    cursor: pointer;
+  }
+  .solid-embed-choice:hover {
+    color: var(--solid-text);
+  }
+  .solid-embed-choice[aria-pressed='true'] {
+    color: var(--solid-text);
+    box-shadow: inset 0 -2px var(--solid-accent-text);
+  }
+  .solid-embed-choice:focus-visible {
+    outline: 2px solid var(--solid-focus);
+    outline-offset: 2px;
+  }
+  @media (pointer: coarse) {
+    .solid-embed-choice {
+      min-block-size: var(--solid-target);
+    }
+  }
+  @media (forced-colors: active) {
+    .solid-embed-choice[aria-pressed='true'] {
+      box-shadow: none;
+      text-decoration: underline 2px;
+      text-underline-offset: 0.25em;
     }
   }
 }

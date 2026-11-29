@@ -180,8 +180,8 @@
 
   function pictureHTML(contact) {
     const picture = contact.photo
-      ? `<img class="contact-picture" src="${esc(contact.photo)}" alt="">`
-      : `<span class="contact-picture${contact.type === 'organisation' ? ' contact-picture-plain' : ''}" data-initials="${esc(C.initials(contact.name))}" aria-hidden="true"></span>`;
+      ? `<img class="solid-record-picture" src="${esc(contact.photo)}" alt="">`
+      : `<span class="solid-record-picture${contact.type === 'organisation' ? ' solid-record-picture-plain' : ''}" data-initials="${esc(C.initials(contact.name))}" aria-hidden="true"></span>`;
     return `<span class="contact-edit-picture" data-edit-picture>${picture}</span>`;
   }
 
@@ -203,9 +203,9 @@
         <button type="button" class="solid-button solid-button-primary" data-contact-edit="${esc(c.id)}" aria-pressed="true">Done</button>
         <p class="solid-status contact-edit-status" role="status" data-edit-status>${combined && session.newBook ? `New details go to <span class="${colour(session.newBook)}">${esc(bookName(session.newBook))}</span>.` : 'Changes save as you go.'}</p>
       </div>
-      <header class="contact-head">
+      <header class="solid-record-head">
         ${pictureHTML(c)}
-        <div class="contact-names">
+        <div class="solid-record-titles">
           <p class="solid-context">${person ? 'editing person' : 'editing organisation'}</p>
           <h2 class="solid-section-title" id="name-${esc(c.id)}" data-edit-name>${esc(c.name)}</h2>
           <p class="contact-edit-picture-actions" data-edit-photo-actions>${photoActions(c)}</p>
@@ -245,7 +245,7 @@
     sessions.delete(contact.id);
     P.drawCard(contact);
     // Editing, but this one is read only: its card, saying so.
-    if (want === 'locked') article.querySelector('.contact-head')?.insertAdjacentHTML('beforebegin', `<p class="solid-status contact-edit-status">${esc(contact.name)} is shared with you to read; it cannot be changed here.</p>`);
+    if (want === 'locked') article.querySelector('.solid-record-head')?.insertAdjacentHTML('beforebegin', `<p class="solid-status contact-edit-status">${esc(contact.name)} is shared with you to read; it cannot be changed here.</p>`);
   }
   const isLocked = contact => !contact.in.filter(P.shown).some(P.writable);
   const current = () => document.querySelector('.contact-card:target, .contact-card:has(:target)');
@@ -357,7 +357,7 @@
     if (line && event.target.matches('input.solid-record-value')) {
       const text = event.target.value.trim();
       const raw = C.CONTACTS.find(each => each.name.toLowerCase() === text.toLowerCase())?.id || text;
-      line.querySelector('.contact-embed-block')?.remove();
+      line.querySelector('.solid-embed-slot')?.remove();
       if (raw) line.insertAdjacentHTML('beforeend', Cards.embedded(raw));
       window.SolidEmbeds?.watch(line);
     }

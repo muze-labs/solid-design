@@ -13,7 +13,7 @@ The [README](README.md) is the reference for using the components. The [componen
 | `js/*.mjs` | Optional enhancements | `SolidWorkbenchDesign.init(root)` enhances everything under `root`, and is safe to call again on new content. |
 | `dist/` | Built bundles | Generated: don't edit. `npm run build` writes them; `npm run dev` rebuilds on change. |
 | `examples/parts/*.html` | Guide fragments | Edit these and `examples/guide.template.html`, not `examples/index.html`, which is generated. |
-| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Zett, Notebook, Launcher, and embeds (`embeds.*`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
+| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Zett, Notebook, Launcher, and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
 
 The example apps' data, pods, files index, capability bus and saving are pretend: in-memory data, `localStorage`, one page standing in for many apps. Copy their markup, layout and interaction. Don't copy their data handling as if it were a real Solid client.
 
@@ -67,7 +67,7 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 ### Linked data, viewing and editing
 
 - **Cards use friendly names only.** A record shows as lines of a property and its value, the Zett card model, so any linked data can show. Technical terms (`schema:memberOf`) stay in the data for later and don't show in views. A property with several values is one line per value in the data; the card shows them together.
-- **Rows that act come first** on a card: call, text, email, visit, map, view public profile, as on a phone.
+- **Rows that act come first** on a card (`src/action-rows.css`), under the record head (`src/record-head.css`): call, text, email, visit, map, view public profile, as on a phone.
 - **Editing is a mode, in place.** Edit is a toggle (in the app bar, and Edit/Done on the card). While it's on, every record you open shows its editor where its card was. You can still navigate, and changes save as you go: no dialogs, no save button per record.
 - **Editors follow Zett's model,** built with the editable record component (`src/record.css`), which People's editor and Zett's sheet both use.
   - Lines that read as text until you're on them.
@@ -88,7 +88,7 @@ The example apps' data, pods, files index, capability bus and saving are pretend
   - The embed says what it wants; the host grants what to show and which addresses it may read.
   - The host serves those reads with the user's session, so embeds need no login of their own, and storage partitioning doesn't get in the way.
   - Messages: `connect`, `hello`, `grant`, `read`, `result`, `ready`, `failed`, `open`, `changed`. They're documented in [examples/embed-page.js](examples/embed-page.js).
-- **The host draws the states**, because they must be trustworthy: loading (app icon and title), failed (the reason, try again, open the app) and blocked (not shared with you, and where it is).
+- **The host draws the states** (`src/embed.css`), because they must be trustworthy: loading (app icon and title), failed (the reason, try again, open the app) and blocked (not shared with you, and where it is).
 - **Loading order.** Embeds on screen load first. As soon as none of those is still loading, the rest start, three at a time. A sliver at the edge doesn't count as on screen.
 - **Sizes come from the launcher's grid of square cells:** small 1×1, medium 2×2, wide 4×2, large 4×4.
   - Notebooks use the same heights across the column, plus "full", the app's own view.
