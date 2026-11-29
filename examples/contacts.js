@@ -137,8 +137,10 @@
       const fieldset = document.querySelector(`[data-books-group="${group}"]`);
       if (fieldset) fieldset.hidden = ids.length === 0;
     }
-    // Preferences: which known address books belong to this workspace.
-    document.querySelector('[data-workspace-books]').innerHTML = ORDER.filter(known).map(id =>
+    // Preferences (when shown in this page): which known address books belong
+    // to this workspace. The Preferences app sets the same stored choices.
+    const workspaceBooks = document.querySelector('[data-workspace-books]');
+    if (workspaceBooks) workspaceBooks.innerHTML = ORDER.filter(known).map(id =>
       checkRow(id, `<input class="solid-choice-input" type="checkbox" data-workspace-book="${id}"${state.workspace.has(id) ? ' checked' : ''}>`,
         [BOOKS[id].owner, BOOKS[id].readOnly && 'read only'].filter(Boolean).join(' · '))
     ).join('');
@@ -152,7 +154,8 @@
       select.innerHTML = ids.map(id => `<option value="${id}"${id === value ? ' selected' : ''}>${escape(BOOKS[id].name)}</option>`).join('');
       select.disabled = ids.length === 0;
     };
-    fill(document.querySelector('[data-save-to-default]'), ORDER.filter(id => known(id) && writable(id) && state.workspace.has(id)));
+    const saveToDefault = document.querySelector('[data-save-to-default]');
+    if (saveToDefault) fill(saveToDefault, ORDER.filter(id => known(id) && writable(id) && state.workspace.has(id)));
     const choices = ORDER.filter(id => writable(id) && shown(id));
     fill(document.querySelector('[data-save-to]'), choices);
     for (const button of document.querySelectorAll('[commandfor="new-contact"]')) button.disabled = choices.length === 0;

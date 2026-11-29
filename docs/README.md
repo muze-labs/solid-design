@@ -33,3 +33,4 @@ How to use each component: its markup, when to use it, and why it works the way 
 - [Floating toolbar](toolbar.md): `src/toolbar.css`
 - [Embedded view](view.md): `src/view.css`
 - [Embeds, the host's side](embed.md): `src/embed.css`
+- [Account and Preferences](account-and-preferences.md): the example apps `account.html` and `preferences.html`

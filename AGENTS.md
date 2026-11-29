@@ -13,7 +13,7 @@ The [README](README.md) is the reference for using the components. The [componen
 | `js/*.mjs` | Optional enhancements | `SolidWorkbenchDesign.init(root)` enhances everything under `root`, and is safe to call again on new content. |
 | `dist/` | Built bundles | Generated: don't edit. `npm run build` writes them; `npm run dev` rebuilds on change. |
 | `examples/parts/*.html` | Guide fragments | Edit these and `examples/guide.template.html`, not `examples/index.html`, which is generated. |
-| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Viewer, Zett, Notebook, Launcher, and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
+| `examples/*.html, *.js, *.css` | Example apps: People (`contacts`), Files, Viewer, Profile, Account, Preferences, Zett, Notebook, Launcher, and embeds (`embeds.js`, `embed.*`, `embed-page.js`) | **Mockups of design and navigation, not implementations.** |
 
 The example apps' data, pods, files index, capability bus and saving are pretend: in-memory data, `localStorage`, one page standing in for many apps. Copy their markup, layout and interaction. Don't copy their data handling as if it were a real Solid client.
 
@@ -81,6 +81,14 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 - **Profile stays small.** It holds what Workbench's Profile already edits (name, nickname, pronouns, role and organisation, phone, email, website, address, birthday, about me, colours), plus accounts elsewhere and a QR code of your WebID to share. A CV, skills and languages, which SolidOS also puts in the profile, wait for an app of their own. People you know (`foaf:knows`) are chosen from People. Anything else in the document shows under "more" and is kept.
 - **Colours lead with the palette.** Profile's background and highlight are chosen with the colour picker (`src/colour-picker.css`): the accent colours first, then any other colour by the device's own dialog. Initials in Profile and People show a person's colours, with black or white text where their highlight would be hard to read.
 - **Your own card in People** is the first row, above the index, and out of a search. It shows your public profile's lines with "public profile" as their source, and links to Profile to edit them.
+
+### Account and Preferences
+
+- **Preferences is the only place for settings** ([docs/account-and-preferences.md](docs/account-and-preferences.md)). Apps have no preferences dialog; their "preferences" command links to their own section (`preferences.html#app-people`). Common settings and each app's are two tabs, as in Windows Phone's Settings; each section says its scope (all workspaces, or one).
+- **Every setting is a change like any other:** it takes effect at once, is saved on the device and synced, with a sync mark, and a setting changed on two devices gets the conflict review.
+- **Colours lead with the palette** ([colour picker](docs/colour-picker.md)); any other colour comes through the device's colour dialog.
+- **Signing in takes a WebID or a provider in one field,** after the accounts used on this device before. Signing up happens at a provider; Workbench lists some and says any Solid provider works.
+- **Signing in again loses nothing:** changes are on the device first, so the provider's redirect is safe, and the screen says so. Disconnect pauses, sign out ends; both keep unsynced changes, and removing them from the device is a separate choice that says what is lost.
 
 ### Linked data, viewing and editing
 

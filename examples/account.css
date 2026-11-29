@@ -1,0 +1,20 @@
+/* Example only: the Account app's screens. More in docs/account-and-preferences.md. */
+@layer page {
+  /* One screen at a time: the fragment's, or else the first. */
+  .account-screen {
+    display: none;
+  }
+  .account-screen:target,
+  .account:not(:has(.account-screen:target)) .account-screen:first-of-type {
+    display: flex;
+  }
+  .account .solid-record-head {
+    margin-block-end: var(--solid-gap);
+  }
+  .account .solid-alert {
+    margin-block-end: var(--solid-gap);
+  }
+  .account-other {
+    margin-block-start: var(--solid-gap);
+  }
+}

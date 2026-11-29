@@ -57,22 +57,16 @@ function enhanceLauncher(home) {
 
 document.querySelectorAll('.launcher').forEach(enhanceLauncher);
 
-// The background preference: the waves image or none. It takes effect at once
-// and is remembered.
+// The background: each workspace's own, chosen in Preferences (the photo or
+// none). The image is the only one in this example.
 (() => {
-  const body = document.body.classList;
-  const showBackground = value => body.toggle('launcher-image', value !== 'none');
-  const saved = localStorage.getItem('launcher-background');
-  if (saved === 'none' || saved === 'waves') {
-    document.querySelector(`input[name="background"][value="${saved}"]`).checked = true;
-    showBackground(saved);
-  }
-  for (const choice of document.querySelectorAll('input[name="background"]')) {
-    choice.addEventListener('change', () => {
-      localStorage.setItem('launcher-background', choice.value);
-      showBackground(choice.value);
-    });
-  }
+  const workspace = () => localStorage.getItem('solid-guide-workspace') || 'studio';
+  const show = () => {
+    const chosen = localStorage.getItem(`launcher-${workspace()}-background`) || (workspace() === 'studio' ? 'photo' : 'none');
+    document.body.classList.toggle('launcher-image', chosen !== 'none');
+  };
+  show();
+  document.addEventListener('solid-workspace', show);
 })();
 
 // The workspace: its name titles the page, and only its screens show. The

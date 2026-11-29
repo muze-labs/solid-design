@@ -157,6 +157,7 @@
     border: 0;
     background: transparent;
     color: var(--solid-text);
+    text-decoration: none;
     font: inherit;
     font-size: 0.9375rem;
     line-height: var(--solid-target);

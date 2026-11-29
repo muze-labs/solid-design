@@ -30,7 +30,7 @@
       <div class="solid-menu" id="account-menu" popover>
         <ul role="list">
           <li><button type="button" class="solid-menu-item" commandfor="account-dialog" command="show-modal">connection</button></li>
-          <li><button type="button" class="solid-menu-item" commandfor="preferences-dialog" command="show-modal">preferences</button></li>
+          <li><a class="solid-menu-item" href="preferences.html#app-files">preferences</a></li>
         </ul>
         <p class="solid-menu-heading" id="workspaces-heading">workspaces</p>
         <ul role="list" aria-labelledby="workspaces-heading">
@@ -106,42 +106,11 @@
       </div>
       <nav class="solid-command-bar solid-app-bar" aria-label="Account">
         <button type="button" class="solid-command" data-connection-toggle><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud-off"></use></svg><span>disconnect</span></button>
+        <a class="solid-command" href="account.html"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#user"></use></svg>account</a>
       </nav>
     </form>
   </dialog>
 
-  <dialog id="preferences-dialog" class="solid-form-dialog solid-frame-dialog" aria-labelledby="preferences-title">
-    <form method="dialog" class="solid-app solid-app-fit">
-      <div class="solid-app-corner">
-        <button class="solid-corner-button" aria-label="Close preferences">
-          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
-        </button>
-      </div>
-      <div class="solid-app-scroll">
-        <header class="solid-app-header">
-          <p class="solid-context">Files</p>
-          <h2 class="solid-title" id="preferences-title">preferences</h2>
-        </header>
-        <div class="solid-app-content solid-fields">
-          <label class="solid-switch-field">
-            <span class="solid-switch-label">Dark mode</span>
-            <span class="solid-switch-state" data-on="on" data-off="off" aria-hidden="true"></span>
-            <input class="solid-switch" data-mode-switch type="checkbox" role="switch">
-          </label>
-          <fieldset class="solid-choices">
-            <legend class="solid-legend">Storage in the <span data-workspace-name>studio</span> workspace</legend>
-            <ul class="solid-checklist" data-pod-links></ul>
-            <p class="solid-caption">Files opens the storage you used last in this workspace. Switch with the button beside its name, or with storage… under more.</p>
-          </fieldset>
-          <div class="solid-field">
-            <p class="solid-label">Files index</p>
-            <p class="solid-caption" data-index-status></p>
-            <p class="solid-actions solid-actions-start"><button type="button" class="solid-button" data-index-update>Update the index</button></p>
-          </div>
-        </div>
-      </div>
-    </form>
-  </dialog>
 
   <script src="../dist/workbench.js"></script>
   <script src="files-data.js"></script>

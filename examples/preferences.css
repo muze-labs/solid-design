@@ -1,0 +1,73 @@
+/* Example only: what is particular to the Preferences app. More in
+ * docs/account-and-preferences.md. */
+@layer page {
+  .preferences-caption {
+    padding-inline: var(--solid-inset);
+  }
+  /* The text size sample grows with the slider. */
+  .preferences-sample {
+    display: grid;
+    margin: 0.5rem 0 0;
+    font-size: calc(1.375rem * var(--preferences-scale, 1));
+    font-weight: var(--solid-light);
+    line-height: 1.25;
+  }
+  .preferences-sample > .solid-row-note {
+    font-size: calc(0.875rem * var(--preferences-scale, 1));
+  }
+  /* A workspace's background: square pictures to choose from, as radios. */
+  .preferences-backgrounds {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .preferences-backgrounds > .solid-legend {
+    grid-column: 1 / -1;
+  }
+  .preferences-bg {
+    position: relative;
+    display: grid;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    color: var(--solid-muted);
+    cursor: pointer;
+  }
+  .preferences-bg-input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .preferences-bg-chip {
+    display: block;
+    aspect-ratio: 1;
+    background: var(--solid-chrome) center / cover no-repeat;
+  }
+  .preferences-bg-photo { background-image: url('images/backgrounds/bg6.jpg'); }
+  .preferences-bg-own {
+    display: grid;
+    place-items: center;
+  }
+  .preferences-bg-own::before {
+    content: '+';
+    font-size: 2rem;
+    font-weight: var(--solid-light);
+    color: var(--solid-text);
+  }
+  .preferences-bg:has(:checked) { color: var(--solid-text); }
+  .preferences-bg:has(:checked) > .preferences-bg-chip {
+    outline: var(--solid-stroke) solid var(--solid-text);
+    outline-offset: 2px;
+  }
+  .preferences-bg:has(:focus-visible) > .preferences-bg-chip {
+    outline: 2px solid var(--solid-focus);
+    outline-offset: 4px;
+  }
+  .preferences-new-workspace {
+    margin-block-start: var(--solid-gap);
+  }
+}
