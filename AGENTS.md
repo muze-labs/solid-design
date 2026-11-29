@@ -131,6 +131,7 @@ The example apps' data, pods, files index, capability bus and saving are pretend
   - Don't build a custom suggestion popup, even though the native one can't be styled yet.
   - Once the user has typed and the list has other matches, up, down and Enter belong to the browser's list; so do Alt with up or down.
 - **Notebook is not a Markdown editor.** It's a document of linked-data cells: text, values, JavaScript code (with SimplyFlow signals and effects in the real app) and views of anything Files can show. Its own header scrolls away so the cells get the room.
+- **Notebooks come from collections,** as people come from address books ([docs/notebook.md](docs/notebook.md)): a group per collection, the collections dialog to choose which show, and open by address. A value changed in two places shows both under the cell until you choose.
 
 ### Sync and recovery
 
