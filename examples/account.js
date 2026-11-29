@@ -130,7 +130,8 @@
   // Someone who hasn't signed in is welcomed when an app opens; someone who
   // logged out here is asked to sign in. Choosing "not now" stops it. A
   // sign-in that has ended doesn't interrupt: the corner says it instead.
-  if (!embedded && ['new', 'signed-out'].includes(state())) openAccount();
+  // Only the page itself welcomes, not one inside another app's dialog.
+  if (!embedded && window === top && ['new', 'signed-out'].includes(state())) openAccount();
   // Account on a page of its own left a confirmation for this page.
   const left = sessionStorage.getItem('solid-guide-notify');
   if (left) {

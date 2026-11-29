@@ -194,8 +194,40 @@
     </div>
   </dialog>
 
+  <!-- Sharing (share.html), the same dialog in every app that shares. -->
+  <dialog id="share-dialog" class="solid-form-dialog solid-frame-dialog" aria-label="Share">
+    <div class="solid-app">
+      <div class="solid-app-corner">
+        <form method="dialog">
+          <button class="solid-corner-button" aria-label="Close share">
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          </button>
+        </form>
+      </div>
+      <div class="solid-view" data-solid-view="loading">
+        <iframe class="solid-view-frame" title="Share"></iframe>
+        <div class="solid-view-loading">
+          <div class="solid-progress" aria-hidden="true">
+            <span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span>
+          </div>
+          <p class="solid-status">loading sharing…</p>
+        </div>
+        <div class="solid-alert solid-alert-error solid-view-failed">
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <div class="solid-alert-body">
+            <p class="solid-alert-title">Sharing did not load</p>
+            <p class="solid-alert-text">Open it on a page of its own instead.</p>
+          </div>
+          <div class="solid-alert-actions"><a class="solid-button" href="share.html">Open sharing</a></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <script src="../dist/workbench.js"></script>
   <script src="files-data.js"></script>
+  <script src="contacts-data.js"></script>
+  <script src="share-data.js"></script>
   <script src="zett-data.js"></script>
   <script src="embeds.js"></script>
   <script src="files-views.js"></script>
@@ -204,5 +236,6 @@
   <script src="preferences.js"></script>
   <script src="preferences-dialog.js"></script>
   <script src="account.js"></script>
+  <script src="share-dialog.js"></script>
 </body>
 </html>

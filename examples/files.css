@@ -140,6 +140,32 @@
     color: var(--solid-muted);
     font-size: 0.875rem;
   }
+  /* Who can open a file, under its name; it opens the share dialog. */
+  .files-shared {
+    margin-block: 0 0.75rem;
+  }
+  .files-shared-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--solid-muted);
+    font: inherit;
+    font-size: 0.9375rem;
+    text-align: start;
+    cursor: pointer;
+  }
+  .files-shared-button:hover > span {
+    color: var(--solid-text);
+    text-decoration: underline;
+  }
+  .files-shared-button > svg {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
   .files-annotated {
     margin-block: 0.25rem 0;
   }

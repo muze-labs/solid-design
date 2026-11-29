@@ -30,6 +30,23 @@
     return embeds.map(name => `<li><button type="button" class="solid-menu-item" data-files-pin="${name}" data-address="${esc(address)}">${embeds.length > 1 ? `pin ${esc(window.SolidEmbeds.EMBEDS[name].label)} to home` : 'pin to home'}</button></li>`).join('');
   }
 
+  // Sharing is the shared Share dialog (share-dialog.js), for what is yours.
+  const S = window.SolidSharing;
+  const shareItem = address => S?.owned(address) && !F.blocked(address)
+    ? `<li><button type="button" class="solid-menu-item" data-share="${esc(address)}">share…</button></li>` : '';
+  // Who can open it, under its name: a button to the same dialog.
+  function sharedLine(address) {
+    if (!S?.owned(address)) return '';
+    const { text, shared } = S.summary(address);
+    return `<p class="files-shared"><button type="button" class="files-shared-button" data-share="${esc(address)}">${commandIcon(shared ? 'users' : 'lock')}<span>${esc(text)}</span></button></p>`;
+  }
+
+  // A row says "shared" where sharing starts, not on everything below it.
+  const sharedNote = address => {
+    const now = S?.owned(address) && S.summary(address);
+    return now && now.own && now.shared ? ' · shared' : '';
+  };
+
   function menu(node, address, id) {
     const locked = F.readOnly(address);
     const open = node.kind === 'folder'
@@ -39,6 +56,7 @@
       <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="menu-${id}" aria-label="More for ${esc(node.name)}">${commandIcon('more-vertical')}</button>
       <div class="solid-menu" id="menu-${id}" popover><ul role="list">
         ${open}
+        ${shareItem(address)}
         ${node.kind === 'folder' ? pinItems(node, address) : `<li><button type="button" class="solid-menu-item" data-files-copy="${esc(address)}">copy address</button></li>`}
         ${locked ? '' : `<li><button type="button" class="solid-menu-item" data-files-move="${esc(address)}">move…</button></li>
         <li><button type="button" class="solid-menu-item" data-files-delete="${esc(address)}">delete</button></li>`}
@@ -50,7 +68,7 @@
   // pod refused keeps its row, saying why, with a way to remove it.
   function row(node, address) {
     const id = idOf(node);
-    const name = `${F.nodeIcon(node, address, ' solid-row-icon')}${esc(node.name)}<span class="solid-row-note">${node.upload ? F.uploadNote(node) : esc(F.note(node, address))}</span>${F.uploadProgress(node)}`;
+    const name = `${F.nodeIcon(node, address, ' solid-row-icon')}${esc(node.name)}<span class="solid-row-note">${node.upload ? F.uploadNote(node) : esc(F.note(node, address)) + sharedNote(address)}</span>${F.uploadProgress(node)}`;
     if (node.upload?.state === 'failed') {
       return `<li class="solid-row-item" data-address="${esc(address)}"><div class="solid-row" id="row-${id}">${name}</div><div class="solid-row-actions"><button type="button" class="solid-row-action" data-upload-remove="${esc(address)}" aria-label="Remove ${esc(node.name)}" title="Remove">${commandIcon('x')}</button></div></li>`;
     }
@@ -77,6 +95,7 @@
           <button type="button" class="solid-button solid-menu-trigger" popovertarget="detail-menu-${id}">More</button>
           <div class="solid-menu" id="detail-menu-${id}" popover><ul role="list">
             <li class="files-narrow"><a class="solid-menu-item" href="${esc(download(node, address))}" download="${esc(node.name)}">download</a></li>
+            ${shareItem(address)}
             ${pinItems(node, address)}
             <li><a class="solid-menu-item" href="viewer.html?file=${encodeURIComponent(address)}">open in viewer</a></li>
             <li><button type="button" class="solid-menu-item" data-files-copy="${esc(address)}">copy address</button></li>
@@ -87,6 +106,7 @@
       </div>
       <p class="solid-context">${esc(F.kindOf(node, address).label)}${locked ? ' · read only' : ''}</p>
       <h2 class="solid-section-title" id="name-${id}"><input class="solid-title-input" value="${esc(node.name)}" aria-label="File name" required data-files-rename="${esc(address)}"${locked ? ' readonly' : ''}></h2>
+      ${sharedLine(address)}
       ${(() => {
         const annotated = F.typeOf(node) === 'application/pdf' && F.annotationsOf(address);
         return annotated ? `<p class="solid-caption files-annotated">${esc(F.annotationText(annotated))} by you, in ${esc(annotated.files.map(at => at.replace(/^https:\/\//, '').replace(/[^/]+$/, '')).join(', '))}. Documents shows them on the pages.</p>` : '';
@@ -391,4 +411,6 @@
   history.replaceState(null, '', F.folderLink(at) + location.hash);
   render();
   collapse();
+  // Sharing changed, here or in Share: rows and details follow.
+  document.addEventListener('solid-sharing', () => render());
 })();
