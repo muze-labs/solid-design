@@ -112,6 +112,55 @@ export function enhanceListDetail(layout) {
     });
   }
 
+  // Contents that scroll inside a detail, such as a text or a document's
+  // pages, mark the detail as scrolled while they are away from their top,
+  // so its head can take less room. A detail that scrolls as a whole takes
+  // its head along instead, so that scroll does not count.
+  layout.addEventListener('scroll', event => {
+    const box = event.target;
+    const detail = box instanceof win.Element ? detailOf(box) : null;
+    if (!detail || box === detail) return;
+    const scrolled = box.scrollTop > 0;
+    if (scrolled === detail.hasAttribute('data-solid-scrolled')) return;
+    detail.toggleAttribute('data-solid-scrolled', scrolled);
+    const head = detail.querySelector(':scope > .solid-detail-head');
+    if (head) foldActions(head);
+  }, { capture: true, passive: true });
+
+  // A detail head's actions fold into their More menu when they don't fit
+  // on their line: when they wrap below it, or when what shares the line
+  // (the views, or the title) no longer shows whole. Measured unfolded.
+  function foldActions(head) {
+    const actions = head.querySelector(':scope > .solid-actions');
+    const beside = actions?.previousElementSibling;
+    if (!beside) return;
+    head.removeAttribute('data-solid-folded');
+    const line = beside.getBoundingClientRect();
+    const wrapped = actions.getBoundingClientRect().top > line.top + line.height / 2;
+    const cut = [beside, ...beside.querySelectorAll('input')]
+      .some(element => element.scrollWidth > element.clientWidth + 1);
+    head.toggleAttribute('data-solid-folded', wrapped || cut);
+  }
+  const heads = new WeakSet();
+  const sizes = new win.ResizeObserver(entries => {
+    for (const entry of entries) foldActions(entry.target);
+  });
+  function watchHeads() {
+    for (const head of layout.querySelectorAll(':scope > .solid-detail > .solid-detail-head')) {
+      if (heads.has(head)) continue;
+      heads.add(head);
+      sizes.observe(head);
+    }
+  }
+  // Details can be drawn again, with new heads; a title changes as it is
+  // typed.
+  new win.MutationObserver(watchHeads).observe(layout, { childList: true, subtree: true });
+  layout.addEventListener('input', event => {
+    const head = event.target.closest?.('.solid-detail-head');
+    if (head) foldActions(head);
+  });
+  watchHeads();
+
   // Keyboard navigation between visible rows in the master list.
   master?.addEventListener('keydown', event => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;

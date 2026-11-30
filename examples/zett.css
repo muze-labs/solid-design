@@ -15,8 +15,9 @@
     margin-block: 0.25rem 0.5rem;
   }
 
-  /* Embedded for one file: only its sheet, without the list or the way back. */
-  .zett-just-sheet :is(.solid-master, .solid-detail-empty, [data-zett-back]) {
+  /* Embedded for one file: only its sheet, without the list, the way back
+   * or its actions: the host has its own actions for the file. */
+  .zett-just-sheet :is(.solid-master, .solid-detail-empty, .zett-sheet > .solid-actions) {
     display: none;
   }
   /* A resource as a sheet: it fills the details pane; the entries scroll
@@ -28,6 +29,11 @@
     /* Below the header as far as it has collapsed (--zett-collapsed, set by
      * zett.js while the page scrolls). */
     block-size: calc(100cqb - var(--solid-sticky-top) - var(--solid-app-header-start, 1.25rem) - 0.875rem * 1.5 + var(--zett-collapsed, 0px));
+  }
+  /* Embedded, its header is only for assistive technology: the sheet fills
+   * the frame, so its toolbar meets the bottom. */
+  .solid-embedded .solid-list-detail-page > .zett-sheet {
+    block-size: calc(100cqb - var(--solid-sticky-top));
   }
   .zett-sheet > :not(.zett-entries) {
     flex: none;

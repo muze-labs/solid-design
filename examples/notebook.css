@@ -12,6 +12,14 @@
   .solid-list-detail-page:has(> .nb-sheet:target, > .nb-sheet :target) {
     margin-block-end: calc(var(--solid-app-header-start, 1.25rem) + 0.875rem * 1.5 - var(--nb-collapsed, 0px));
   }
+  /* Embedded, its header is only for assistive technology: the notebook
+   * fills the frame, so its toolbar meets the bottom. */
+  .solid-embedded .solid-list-detail-page > .nb-sheet {
+    block-size: calc(100cqb - var(--solid-sticky-top));
+  }
+  .solid-embedded .solid-list-detail-page:has(> .nb-sheet:target, > .nb-sheet :target) {
+    margin-block-end: 0;
+  }
   .nb-sheet > :not(.nb-cells) {
     flex: none;
   }

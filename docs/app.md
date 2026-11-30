@@ -49,6 +49,8 @@ Global controls in the top-right corner, on the slanted surface of the dialog cl
 </div>
 ```
 
+What sits beside the corner rather than below it, such as a detail's title at the top of the screen (see [List and detail](list-detail.md#the-header-in-the-list-pane)), keeps clear of it with `--solid-corner-inline-size`. The optional script (`js/app.mjs`) measures the corner as it is; without it the stylesheet leaves room for a marker alone, or for the longest name when the corner shows one. An embedded app hides its corner, so the value is 0.
+
 ## Dialogs built from the shell
 
 The same frame builds a `solid-frame-dialog` (see [Panels and dialogs](panel.md)): the corner holds its close button, the header its context and a smaller title, and the bars at the bottom its search and commands.

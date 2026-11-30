@@ -43,8 +43,16 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 ### App shell and navigation
 
 - **The title stays at the top; commands go in the app bar at the bottom.** The header sticks, and its context line scrolls away. Global controls sit in the slanted corner at the top right. The corner menu lists its common items first, then workspaces.
+- **Where a detail's contents need the room, the header heads the list pane** (decided 30 November, Files first): the detail then starts at the top beside the corner, which keeps the account name on wide screens. Every bottom bar, also inside an embedded view, meets the bottom of the viewport.
 - **Fragment links own navigation.** List and detail is a `:target` pattern: a row is a link to the detail's id. Scripts add focus and selection but never replace the link. Back and Forward work, and you can link to any record.
 - **A detail's actions are text buttons at the top**, sticky, with a More menu (Back, the main action, More). Toolbars belong to the pane they act on; don't stack toolbars, and bars at the bottom stay at the bottom.
+  - **A detail's head is frugal and reads as a WP8 page title** (`solid-detail-head`, decided 30 November): a small context line (who can open it) level with the corner's account name, so it reads as part of the system; then the title; then views (pivot headers) with the actions at the end of their line. Without views the actions share the title's line, below the corner. No separate kind line: the list and the views say what it is.
+  - **Actions that don't fit fold into one ⋮ More**, as on a row, which then lists them all.
+  - **Back shows only on keyboard focus beside the list**, as the list is the way back there; on a phone it always shows, or is in the folded menu.
+  - **The context line scrolls away as the contents scroll** (`data-solid-scrolled`); it isn't vital. A view in a frame doesn't report its scroll, so there it stays.
+  - **A view spans the detail pane, toolbars included:** it keeps its own margins, so the pane adds none.
+  - **An app embedded as a view drops what the host already has:** its own actions, the way back and its list.
+  - **A file's name is not edited in place.** The detail's title is plain text, larger than its views; rename is in the row menu and the detail's More, and asks for the name in a dialog, as new folder does.
 - **Search sits behind a "search" command** in the app bar, the same in every app, not as a permanent field.
 - **Gestures never replace visible controls.** When you add swipe or scroll gestures, keep the button that does the same thing.
 - **Dialogs.**
