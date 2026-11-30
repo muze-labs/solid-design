@@ -34,11 +34,17 @@
   const S = window.SolidSharing;
   const shareItem = address => S?.owned(address) && !F.blocked(address)
     ? `<li><button type="button" class="solid-menu-item" data-share="${esc(address)}">share…</button></li>` : '';
-  // Who can open it, under its name: a button to the same dialog.
-  function sharedLine(address) {
-    if (!S?.owned(address)) return '';
-    const { text, shared } = S.summary(address);
-    return `<p class="files-shared"><button type="button" class="files-shared-button" data-share="${esc(address)}">${commandIcon(shared ? 'users' : 'lock')}<span>${esc(text)}</span></button></p>`;
+  // Who can open it, as the context line above its name: a button to the
+  // same dialog. A file you may not change says so on the same line.
+  function sharedLine(address, locked) {
+    let who = '';
+    if (S?.owned(address)) {
+      const { text, shared } = S.summary(address);
+      who = `<button type="button" class="files-shared-button" data-share="${esc(address)}">${commandIcon(shared ? 'users' : 'lock')}<span>${esc(text)}</span></button>`;
+    }
+    const readOnly = locked ? 'read only' : '';
+    if (!who && !readOnly) return '';
+    return `<p class="solid-detail-context files-shared">${who}${who && readOnly ? ' · ' : ''}${readOnly}</p>`;
   }
 
   // A row says "shared" where sharing starts, not on everything below it.
@@ -58,7 +64,8 @@
         ${open}
         ${shareItem(address)}
         ${node.kind === 'folder' ? pinItems(node, address) : `<li><button type="button" class="solid-menu-item" data-files-copy="${esc(address)}">copy address</button></li>`}
-        ${locked ? '' : `<li><button type="button" class="solid-menu-item" data-files-move="${esc(address)}">move…</button></li>
+        ${locked ? '' : `<li><button type="button" class="solid-menu-item" data-files-rename-ask="${esc(address)}">rename…</button></li>
+        <li><button type="button" class="solid-menu-item" data-files-move="${esc(address)}">move…</button></li>
         <li><button type="button" class="solid-menu-item" data-files-delete="${esc(address)}">delete</button></li>`}
       </ul></div>
     </div>`;
@@ -78,40 +85,49 @@
     return `<li class="solid-row-item" data-address="${esc(address)}"><a class="solid-row" id="row-${id}" href="#${id}">${name}</a>${menu(node, address, id)}</li>`;
   }
 
-  // A file's details: its actions at the top, where they stay while the
-  // contents scroll, then what it is, its name and its contents.
+  // A file's details: its head at the top, as a page title (who can open it
+  // as the context line, beside the corner; its name; then its views with
+  // its actions on the same line), then its contents. Actions that don't
+  // fit fold into More (solid-fold-item). Back shows on a phone, and beside
+  // the list only once it has keyboard focus. Its kind shows in the list and
+  // in its views.
   function detail(node, address) {
     const id = idOf(node);
     const locked = F.readOnly(address);
     const open = opener(node, address);
+    const views = viewsOf(node, address);
     return `<article class="solid-detail" tabindex="-1" id="${id}" aria-labelledby="name-${id}">
-      <div class="solid-actions solid-actions-start">
-        <a class="solid-button" href="#row-${id}"><span class="files-wide">Back to files</span><span class="files-narrow">Back</span></a>
+      <header class="solid-detail-head">
+      ${sharedLine(address, locked)}
+      <h2 class="solid-section-title" id="name-${id}" title="${esc(node.name)}">${esc(node.name)}</h2>
+      ${views.length > 1 ? `<nav class="solid-pivot-headers files-views" aria-label="Show as">${views.map(view => `<button type="button" class="solid-pivot-header" data-files-show="${view}" aria-pressed="${view === viewOf(node, address)}">${esc(viewLabel(view))}</button>`).join('')}</nav>` : ''}
+      <div class="solid-actions">
+        <a class="solid-button solid-detail-back" href="#row-${id}"><span class="files-wide">Back to files</span><span class="files-narrow">Back</span></a>
         ${open.href
           ? `<a class="solid-button solid-button-primary" href="${esc(open.href)}">${open.short ? `<span class="files-wide">${esc(open.label)}</span><span class="files-narrow">${esc(open.short)}</span>` : esc(open.label)}</a>`
           : `<button type="button" class="solid-button solid-button-primary" disabled title="Not available in this example">${open.short ? `<span class="files-wide">${esc(open.label)}</span><span class="files-narrow">${esc(open.short)}</span>` : esc(open.label)}</button>`}
-        <a class="solid-button files-wide" href="${esc(download(node, address))}" download="${esc(node.name)}">Download</a>
+        <a class="solid-button" href="${esc(download(node, address))}" download="${esc(node.name)}">Download</a>
         <div class="solid-menu-scope">
-          <button type="button" class="solid-button solid-menu-trigger" popovertarget="detail-menu-${id}">More</button>
+          <button type="button" class="solid-button solid-menu-trigger solid-fold-trigger" popovertarget="detail-menu-${id}">${commandIcon('more-vertical')}<span>More</span></button>
           <div class="solid-menu" id="detail-menu-${id}" popover><ul role="list">
-            <li class="files-narrow"><a class="solid-menu-item" href="${esc(download(node, address))}" download="${esc(node.name)}">download</a></li>
+            <li class="solid-fold-item"><a class="solid-menu-item" href="#row-${id}">back to files</a></li>
+            ${open.href ? `<li class="solid-fold-item"><a class="solid-menu-item" href="${esc(open.href)}">${esc(open.label.toLowerCase())}</a></li>` : ''}
+            <li class="solid-fold-item"><a class="solid-menu-item" href="${esc(download(node, address))}" download="${esc(node.name)}">download</a></li>
             ${shareItem(address)}
             ${pinItems(node, address)}
             <li><a class="solid-menu-item" href="viewer.html?file=${encodeURIComponent(address)}">open in viewer</a></li>
             <li><button type="button" class="solid-menu-item" data-files-copy="${esc(address)}">copy address</button></li>
-            ${locked ? '' : `<li><button type="button" class="solid-menu-item" data-files-move="${esc(address)}">move…</button></li>
+            ${locked ? '' : `<li><button type="button" class="solid-menu-item" data-files-rename-ask="${esc(address)}">rename…</button></li>
+            <li><button type="button" class="solid-menu-item" data-files-move="${esc(address)}">move…</button></li>
             <li><button type="button" class="solid-menu-item" data-files-delete="${esc(address)}">delete</button></li>`}
           </ul></div>
         </div>
       </div>
-      <p class="solid-context">${esc(F.kindOf(node, address).label)}${locked ? ' · read only' : ''}</p>
-      <h2 class="solid-section-title" id="name-${id}"><input class="solid-title-input" value="${esc(node.name)}" aria-label="File name" required data-files-rename="${esc(address)}"${locked ? ' readonly' : ''}></h2>
-      ${sharedLine(address)}
+      </header>
       ${(() => {
         const annotated = F.typeOf(node) === 'application/pdf' && F.annotationsOf(address);
         return annotated ? `<p class="solid-caption files-annotated">${esc(F.annotationText(annotated))} by you, in ${esc(annotated.files.map(at => at.replace(/^https:\/\//, '').replace(/[^/]+$/, '')).join(', '))}. Documents shows them on the pages.</p>` : '';
       })()}
-      ${viewsOf(node, address).length > 1 ? `<nav class="files-views" aria-label="Show as">${viewsOf(node, address).map(view => `<button type="button" class="solid-pivot-header" data-files-show="${view}" aria-pressed="${view === viewOf(node, address)}">${esc(viewLabel(view))}</button>`).join('')}</nav>` : ''}
       ${contents(node, address)}
     </article>`;
   }
@@ -161,7 +177,11 @@
       template.innerHTML = detail(node, F.join(at, node)).trim();
       const fresh = template.content.firstElementChild;
       const old = document.getElementById(fresh.id);
-      if (old?.parentElement === view) old.replaceChildren(...fresh.childNodes);
+      if (old?.parentElement === view) {
+        // New contents start at their top, so the head is full size again.
+        old.replaceChildren(...fresh.childNodes);
+        old.removeAttribute('data-solid-scrolled');
+      }
       else view.append(fresh);
       keep.add(fresh.id);
     }
@@ -220,6 +240,8 @@
     if (remove) return removeItem(remove.dataset.filesDelete);
     const move = event.target.closest('[data-files-move]');
     if (move) return moveItem(move.dataset.filesMove);
+    const ask = event.target.closest('[data-files-rename-ask]');
+    if (ask) return askRename(ask.dataset.filesRenameAsk);
   });
 
   async function switchPod() {
@@ -280,22 +302,19 @@
     SolidWorkbenchDesign.notify(`Moved to ${F.nameOf(to)}.`, { title: node.name });
   }
 
-  // Renaming in the detail's title.
-  document.addEventListener('change', event => {
-    const input = event.target.closest('[data-files-rename]');
-    if (!input) return;
-    const address = input.dataset.filesRename;
+  // Renaming, from a row's menu or the detail's More: the name in a dialog,
+  // as for a new folder. Says why a name is refused.
+  async function askRename(address) {
     const node = F.find(address);
-    const name = input.value.trim();
-    if (!node || name === node.name) return;
+    const name = (await F.askName({ title: `rename ${node.name}`, label: node.kind === 'folder' ? 'Folder name' : 'File name', action: 'rename', value: node.name }))?.trim();
+    if (!name || name === node.name) return;
     if (/[/\\]/.test(name) || F.find(F.parentOf(address)).children.some(child => child !== node && child.name === name)) {
-      input.value = node.name;
       SolidWorkbenchDesign.notify(/[/\\]/.test(name) ? 'A name cannot contain a slash.' : `${name} already exists here.`, { title: 'Not renamed' });
       return;
     }
     node.name = name;
     render();
-  });
+  }
 
   document.querySelector('[data-files-new]').addEventListener('click', async () => {
     const name = await F.askName({ title: 'new folder', label: 'Folder name', action: 'create' });
@@ -399,18 +418,8 @@
     go(F.PODS[F.currentPod()].address);
   });
 
-  // How far the header has collapsed, for a details pane that fills the
-  // space below it (files.css).
-  const scroller = document.querySelector('.solid-app-scroll');
-  const collapse = () => {
-    const most = -parseFloat(getComputedStyle(header).insetBlockStart) || 0;
-    scroller.style.setProperty('--files-collapsed', `${Math.min(scroller.scrollTop, most)}px`);
-  };
-  scroller.addEventListener('scroll', collapse, { passive: true });
-
   history.replaceState(null, '', F.folderLink(at) + location.hash);
   render();
-  collapse();
   // Sharing changed, here or in Share: rows and details follow.
   document.addEventListener('solid-sharing', () => render());
 })();

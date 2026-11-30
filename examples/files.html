@@ -52,12 +52,13 @@
     </div>
   </div>
   <div class="solid-app-scroll">
-    <header class="solid-app-header" data-files-header>
-      <p class="solid-context">Files</p>
-      <h1 class="solid-title">sam.example</h1>
-    </header>
     <div class="solid-list-detail solid-list-detail-page" data-files-view>
       <section class="solid-master" id="files" data-solid-filter aria-label="Files in this folder">
+        <!-- The header heads the list, so a file's details start at the top. -->
+        <header class="solid-app-header" data-files-header>
+          <p class="solid-context">Files</p>
+          <h1 class="solid-title">sam.example</h1>
+        </header>
         <div data-files-items></div>
         <div class="solid-empty" data-solid-empty hidden>
           <p class="solid-empty-title">nothing found</p>
