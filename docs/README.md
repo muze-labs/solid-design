@@ -68,3 +68,7 @@ Example apps with notes of their own:
 - [Presenter](presenter.md): `examples/presenter.html`
 - [Notebook](notebook.md): collections and states in `examples/notebook.html`
 - [Launcher icons](launcher-icons.md): shortcuts in `examples/launcher.html`
+
+Reviews and explorations:
+
+- [carlOS review](carlos-review.md): WP8 design-system extensions and app UX patterns from `trycarlos/carlos`

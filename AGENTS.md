@@ -242,3 +242,10 @@ These aren't designed yet. Don't treat their absence as a decision.
   - A toast with an action.
   - Auto-scroll while dragging.
   - Safari testing.
+- **Design system & WP8 extensions ([carlos review](docs/carlos-review.md)):** *(Filter for any screen size and keyboard, mouse and touch equally — `carlOS` is largely phone-only and OS-windowed.)*
+  - Metro motion language: CSS list/grid turnstile cascade (`[data-cascade]`, 20ms stagger for first 8 items, cross-fade under reduced motion), build-time CSS `linear()` spring easing tokens, and optional 3D live-tile flip (all screen sizes, paused on hover/focus).
+  - Tonal surface stepping (`--solid-pane`, `--solid-raised`) for multi-pane separation without borders, plus dark-mode lightness stepping for floating layers.
+  - Container-width three-size-class concept matrix (`Compact` / `Medium` / `Expanded`, in `rem`), separating container width from `@media (pointer: fine)` / `(hover: hover)` input ergonomics.
+  - Wallpaper-aware Launcher tile themes (`solid`, `glass`, `tinted`, `dark` cutout) across all screen sizes with clear hover/focus states, plus optional bundled OFL Selawik font evaluation.
+  - Multi-select contextual command-bar swap for Files and list apps with visible `Select` button, checkboxes, keyboard/Shift-click range selection, and direct row menus (keeping dialog-based rename as settled above).
+  - App UX references to adapt into responsive `list-detail` / `side-panel` layouts with full keyboard/mouse/touch support: Today/Tasks pivots & live tiles (Calendar/widgets), responsive Photos date-grouped grid & viewer, Store split detail & permission toggles (App Catalog), Messages square-corner bubbles, and "point at this" + Undo editing (Moldable IDE, with hover/keyboard targeting and desktop side panel).
