@@ -69,6 +69,7 @@ Each component has its own documentation file in [docs/](docs/README.md) coverin
 ### Lists and collections
 
 - [Grouped list](docs/grouped-list.md) (`src/grouped-list.css`) — rows, icons, pictures/initials, collapsible groups and filtering
+- [Threaded comments](docs/comments.md) (`src/comments.css`, `js/comments.mjs`) — nested discussions using native `<details>`/`<summary>` with square fold tiles and thread lines
 - [Collections](docs/collections.md) (`src/collections.css`) — multi-collection merging, colours, sources and empty states
 - [Row actions](docs/row-actions.md) (`src/row-actions.css`) — per-row actions, context menus and delete-with-undo
 - [Cards](docs/cards.md) (`src/cards.css`) — justified preview grids across aspect ratios

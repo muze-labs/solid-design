@@ -15,6 +15,7 @@ import { enhanceSidePanel } from './side-panel.mjs';
 import { enhanceSelectionBar } from './selection-bar.mjs';
 import { enhanceValidation } from './validate.mjs';
 import { enhanceColourPicker } from './colour-picker.mjs';
+import { enhanceCommentsToggle } from './comments.mjs';
 
 export { notify } from './toast.mjs';
 export { closeDialog } from './dialog.mjs';
@@ -25,7 +26,7 @@ const enhanced = new WeakSet();
 
 export function init(root = document) {
   enhanceRowMenus(root.ownerDocument || root);
-  for (const element of root.querySelectorAll('[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot, [data-solid-reorder], nav.solid-breadcrumbs, .solid-view, input.solid-title-input, .solid-side[id], .solid-colour-picker, .solid-app > .solid-app-corner')) {
+  for (const element of root.querySelectorAll('[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot, [data-solid-reorder], nav.solid-breadcrumbs, .solid-view, input.solid-title-input, .solid-side[id], .solid-colour-picker, [data-solid-comments-toggle], .solid-app > .solid-app-corner')) {
     if (enhanced.has(element)) continue;
     if (element.matches('.solid-app > .solid-app-corner')) enhanceCorner(element);
     if (element.matches('[data-solid-filter]')) enhanceFilter(element);
@@ -45,6 +46,7 @@ export function init(root = document) {
     if (element.matches('input.solid-title-input')) enhanceTitle(element);
     if (element.matches('.solid-side[id]')) enhanceSidePanel(element);
     if (element.matches('.solid-colour-picker')) enhanceColourPicker(element);
+    if (element.matches('[data-solid-comments-toggle]')) enhanceCommentsToggle(element);
     enhanced.add(element);
   }
 }

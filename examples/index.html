@@ -69,6 +69,7 @@
 </details>
 <details class="guide-group" name="guide-group"><summary class="guide-group-title">Lists and collections</summary>
 <a class="guide-index-link" href="#grouped-list">Grouped list</a>
+<a class="guide-index-link" href="#comments">Threaded comments</a>
 <a class="guide-index-link" href="#collections">Collections</a>
 <a class="guide-index-link" href="#row-actions">Row actions</a>
 <a class="guide-index-link" href="#cards">Cards</a>
@@ -1147,6 +1148,280 @@
   &lt;li&gt;&lt;a class="solid-row" href="files.html"&gt;&lt;svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#file-text"&gt;&lt;/use&gt;&lt;/svg&gt;Opening plan.md&lt;span class="solid-row-note"&gt;Markdown · 2 KB · today&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
   &lt;li&gt;&lt;button type="button" class="solid-row" disabled&gt;&lt;svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#image"&gt;&lt;/use&gt;&lt;/svg&gt;Floor plan.svg&lt;span class="solid-row-note"&gt;Image, not an address book&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
 &lt;/ul&gt;</code></pre></details>
+</section>
+<section class="guide-pattern" id="comments">
+  <h2 class="solid-section-title">Threaded comments</h2>
+  <p class="guide-description">Nest discussions as ordered lists of native details elements, each with a square minus or plus tile, author, time and collapsed reply hint in its summary. Folding a comment hides its text and every nested reply directly in the browser without re-rendering. Threads stay calm with whitespace at rest, show a single guide line on hover or focus, stop indenting after five levels on wide screens (three on phones), and reveal who a deep reply answers once indentation stops.</p>
+  <div class="guide-specimen">
+<div class="solid-comments-head">
+  <h3 class="solid-group-title">9 comments</h3>
+  <button type="button" class="solid-button solid-button-quiet" data-solid-comments-toggle aria-controls="guide-comments">Collapse all</button>
+</div>
+<ol class="solid-comments" id="guide-comments">
+  <li class="solid-comment-item">
+    <details class="solid-comment" open>
+      <summary class="solid-comment-summary">
+        <span class="solid-comment-author">alice</span>
+        <span class="solid-comment-meta">45 minutes ago</span>
+        <span class="solid-comment-collapsed">7 replies hidden</span>
+      </summary>
+      <div class="solid-comment-body">
+        <p>Using native <code>&lt;details&gt;</code> and <code>&lt;summary&gt;</code> means collapsing a thread hides every nested reply immediately, with no re-render. Hover or focus any summary to preview its reply scope.</p>
+      </div>
+      <ol class="solid-comments">
+        <li class="solid-comment-item">
+          <details class="solid-comment" open>
+            <summary class="solid-comment-summary">
+              <span class="solid-comment-author">bob</span>
+              <span class="solid-comment-reply-to">alice</span>
+              <span class="solid-comment-meta">38 minutes ago</span>
+              <span class="solid-comment-collapsed">6 replies hidden</span>
+            </summary>
+            <div class="solid-comment-body">
+              <p>Keyboard toggle, screen-reader state and Find-in-Page auto-expansion come from the browser for free.</p>
+              <pre><code>&lt;details class="solid-comment" open&gt;…&lt;/details&gt;</code></pre>
+            </div>
+            <ol class="solid-comments">
+              <li class="solid-comment-item">
+                <details class="solid-comment" open>
+                  <summary class="solid-comment-summary">
+                    <span class="solid-comment-author">carol</span>
+                    <span class="solid-comment-reply-to">bob</span>
+                    <span class="solid-comment-meta">30 minutes ago</span>
+                    <span class="solid-comment-collapsed">5 replies hidden</span>
+                  </summary>
+                  <div class="solid-comment-body">
+                    <p>Level 2 reply. On a phone, the next level reaches the three-step cap and reveals who each reply answers.</p>
+                  </div>
+                  <ol class="solid-comments">
+                    <li class="solid-comment-item">
+                      <details class="solid-comment" open>
+                        <summary class="solid-comment-summary">
+                          <span class="solid-comment-author">dave</span>
+                          <span class="solid-comment-reply-to">carol</span>
+                          <span class="solid-comment-meta">25 minutes ago</span>
+                          <span class="solid-comment-collapsed">4 replies hidden</span>
+                        </summary>
+                        <div class="solid-comment-body">
+                          <p>Level 3 reply (phone cap).</p>
+                        </div>
+                        <ol class="solid-comments">
+                          <li class="solid-comment-item">
+                            <details class="solid-comment" open>
+                              <summary class="solid-comment-summary">
+                                <span class="solid-comment-author">eve</span>
+                                <span class="solid-comment-reply-to">dave</span>
+                                <span class="solid-comment-meta">20 minutes ago</span>
+                                <span class="solid-comment-collapsed">3 replies hidden</span>
+                              </summary>
+                              <div class="solid-comment-body">
+                                <p>Level 4 reply.</p>
+                              </div>
+                              <ol class="solid-comments">
+                                <li class="solid-comment-item">
+                                  <details class="solid-comment" open>
+                                    <summary class="solid-comment-summary">
+                                      <span class="solid-comment-author">frank</span>
+                                      <span class="solid-comment-reply-to">eve</span>
+                                      <span class="solid-comment-meta">15 minutes ago</span>
+                                      <span class="solid-comment-collapsed">1 reply hidden</span>
+                                    </summary>
+                                    <div class="solid-comment-body">
+                                      <p>Level 5 reply (desktop cap): indentation stops here and <code>↳ eve</code> appears automatically.</p>
+                                    </div>
+                                    <ol class="solid-comments">
+                                      <li class="solid-comment-item">
+                                        <details class="solid-comment" open>
+                                          <summary class="solid-comment-summary">
+                                            <span class="solid-comment-author">grace</span>
+                                            <span class="solid-comment-reply-to">frank</span>
+                                            <span class="solid-comment-meta">10 minutes ago</span>
+                                            <span class="solid-comment-collapsed">collapsed</span>
+                                          </summary>
+                                          <div class="solid-comment-body">
+                                            <p>Level 6 reply shares frank's column with full width, and folding frank still collapses this reply natively.</p>
+                                          </div>
+                                        </details>
+                                      </li>
+                                    </ol>
+                                  </details>
+                                </li>
+                                <li class="solid-comment-item">
+                                  <details class="solid-comment" open>
+                                    <summary class="solid-comment-summary">
+                                      <span class="solid-comment-author">heidi</span>
+                                      <span class="solid-comment-reply-to">eve</span>
+                                      <span class="solid-comment-meta">8 minutes ago</span>
+                                      <span class="solid-comment-collapsed">collapsed</span>
+                                    </summary>
+                                    <div class="solid-comment-body">
+                                      <p>Another level 5 reply to eve—even after deeper replies above, <code>↳ eve</code> keeps the target unambiguous.</p>
+                                    </div>
+                                  </details>
+                                </li>
+                              </ol>
+                            </details>
+                          </li>
+                        </ol>
+                      </details>
+                    </li>
+                  </ol>
+                </details>
+              </li>
+            </ol>
+          </details>
+        </li>
+      </ol>
+    </details>
+  </li>
+  <li class="solid-comment-item">
+    <details class="solid-comment">
+      <summary class="solid-comment-summary">
+        <span class="solid-comment-author">ivan</span>
+        <span class="solid-comment-meta">5 minutes ago</span>
+        <span class="solid-comment-collapsed">collapsed</span>
+      </summary>
+      <div class="solid-comment-body">
+        <p>This top-level thread starts collapsed so you can see the plus tile and collapsed hint right away.</p>
+      </div>
+    </details>
+  </li>
+</ol>
+  </div>
+  <details class="guide-code"><summary>View HTML</summary><pre><code>&lt;div class="solid-comments-head"&gt;
+  &lt;h3 class="solid-group-title"&gt;9 comments&lt;/h3&gt;
+  &lt;button type="button" class="solid-button solid-button-quiet" data-solid-comments-toggle aria-controls="guide-comments"&gt;Collapse all&lt;/button&gt;
+&lt;/div&gt;
+&lt;ol class="solid-comments" id="guide-comments"&gt;
+  &lt;li class="solid-comment-item"&gt;
+    &lt;details class="solid-comment" open&gt;
+      &lt;summary class="solid-comment-summary"&gt;
+        &lt;span class="solid-comment-author"&gt;alice&lt;/span&gt;
+        &lt;span class="solid-comment-meta"&gt;45 minutes ago&lt;/span&gt;
+        &lt;span class="solid-comment-collapsed"&gt;7 replies hidden&lt;/span&gt;
+      &lt;/summary&gt;
+      &lt;div class="solid-comment-body"&gt;
+        &lt;p&gt;Using native &lt;code&gt;&amp;lt;details&amp;gt;&lt;/code&gt; and &lt;code&gt;&amp;lt;summary&amp;gt;&lt;/code&gt; means collapsing a thread hides every nested reply immediately, with no re-render. Hover or focus any summary to preview its reply scope.&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;ol class="solid-comments"&gt;
+        &lt;li class="solid-comment-item"&gt;
+          &lt;details class="solid-comment" open&gt;
+            &lt;summary class="solid-comment-summary"&gt;
+              &lt;span class="solid-comment-author"&gt;bob&lt;/span&gt;
+              &lt;span class="solid-comment-reply-to"&gt;alice&lt;/span&gt;
+              &lt;span class="solid-comment-meta"&gt;38 minutes ago&lt;/span&gt;
+              &lt;span class="solid-comment-collapsed"&gt;6 replies hidden&lt;/span&gt;
+            &lt;/summary&gt;
+            &lt;div class="solid-comment-body"&gt;
+              &lt;p&gt;Keyboard toggle, screen-reader state and Find-in-Page auto-expansion come from the browser for free.&lt;/p&gt;
+              &lt;pre&gt;&lt;code&gt;&amp;lt;details class="solid-comment" open&amp;gt;…&amp;lt;/details&amp;gt;&lt;/code&gt;&lt;/pre&gt;
+            &lt;/div&gt;
+            &lt;ol class="solid-comments"&gt;
+              &lt;li class="solid-comment-item"&gt;
+                &lt;details class="solid-comment" open&gt;
+                  &lt;summary class="solid-comment-summary"&gt;
+                    &lt;span class="solid-comment-author"&gt;carol&lt;/span&gt;
+                    &lt;span class="solid-comment-reply-to"&gt;bob&lt;/span&gt;
+                    &lt;span class="solid-comment-meta"&gt;30 minutes ago&lt;/span&gt;
+                    &lt;span class="solid-comment-collapsed"&gt;5 replies hidden&lt;/span&gt;
+                  &lt;/summary&gt;
+                  &lt;div class="solid-comment-body"&gt;
+                    &lt;p&gt;Level 2 reply. On a phone, the next level reaches the three-step cap and reveals who each reply answers.&lt;/p&gt;
+                  &lt;/div&gt;
+                  &lt;ol class="solid-comments"&gt;
+                    &lt;li class="solid-comment-item"&gt;
+                      &lt;details class="solid-comment" open&gt;
+                        &lt;summary class="solid-comment-summary"&gt;
+                          &lt;span class="solid-comment-author"&gt;dave&lt;/span&gt;
+                          &lt;span class="solid-comment-reply-to"&gt;carol&lt;/span&gt;
+                          &lt;span class="solid-comment-meta"&gt;25 minutes ago&lt;/span&gt;
+                          &lt;span class="solid-comment-collapsed"&gt;4 replies hidden&lt;/span&gt;
+                        &lt;/summary&gt;
+                        &lt;div class="solid-comment-body"&gt;
+                          &lt;p&gt;Level 3 reply (phone cap).&lt;/p&gt;
+                        &lt;/div&gt;
+                        &lt;ol class="solid-comments"&gt;
+                          &lt;li class="solid-comment-item"&gt;
+                            &lt;details class="solid-comment" open&gt;
+                              &lt;summary class="solid-comment-summary"&gt;
+                                &lt;span class="solid-comment-author"&gt;eve&lt;/span&gt;
+                                &lt;span class="solid-comment-reply-to"&gt;dave&lt;/span&gt;
+                                &lt;span class="solid-comment-meta"&gt;20 minutes ago&lt;/span&gt;
+                                &lt;span class="solid-comment-collapsed"&gt;3 replies hidden&lt;/span&gt;
+                              &lt;/summary&gt;
+                              &lt;div class="solid-comment-body"&gt;
+                                &lt;p&gt;Level 4 reply.&lt;/p&gt;
+                              &lt;/div&gt;
+                              &lt;ol class="solid-comments"&gt;
+                                &lt;li class="solid-comment-item"&gt;
+                                  &lt;details class="solid-comment" open&gt;
+                                    &lt;summary class="solid-comment-summary"&gt;
+                                      &lt;span class="solid-comment-author"&gt;frank&lt;/span&gt;
+                                      &lt;span class="solid-comment-reply-to"&gt;eve&lt;/span&gt;
+                                      &lt;span class="solid-comment-meta"&gt;15 minutes ago&lt;/span&gt;
+                                      &lt;span class="solid-comment-collapsed"&gt;1 reply hidden&lt;/span&gt;
+                                    &lt;/summary&gt;
+                                    &lt;div class="solid-comment-body"&gt;
+                                      &lt;p&gt;Level 5 reply (desktop cap): indentation stops here and &lt;code&gt;↳ eve&lt;/code&gt; appears automatically.&lt;/p&gt;
+                                    &lt;/div&gt;
+                                    &lt;ol class="solid-comments"&gt;
+                                      &lt;li class="solid-comment-item"&gt;
+                                        &lt;details class="solid-comment" open&gt;
+                                          &lt;summary class="solid-comment-summary"&gt;
+                                            &lt;span class="solid-comment-author"&gt;grace&lt;/span&gt;
+                                            &lt;span class="solid-comment-reply-to"&gt;frank&lt;/span&gt;
+                                            &lt;span class="solid-comment-meta"&gt;10 minutes ago&lt;/span&gt;
+                                            &lt;span class="solid-comment-collapsed"&gt;collapsed&lt;/span&gt;
+                                          &lt;/summary&gt;
+                                          &lt;div class="solid-comment-body"&gt;
+                                            &lt;p&gt;Level 6 reply shares frank's column with full width, and folding frank still collapses this reply natively.&lt;/p&gt;
+                                          &lt;/div&gt;
+                                        &lt;/details&gt;
+                                      &lt;/li&gt;
+                                    &lt;/ol&gt;
+                                  &lt;/details&gt;
+                                &lt;/li&gt;
+                                &lt;li class="solid-comment-item"&gt;
+                                  &lt;details class="solid-comment" open&gt;
+                                    &lt;summary class="solid-comment-summary"&gt;
+                                      &lt;span class="solid-comment-author"&gt;heidi&lt;/span&gt;
+                                      &lt;span class="solid-comment-reply-to"&gt;eve&lt;/span&gt;
+                                      &lt;span class="solid-comment-meta"&gt;8 minutes ago&lt;/span&gt;
+                                      &lt;span class="solid-comment-collapsed"&gt;collapsed&lt;/span&gt;
+                                    &lt;/summary&gt;
+                                    &lt;div class="solid-comment-body"&gt;
+                                      &lt;p&gt;Another level 5 reply to eve—even after deeper replies above, &lt;code&gt;↳ eve&lt;/code&gt; keeps the target unambiguous.&lt;/p&gt;
+                                    &lt;/div&gt;
+                                  &lt;/details&gt;
+                                &lt;/li&gt;
+                              &lt;/ol&gt;
+                            &lt;/details&gt;
+                          &lt;/li&gt;
+                        &lt;/ol&gt;
+                      &lt;/details&gt;
+                    &lt;/li&gt;
+                  &lt;/ol&gt;
+                &lt;/details&gt;
+              &lt;/li&gt;
+            &lt;/ol&gt;
+          &lt;/details&gt;
+        &lt;/li&gt;
+      &lt;/ol&gt;
+    &lt;/details&gt;
+  &lt;/li&gt;
+  &lt;li class="solid-comment-item"&gt;
+    &lt;details class="solid-comment"&gt;
+      &lt;summary class="solid-comment-summary"&gt;
+        &lt;span class="solid-comment-author"&gt;ivan&lt;/span&gt;
+        &lt;span class="solid-comment-meta"&gt;5 minutes ago&lt;/span&gt;
+        &lt;span class="solid-comment-collapsed"&gt;collapsed&lt;/span&gt;
+      &lt;/summary&gt;
+      &lt;div class="solid-comment-body"&gt;
+        &lt;p&gt;This top-level thread starts collapsed so you can see the plus tile and collapsed hint right away.&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/details&gt;
+  &lt;/li&gt;
+&lt;/ol&gt;</code></pre></details>
 </section>
 <section class="guide-pattern" id="collections">
   <h2 class="solid-section-title">Collections</h2>

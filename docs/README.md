@@ -30,6 +30,7 @@ How to use each component: its markup, when to use it, why it works the way it d
 ## Lists and collections
 
 - [Grouped list](grouped-list.md): `src/grouped-list.css`
+- [Threaded comments](comments.md): `src/comments.css`, `js/comments.mjs`
 - [Collections](collections.md): `src/collections.css`
 - [Row actions](row-actions.md): `src/row-actions.css`
 - [Cards](cards.md): `src/cards.css`
