@@ -1,4 +1,6 @@
-// Fixed-height window onto an ordered sequence. The host resolves stable keys
+import {rowHeights} from './row-heights.mjs'
+
+// Window onto an ordered sequence. The host resolves stable keys
 // and owns sorting, hierarchy, validation and transactions. See docs/data-grid.md.
 let sequence=0;
 export function createDataGrid(root, host) {
@@ -17,8 +19,74 @@ export function createDataGrid(root, host) {
   root.tabIndex=0;
   head.setAttribute('aria-rowindex',1);
   root.replaceChildren(head,body);
+  const group=node('div','presentation','solid-grid-window');
+  body.append(group);
+  let from=0;
+  let sticky=host.scrolling!=='continuous';
+  body.dataset.scrolling=sticky?'sticky':'continuous';
+  function setScrolling(mode){
+    if(mode!=='sticky' && mode!=='continuous') throw TypeError('Unknown grid scrolling mode');
+    sticky=mode==='sticky';
+    body.dataset.scrolling=mode;
+    if(root.clientHeight) paint();
+  }
+  function placeGroup(){
+    if(!rows.length) return;
+    if(!sticky){
+      group.style.top=top(from)+'px';
+      group.style.height='';
+      return;
+    }
+    // Hold the first record still until the next boundary. Allow movement
+    // inside an oversized record and align the very last page to its end.
+    const available=viewport(), y=root.scrollTop, total=top(rows.length);
+    const start=top(from), inside=Math.max(0,y-start);
+    const excess=Math.max(0,top(from+1)-start-available);
+    const shift=y+available>=total-.5 ? Math.max(0,total-available-start) : Math.min(inside,excess);
+    group.style.top=(height-shift)+'px';
+    group.style.height=Math.min(total,available+shift)+'px';
+  }
   let rows=[], cols=[], indexes=new Map(), rendered=new Map(), height=46;
   let active, anchor, editor, frame;
+  // Body coordinates exclude the sticky header. In variable mode only
+  // mounted rows are measured. Keep the top record or the bottom edge fixed.
+  let sizes, measured=false, width=0;
+  const top=i=>sizes ? sizes.top(i) : i*height;
+  const rowAt=y=>sizes ? sizes.at(y) : Math.max(0,Math.floor(y/height));
+  const viewport=()=>Math.max(1,root.clientHeight-height);
+  function bookmark(){
+    const y=root.scrollTop, i=rowAt(y);
+    return {i,fraction:(y-top(i))/Math.max(1,top(i+1)-top(i)),bottom:y>0 && y+viewport()>=top(rows.length)-1};
+  }
+  function position(mark){
+    body.style.height=top(rows.length)+'px';
+    if(mark && rows.length){
+      const i=Math.min(mark.i,rows.length-1);
+      const y=mark.bottom ? top(rows.length)-viewport() :
+        top(i)+Math.min(mark.fraction*(top(i+1)-top(i)),top(i+1)-top(i)-1);
+      if(Math.abs(y-root.scrollTop)>.5) root.scrollTop=y;
+    }
+    if(rendered.size) placeGroup();
+  }
+  function resetLayout(mark){
+    width=root.clientWidth;
+    sizes=measured ? rowHeights(rows.length,Math.round(height*1.8)) : null;
+    position(mark);
+  }
+  function reconcile(){
+    if(!sizes || !root.clientHeight) return;
+    const mark=bookmark();
+    let changed=false;
+    for(const [i,tr] of rendered){
+      if(sizes.set(i,tr.getBoundingClientRect().height)) changed=true;
+    }
+    if(changed){
+      position(mark);
+      // A set of shorter rows may have exposed another row at the bottom.
+      scroll();
+    }
+  }
+  const rowObserver=new ResizeObserver(reconcile);
   const pos=p=>[indexes.get(p?.id),cols.findIndex(c=>c.key===p?.key)];
   const point=(r,c)=>({id:rows[r].id,key:cols[c].key});
   const cellId=(r,c)=>prefix+r+'-'+c;
@@ -34,7 +102,7 @@ export function createDataGrid(root, host) {
   }
   function drawRow(row,r){
     const tr=node('div','row');
-    tr.style.top=r*height+'px';
+    if(measured) rowObserver.observe(tr);
     tr.setAttribute('aria-rowindex',r+2);
     if(row.level) tr.setAttribute('aria-level',row.level);
     if(row.expanded!=null){
@@ -58,38 +126,59 @@ export function createDataGrid(root, host) {
     return tr;
   }
   function paint(){
-    const first=Math.max(0,Math.floor(root.scrollTop/height)-3);
-    const end=Math.min(rows.length,first+Math.ceil(root.clientHeight/height)+7);
+    const first=Math.max(0,rowAt(root.scrollTop)-(sticky?0:3));
+    const count=sizes ? rowAt(root.scrollTop+viewport())-first+5 : Math.ceil(root.clientHeight/height)+7;
+    // An optional model supplies a slice and can request a later paint.
+    // Backfilled last pages can begin before the requested offset.
+    const slice=host.window?.(rows,first,count,scroll);
+    const offset=slice?.length ? indexes.get(slice[0].id) : first;
+    const start=sticky?first:offset;
+    const end=Math.min(rows.length,offset+(slice?.length ?? count));
+    from=start;
     const [r,c]=pos(active), box=range();
     // Keep an active editor and the accessibility target alive offscreen.
     const wanted=new Set();
-    if(r!=null && r<first) wanted.add(r);
-    for(let i=first;i<end;i++) wanted.add(i);
+    if(r!=null && r<start) wanted.add(r);
+    for(let i=start;i<end;i++) wanted.add(i);
     if(r!=null) wanted.add(r);
-    for(const [i,tr] of rendered) if(!wanted.has(i)){tr.remove();rendered.delete(i)}
+    for(const [i,tr] of rendered) if(!wanted.has(i)){rowObserver.unobserve(tr);tr.remove();rendered.delete(i)}
     let previous=null;
     for(const i of wanted){
       let tr=rendered.get(i);
       if(!tr){
         tr=drawRow(rows[i],i);
         rendered.set(i,tr);
-        body.insertBefore(tr,previous?previous.nextSibling:body.firstChild);
+        group.insertBefore(tr,previous?previous.nextSibling:group.firstChild);
       }
+      tr.toggleAttribute('data-parked',i<start || i>=end);
       previous=tr;
       [...tr.children].forEach((td,j)=>{
         td.toggleAttribute('data-active',i===r && j===c);
         td.setAttribute('aria-selected',i>=box.top && i<=box.bottom && j>=box.left && j<=box.right);
       });
     }
+    placeGroup();
+    reconcile();
     if(r==null) root.removeAttribute('aria-activedescendant');
     else root.setAttribute('aria-activedescendant',cellId(r,c));
   }
   function reveal(){
     const [r,c]=pos(active);
     if(r==null || !root.clientHeight) return;
-    if(r*height<root.scrollTop) root.scrollTop=r*height;
-    if((r+2)*height>root.scrollTop+root.clientHeight) root.scrollTop=(r+2)*height-root.clientHeight;
-    paint();
+    // A long jump can land on an estimate. Recheck after mounting the row.
+    for(let pass=0;pass<(measured?2:1);pass++){
+      const y=root.scrollTop, start=top(r),end=top(r+1);
+      const visibleTop=sticky ? top(rowAt(y)) : y;
+      if(start<visibleTop || end-start>viewport() || (start<y && y+viewport()>=top(rows.length)-.5))
+        root.scrollTop=sticky?Math.ceil(start):start;
+      else if(end>visibleTop+viewport()){
+        const target=end-viewport(), first=rowAt(target);
+        // Rounding down here would leave the chosen cell partly hidden.
+        root.scrollTop=sticky && top(first)<target ? Math.ceil(top(first+1)) : target;
+      }
+      else if(pass) break;
+      paint();
+    }
     const cell=rendered.get(r).children[c], first=head.firstChild;
     const edge=root.getBoundingClientRect().left+root.clientLeft;
     const pinned=getComputedStyle(first).position==='sticky';
@@ -109,17 +198,18 @@ export function createDataGrid(root, host) {
   function measure(){
     const size=head.getBoundingClientRect().height;
     if(!size) return;
-    if(size!==height){
-      const offset=root.scrollTop/height;
+    if(size!==height || (measured && width!==root.clientWidth)){
+      const mark=bookmark();
       height=size;
-      body.style.height=height*rows.length+'px';
-      for(const [i,tr] of rendered) tr.style.top=i*height+'px';
-      root.scrollTop=offset*height;
+      resetLayout(mark);
     }
     paint();
   }
-  function update(next,columns,sort,{reset=false,focus=false,preferred}={}){
+  function update(next,columns,sort,{reset=false,focus=false,preferred,measureRows=false}={}){
     if(editor) throw Error('Finish the active cell before changing the view.');
+    const mark=reset ? null : bookmark();
+    measured=measureRows;
+    root.toggleAttribute('data-measure-rows',measured);
     const [old]=pos(active);
     const oldParent=rows[old]?.parent;
     rows=next; cols=columns;
@@ -146,8 +236,10 @@ export function createDataGrid(root, host) {
       }else th.textContent=col.label;
       head.append(th);
     }
-    rendered.clear();body.replaceChildren();
-    body.style.height=height*rows.length+'px';
+    rowObserver.disconnect();rendered.clear();group.replaceChildren();
+    from=0;
+    group.style.top=group.style.height='';
+    resetLayout(mark);
     if(reset) root.scrollTo(0,0);
     const desired=preferred||(reset?null:active);
     const i=reset?0:indexes.get(desired?.id)??indexes.get(oldParent)??Math.min(old??0,rows.length-1);
@@ -174,6 +266,7 @@ export function createDataGrid(root, host) {
     }
     if(td.isConnected){
       const tr=drawRow(rows[r],r);
+      rowObserver.unobserve(rendered.get(r));
       rendered.get(r).replaceWith(tr);rendered.set(r,tr);
       paint();
       if(cancel) host.error('');
@@ -196,6 +289,7 @@ export function createDataGrid(root, host) {
     else if(col.numeric) input.inputMode='decimal';
     input.setAttribute('aria-label',col.label);
     input.value=initial!=null && !col.choices ? initial:host.read(row,col);
+    if(measured) td.parentNode.style.minHeight=(top(r+1)-top(r))+'px';
     td.replaceChildren(input);editor=input;
     input.focus({preventScroll:true});
     if(initial==null) input.select?.();
@@ -244,8 +338,8 @@ export function createDataGrid(root, host) {
       case 'ArrowUp': next=[r-1,c];break;
       case 'ArrowLeft': next=!c && row.parent && !e.shiftKey?[indexes.get(row.parent),0]:[r,c-1];break;
       case 'ArrowRight': next=[r,c+1];break;
-      case 'PageUp': next=[r-page,c];break;
-      case 'PageDown': next=[r+page,c];break;
+      case 'PageUp': next=[sizes?Math.min(r-1,rowAt(top(r)-viewport())):r-page,c];break;
+      case 'PageDown': next=[sizes?Math.max(r+1,rowAt(top(r)+viewport())):r+page,c];break;
       case 'Home': next=[mod?0:r,0];break;
       case 'End': next=[mod?rows.length-1:r,cols.length-1];break;
       case 'Escape': next=[r,c];break;
@@ -282,7 +376,7 @@ export function createDataGrid(root, host) {
   function scroll(){if(!frame) frame=requestAnimationFrame(()=>{frame=null;paint()})}
   for(const [type,fn] of Object.entries({scroll,click:onClick,keydown,copy,paste}))
     root.addEventListener(type,fn,{signal:events.signal});
-  return {update,edit,finish,get active(){return active},get editing(){return !!editor},
+  return {update,edit,finish,setScrolling,get active(){return active},get editing(){return !!editor},
     go(id,key){if(finish() && indexes.has(id)) choose(indexes.get(id),cols.findIndex(c=>c.key===key))},
-    destroy(){observer.disconnect();events.abort();cancelAnimationFrame(frame)}};
+    destroy(){rowObserver.disconnect();observer.disconnect();events.abort();cancelAnimationFrame(frame)}};
 }

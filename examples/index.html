@@ -136,7 +136,8 @@
 <a class="guide-index-link solid-glaze" href="#grid-edit"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#edit-3"></use></svg>Editable Cells</a>
 <a class="guide-index-link solid-glaze" href="#grid-tree"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#git-branch"></use></svg>Tree Grid</a>
 <a class="guide-index-link solid-glaze" href="#grid-posters"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#image"></use></svg>Posters</a>
-<a class="guide-index-link solid-glaze" href="#grid-virtual"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#list"></use></svg>Virtual Scrolling</a></div>
+<a class="guide-index-link solid-glaze" href="#grid-virtual"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#list"></use></svg>Virtual Scrolling</a>
+<a class="guide-index-link solid-glaze" href="#grid-simplyflow"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#layers"></use></svg>SimplyFlow</a></div>
       </nav>
       <div class="pages" tabindex="-1" id="content">
         <section class="guide-pattern" id="overview">
@@ -4201,13 +4202,18 @@
 <section class="guide-pattern" id="data-grid">
     <p class="solid-context">Data grids</p>
     <h2 class="solid-section-title">Film Programme</h2>
-    <p class="guide-description">Try the complete spreadsheet. Tap a poster to change it, or select a cell and press Enter to edit. Choose an example below to see how each part works.</p>
-    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid" aria-current="page">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual">Virtual scrolling</a></nav><div class="guide-specimen">
+    <p class="guide-description">Scroll row by row or choose Continuous below the grid. Turn on Synopses for variable row heights, tap a poster to change it or select a cell and press Enter to edit.</p>
+    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid" aria-current="page">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual">Virtual scrolling</a><a href="#grid-simplyflow">SimplyFlow</a></nav><div class="guide-specimen">
     <a class="film-link" href="film.html">Open the full film programme ↗</a>
     <div class="film-desk" data-film-desk>
     <div class="film-bar">
       <label class="film-search"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use data-solid-href="/assets/feather-icons.svg#search"></use></svg><input type="search" aria-label="Search programme" placeholder="Search films or times"></label>
+      <select aria-label="Grid model" data-model>
+        <option value="simplyflow">SimplyFlow</option>
+        <option value="original">Original</option>
+      </select>
       <select aria-label="Filter by screen" data-screen><option value="">All screens</option></select>
+      <button data-notes aria-pressed="false" title="Show film synopses"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use data-solid-href="/assets/feather-icons.svg#align-left"></use></svg>Synopses</button>
       <button data-fold><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use data-solid-href="/assets/feather-icons.svg#chevrons-up"></use></svg><span>Collapse all</span></button>
       <button popovertarget="film-columns" title="Columns" aria-label="Columns"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use data-solid-href="/assets/feather-icons.svg#sliders"></use></svg><span>Columns</span></button>
       <div popover id="film-columns"><strong>Show columns</strong></div>
@@ -4248,10 +4254,19 @@
     </dialog>
     <div class="film-bottom">
       <select data-volume aria-label="Sample programme"><option value="small">Festival · 18 screenings</option><option value="large">Stress test · 100,000 screenings</option></select>
+      <select aria-label="Scrolling" data-scrolling-mode>
+        <option value="sticky">Row by row</option>
+        <option value="continuous">Continuous</option>
+      </select>
       <button data-jump>Last row ↓</button>
       <button data-start>First row ↑</button>
       <button data-reset>Reset view</button>
     </div>
+    <details class="film-help"><summary>Scrolling and grid models</summary>
+      <p>Row by row holds the text still between row boundaries. Choose Continuous for pixel scrolling. You can switch while editing.</p>
+      <p>SimplyFlow is the default. Switch to Original above the grid to compare. Both use the same records, edits and grid controls. Choose the 100,000-screening sample, jump to the last row, then try scrolling quickly, sorting or filtering.</p>
+      <p>Turn on Synopses to wrap film notes at the available width. Both models use the same row measurements. SimplyFlow keeps screenings with their day and chooses the visible slice. The grid measures the viewport and keeps the selected cell available. <a href="index.html#grid-simplyflow">Try the flat SimplyFlow example</a> to see its built-in sorting and column selection.</p>
+    </details>
     <details class="film-help"><summary>Editing and keyboard shortcuts</summary>
       <p>Choose a cell and use Edit cell, tap it again or press Enter. Tap a poster or choose Change poster. The title and poster belong to every screening of that film. All other inputs belong to one showing. Takings equal (visitors − free) × price.</p>
       <p>Move with arrows, Home, End or Page Up and Down. Use Ctrl+Home or Ctrl+End for the whole grid. Space folds a day from the first column. Use Shift with arrows or click to select a range. Copy or paste a rectangle with Ctrl+C and Ctrl+V (⌘ on Mac).</p>
@@ -4292,7 +4307,12 @@
   &lt;div class="film-desk" data-film-desk&gt;
     &lt;div class="film-bar"&gt;
       &lt;label class="film-search"&gt;&lt;svg aria-hidden="true" class="ds-icon ds-icon-feather"&gt;&lt;use data-solid-href="/assets/feather-icons.svg#search"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;input type="search" aria-label="Search programme" placeholder="Search films or times"&gt;&lt;/label&gt;
+      &lt;select aria-label="Grid model" data-model&gt;
+        &lt;option value="simplyflow"&gt;SimplyFlow&lt;/option&gt;
+        &lt;option value="original"&gt;Original&lt;/option&gt;
+      &lt;/select&gt;
       &lt;select aria-label="Filter by screen" data-screen&gt;&lt;option value=""&gt;All screens&lt;/option&gt;&lt;/select&gt;
+      &lt;button data-notes aria-pressed="false" title="Show film synopses"&gt;&lt;svg aria-hidden="true" class="ds-icon ds-icon-feather"&gt;&lt;use data-solid-href="/assets/feather-icons.svg#align-left"&gt;&lt;/use&gt;&lt;/svg&gt;Synopses&lt;/button&gt;
       &lt;button data-fold&gt;&lt;svg aria-hidden="true" class="ds-icon ds-icon-feather"&gt;&lt;use data-solid-href="/assets/feather-icons.svg#chevrons-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;span&gt;Collapse all&lt;/span&gt;&lt;/button&gt;
       &lt;button popovertarget="film-columns" title="Columns" aria-label="Columns"&gt;&lt;svg aria-hidden="true" class="ds-icon ds-icon-feather"&gt;&lt;use data-solid-href="/assets/feather-icons.svg#sliders"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;span&gt;Columns&lt;/span&gt;&lt;/button&gt;
       &lt;div popover id="film-columns"&gt;&lt;strong&gt;Show columns&lt;/strong&gt;&lt;/div&gt;
@@ -4333,10 +4353,19 @@
     &lt;/dialog&gt;
     &lt;div class="film-bottom"&gt;
       &lt;select data-volume aria-label="Sample programme"&gt;&lt;option value="small"&gt;Festival · 18 screenings&lt;/option&gt;&lt;option value="large"&gt;Stress test · 100,000 screenings&lt;/option&gt;&lt;/select&gt;
+      &lt;select aria-label="Scrolling" data-scrolling-mode&gt;
+        &lt;option value="sticky"&gt;Row by row&lt;/option&gt;
+        &lt;option value="continuous"&gt;Continuous&lt;/option&gt;
+      &lt;/select&gt;
       &lt;button data-jump&gt;Last row ↓&lt;/button&gt;
       &lt;button data-start&gt;First row ↑&lt;/button&gt;
       &lt;button data-reset&gt;Reset view&lt;/button&gt;
     &lt;/div&gt;
+    &lt;details class="film-help"&gt;&lt;summary&gt;Scrolling and grid models&lt;/summary&gt;
+      &lt;p&gt;Row by row holds the text still between row boundaries. Choose Continuous for pixel scrolling. You can switch while editing.&lt;/p&gt;
+      &lt;p&gt;SimplyFlow is the default. Switch to Original above the grid to compare. Both use the same records, edits and grid controls. Choose the 100,000-screening sample, jump to the last row, then try scrolling quickly, sorting or filtering.&lt;/p&gt;
+      &lt;p&gt;Turn on Synopses to wrap film notes at the available width. Both models use the same row measurements. SimplyFlow keeps screenings with their day and chooses the visible slice. The grid measures the viewport and keeps the selected cell available. &lt;a href="index.html#grid-simplyflow"&gt;Try the flat SimplyFlow example&lt;/a&gt; to see its built-in sorting and column selection.&lt;/p&gt;
+    &lt;/details&gt;
     &lt;details class="film-help"&gt;&lt;summary&gt;Editing and keyboard shortcuts&lt;/summary&gt;
       &lt;p&gt;Choose a cell and use Edit cell, tap it again or press Enter. Tap a poster or choose Change poster. The title and poster belong to every screening of that film. All other inputs belong to one showing. Takings equal (visitors − free) × price.&lt;/p&gt;
       &lt;p&gt;Move with arrows, Home, End or Page Up and Down. Use Ctrl+Home or Ctrl+End for the whole grid. Space folds a day from the first column. Use Shift with arrows or click to select a range. Copy or paste a rectangle with Ctrl+C and Ctrl+V (⌘ on Mac).&lt;/p&gt;
@@ -4366,13 +4395,20 @@ const columns=[
   {key:'takings',label:'Takings',width:8,numeric:true}
 ];
 const fresh=()=&gt;({query:'',screen:'',closed:new Set(),sort:null});
-function mount(desk){
+function mount(desk,filmModel){
   const $=s=&gt;desk.querySelector(s);
   const el=k=&gt;$('[data-'+k+']');
   const search=$('input[type=search]'), screen=el('screen'), volume=el('volume');
   const root=el('mount'), hint=el('hint');
   const caption=desk.closest('main')?.querySelector('.festival-art div');
   const festivalCaption=caption?.textContent;
+  const engine=el('model'), url=new URL(location.href);
+  if(caption &amp;&amp; url.searchParams.get('sample')==='large') volume.value='large';
+  let notes=!!caption &amp;&amp; url.searchParams.get('rows')==='synopses';
+  let flow=caption &amp;&amp; url.searchParams.get('model')==='original' ? null : filmModel();
+  engine.value=flow?'simplyflow':'original';
+  const scrolling=el('scrolling-mode');
+  scrolling.value=caption &amp;&amp; url.searchParams.get('scroll')==='continuous'?'continuous':'sticky';
   const samples=new Map();
   let view=fresh(), state, result, hidden=new Set();
   const dataset=()=&gt;{
@@ -4404,6 +4440,12 @@ function mount(desk){
     if(col.key!=='title') return;
     if(row.show){
       const film=state.source.films.get(row.show.filmId);
+      if(notes){
+        const note=document.createElement('span');
+        note.className='film-synopsis';
+        note.textContent=film.synopsis;
+        cell.firstChild.append(note);
+      }
       const button=document.createElement('button'), art=new Image();
       button.type='button';button.className='film-thumbnail';button.tabIndex=-1;
       button.title='Change poster for '+film.title;
@@ -4434,7 +4476,7 @@ function mount(desk){
   }
   function refresh(opts={}){
     clearError();
-    result=project(state.source,view);
+    result=flow ? flow.project(state.source,view) : project(state.source,view);
     el('summary').textContent=number.format(result.count)+' screening'+(result.count===1?'':'s')+' · '+money.format(result.total/100);
     el('empty').hidden=!!result.count;
     root.hidden=!result.count;
@@ -4446,10 +4488,13 @@ function mount(desk){
     el('undo').disabled=!state.undo.length;
     el('redo').disabled=!state.redo.length;
     for(const id of ['start','jump']) el(id).disabled=!result.count;
-    grid.update(result.rows,columns.filter(c=&gt;!hidden.has(c.key)),view.sort,opts);
+    el('notes').setAttribute('aria-pressed',String(notes));
+    grid.update(result.rows,columns.filter(c=&gt;!hidden.has(c.key)),view.sort,{...opts,measureRows:notes});
   }
   const grid=SolidWorkbenchDesign.createDataGrid(root,{
+    scrolling:scrolling.value,
     read,display,decorate,error,select,
+    window(...args){return flow?.window(...args)},
     toggle(row){
       if(row.expanded) view.closed.add(row.id);
       else view.closed.delete(row.id);
@@ -4585,7 +4630,7 @@ function mount(desk){
   let sample=volume.value;
   volume.onchange=()=&gt;{
     if(!grid.finish()){volume.value=sample;return}
-    sample=volume.value;dataset();reset();
+    sample=volume.value;dataset();reset();remember();
   };
   el('reset').onclick=()=&gt;{if(grid.finish()) reset()};
   el('clear').onclick=()=&gt;{
@@ -4622,10 +4667,99 @@ function mount(desk){
       e.preventDefault();history(e.shiftKey);
     }
   });
+  function remember(){
+    if(!caption) return;
+    if(!flow) url.searchParams.set('model','original');
+    else url.searchParams.delete('model');
+    if(scrolling.value==='continuous') url.searchParams.set('scroll','continuous');
+    else url.searchParams.delete('scroll');
+    if(notes) url.searchParams.set('rows','synopses');
+    else url.searchParams.delete('rows');
+    if(volume.value==='large') url.searchParams.set('sample','large');
+    else url.searchParams.delete('sample');
+    window.history.replaceState(null,'',url);
+  }
+  scrolling.onchange=()=&gt;{
+    grid.setScrolling(scrolling.value);
+    remember();
+  };
+  el('notes').onclick=()=&gt;{
+    if(!grid.finish()) return;
+    notes=!notes;
+    refresh();
+    remember();
+  };
+  engine.onchange=()=&gt;{
+    if(!grid.finish()){engine.value=flow?'simplyflow':'original';return}
+    flow?.destroy();
+    flow=engine.value==='simplyflow'?filmModel():null;
+    refresh();
+    remember();
+  };
   const showFree=desk.clientWidth &gt;= 41 * parseFloat(getComputedStyle(document.documentElement).fontSize);
   refresh({preferred:{id:'show-0',key:showFree?'free':'title'}});
 }
-document.querySelectorAll('[data-film-desk]').forEach(mount);</code></pre>
+const desks=document.querySelectorAll('[data-film-desk]');
+if(desks.length){
+  const {filmModel}=await import('./film-flow.mjs');
+  for(const desk of desks) mount(desk,filmModel);
+}</code></pre>
+  </details><details class="guide-code">
+    <summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#code"></use></svg> View SimplyFlow adapter · film-flow.mjs</summary>
+    <button class="solid-button" data-copy="JavaScript"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#copy"></use></svg> Copy JavaScript</button>
+    <pre><code>// Adapt the SimplyFlow virtual-scroll example to a grouped, editable publication.
+// Only the demo imports these packages. Solid Design's grid stays independent.
+import {model, scroll, effect, raw, batch} from '../dist/simplyflow.mjs'
+import {project} from './film-data.mjs'
+
+export function filmModel() {
+  let publication, source
+  let windowModel, sequence
+  function closeWindow() {
+    windowModel?.destroy()
+    windowModel = sequence = null
+  }
+  return {
+    project(next, view) {
+      closeWindow()
+      // The host commits edits atomically, then supplies a new view snapshot.
+      // Track that snapshot instead of observing every field in 100,000 records.
+      if (next !== source) {
+        publication?.destroy()
+        source = next
+        publication = model({data: source.days, options: {view: {...view}}})
+        publication.addEffect(days =&gt; effect(() =&gt; {
+          const options = raw(publication.state.options.view)
+          return project({days: raw(days.current), films: source.films}, options)
+        }))
+      } else {
+        publication.state.options.view = {...view}
+      }
+      return raw(publication.view.current)
+    },
+    window(rows, offset, rowCount) {
+      // Replacing a projection invalidates any queued slice for its predecessor.
+      // Use scroll's explicit inputs so the grid owns sizing and listener lifetime.
+      if (rows !== sequence) {
+        closeWindow()
+        sequence = rows
+        windowModel = model({data: rows})
+        windowModel.addEffect(scroll({offset, rowCount}))
+      } else {
+        const options = windowModel.state.options.scroll
+        batch(() =&gt; {
+          options.offset = offset
+          options.rowCount = rowCount
+        })
+      }
+      return raw(windowModel.view.current)
+    },
+    destroy() {
+      closeWindow()
+      publication?.destroy()
+    }
+  }
+}</code></pre>
   </details><details class="guide-code">
     <summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#code"></use></svg> View data and calculations · film-data.mjs</summary>
     <button class="solid-button" data-copy="JavaScript"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#copy"></use></svg> Copy JavaScript</button>
@@ -4809,7 +4943,7 @@ export function apply(changes,side='after') {
   .film-info :is([data-edit],[data-save]):enabled:hover {background:color-mix(in srgb,var(--solid-accent),#000 15%);color:var(--solid-on-accent)}
   .film-bottom {padding-block:.55rem;gap:.2rem}
   .film-bottom :is(select,button) {color:var(--solid-accent-text);background:transparent;border-color:transparent;font-size:.84rem;padding-inline:.45rem}
-  .film-bottom select {margin-inline-end:auto;color:var(--solid-text)}
+  .film-bottom [data-volume] {margin-inline-end:auto;color:var(--solid-text)}
   .film-help {font-size:.86rem;max-width:78ch;margin:.25rem 0}
   .film-help summary {cursor:pointer}
   .film-help p {margin:.6rem 0}
@@ -4826,7 +4960,7 @@ export function apply(changes,side='after') {
   }
   @container festival (width &lt; 32rem) {
     .film-search {max-width:none;flex-basis:100%}
-    .film-bottom select {width:100%;margin:0}
+    .film-bottom [data-volume] {width:100%;margin:0}
     .film-bottom {justify-content:space-between}
     .film-status {font-size:.78rem}
     .film-bar select {flex:1;width:5rem}
@@ -4878,6 +5012,40 @@ export function apply(changes,side='after') {
   @media(max-width:27rem) {
     .film-desk [data-artwork] {grid-template-columns:repeat(4,1fr)}
   }
+}
+
+@layer page {
+  .film-help a {color:var(--solid-accent-text)}
+  .film-help + .film-help {margin-top:.65rem}
+  @container festival (width &lt; 32rem) {
+    .film-bar .film-history {margin-inline-start:auto}
+  }
+}
+
+@layer page {
+  .film-synopsis {
+    display:block;font-weight:400;font-size:.86rem;line-height:1.25rem;
+    color:var(--solid-muted);margin-top:.25rem;max-width:65ch
+  }
+  .film-desk [data-measure-rows] [role=gridcell]:first-child img {
+    width:2.25rem;height:3.375rem
+  }
+  .film-desk [data-measure-rows] [role=gridcell]:first-child &gt; span {
+    line-height:1.25rem;padding-block:.5625rem
+  }
+  .film-desk .solid-data-grid[data-measure-rows] button.film-thumbnail {
+    width:2.25rem;min-width:2.25rem;margin:0;align-self:start;height:auto;padding-block:.5rem
+  }
+  .film-bar [data-notes][aria-pressed=true] {
+    color:var(--solid-accent-text);background:var(--solid-selected);border-color:currentColor
+  }
+  @container festival (width &lt; 62rem) {
+    .film-search {max-width:none;flex-basis:100%}
+  }
+  @container festival (width &lt; 36rem) {
+    .film-bar select {flex:1 1 43%;width:auto}
+    .film-bar button span {display:none}
+  }
 }</code></pre>
   </details>
   </section>
@@ -4885,7 +5053,7 @@ export function apply(changes,side='after') {
     <p class="solid-context">Data grids</p>
     <h2 class="solid-section-title">Plain Table</h2>
     <p class="guide-description">Use a native HTML table to compare a few records. Row and column headings give the numbers context. This example works with CSS alone.</p>
-    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table" aria-current="page">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual">Virtual scrolling</a></nav><div class="guide-specimen grid-sample"><table class="solid-data-grid" aria-label="Friday screenings">
+    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table" aria-current="page">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual">Virtual scrolling</a><a href="#grid-simplyflow">SimplyFlow</a></nav><div class="guide-specimen grid-sample"><table class="solid-data-grid" aria-label="Friday screenings">
   <thead><tr><th scope="col">Film</th><th scope="col">Time</th><th scope="col">Screen</th><th scope="col">Visitors</th><th scope="col">Free</th><th scope="col">Price</th><th scope="col">Takings</th></tr></thead>
   <tbody>
     <tr><th scope="row">The Quiet Tide</th><td>14:00</td><td>Grand</td><td>60</td><td>0</td><td>€4</td><td>€240</td></tr>
@@ -4907,7 +5075,7 @@ export function apply(changes,side='after') {
     <p class="solid-context">Data grids</p>
     <h2 class="solid-section-title">Sort and Filter</h2>
     <p class="guide-description">Choose a screen and sort by any heading. A third click restores the programme order. Filtering and sorting leave the original records intact.</p>
-    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort" aria-current="page">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual">Virtual scrolling</a></nav><div class="guide-specimen grid-sample"><label>Screen
+    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort" aria-current="page">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual">Virtual scrolling</a><a href="#grid-simplyflow">SimplyFlow</a></nav><div class="guide-specimen grid-sample"><label>Screen
   <select id="screen-filter" class="solid-control">
     <option value="">All screens</option>
     <option>Grand</option>
@@ -5001,7 +5169,7 @@ export function apply(changes,side='after') {
     <p class="solid-context">Data grids</p>
     <h2 class="solid-section-title">Editable Cells</h2>
     <p class="guide-description">Edit Screen with a menu or enter a number in Free. Paid updates automatically. Try pasting a column of numbers, or enter too many free tickets and correct the draft.</p>
-    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit" aria-current="page">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual">Virtual scrolling</a></nav><div class="guide-specimen grid-sample"><div id="ticket-grid" aria-label="Ticket sales" style="--grid-height:calc(4 * var(--grid-row) + 2px)"></div>
+    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit" aria-current="page">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual">Virtual scrolling</a><a href="#grid-simplyflow">SimplyFlow</a></nav><div class="guide-specimen grid-sample"><div id="ticket-grid" aria-label="Ticket sales" style="--grid-height:calc(4 * var(--grid-row) + 2px)"></div>
 <p id="ticket-status" role="status"></p>
 <script type="module">
   const rows = [
@@ -5085,7 +5253,7 @@ export function apply(changes,side='after') {
     <p class="solid-context">Data grids</p>
     <h2 class="solid-section-title">Tree Grid</h2>
     <p class="guide-description">Fold a day by clicking its name or pressing Space in its first cell. The totals include every screening, including the ones hidden from view.</p>
-    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree" aria-current="page">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual">Virtual scrolling</a></nav><div class="guide-specimen grid-sample"><div id="programme-tree" aria-label="Screenings by day" style="--grid-height:calc(7 * var(--grid-row) + 2px)"></div>
+    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree" aria-current="page">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual">Virtual scrolling</a><a href="#grid-simplyflow">SimplyFlow</a></nav><div class="guide-specimen grid-sample"><div id="programme-tree" aria-label="Screenings by day" style="--grid-height:calc(7 * var(--grid-row) + 2px)"></div>
 <script type="module">
   const days = [
     { id: 'fri', title: 'Friday', shows: [
@@ -5179,7 +5347,7 @@ export function apply(changes,side='after') {
     <p class="solid-context">Data grids</p>
     <h2 class="solid-section-title">Posters</h2>
     <p class="guide-description">Select a screening and cycle through the artwork. Both showings of The Quiet Tide share one film record. The full programme also lets you choose your own image.</p>
-    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters" aria-current="page">Posters</a><a href="#grid-virtual">Virtual scrolling</a></nav><div class="guide-specimen grid-sample"><div id="poster-list" aria-label="Films and posters" style="--grid-height:calc(4 * var(--grid-row) + 2px)"></div>
+    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters" aria-current="page">Posters</a><a href="#grid-virtual">Virtual scrolling</a><a href="#grid-simplyflow">SimplyFlow</a></nav><div class="guide-specimen grid-sample"><div id="poster-list" aria-label="Films and posters" style="--grid-height:calc(4 * var(--grid-row) + 2px)"></div>
 <p>
   <button id="next-poster" class="solid-button">Next poster</button>
   <span id="poster-title" role="status"></span>
@@ -5268,8 +5436,13 @@ export function apply(changes,side='after') {
 <section class="guide-pattern" id="grid-virtual">
     <p class="solid-context">Data grids</p>
     <h2 class="solid-section-title">Virtual Scrolling</h2>
-    <p class="guide-description">Jump through 100,000 screenings. The browser renders the visible rows, a small margin and the active row. Select a range with Shift and the arrow keys.</p>
-    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual" aria-current="page">Virtual scrolling</a></nav><div class="guide-specimen grid-sample"><div id="archive-list" aria-label="Screening archive" style="--grid-height:19rem"></div>
+    <p class="guide-description">Jump to row 50,000 and compare Row by row with Continuous. Toggle the synopses to change row heights. The grid measures wrapped rows as they appear and asks SimplyFlow for the visible records. The scrollbar adjusts as estimates become measurements.</p>
+    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual" aria-current="page">Virtual scrolling</a><a href="#grid-simplyflow">SimplyFlow</a></nav><div class="guide-specimen grid-sample"><label><input id="archive-notes" type="checkbox" checked> Show synopses</label>
+<label>Scrolling <select id="archive-scrolling">
+  <option value="sticky">Row by row</option>
+  <option value="continuous">Continuous</option>
+</select></label>
+<div id="archive-list" aria-label="Screening archive" style="--grid-height:19rem"></div>
 <p>
   <button class="solid-button" id="archive-first">First row</button>
   <button class="solid-button" id="archive-middle">Row 50,000</button>
@@ -5282,25 +5455,57 @@ export function apply(changes,side='after') {
     { key: 'number', label: 'Screening', width: 7, numeric: true }
   ]
   const read = (row, column) => String(row[column.key])
-  const grid = SolidWorkbenchDesign.createDataGrid(root, { read, display: read })
   const titles = ['The Quiet Tide', 'After the Signal', 'Paper Moons', 'A Map of Winter']
+  const notes = document.querySelector('#archive-notes')
+  const synopses = [
+    'On the last ferry of the season, a deckhand recognises a voice from a childhood recording.',
+    'Two radio operators stay on air after closing time.',
+    'A projectionist saves the cuttings from every film she screens for her daughter.',
+    'Two surveyors return to a vanished village.'
+  ]
   // Allocate the records only when this example becomes visible.
-  const observer = new IntersectionObserver(([entry]) => {
+  const observer = new IntersectionObserver(async ([entry]) => {
     if (!entry.isIntersecting) return
     observer.disconnect()
     const rows = Array.from({ length: 100000 }, (_, i) => ({
       id: 'show-' + (i + 1), number: i + 1, title: titles[i % titles.length]
     }))
-    grid.update(rows, columns)
+    const {model, scroll, batch, raw} = await import('../dist/simplyflow.mjs')
+    const archive = model({data:rows})
+    archive.addEffect(scroll({rowCount:12}))
+    const grid = SolidWorkbenchDesign.createDataGrid(root, {
+      read, display: read,
+      decorate(cell, row, column) {
+        if (column.key !== 'title' || !notes.checked) return
+        const caption = document.createElement('span')
+        caption.style.cssText = 'display:block;max-width:52ch;color:var(--solid-muted);font-size:.875rem'
+        caption.textContent = synopses[(row.number - 1) % titles.length]
+        cell.firstChild.append(caption)
+      },
+      window(records, offset, rowCount) {
+        batch(() => Object.assign(archive.state.options.scroll, {offset, rowCount}))
+        return raw(archive.view.current)
+      }
+    })
+    const mode = document.querySelector('#archive-scrolling')
+    mode.onchange = () => grid.setScrolling(mode.value)
+    const refresh = () => grid.update(rows, columns, null, {measureRows: notes.checked})
+    notes.onchange = refresh
+    refresh()
     document.querySelector('#archive-first').onclick = () => grid.go('show-1', 'title')
     document.querySelector('#archive-middle').onclick = () => grid.go('show-50000', 'title')
     document.querySelector('#archive-last').onclick = () => grid.go('show-100000', 'title')
   })
   observer.observe(root)
-</script></div><p class="grid-note">Use inside a solid-theme page with workbench.css and workbench.js loaded.</p><details class="guide-code">
+</script></div><p class="grid-note">Load workbench.css and workbench.js, plus the <a href="../dist/simplyflow.mjs" download>SimplyFlow module</a> used in the example.</p><details class="guide-code">
     <summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#code"></use></svg> View HTML and JavaScript</summary>
     <button class="solid-button" data-copy="HTML"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button>
-    <pre><code>&lt;div id="archive-list" aria-label="Screening archive" style="--grid-height:19rem"&gt;&lt;/div&gt;
+    <pre><code>&lt;label&gt;&lt;input id="archive-notes" type="checkbox" checked&gt; Show synopses&lt;/label&gt;
+&lt;label&gt;Scrolling &lt;select id="archive-scrolling"&gt;
+  &lt;option value="sticky"&gt;Row by row&lt;/option&gt;
+  &lt;option value="continuous"&gt;Continuous&lt;/option&gt;
+&lt;/select&gt;&lt;/label&gt;
+&lt;div id="archive-list" aria-label="Screening archive" style="--grid-height:19rem"&gt;&lt;/div&gt;
 &lt;p&gt;
   &lt;button class="solid-button" id="archive-first"&gt;First row&lt;/button&gt;
   &lt;button class="solid-button" id="archive-middle"&gt;Row 50,000&lt;/button&gt;
@@ -5313,21 +5518,244 @@ export function apply(changes,side='after') {
     { key: 'number', label: 'Screening', width: 7, numeric: true }
   ]
   const read = (row, column) =&gt; String(row[column.key])
-  const grid = SolidWorkbenchDesign.createDataGrid(root, { read, display: read })
   const titles = ['The Quiet Tide', 'After the Signal', 'Paper Moons', 'A Map of Winter']
+  const notes = document.querySelector('#archive-notes')
+  const synopses = [
+    'On the last ferry of the season, a deckhand recognises a voice from a childhood recording.',
+    'Two radio operators stay on air after closing time.',
+    'A projectionist saves the cuttings from every film she screens for her daughter.',
+    'Two surveyors return to a vanished village.'
+  ]
   // Allocate the records only when this example becomes visible.
-  const observer = new IntersectionObserver(([entry]) =&gt; {
+  const observer = new IntersectionObserver(async ([entry]) =&gt; {
     if (!entry.isIntersecting) return
     observer.disconnect()
     const rows = Array.from({ length: 100000 }, (_, i) =&gt; ({
       id: 'show-' + (i + 1), number: i + 1, title: titles[i % titles.length]
     }))
-    grid.update(rows, columns)
+    const {model, scroll, batch, raw} = await import('../dist/simplyflow.mjs')
+    const archive = model({data:rows})
+    archive.addEffect(scroll({rowCount:12}))
+    const grid = SolidWorkbenchDesign.createDataGrid(root, {
+      read, display: read,
+      decorate(cell, row, column) {
+        if (column.key !== 'title' || !notes.checked) return
+        const caption = document.createElement('span')
+        caption.style.cssText = 'display:block;max-width:52ch;color:var(--solid-muted);font-size:.875rem'
+        caption.textContent = synopses[(row.number - 1) % titles.length]
+        cell.firstChild.append(caption)
+      },
+      window(records, offset, rowCount) {
+        batch(() =&gt; Object.assign(archive.state.options.scroll, {offset, rowCount}))
+        return raw(archive.view.current)
+      }
+    })
+    const mode = document.querySelector('#archive-scrolling')
+    mode.onchange = () =&gt; grid.setScrolling(mode.value)
+    const refresh = () =&gt; grid.update(rows, columns, null, {measureRows: notes.checked})
+    notes.onchange = refresh
+    refresh()
     document.querySelector('#archive-first').onclick = () =&gt; grid.go('show-1', 'title')
     document.querySelector('#archive-middle').onclick = () =&gt; grid.go('show-50000', 'title')
     document.querySelector('#archive-last').onclick = () =&gt; grid.go('show-100000', 'title')
   })
   observer.observe(root)
+&lt;/script&gt;</code></pre>
+  </details>
+  </section>
+<section class="guide-pattern" id="grid-simplyflow">
+    <p class="solid-context">Data grids</p>
+    <h2 class="solid-section-title">SimplyFlow</h2>
+    <p class="guide-description">Try a flat table with SimplyFlow’s automatic sort tracking, scrolling and column projection. Toggle the screen column or jump to the last row.</p>
+    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual">Virtual scrolling</a><a href="#grid-simplyflow" aria-current="page">SimplyFlow</a></nav><div class="guide-specimen grid-sample"><style>
+  @layer page {
+    #flow-demo {--row:40px}
+    #flow-demo .controls {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-block:.6rem}
+    #flow-demo label {margin-inline-end:auto;display:flex;align-items:center;gap:.5rem}
+    #flow-demo .viewport {height:calc(6 * var(--row));overflow:auto;position:relative;
+      overscroll-behavior:contain;outline:1px solid var(--solid-divider);box-sizing:content-box}
+    #flow-demo [data-flow-scrollbar] {position:absolute;width:1px;top:0}
+    #flow-demo table {position:sticky;top:0;table-layout:fixed;border-spacing:0;border:0;border-radius:0}
+    #flow-demo td {height:var(--row);padding:.25rem .7rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}
+    #flow-demo td:last-child {width:6.5rem;text-align:end}
+    #flow-demo td:nth-last-child(2):not(:first-child) {width:5.5rem}
+    #flow-demo output {font-size:.875rem;color:var(--solid-muted);font-variant-numeric:tabular-nums}
+    #flow-demo a {color:var(--solid-accent-text)}
+    #flow-demo p {margin:.8rem 0 0}
+  }
+</style>
+<div id="flow-demo">
+  <div class="controls">
+    <label><input type="checkbox" checked> Show screen</label>
+    <button class="solid-button" data-sort="title">Sort by film</button>
+    <button class="solid-button" data-sort="number">Screening order</button>
+  </div>
+  <div class="viewport" tabindex="0" role="region" aria-label="SimplyFlow screenings">
+    <div data-flow-scrollbar></div>
+    <table class="solid-data-grid" aria-label="Film, screen and screening number" aria-rowcount="100000">
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="controls">
+    <button class="solid-button" data-row="1">First row</button>
+    <button class="solid-button" data-row="50000">Row 50,000</button>
+    <button class="solid-button" data-row="100000">Last row</button>
+  </div>
+  <output></output>
+  <p><a href="film.html?model=simplyflow&amp;sample=large">Try SimplyFlow in the editable programme ↗</a></p>
+</div>
+<script type="module">
+  // Adapted from muze-labs/simplyflow/examples/datagrid/virtual-scroll.html.
+  // Import the model and state packages only when this example is visible.
+  const demo = document.querySelector('#flow-demo')
+  const observer = new IntersectionObserver(async ([entry]) => {
+    if (!entry.isIntersecting) return
+    observer.disconnect()
+    const {model, sort, scroll, columns, effect, batch, raw} = await import('../dist/simplyflow.mjs')
+    const container = demo.querySelector('.viewport')
+    const body = demo.querySelector('tbody')
+    const rowHeight = 40
+    const titles = ['The Quiet Tide', 'After the Signal', 'Paper Moons', 'A Map of Winter']
+    const screens = ['Grand', 'Studio', 'Rooftop']
+    const data = Array.from({length: 100000}, (_, i) => ({
+      title: titles[i % titles.length], screen: screens[i % screens.length], number: i + 1
+    }))
+    const films = model({data})
+    films.addEffect(sort())
+    films.addEffect(scroll({container, rowHeight, scrollbar: demo.querySelector('[data-flow-scrollbar]')}))
+    const schema = {title: {}, screen: {visible: true}, number: {}}
+    films.addEffect(columns(schema, {sync:true}))
+    const {options} = films.state
+    effect(() => {
+      const rows = films.view.current
+      const start = Math.min(raw(options.scroll).offset, data.length - rows.length)
+      body.replaceChildren()
+      for (const [index, row] of rows.entries()) {
+        const tr = body.insertRow()
+        tr.setAttribute('aria-rowindex', start + index + 1)
+        // Render the visible keys in schema order.
+        for (const key of Object.keys(schema)) {
+          if (Object.hasOwn(row, key)) tr.insertCell().textContent = row[key]
+        }
+      }
+      demo.querySelector('output').textContent =
+        'Showing rows ' + (start + 1).toLocaleString('en-GB') + '–' +
+        (start + rows.length).toLocaleString('en-GB') + ' of 100,000'
+    })
+    for (const button of demo.querySelectorAll('[data-row]')) {
+      button.onclick = () => { container.scrollTop = (Number(button.dataset.row) - 1) * rowHeight }
+    }
+    demo.querySelector('input').onchange = e => { options.columns.screen.visible = e.target.checked }
+    for (const button of demo.querySelectorAll('[data-sort]')) {
+      button.onclick = () => batch(() => {
+        const key = button.dataset.sort
+        const descending = options.sort.sortBy === key && options.sort.direction === 'asc'
+        options.sort.sortBy = key
+        options.sort.direction = descending ? 'desc' : 'asc'
+        button.textContent = (key === 'title' ? 'Sort by film' : 'Screening order') + (descending ? ' ↓' : ' ↑')
+        for (const other of demo.querySelectorAll('[data-sort]')) {
+          if (other !== button) other.textContent = other.textContent.replace(/ [↑↓]$/, '')
+        }
+      })
+    }
+  })
+  observer.observe(demo)
+</script></div><p class="grid-note">Adapted from <a href="https://github.com/muze-labs/simplyflow/blob/dda8b8001d6470e1c4aebd6c73aa3012d5c257f0/examples/datagrid/virtual-scroll.html">SimplyFlow’s virtual table</a>. Uses the <a href="../dist/simplyflow.mjs" download>demo bundle of Model and State</a>. The table body uses native DOM methods.</p><details class="guide-code">
+    <summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#code"></use></svg> View HTML and JavaScript</summary>
+    <button class="solid-button" data-copy="HTML"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button>
+    <pre><code>&lt;style&gt;
+  @layer page {
+    #flow-demo {--row:40px}
+    #flow-demo .controls {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-block:.6rem}
+    #flow-demo label {margin-inline-end:auto;display:flex;align-items:center;gap:.5rem}
+    #flow-demo .viewport {height:calc(6 * var(--row));overflow:auto;position:relative;
+      overscroll-behavior:contain;outline:1px solid var(--solid-divider);box-sizing:content-box}
+    #flow-demo [data-flow-scrollbar] {position:absolute;width:1px;top:0}
+    #flow-demo table {position:sticky;top:0;table-layout:fixed;border-spacing:0;border:0;border-radius:0}
+    #flow-demo td {height:var(--row);padding:.25rem .7rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}
+    #flow-demo td:last-child {width:6.5rem;text-align:end}
+    #flow-demo td:nth-last-child(2):not(:first-child) {width:5.5rem}
+    #flow-demo output {font-size:.875rem;color:var(--solid-muted);font-variant-numeric:tabular-nums}
+    #flow-demo a {color:var(--solid-accent-text)}
+    #flow-demo p {margin:.8rem 0 0}
+  }
+&lt;/style&gt;
+&lt;div id="flow-demo"&gt;
+  &lt;div class="controls"&gt;
+    &lt;label&gt;&lt;input type="checkbox" checked&gt; Show screen&lt;/label&gt;
+    &lt;button class="solid-button" data-sort="title"&gt;Sort by film&lt;/button&gt;
+    &lt;button class="solid-button" data-sort="number"&gt;Screening order&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class="viewport" tabindex="0" role="region" aria-label="SimplyFlow screenings"&gt;
+    &lt;div data-flow-scrollbar&gt;&lt;/div&gt;
+    &lt;table class="solid-data-grid" aria-label="Film, screen and screening number" aria-rowcount="100000"&gt;
+      &lt;tbody&gt;&lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+  &lt;div class="controls"&gt;
+    &lt;button class="solid-button" data-row="1"&gt;First row&lt;/button&gt;
+    &lt;button class="solid-button" data-row="50000"&gt;Row 50,000&lt;/button&gt;
+    &lt;button class="solid-button" data-row="100000"&gt;Last row&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;output&gt;&lt;/output&gt;
+  &lt;p&gt;&lt;a href="film.html?model=simplyflow&amp;amp;sample=large"&gt;Try SimplyFlow in the editable programme ↗&lt;/a&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;script type="module"&gt;
+  // Adapted from muze-labs/simplyflow/examples/datagrid/virtual-scroll.html.
+  // Import the model and state packages only when this example is visible.
+  const demo = document.querySelector('#flow-demo')
+  const observer = new IntersectionObserver(async ([entry]) =&gt; {
+    if (!entry.isIntersecting) return
+    observer.disconnect()
+    const {model, sort, scroll, columns, effect, batch, raw} = await import('../dist/simplyflow.mjs')
+    const container = demo.querySelector('.viewport')
+    const body = demo.querySelector('tbody')
+    const rowHeight = 40
+    const titles = ['The Quiet Tide', 'After the Signal', 'Paper Moons', 'A Map of Winter']
+    const screens = ['Grand', 'Studio', 'Rooftop']
+    const data = Array.from({length: 100000}, (_, i) =&gt; ({
+      title: titles[i % titles.length], screen: screens[i % screens.length], number: i + 1
+    }))
+    const films = model({data})
+    films.addEffect(sort())
+    films.addEffect(scroll({container, rowHeight, scrollbar: demo.querySelector('[data-flow-scrollbar]')}))
+    const schema = {title: {}, screen: {visible: true}, number: {}}
+    films.addEffect(columns(schema, {sync:true}))
+    const {options} = films.state
+    effect(() =&gt; {
+      const rows = films.view.current
+      const start = Math.min(raw(options.scroll).offset, data.length - rows.length)
+      body.replaceChildren()
+      for (const [index, row] of rows.entries()) {
+        const tr = body.insertRow()
+        tr.setAttribute('aria-rowindex', start + index + 1)
+        // Render the visible keys in schema order.
+        for (const key of Object.keys(schema)) {
+          if (Object.hasOwn(row, key)) tr.insertCell().textContent = row[key]
+        }
+      }
+      demo.querySelector('output').textContent =
+        'Showing rows ' + (start + 1).toLocaleString('en-GB') + '–' +
+        (start + rows.length).toLocaleString('en-GB') + ' of 100,000'
+    })
+    for (const button of demo.querySelectorAll('[data-row]')) {
+      button.onclick = () =&gt; { container.scrollTop = (Number(button.dataset.row) - 1) * rowHeight }
+    }
+    demo.querySelector('input').onchange = e =&gt; { options.columns.screen.visible = e.target.checked }
+    for (const button of demo.querySelectorAll('[data-sort]')) {
+      button.onclick = () =&gt; batch(() =&gt; {
+        const key = button.dataset.sort
+        const descending = options.sort.sortBy === key &amp;&amp; options.sort.direction === 'asc'
+        options.sort.sortBy = key
+        options.sort.direction = descending ? 'desc' : 'asc'
+        button.textContent = (key === 'title' ? 'Sort by film' : 'Screening order') + (descending ? ' ↓' : ' ↑')
+        for (const other of demo.querySelectorAll('[data-sort]')) {
+          if (other !== button) other.textContent = other.textContent.replace(/ [↑↓]$/, '')
+        }
+      })
+    }
+  })
+  observer.observe(demo)
 &lt;/script&gt;</code></pre>
   </details>
   </section>
@@ -5349,6 +5777,5 @@ export function apply(changes,side='after') {
   <script>SolidWorkbenchDesign.init();</script>
   <script src="preferences.js"></script>
   <script src="guide.js"></script>
-  <script type="module" src="film.mjs"></script>
 </body>
 </html>

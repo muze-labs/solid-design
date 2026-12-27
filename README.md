@@ -96,7 +96,7 @@ Each component has its own documentation file in [docs/](docs/README.md) coverin
 
 ### Editing and review
 
-- [Data grid](docs/data-grid.md) — editable, grouped rows with keyboard selection and virtual scrolling
+- [Data grid](docs/data-grid.md) — editable, grouped rows with keyboard selection, row-by-row scrolling and continuous scrolling
 - [Dockable toolbar and scrolling command rows](docs/context-tools.md)
 - [Adaptive panes and dividers](docs/workspace.md)
 - [Compare changes](docs/comparison.md)

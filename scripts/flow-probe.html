@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SimplyFlow model measurements</title>
+<style>body{font:1rem/1.6 system-ui;max-width:49rem;margin:5vh auto;padding:1rem}pre{white-space:pre-wrap;overflow-wrap:anywhere}button{font:inherit}</style>
+<h1>SimplyFlow model measurements</h1>
+<p>Three rounds on 100,000 screenings. Times are milliseconds of model work, excluding rendering. Native uses the original array. Automatic uses the built-in title sort. Tracked uses a custom comparator with signal reads. Collection uses an explicit collection override. All verify the resulting order.</p>
+<p>The final checks compare grouped projections, count delivered slices for 20 requests and show the property order after restoring a column. Sorting can briefly pause the page.</p>
+<button>Run comparison</button>
+<pre aria-live="polite"></pre>
+<script type="module">
+import {compareModels} from './flow-probe.mjs'
+const button=document.querySelector('button'), output=document.querySelector('pre')
+button.onclick=async()=>{
+  button.disabled=true
+  output.textContent=''
+  try{
+    await compareModels(result=>output.textContent+=JSON.stringify(result)+'\n')
+    output.textContent+='Done'
+  }catch(error){output.textContent+=error.message}
+  finally{button.disabled=false}
+}
+</script>
+</html>

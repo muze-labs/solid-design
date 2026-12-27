@@ -1,0 +1,94 @@
+<style>
+  @layer page {
+    #flow-demo {--row:40px}
+    #flow-demo .controls {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-block:.6rem}
+    #flow-demo label {margin-inline-end:auto;display:flex;align-items:center;gap:.5rem}
+    #flow-demo .viewport {height:calc(6 * var(--row));overflow:auto;position:relative;
+      overscroll-behavior:contain;outline:1px solid var(--solid-divider);box-sizing:content-box}
+    #flow-demo [data-flow-scrollbar] {position:absolute;width:1px;top:0}
+    #flow-demo table {position:sticky;top:0;table-layout:fixed;border-spacing:0;border:0;border-radius:0}
+    #flow-demo td {height:var(--row);padding:.25rem .7rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-sizing:border-box}
+    #flow-demo td:last-child {width:6.5rem;text-align:end}
+    #flow-demo td:nth-last-child(2):not(:first-child) {width:5.5rem}
+    #flow-demo output {font-size:.875rem;color:var(--solid-muted);font-variant-numeric:tabular-nums}
+    #flow-demo a {color:var(--solid-accent-text)}
+    #flow-demo p {margin:.8rem 0 0}
+  }
+</style>
+<div id="flow-demo">
+  <div class="controls">
+    <label><input type="checkbox" checked> Show screen</label>
+    <button class="solid-button" data-sort="title">Sort by film</button>
+    <button class="solid-button" data-sort="number">Screening order</button>
+  </div>
+  <div class="viewport" tabindex="0" role="region" aria-label="SimplyFlow screenings">
+    <div data-flow-scrollbar></div>
+    <table class="solid-data-grid" aria-label="Film, screen and screening number" aria-rowcount="100000">
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="controls">
+    <button class="solid-button" data-row="1">First row</button>
+    <button class="solid-button" data-row="50000">Row 50,000</button>
+    <button class="solid-button" data-row="100000">Last row</button>
+  </div>
+  <output></output>
+  <p><a href="film.html?model=simplyflow&amp;sample=large">Try SimplyFlow in the editable programme ↗</a></p>
+</div>
+<script type="module">
+  // Adapted from muze-labs/simplyflow/examples/datagrid/virtual-scroll.html.
+  // Import the model and state packages only when this example is visible.
+  const demo = document.querySelector('#flow-demo')
+  const observer = new IntersectionObserver(async ([entry]) => {
+    if (!entry.isIntersecting) return
+    observer.disconnect()
+    const {model, sort, scroll, columns, effect, batch, raw} = await import('../dist/simplyflow.mjs')
+    const container = demo.querySelector('.viewport')
+    const body = demo.querySelector('tbody')
+    const rowHeight = 40
+    const titles = ['The Quiet Tide', 'After the Signal', 'Paper Moons', 'A Map of Winter']
+    const screens = ['Grand', 'Studio', 'Rooftop']
+    const data = Array.from({length: 100000}, (_, i) => ({
+      title: titles[i % titles.length], screen: screens[i % screens.length], number: i + 1
+    }))
+    const films = model({data})
+    films.addEffect(sort())
+    films.addEffect(scroll({container, rowHeight, scrollbar: demo.querySelector('[data-flow-scrollbar]')}))
+    const schema = {title: {}, screen: {visible: true}, number: {}}
+    films.addEffect(columns(schema, {sync:true}))
+    const {options} = films.state
+    effect(() => {
+      const rows = films.view.current
+      const start = Math.min(raw(options.scroll).offset, data.length - rows.length)
+      body.replaceChildren()
+      for (const [index, row] of rows.entries()) {
+        const tr = body.insertRow()
+        tr.setAttribute('aria-rowindex', start + index + 1)
+        // Render the visible keys in schema order.
+        for (const key of Object.keys(schema)) {
+          if (Object.hasOwn(row, key)) tr.insertCell().textContent = row[key]
+        }
+      }
+      demo.querySelector('output').textContent =
+        'Showing rows ' + (start + 1).toLocaleString('en-GB') + '–' +
+        (start + rows.length).toLocaleString('en-GB') + ' of 100,000'
+    })
+    for (const button of demo.querySelectorAll('[data-row]')) {
+      button.onclick = () => { container.scrollTop = (Number(button.dataset.row) - 1) * rowHeight }
+    }
+    demo.querySelector('input').onchange = e => { options.columns.screen.visible = e.target.checked }
+    for (const button of demo.querySelectorAll('[data-sort]')) {
+      button.onclick = () => batch(() => {
+        const key = button.dataset.sort
+        const descending = options.sort.sortBy === key && options.sort.direction === 'asc'
+        options.sort.sortBy = key
+        options.sort.direction = descending ? 'desc' : 'asc'
+        button.textContent = (key === 'title' ? 'Sort by film' : 'Screening order') + (descending ? ' ↓' : ' ↑')
+        for (const other of demo.querySelectorAll('[data-sort]')) {
+          if (other !== button) other.textContent = other.textContent.replace(/ [↑↓]$/, '')
+        }
+      })
+    }
+  })
+  observer.observe(demo)
+</script>

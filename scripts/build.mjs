@@ -82,6 +82,16 @@ for (const id of editions) if (id!=='tokamak') await buildDesign(id,sheets.tokam
 
 await build({entryPoints:['js/example-design.mjs'],bundle:true,format:'iife',outfile:'dist/example-design.js'});
 
+// Keep the example's model and state separate from the design bundle.
+await build({
+  stdin: {contents: `
+    export * from '@muze-labs/simplyflow-model'
+    export {batch,effect,destroy,raw} from '@muze-labs/simplyflow-state'
+  `,resolveDir:root,sourcefile:'simplyflow.mjs'},
+  bundle:true, format:'esm', outfile:'dist/simplyflow.mjs',
+  banner:{js:'// SimplyFlow Model and State · MIT · https://github.com/muze-labs/simplyflow'}
+});
+
 // Both script formats expose the same vanilla enhancements.
 const entry = `export { init, createDataGrid, designLanguages, getDesignLanguage, setDesignLanguage, getIconSet, setIconSet, notify, closeDialog, placeFloatingBar, removeWithUndo } from './js/index.mjs';\n`;
 for (const [format, filename] of [['esm', 'workbench.mjs'], ['iife', 'workbench.js']]) {
@@ -111,7 +121,7 @@ const groups = [
 ];
 const grouped=groups.flatMap(([,ids])=>ids).filter(k=>k!=='principles');
 if(new Set(grouped).size!==components.length || !components.every(([key])=>grouped.includes(key))) throw Error('Each example belongs to one group');
-const icons='layers droplet type align-left mouse-pointer edit-3 check-square aperture clipboard edit settings server menu command git-branch layout sidebar maximize list grid film move archive more-horizontal user phone file-text message-square activity bell alert-circle refresh-cw inbox copy monitor external-link box folder edit-3 sidebar copy git-branch film grid filter edit-3 git-branch image list'.split(' ');
+const icons='layers droplet type align-left mouse-pointer edit-3 check-square aperture clipboard edit settings server menu command git-branch layout sidebar maximize list grid film move archive more-horizontal user phone file-text message-square activity bell alert-circle refresh-cw inbox copy monitor external-link box folder edit-3 sidebar copy git-branch film grid filter edit-3 git-branch image list layers'.split(' ');
 const icon=name=>`<svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
 const sprite=await readFile('assets/feather-icons.svg','utf8');
 const metroDescriptions = {

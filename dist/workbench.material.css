@@ -227,7 +227,7 @@
   .solid-data-grid:focus {outline:0}
   .solid-data-grid [role=row] {
     display:grid;grid-template-columns:var(--grid-columns);width:100%;height:var(--grid-row);
-    box-sizing:border-box;position:absolute;inset-inline-start:0;background:var(--grid-paper)
+    box-sizing:border-box;position:relative;background:var(--grid-paper)
   }
   .solid-data-grid [role=row][data-branch] {--grid-paper-row:var(--grid-group);font-weight:var(--solid-semibold)}
   .solid-data-grid .solid-grid-body {position:relative}
@@ -278,6 +278,25 @@
   @media(forced-colors:active) {
     .solid-data-grid [data-active] {outline-color:Highlight}
     .solid-data-grid [aria-selected=true] {border:1px solid Highlight}
+  }
+}
+
+@layer component {
+  .solid-data-grid[data-measure-rows] .solid-grid-body [role=row] {
+    height:auto;min-height:var(--grid-row)
+  }
+  .solid-data-grid[data-measure-rows] [role=gridcell] > span {
+    white-space:normal;overflow-wrap:anywhere;min-width:0;padding-block:.55rem
+  }
+}
+
+@layer component {
+  .solid-data-grid:is([role=grid],[role=treegrid]) {overflow-anchor:none}
+  .solid-grid-window {position:relative}
+  .solid-grid-body[data-scrolling=sticky] > .solid-grid-window {position:sticky;overflow:clip}
+  /* Keep the same input and accessibility target mounted outside the slice. */
+  .solid-data-grid .solid-grid-window > [data-parked] {
+    position:absolute;top:0;opacity:0;pointer-events:none;clip-path:inset(100%)
   }
 }
 

@@ -29,7 +29,12 @@
   <div class="film-desk" data-film-desk>
     <div class="film-bar">
       <label class="film-search"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use data-solid-href="/assets/feather-icons.svg#search"></use></svg><input type="search" aria-label="Search programme" placeholder="Search films or times"></label>
+      <select aria-label="Grid model" data-model>
+        <option value="simplyflow">SimplyFlow</option>
+        <option value="original">Original</option>
+      </select>
       <select aria-label="Filter by screen" data-screen><option value="">All screens</option></select>
+      <button data-notes aria-pressed="false" title="Show film synopses"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use data-solid-href="/assets/feather-icons.svg#align-left"></use></svg>Synopses</button>
       <button data-fold><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use data-solid-href="/assets/feather-icons.svg#chevrons-up"></use></svg><span>Collapse all</span></button>
       <button popovertarget="film-columns" title="Columns" aria-label="Columns"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use data-solid-href="/assets/feather-icons.svg#sliders"></use></svg><span>Columns</span></button>
       <div popover id="film-columns"><strong>Show columns</strong></div>
@@ -70,10 +75,19 @@
     </dialog>
     <div class="film-bottom">
       <select data-volume aria-label="Sample programme"><option value="small">Festival · 18 screenings</option><option value="large">Stress test · 100,000 screenings</option></select>
+      <select aria-label="Scrolling" data-scrolling-mode>
+        <option value="sticky">Row by row</option>
+        <option value="continuous">Continuous</option>
+      </select>
       <button data-jump>Last row ↓</button>
       <button data-start>First row ↑</button>
       <button data-reset>Reset view</button>
     </div>
+    <details class="film-help"><summary>Scrolling and grid models</summary>
+      <p>Row by row holds the text still between row boundaries. Choose Continuous for pixel scrolling. You can switch while editing.</p>
+      <p>SimplyFlow is the default. Switch to Original above the grid to compare. Both use the same records, edits and grid controls. Choose the 100,000-screening sample, jump to the last row, then try scrolling quickly, sorting or filtering.</p>
+      <p>Turn on Synopses to wrap film notes at the available width. Both models use the same row measurements. SimplyFlow keeps screenings with their day and chooses the visible slice. The grid measures the viewport and keeps the selected cell available. <a href="index.html#grid-simplyflow">Try the flat SimplyFlow example</a> to see its built-in sorting and column selection.</p>
+    </details>
     <details class="film-help"><summary>Editing and keyboard shortcuts</summary>
       <p>Choose a cell and use Edit cell, tap it again or press Enter. Tap a poster or choose Change poster. The title and poster belong to every screening of that film. All other inputs belong to one showing. Takings equal (visitors − free) × price.</p>
       <p>Move with arrows, Home, End or Page Up and Down. Use Ctrl+Home or Ctrl+End for the whole grid. Space folds a day from the first column. Use Shift with arrows or click to select a range. Copy or paste a rectangle with Ctrl+C and Ctrl+V (⌘ on Mac).</p>
