@@ -1,0 +1,132 @@
+{
+  "core": [
+    "theme",
+    "accents",
+    "heading",
+    "button",
+    "command-bar",
+    "menu",
+    "field",
+    "choices",
+    "action-rows",
+    "form",
+    "grouped-list",
+    "app",
+    "view",
+    "progress",
+    "toast",
+    "sync",
+    "alert",
+    "empty",
+    "panel",
+    "breadcrumbs",
+    "collections",
+    "embed",
+    "list-detail",
+    "pivot",
+    "row-actions",
+    "colour-picker",
+    "record",
+    "record-head"
+  ],
+  "features": {
+    "semantic-zoom": [
+      "semantic-zoom"
+    ],
+    "prose": [
+      "prose"
+    ],
+    "reorder": [
+      "reorder"
+    ],
+    "calendar": [
+      "calendar",
+      "reorder"
+    ],
+    "media": [
+      "media-list",
+      "cards",
+      "media-cards",
+      "reorder"
+    ],
+    "kanban": [
+      "kanban",
+      "reorder"
+    ],
+    "notebook": [
+      "prose",
+      "title-edit"
+    ],
+    "documents": [
+      "cards",
+      "side-panel",
+      "strip",
+      "toolbar"
+    ],
+    "presenter": [
+      "side-panel",
+      "strip",
+      "title-edit"
+    ]
+  },
+  "standalone": {
+    "grid": [
+      "theme",
+      "accents",
+      "button",
+      "data-grid"
+    ],
+    "embed-page": [
+      "theme",
+      "accents"
+    ],
+    "full": [
+      "theme",
+      "data-grid",
+      "calendar",
+      "media-list",
+      "kanban",
+      "context-tools",
+      "workspace",
+      "comparison",
+      "trail",
+      "accents",
+      "heading",
+      "prose",
+      "title-edit",
+      "breadcrumbs",
+      "button",
+      "command-bar",
+      "menu",
+      "toolbar",
+      "field",
+      "choices",
+      "record-head",
+      "action-rows",
+      "record",
+      "colour-picker",
+      "form",
+      "grouped-list",
+      "comments",
+      "pivot",
+      "collections",
+      "row-actions",
+      "cards",
+      "media-cards",
+      "strip",
+      "reorder",
+      "semantic-zoom",
+      "list-detail",
+      "side-panel",
+      "app",
+      "view",
+      "embed",
+      "progress",
+      "toast",
+      "sync",
+      "alert",
+      "empty",
+      "panel"
+    ]
+  }
+}

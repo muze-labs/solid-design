@@ -2,6 +2,8 @@
 
 [Try the gallery](../examples/index.html#media-cards) · [Markup](../examples/parts/media-cards.html) · [Styles](../src/media-cards.css)
 
+For a [compact build](css-bundles.md), load `core.css` followed by `media.css`.
+
 Use a gallery when people recognise a photo, video or album by its artwork.
 Use the [media list](media-list.md) to compare details and change the order.
 Use [regular cards](cards.md) to keep labels outside document previews.

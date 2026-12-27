@@ -42,7 +42,7 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 
 ## Using it in an app
 
-- **Load order.** The DS stylesheet first, `dist/workbench.css` second.
+- **Load order.** Load The DS first, then [core and an optional feature sheet](docs/css-bundles.md) or the complete stylesheet. Keep a Metro fallback for each link when switching designs.
 - **Theme.** Put `solid-theme` on the app's root. `ds-lightmode` or `ds-darkmode` forces a mode; otherwise the system setting applies.
 - **Your styles go in `@layer page`.** The extension keeps The DS layer order: reset, setup, theme, base, component, page, utility.
 - **Accent.** Change it with a `solid-accent-<name>` class (twenty names), or set any colour as `--solid-accent` together with `solid-accent-custom`. Don't hard-code colours that the tokens already provide.

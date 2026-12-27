@@ -6,6 +6,7 @@ the interaction and the example for the structure. To try it in the
 `.html` as the fragment, such as [#context-tools](../examples/index.html#context-tools).
 For the full Film programme, use [#data-grid](../examples/index.html#data-grid).
 The [component index](README.md) lists the underlying styles and scripts.
+Check the [CSS bundles](css-bundles.md) for every component the app can show, including dialogs and error states.
 
 ## Edit, inspect and review a document
 

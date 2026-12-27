@@ -1,3 +1,4 @@
+import { buildBundles } from './css-bundles.mjs';
 import {gridExamples, gridGuide} from './grid-guide.mjs';
 import { designLanguages } from '../js/languages.mjs';
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
@@ -83,6 +84,7 @@ await buildDesign('metro');
 await buildDesign('tokamak',sheets.metro);
 const editions = Object.keys(designLanguages).filter(id=>id!=='metro');
 for (const id of editions) if (id!=='tokamak') await buildDesign(id,sheets.tokamak);
+const cssFiles = await buildBundles(sheets);
 
 await build({entryPoints:['js/example-design.mjs'],bundle:true,format:'iife',outfile:'dist/example-design.js'});
 
@@ -200,7 +202,7 @@ await writeFile('examples/index.html',page.replaceAll('<use href="/assets/feathe
 // Make the starter available to both the local development server and static sites.
 const {zipSync}=await import('fflate');
 const kit={'index.html':new TextEncoder().encode(starter)};
-for(const path of ['LICENSE','dist/metro.mjs',...editions.flatMap(id=>['dist/workbench.'+id+'.css','dist/'+id+'.mjs']),'dist/workbench.css','dist/workbench.js','dist/workbench.mjs','examples/theds.css',
+for(const path of ['LICENSE',...cssFiles,'dist/metro.mjs',...editions.flatMap(id=>['dist/workbench.'+id+'.css','dist/'+id+'.mjs']),'dist/workbench.css','dist/workbench.js','dist/workbench.mjs','examples/theds.css',
   'assets/noto-sans.woff2','assets/noto-sans.LICENSE.txt',...Object.values(designLanguages).map(name=>'assets/'+name+'-icons.svg'),
   ...(await readdir('assets')).filter(n=>n.endsWith('-icons.LICENSE.txt')).map(n=>'assets/'+n),'assets/theds.LICENSE.txt']){
   kit[path.replace(/^(dist|examples)\//,'')]=new Uint8Array(await readFile(path));

@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Solid Design · Component guide</title>
   <link rel="stylesheet" href="theds.css">
-  <noscript><link rel="stylesheet" href="../dist/workbench.css"></noscript>
-  <link rel="stylesheet" data-solid-href="../dist/workbench.css" data-solid-sheet="metro">
-  <link rel="stylesheet" data-solid-href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak">
-  <link rel="stylesheet" data-solid-href="../dist/workbench.material.css" data-solid-sheet="material">
-  <link rel="stylesheet" data-solid-href="../dist/workbench.pearl.css" data-solid-sheet="pearl">
-  <link rel="stylesheet" data-solid-href="../dist/workbench.fluent.css" data-solid-sheet="fluent">
+  <noscript><link rel="stylesheet" href="../dist/css/metro/full.css"></noscript>
+  <link rel="stylesheet" data-solid-href="../dist/css/metro/full.css" data-solid-sheet="metro">
+  <link rel="stylesheet" data-solid-href="../dist/css/tokamak/full.css" data-solid-sheet="tokamak">
+  <link rel="stylesheet" data-solid-href="../dist/css/material/full.css" data-solid-sheet="material">
+  <link rel="stylesheet" data-solid-href="../dist/css/pearl/full.css" data-solid-sheet="pearl">
+  <link rel="stylesheet" data-solid-href="../dist/css/fluent/full.css" data-solid-sheet="fluent">
   <link rel="icon" href="/assets/solid.svg">
   <link rel="stylesheet" href="guide.css">
   <link rel="stylesheet" href="film.css">
@@ -228,6 +228,8 @@
           <div class="icon-samples"><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#folder-plus"></use></svg>folder-plus</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#save"></use></svg>save</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#search"></use></svg>search</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#cloud-off"></use></svg>cloud-off</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#upload-cloud"></use></svg>upload-cloud</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#alert-circle"></use></svg>alert-circle</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#check-circle"></use></svg>check-circle</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#user"></use></svg>user</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#settings"></use></svg>settings</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#calendar"></use></svg>calendar</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#mail"></use></svg>mail</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#book-open"></use></svg>book-open</span></div>
           <h3>First page</h3>
           <p>Unpack the kit and serve the folder over HTTP. Save this page next to its assets. The kit includes a working index page.</p>
+          <p>Start with <code>core.css</code> for each design you offer. For a list with <a href="#semantic-zoom">semantic zoom</a>, add <code>semantic-zoom.css</code> after core for each design. The <a href="contacts.html">People example</a> shows both links. Use <code>full.css</code> on its own for all components.</p>
+          <p>For <a href="#calendar">calendars</a> add <code>calendar.css</code>. For <a href="#media-cards">media cards</a> and <a href="#media-list">lists</a> use <code>media.css</code>. For <a href="#kanban">Kanban boards</a> use <code>kanban.css</code>. Each goes after core and includes the drag styles its examples need.</p>
           <div class="guide-code"><button class="solid-button" data-copy><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button><pre><code>&lt;!doctype html&gt;
 &lt;html lang="en"&gt;
 &lt;head&gt;
@@ -235,12 +237,12 @@
   &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
   &lt;title&gt;Reading preferences&lt;/title&gt;
   &lt;link rel="stylesheet" href="theds.css"&gt;
-  &lt;noscript&gt;&lt;link rel="stylesheet" href="workbench.css"&gt;&lt;/noscript&gt;
-  &lt;link rel="stylesheet" data-solid-href="workbench.css" data-solid-sheet="metro"&gt;
-  &lt;link rel="stylesheet" data-solid-href="workbench.tokamak.css" data-solid-sheet="tokamak"&gt;
-  &lt;link rel="stylesheet" data-solid-href="workbench.material.css" data-solid-sheet="material"&gt;
-  &lt;link rel="stylesheet" data-solid-href="workbench.pearl.css" data-solid-sheet="pearl"&gt;
-  &lt;link rel="stylesheet" data-solid-href="workbench.fluent.css" data-solid-sheet="fluent"&gt;
+  &lt;noscript&gt;&lt;link rel="stylesheet" href="css/metro/core.css"&gt;&lt;/noscript&gt;
+  &lt;link rel="stylesheet" data-solid-href="css/metro/core.css" data-solid-sheet="metro"&gt;
+  &lt;link rel="stylesheet" data-solid-href="css/tokamak/core.css" data-solid-sheet="tokamak"&gt;
+  &lt;link rel="stylesheet" data-solid-href="css/material/core.css" data-solid-sheet="material"&gt;
+  &lt;link rel="stylesheet" data-solid-href="css/pearl/core.css" data-solid-sheet="pearl"&gt;
+  &lt;link rel="stylesheet" data-solid-href="css/fluent/core.css" data-solid-sheet="fluent"&gt;
   &lt;script src="workbench.js"&gt;&lt;/script&gt;
   &lt;script&gt;SolidWorkbenchDesign.setDesignLanguage("metro")&lt;/script&gt;
 &lt;/head&gt;
@@ -4974,12 +4976,12 @@
   &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
   &lt;title&gt;Film programme · Northlight&lt;/title&gt;
   &lt;link rel="stylesheet" href="theds.css"&gt;
-  &lt;noscript&gt;&lt;link rel="stylesheet" href="../dist/workbench.css"&gt;&lt;/noscript&gt;
-  &lt;link rel="stylesheet" data-solid-href="../dist/workbench.css" data-solid-sheet="metro"&gt;
-  &lt;link rel="stylesheet" data-solid-href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak"&gt;
-  &lt;link rel="stylesheet" data-solid-href="../dist/workbench.material.css" data-solid-sheet="material"&gt;
-  &lt;link rel="stylesheet" data-solid-href="../dist/workbench.pearl.css" data-solid-sheet="pearl"&gt;
-  &lt;link rel="stylesheet" data-solid-href="../dist/workbench.fluent.css" data-solid-sheet="fluent"&gt;
+  &lt;noscript&gt;&lt;link rel="stylesheet" href="../dist/css/metro/grid.css"&gt;&lt;/noscript&gt;
+  &lt;link rel="stylesheet" data-solid-href="../dist/css/metro/grid.css" data-solid-sheet="metro"&gt;
+  &lt;link rel="stylesheet" data-solid-href="../dist/css/tokamak/grid.css" data-solid-sheet="tokamak"&gt;
+  &lt;link rel="stylesheet" data-solid-href="../dist/css/material/grid.css" data-solid-sheet="material"&gt;
+  &lt;link rel="stylesheet" data-solid-href="../dist/css/pearl/grid.css" data-solid-sheet="pearl"&gt;
+  &lt;link rel="stylesheet" data-solid-href="../dist/css/fluent/grid.css" data-solid-sheet="fluent"&gt;
   &lt;link rel="stylesheet" href="film.css"&gt;
   &lt;script src="../dist/example-design.js"&gt;&lt;/script&gt;
 &lt;/head&gt;

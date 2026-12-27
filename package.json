@@ -11,6 +11,7 @@
     "./styles.css": "./dist/workbench.css",
     "./script.js": "./dist/workbench.js",
     "./feather-icons.svg": "./assets/feather-icons.svg",
+    "./css/*": "./dist/css/*",
     "./src/*": "./src/*",
     "./tokamak.css": "./dist/workbench.tokamak.css",
     "./tokamak": "./dist/tokamak.mjs",
@@ -28,6 +29,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs && node scripts/serve.mjs",
+    "css:report": "node scripts/build.mjs && node scripts/css-report.mjs",
     "test": "node scripts/build.mjs && node scripts/check.mjs",
     "site": "npm run build && node scripts/site.mjs"
   },

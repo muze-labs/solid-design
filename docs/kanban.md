@@ -2,6 +2,8 @@
 
 [Try the board](../examples/index.html#kanban) · [Markup](../examples/parts/kanban.html) · [Styles](../src/kanban.css) · [Example behaviour](../examples/planning-lists.mjs)
 
+For a [compact build](css-bundles.md), load `core.css` followed by `kanban.css`.
+
 Use a board when the column explains a task's stage and the order inside
 the column carries meaning. Use [reordering](reorder.md) for a single list.
 The example keeps the stages in reading order and stacks them when the
