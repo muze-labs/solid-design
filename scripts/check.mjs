@@ -21,7 +21,7 @@ const page=read('examples/index.html');
 assert.match(page,/Metro stacks icons above their labels. Tokamak places them beside their labels on wide screens/);
 assert.doesNotMatch(page,/icon above a short label|initial as an accent tile|Shows all initials/i);
 const ids=[...page.matchAll(/<section class="guide-pattern" id="([^"]+)"/g)].map(m=>m[1]);
-assert.equal(new Set(ids).size,42);
+assert.equal(new Set(ids).size,41);
 for (const id of ids) assert.ok(page.includes('href="#'+id+'"'),id);
 const kit=unzipSync(readFileSync('solid-design-kit.zip'));
 assert.equal(new TextDecoder().decode(kit['workbench.css']),styles);
@@ -121,3 +121,18 @@ for (const sample of [demo,read('examples/parts/semantic-zoom.html')]) {
   assert.deepEqual(structures,['alphabet','calendar','outline']);
 }
 console.log('Verified semantic zoom samples and index destinations.');
+
+assert.ok(!ids.includes('jump-index'));
+for (const file of ['index.html','contacts.html','contacts-cards.js','contacts.js','bookmarks.html','bookmarks.js']) {
+  assert.doesNotMatch(read('examples/'+file),/solid-(letter-list|jump-index|group-letter|jump\b)|href="#(letters|bm-letters|picker-letters)"/,file);
+}
+for (const [file,expected] of [['contacts.html',1],['bookmarks.html',2],['parts/panel.html',1],['parts/collections.html',1]]) {
+  const html=read('examples/'+file);
+  assert.equal((html.match(/class="solid-semantic-zoom\b/g) || []).length,expected,file);
+  for (const [,key,id,headingId,label] of html.matchAll(/<section data-solid-group data-zoom-key="(.)" aria-labelledby="([^"]+)">\s*<h[34] id="([^"]+)">([^<]+)</g)) {
+    assert.equal(id,headingId,file);
+    assert.equal(key,label,file);
+  }
+  assert.doesNotMatch(html,/<section data-solid-group data-zoom-key="." [^>]+>\s*<(?!h[34]\b)/,file);
+}
+console.log('Verified migration of People, Bookmarks, the contact picker and collection examples.');

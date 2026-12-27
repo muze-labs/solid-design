@@ -44,63 +44,41 @@
         <p class="solid-context">Studio · 2 address books</p>
         <h3 class="solid-title" id="picker-title">choose a contact</h3>
       </header>
-      <section class="solid-letter-list solid-app-content" id="picker-list" data-solid-filter aria-label="Contacts">
-        <p id="picker-hint" hidden>Go to the alphabet index</p>
-        <nav class="solid-jump-index" id="picker-letters" aria-label="Contacts by initial">
-          <a class="solid-jump" role="link" aria-disabled="true">#</a>
-          <a class="solid-jump" href="#picker-a">A</a>
-          <a class="solid-jump" href="#picker-b">B</a>
-          <a class="solid-jump" role="link" aria-disabled="true">C</a>
-          <a class="solid-jump" href="#picker-d">D</a>
-          <a class="solid-jump" role="link" aria-disabled="true">E</a>
-          <a class="solid-jump" role="link" aria-disabled="true">F</a>
-          <a class="solid-jump" role="link" aria-disabled="true">G</a>
-          <a class="solid-jump" role="link" aria-disabled="true">H</a>
-          <a class="solid-jump" role="link" aria-disabled="true">I</a>
-          <a class="solid-jump" role="link" aria-disabled="true">J</a>
-          <a class="solid-jump" role="link" aria-disabled="true">K</a>
-          <a class="solid-jump" role="link" aria-disabled="true">L</a>
-          <a class="solid-jump" role="link" aria-disabled="true">M</a>
-          <a class="solid-jump" role="link" aria-disabled="true">N</a>
-          <a class="solid-jump" role="link" aria-disabled="true">O</a>
-          <a class="solid-jump" role="link" aria-disabled="true">P</a>
-          <a class="solid-jump" role="link" aria-disabled="true">Q</a>
-          <a class="solid-jump" role="link" aria-disabled="true">R</a>
-          <a class="solid-jump" href="#picker-s">S</a>
-          <a class="solid-jump" role="link" aria-disabled="true">T</a>
-          <a class="solid-jump" role="link" aria-disabled="true">U</a>
-          <a class="solid-jump" role="link" aria-disabled="true">V</a>
-          <a class="solid-jump" role="link" aria-disabled="true">W</a>
-          <a class="solid-jump" role="link" aria-disabled="true">X</a>
-          <a class="solid-jump" role="link" aria-disabled="true">Y</a>
-          <a class="solid-jump" role="link" aria-disabled="true">Z</a>
-        </nav>
-        <section data-solid-group aria-labelledby="picker-a">
-          <h4 class="solid-group-letter" id="picker-a"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">A</a></h4>
-          <ul class="solid-list">
-            <li data-solid-in="studio atelier"><button class="solid-row" value="Ada de Vries">Ada de Vries<span class="solid-row-note">Studio Noord</span></button></li>
-            <li data-solid-in="studio"><button class="solid-row" value="Amir Bakker">Amir Bakker<span class="solid-row-note">Werkplaats West</span></button></li>
-          </ul>
-        </section>
-        <section data-solid-group aria-labelledby="picker-b">
-          <h4 class="solid-group-letter" id="picker-b"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">B</a></h4>
-          <ul class="solid-list">
-            <li data-solid-in="studio"><button class="solid-row" value="Bea van Dijk">Bea van Dijk<span class="solid-row-note">Studio Noord</span></button></li>
-            <li data-solid-in="atelier"><button class="solid-row" value="Bram Visser">Bram Visser<span class="solid-row-note">Werkplaats West</span></button></li>
-          </ul>
-        </section>
-        <section data-solid-group aria-labelledby="picker-d">
-          <h4 class="solid-group-letter" id="picker-d"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">D</a></h4>
-          <ul class="solid-list">
-            <li data-solid-in="atelier"><button class="solid-row" value="Daan Mulder">Daan Mulder<span class="solid-row-note">Atelier Zuid</span></button></li>
-          </ul>
-        </section>
-        <section data-solid-group aria-labelledby="picker-s">
-          <h4 class="solid-group-letter" id="picker-s"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">S</a></h4>
-          <ul class="solid-list">
-            <li data-solid-in="atelier"><button class="solid-row" value="Sam Jansen">Sam Jansen<span class="solid-row-note">Atelier Zuid</span></button></li>
-          </ul>
-        </section>
+      <section class="solid-app-content" id="picker-list" data-solid-filter aria-label="Contacts">
+        <div class="solid-semantic-zoom solid-zoom-page" data-zoom-label="Choose a letter" data-zoom-keys="A B C D E F G H I J K L M N O P Q R S T U V W X Y Z #">
+          <div class="solid-zoom-list">
+            <section data-solid-group data-zoom-key="A" aria-labelledby="picker-a">
+              <h4 id="picker-a">A</h4>
+              <ul class="solid-list">
+                <li data-solid-in="studio atelier"><button class="solid-row" value="Ada de Vries">Ada de Vries<span class="solid-row-note">Studio Noord</span></button></li>
+                <li data-solid-in="studio"><button class="solid-row" value="Amir Bakker">Amir Bakker<span class="solid-row-note">Werkplaats West</span></button></li>
+              </ul>
+            </section>
+            <section data-solid-group data-zoom-key="B" aria-labelledby="picker-b">
+              <h4 id="picker-b">B</h4>
+              <ul class="solid-list">
+                <li data-solid-in="studio"><button class="solid-row" value="Bea van Dijk">Bea van Dijk<span class="solid-row-note">Studio Noord</span></button></li>
+                <li data-solid-in="atelier"><button class="solid-row" value="Bram Visser">Bram Visser<span class="solid-row-note">Werkplaats West</span></button></li>
+              </ul>
+            </section>
+            <section data-solid-group data-zoom-key="D" aria-labelledby="picker-d">
+              <h4 id="picker-d">D</h4>
+              <ul class="solid-list">
+                <li data-solid-in="atelier"><button class="solid-row" value="Daan Mulder">Daan Mulder<span class="solid-row-note">Atelier Zuid</span></button></li>
+              </ul>
+            </section>
+            <section data-solid-group data-zoom-key="S" aria-labelledby="picker-s">
+              <h4 id="picker-s">S</h4>
+              <ul class="solid-list">
+                <li data-solid-in="atelier"><button class="solid-row" value="Sam Jansen">Sam Jansen<span class="solid-row-note">Atelier Zuid</span></button></li>
+              </ul>
+            </section>
+          </div>
+        </div>
+        <div class="solid-empty" data-solid-empty hidden>
+          <p class="solid-empty-title">no one found</p>
+          <p class="solid-empty-text">Try another name or address book.</p>
+        </div>
         <div class="solid-empty" data-solid-none hidden>
           <p class="solid-empty-title">no address books shown</p>
           <p class="solid-empty-text">Choose the address books to pick from under filter.</p>
@@ -115,7 +93,6 @@
       <p class="solid-status" data-solid-results role="status"></p>
     </div>
     <nav class="solid-command-bar solid-app-bar" aria-label="Picker">
-      <a class="solid-command" href="#picker-letters"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg>index</a>
       <button type="button" class="solid-command" data-solid-search-toggle aria-controls="picker-search-bar" aria-expanded="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>search</button>
       <button type="button" class="solid-command" commandfor="picker-books" command="show-modal"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#filter"></use></svg>filter</button>
       <button class="solid-command" form="picker-choices" value=""><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>cancel</button>

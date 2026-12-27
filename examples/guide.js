@@ -16,6 +16,7 @@
   document.querySelector('.scrim').onclick = () => drawer(false);
   matchMedia('(max-width:56rem)').onchange = () => drawer(false);
   function show() {
+    if (location.hash === '#jump-index') history.replaceState(null,'','#semantic-zoom');
     const target = $(location.hash.slice(1));
     const page = target?.closest('.guide-pattern') || $('overview');
     drawer(false);

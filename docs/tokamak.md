@@ -8,7 +8,7 @@ Choose Tokamak in the guide or in Preferences. Metro is the default. See [Switch
 
 Run `npm ci` and `npm run dev`. Open the URL printed by the server. With prebuilt files, any HTTP server serving the project root works at `/examples/`. For a minimal installation, unpack `solid-design-kit.zip` at a web root. The kit includes a working index page, the foundation CSS, bundles, font, icons and licences.
 
-The guide has 38 component sections, a material reference, a playground and a gallery. The playground saves its sample folders and controls in browser storage when you select Save. Its Reset affects only that sample. Appearance is shared with the demos. The apps simulate storage, identity and sharing using sample data.
+The guide has 37 component sections, a material reference, a playground and a gallery. The playground saves its sample folders and controls in browser storage when you select Save. Its Reset affects only that sample. Appearance is shared with the demos. The apps simulate storage, identity and sharing using sample data.
 
 ## Migration
 
@@ -41,6 +41,6 @@ See [KDE layout and navigation](https://develop.kde.org/hig/layout_and_nav/) and
 
 ## Verification
 
-Run `npm test`. The check compares the emitted class names and SHA-256 digests of the 37 source specimens plus one alternate live specimen against the original snapshot. It also checks guide sections, the classic CSS against the module export, and the starter archive. Captions and accessibility hints can change independently of the HTML structure. The compatibility check tracks both the reviewed text and the tag structure. A new component can add classes. An intentional change to a reference file requires reviewing and updating its digest.
+Run `npm test`. The check compares the emitted class names and SHA-256 digests of the 37 source specimens and two alternate live specimens against the reviewed baseline. It also checks guide sections, the classic CSS against the module export, and the starter archive. Captions and accessibility hints can change independently of the HTML structure. The compatibility check tracks both the reviewed text and the tag structure. A new component can add classes. An intentional change to a reference file requires reviewing and updating its digest.
 
 For visual review try repeated arrow presses in Tabs, then the nested tabs in Preferences. In Files compare narrow and wide layouts. On the overview create a folder, filter the list, save, reload and reset. Switch the colour scheme, high contrast and reduced motion. Check the browser Back button, Ctrl/Cmd K search and phone drawer. These checks complement the automated contract test.

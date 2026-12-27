@@ -111,7 +111,7 @@
   // A larger archive, so the example shows hundreds of saves: about two
   // years of a few links a week, spread over your three collections. Made
   // the same every time. August 2025 has none (a holiday), so its month in
-  // the jump list is dimmed.
+  // the calendar is dimmed.
   const ARCHIVE = [
     ['design', ['Grids that hold', 'Type scales for small screens', 'Designing empty states', 'Colour as meaning', 'Icons that explain themselves', 'Motion with a purpose', 'Line length and reading', 'Lowercase interfaces', 'Contrast without shadows', 'Pivot or panorama'], ['typeset.example', 'grids.example', 'motion.example']],
     ['Solid', ['Access control, explained', 'Pods for teams', 'Type indexes in practice', 'Notifications on a pod', 'Linking records across pods', 'WebIDs for organisations', 'Moving between providers', 'Containers and slugs'], ['pods.example', 'linkeddata.example']],

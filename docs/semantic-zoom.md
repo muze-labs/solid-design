@@ -26,6 +26,14 @@ Each `.solid-semantic-zoom` contains one focusable, labelled `.solid-zoom-list`.
 | `--solid-zoom-columns` | Grid column count, six by default. Use three for months. |
 | `--solid-zoom-height` | Height of the scrolling area and upper bound for the index. |
 
-The examples use fully loaded, stable section lists. The calendar counts list items in the direct unordered list of each section. For a virtualised collection, supply the index and counts independently of the visible rows before adopting this pattern. The control keeps history in memory while mounted. It does not update the URL or browser history.
+## Lists in apps
 
-The existing [alphabet index](jump-index.md) remains available for comparison. People and Bookmarks still use it.
+Use `solid-zoom-page` on a zoom component inside `.solid-app-scroll` to share the app’s scroll area. Its heading sticks under the app title. [People](../examples/contacts.html), the [contact picker](../examples/index.html#panel) and the Saved and Tags tabs in [Bookmarks](../examples/bookmarks.html) use this layout. A compact specimen can keep its own scrolling area.
+
+The component follows changes to the sections and their visibility. Put `data-solid-group` on each section when using collection filters. Hidden groups drop out of the available destinations. A fixed grid keeps their positions dimmed. Empty results hide the control. Keep empty states outside the zoom component. Changing the search or collection selection resets jumps and brings the first result into view. History entries also expire when their rows disappear.
+
+The calendar counts visible list items. An unloaded collection can supply a placeholder list item with `data-zoom-count` and `data-solid-in` so filters and activity bars work before its content arrives. On a jump, the component dispatches the bubbling event `solid-zoom-jump` with `detail.group` before scrolling. Bookmarks loads that month first. A group without a year whose key falls outside the month sequence appears below the grid, so undated saves remain reachable.
+
+## Migration
+
+Replace `solid-letter-list` and its separate links with the Semantic Zoom wrapper and labelled list above. Put the key on each section and keep the heading as its first child. Drop the dedicated index command. The new control generates destinations from the list and keeps navigation local to it. Old guide links to `#jump-index` redirect here. The feed reader still selects a single month of content at a time.

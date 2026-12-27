@@ -106,10 +106,7 @@
   function savedRow(bookmark) {
     return `<li data-solid-in="${esc(bookmark.collection)}"><a class="solid-row" id="row-b-${esc(bookmark.id)}" href="#b-${esc(bookmark.id)}">${rowIcon(bookmark)}${esc(bookmark.title)}<span class="solid-row-note">${esc(whereOf(bookmark) + tagsOf(bookmark))}</span><span hidden>${esc([bookmark.note, bookmark.summary].filter(Boolean).join(' '))}</span></a></li>`;
   }
-  // saved is a jump list of months, newest first, as People is of
-  // initials: a month heading opens the index of every month. Each month of a
-  // collection is a resource of its own on the pod, so only the months
-  // coming into view are loaded; the pod's listing says which months exist.
+  // The month directory is available before its individual entries load.
   const MONTH_NAMES = B.MONTHS.map(name => name.slice(0, 3).toLowerCase());
   const thisYear = B.TODAY.slice(0, 4);
   const monthOf = bookmark => bookmark.saved ? bookmark.saved.slice(0, 7) : 'unknown';
@@ -131,50 +128,45 @@
     if (month !== 'unknown') rows.sort(newestFirst);
     return rows.map(savedRow).join('');
   }
-  const loadingRow = month => `<li class="bm-month-loading" data-bm-load="${month}"><div class="solid-progress" aria-hidden="true">${'<span class="solid-progress-dot"></span>'.repeat(5)}</div><p class="solid-status">loading ${esc(monthTitle(month).toLowerCase())}…</p></li>`;
+  function loadingRows(month) {
+    // One placeholder per collection so visibility and counts work before a fetch.
+    const counts = new Map();
+    for (const item of bookmarks.filter(isMine)) {
+      if (monthOf(item) === month) counts.set(item.collection,(counts.get(item.collection) || 0)+1);
+    }
+    return [...counts].map(([id,count]) => `<li data-solid-in="${esc(id)}" data-zoom-count="${count}" class="bm-month-loading" data-bm-load="${month}"><div class="solid-progress" aria-hidden="true">${'<span class="solid-progress-dot"></span>'.repeat(5)}</div><p class="solid-status">loading ${esc(monthTitle(month).toLowerCase())}…</p></li>`).join('');
+  }
   function renderSaved() {
     const months = monthsOfMine();
-    // The newest months come with the app; the rest as they come into view.
     for (const month of months.slice(0, 2)) loaded.add(month);
-    const years = [...new Set(months.filter(month => month !== 'unknown').map(month => month.slice(0, 4)))];
-    const tiles = years.map(year => `<p class="bm-index-year">${year}</p>${MONTH_NAMES.map((name, number) => {
-      const month = `${year}-${String(number + 1).padStart(2, '0')}`;
-      if (month > B.TODAY.slice(0, 7)) return '';
-      return months.includes(month)
-        ? `<a class="solid-jump" href="#bm-group-${month}">${monthLabel(month, 'solid-sr-only')}</a>`
-        : `<a class="solid-jump" role="link" aria-disabled="true">${monthLabel(month, 'solid-sr-only')}</a>`;
-    }).join('')}`).join('');
-    const unknown = months.includes('unknown') ? `<p class="bm-index-year">date unknown</p><a class="solid-jump" href="#bm-group-unknown">?</a>` : '';
-    document.getElementById('bm-months').innerHTML = tiles + unknown;
-    document.querySelector('[data-bm-saved]').innerHTML = months.map(month => `<section data-solid-group aria-labelledby="bm-group-${month}">
-      <h2 class="solid-group-letter" id="bm-group-${month}" tabindex="-1" aria-label="${esc(monthTitle(month))}"><a class="solid-jump" href="#bm-months" aria-describedby="bm-months-hint">${monthLabel(month, 'bm-tile-year')}</a></h2>
+    monthWatcher?.disconnect();
+    document.querySelector('[data-bm-saved]').innerHTML = months.map(month => {
+      const [year,number] = month.split('-');
+      const key = number ? B.MONTHS[Number(number)-1].slice(0,3) : 'Undated';
+      return `<section data-solid-group data-zoom-key="${key}" data-zoom-parent="${number ? year : ''}" aria-labelledby="bm-group-${month}">
+      <h2 id="bm-group-${month}">${esc(monthTitle(month))}</h2>
       ${month === 'unknown' ? '<p class="solid-caption bm-group-note">Saved before dates were kept, in the order they came.</p>' : ''}
-      <ul class="solid-list" data-bm-month="${month}">${loaded.has(month) ? monthRows(month) : loadingRow(month)}</ul>
-    </section>`).join('');
+      <ul class="solid-list" data-bm-month="${month}">${loaded.has(month) ? monthRows(month) : loadingRows(month)}</ul>
+    </section>`;
+    }).join('');
     watchMonths();
     document.getElementById('bm-saved').dispatchEvent(new Event('solid-filter'));
   }
-  // A month loads when it comes into view: after a jump, or by scrolling.
-  // After a jump, months above the chosen one that load meanwhile would
-  // push it away: it is kept in place until they have.
-  let jumpedTo = null;
   function loadMonth(month) {
     if (loaded.has(month)) return;
     loaded.add(month);
     const list = document.querySelector(`[data-bm-month="${month}"]`);
-    if (list) list.innerHTML = monthRows(month);
+    if (!list) return;
+    const box = list.closest('.solid-app-scroll');
+    const before = list.getBoundingClientRect().bottom;
+    const bar = list.closest('.solid-semantic-zoom').querySelector('.solid-zoom-bar');
+    const above = bar && before <= bar.getBoundingClientRect().bottom;
+    list.innerHTML = monthRows(month);
     document.getElementById('bm-saved').dispatchEvent(new Event('solid-filter'));
-    if (jumpedTo && list && list.compareDocumentPosition(jumpedTo) & Node.DOCUMENT_POSITION_FOLLOWING) {
-      jumpedTo.scrollIntoView({ block: 'start', behavior: 'instant' });
-    }
+    if (above) box.scrollBy({top:list.getBoundingClientRect().bottom-before,behavior:'instant'});
   }
-  document.addEventListener('click', event => {
-    const tile = event.target.closest('#bm-months a[href]');
-    if (!tile) return;
-    const month = tile.hash.slice('#bm-group-'.length);
-    jumpedTo = document.getElementById(`bm-group-${month}`);
-    loadMonth(month);
-    setTimeout(() => { jumpedTo = null; }, 2000);
+  document.getElementById('bm-saved').addEventListener('solid-zoom-jump',event => {
+    loadMonth(event.detail.group.querySelector('[data-bm-month]').dataset.bmMonth);
   });
   const monthWatcher = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -232,17 +224,14 @@
     }
     return [...tags.values()].sort((a, b) => b.saves.length - a.saves.length || a.key.localeCompare(b.key));
   }
-  // tags: a jump list of initials, as People.
+  // Tags use the same alphabet as People.
   const initialOf = tag => /^[a-z]/i.test(tag.key) ? tag.key[0] : '#';
   function renderTags() {
     const tags = tagIndex().sort((a, b) => a.key.localeCompare(b.key));
     const letters = ['#', ...'abcdefghijklmnopqrstuvwxyz'];
     const groups = letters.map(letter => [letter, tags.filter(tag => initialOf(tag) === letter)]).filter(([, list]) => list.length);
-    document.getElementById('bm-letters').innerHTML = letters.map(letter => groups.some(([each]) => each === letter)
-      ? `<a class="solid-jump" href="#bm-tags-${letter === '#' ? 'other' : letter}">${letter}</a>`
-      : `<a class="solid-jump" role="link" aria-disabled="true">${letter}</a>`).join('');
-    document.querySelector('[data-bm-tags]').innerHTML = groups.map(([letter, list]) => `<section aria-labelledby="bm-tags-${letter === '#' ? 'other' : letter}">
-      <h2 class="solid-group-letter" id="bm-tags-${letter === '#' ? 'other' : letter}" tabindex="-1"><a class="solid-jump" href="#bm-letters" aria-describedby="bm-letters-hint">${letter}</a></h2>
+    document.querySelector('[data-bm-tags]').innerHTML = groups.map(([letter, list]) => `<section data-zoom-key="${letter.toUpperCase()}" aria-labelledby="bm-tags-${letter === '#' ? 'other' : letter}">
+      <h2 id="bm-tags-${letter === '#' ? 'other' : letter}">${letter.toUpperCase()}</h2>
       <ul class="solid-list">${list.map(tag => {
         const people = [...new Set(tag.saves.map(each => collectionOf(each).owner))].map(nameOf);
         return `<li><a class="solid-row" id="row-tag-${slug(tag.key)}" href="#tag-${slug(tag.key)}">${esc(tag.label)}<span class="solid-row-note">${tag.saves.length} ${tag.saves.length === 1 ? 'bookmark' : 'bookmarks'} · ${esc(people.join(', '))}</span></a></li>`;
@@ -547,13 +536,13 @@
       const each = `${year}-${String(number + 1).padStart(2, '0')}`;
       if (each > B.TODAY.slice(0, 7)) return '';
       return months.includes(each)
-        ? `<button type="button" class="solid-jump" data-bm-month-pick="${each}"${each === month ? ' aria-current="true"' : ''} aria-label="${esc(monthTitle(each))}">${name}</button>`
-        : `<button type="button" class="solid-jump" aria-disabled="true" disabled aria-label="${esc(monthTitle(each))}, nothing">${name}</button>`;
-    }).join('')}`).join('') + (months.includes('unknown') ? `<p class="bm-index-year">date unknown</p><button type="button" class="solid-jump" data-bm-month-pick="unknown"${month === 'unknown' ? ' aria-current="true"' : ''} aria-label="date unknown">?</button>` : '');
+        ? `<button type="button" class="bm-reader-month" data-bm-month-pick="${each}"${each === month ? ' aria-current="true"' : ''} aria-label="${esc(monthTitle(each))}">${name}</button>`
+        : `<button type="button" class="bm-reader-month" aria-disabled="true" disabled aria-label="${esc(monthTitle(each))}, nothing">${name}</button>`;
+    }).join('')}`).join('') + (months.includes('unknown') ? `<p class="bm-index-year">date unknown</p><button type="button" class="bm-reader-month" data-bm-month-pick="unknown"${month === 'unknown' ? ' aria-current="true"' : ''} aria-label="date unknown">?</button>` : '');
     const loadedNow = readerLoaded.has(`${key}|${month}`);
     const count = `${unit(key, shown.length)} · ${months.length} ${months.length === 1 ? 'month' : 'months'}`;
     return `<div class="bm-reader-bar">
-        <button type="button" class="solid-jump bm-reader-tile" data-bm-month-index aria-expanded="false" aria-controls="${id}-index" aria-describedby="${id}-count">${monthLabel(month, 'bm-tile-year')}<span class="solid-sr-only">, ${esc(monthTitle(month))}: choose another month</span></button>
+        <button type="button" class="bm-reader-month bm-reader-tile" data-bm-month-index aria-expanded="false" aria-controls="${id}-index" aria-describedby="${id}-count">${monthLabel(month, 'bm-tile-year')}<span class="solid-sr-only">, ${esc(monthTitle(month))}: choose another month</span></button>
         <p class="solid-caption bm-reader-count" id="${id}-count">${esc(count)}</p>
       </div>
       <nav class="bm-reader-index" id="${id}-index" aria-label="Choose a month" hidden>${tiles}</nav>

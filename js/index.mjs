@@ -5,7 +5,6 @@ import { enhanceDialog } from './dialog.mjs';
 import { enhanceFilter } from './filter.mjs';
 import { enhanceReveal, enhanceSlider, enhanceValues } from './fields.mjs';
 import { enhanceSemanticZoom } from './semantic-zoom.mjs';
-import { enhanceLetterList } from './letter-list.mjs';
 import { enhanceListDetail } from './list-detail.mjs';
 import { enhanceMenu } from './menu.mjs';
 import { enhancePivot } from './pivot.mjs';
@@ -31,12 +30,11 @@ const enhanced = new WeakSet();
 export function init(root = document) {
   enhanceLighting(root.ownerDocument || root);
   enhanceRowMenus(root.ownerDocument || root);
-  for (const element of root.querySelectorAll('[data-solid-filter], .solid-semantic-zoom, .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot, [data-solid-reorder], nav.solid-breadcrumbs, .solid-view, input.solid-title-input, .solid-side[id], .solid-colour-picker, [data-solid-comments-toggle], .solid-app > .solid-app-corner')) {
+  for (const element of root.querySelectorAll('[data-solid-filter], .solid-semantic-zoom, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot, [data-solid-reorder], nav.solid-breadcrumbs, .solid-view, input.solid-title-input, .solid-side[id], .solid-colour-picker, [data-solid-comments-toggle], .solid-app > .solid-app-corner')) {
     if (enhanced.has(element)) continue;
     if (element.matches('.solid-app > .solid-app-corner')) enhanceCorner(element);
     if (element.matches('[data-solid-filter]')) enhanceFilter(element);
     if (element.matches('.solid-semantic-zoom')) enhanceSemanticZoom(element);
-    if (element.matches('.solid-letter-list')) enhanceLetterList(element);
     if (element.matches('.solid-list-detail')) enhanceListDetail(element);
     if (element.matches('.solid-menu')) enhanceMenu(element);
     if (element.matches('dialog.solid-form-dialog')) enhanceDialog(element);

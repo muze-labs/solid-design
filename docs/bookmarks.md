@@ -23,20 +23,20 @@ A [list and detail](list-detail.md) page. The list is a [pivot](pivot.md) of fou
 | View | What it shows | Ordered by |
 | --- | --- | --- |
 | **recent** | **opened lately**: what you opened on this device, kept there only. **popular**: pages saved by more than one of you and the people you follow in the last 30 days | Last opened; most saves |
-| **saved** | All your own bookmarks: web pages, places in documents and feeds, each with an icon for its kind | A [jump list](jump-index.md) of months, newest first; **date unknown** (`?`) last, in the order they came |
-| **tags** | Your tags and those of collections you show from people you follow. The same word in any case is one tag | A jump list of initials, as People |
+| **saved** | All your own bookmarks: web pages, places in documents and feeds, each with an icon for its kind | [Semantic zoom](semantic-zoom.md) by month, newest first; **date unknown** (`?`) last, in the order they came |
+| **tags** | Your tags and those of collections you show from people you follow. The same word in any case is one tag | Semantic zoom by initial, as in People |
 | **feeds** | **following** first: your own feed, the people you follow and the feeds you saved, each saying how it is doing (a feed that didn't answer says when it last refreshed), and **Follow someone**. Then their saves and entries | Following as followed; what's new by the source's own date |
 
-The app bar has **search**, **filter** (your collections, as in People), **save** and **more**. Search looks in your own bookmarks: titles, sites, tags, notes and summaries. It is always one tap away, but not where the app starts: recent and the jump lists come first.
+The app bar has **search**, **filter** (your collections, as in People), **save** and **more**. Search looks in your own bookmarks: titles, sites, tags, notes and summaries. It is always one tap away, but not where the app starts: recent and the grouped lists come first.
 
 ## Hundreds of bookmarks
 
 The example has about 270 bookmarks over two years, to show how the app stays usable as a collection grows.
 
-- **A jump list of months.** Each month's heading is an accent tile that stays at the top while its month scrolls past. A tile from another year carries the year. Choosing a tile shows every month as tiles, a row per year, and months without bookmarks are dimmed, as initials are in People. Choosing a month goes there.
+- **Semantic zoom by month.** Use the current month heading to open a calendar over the list. Choose a year and month, or go to undated saves. Bars show relative counts in the visible collections. Back returns to the previous position.
 - **Months load as they come into view.** On the pod, each month of a collection is a resource of its own (see the Workbench design). The app starts with the newest months. A month further down shows running dots and "loading march 2025…" until it arrives, and a month chosen in the index loads first. The pod's listing says which months exist, so the index is complete before anything else loads.
 - **Search loads what it needs.** In the example, opening search loads every month. A real app asks the index in the pod instead, so search doesn't fetch the whole archive.
-- **Tags** are a jump list of initials, as People's names are.
+- **Tags** use the same letter grid as People.
 
 ## Reading a feed
 

@@ -168,7 +168,7 @@
 
 @layer component {
 .solid-group-title,.solid-menu-heading {font:600 .8125rem/1.5 var(--solid-font);letter-spacing:.055em;text-transform:uppercase;color:var(--solid-muted)}
-.solid-group-letter,.solid-row,.solid-row-item,.solid-check-row {border-radius:var(--solid-radius)}
+.solid-row,.solid-row-item,.solid-check-row {border-radius:var(--solid-radius)}
 .solid-row {font-size:1rem}
 .solid-row[aria-current=true] {background:var(--solid-selected);color:var(--solid-text);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--solid-accent) 46%,transparent)}
 .solid-row:hover {background:var(--solid-glaze),var(--solid-selected)}

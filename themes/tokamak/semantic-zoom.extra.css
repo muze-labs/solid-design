@@ -13,5 +13,5 @@
     color:var(--solid-accent-text);background:var(--zoom-paper);border-color:var(--solid-divider);
   }
   .solid-zoom-grid .solid-zoom-choice:disabled {background:transparent;border-color:transparent}
-  .solid-semantic-zoom button[aria-current] {background:var(--solid-accent);color:var(--solid-on-accent)}
+  .solid-semantic-zoom .solid-zoom-choice[aria-current] {background:var(--solid-accent);color:var(--solid-on-accent)}
 }

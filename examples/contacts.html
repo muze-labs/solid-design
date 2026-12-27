@@ -61,9 +61,10 @@
       <h1 class="solid-title">people</h1>
     </header>
     <div class="solid-list-detail solid-list-detail-page">
-      <section class="solid-master solid-letter-list" id="people" data-solid-filter aria-label="People in the shown address books">
-        <p id="letters-hint" hidden>Go to the alphabet index</p>
-        <nav class="solid-jump-index" id="letters" aria-label="Jump to initial"></nav>
+      <section class="solid-master" id="people" data-solid-filter aria-label="People in the shown address books">
+        <div class="solid-semantic-zoom solid-zoom-page" data-zoom-label="Choose a letter" data-zoom-keys="A B C D E F G H I J K L M N O P Q R S T U V W X Y Z #">
+          <div class="solid-zoom-list"></div>
+        </div>
         <div class="solid-empty" data-solid-empty hidden>
           <p class="solid-empty-title">no one found</p>
           <p class="solid-empty-text">Check the spelling, or search for part of a name or organisation.</p>
@@ -90,7 +91,6 @@
     <p class="solid-status" data-solid-results role="status"></p>
   </div>
   <nav class="solid-command-bar solid-app-bar" aria-label="People">
-    <a class="solid-command" href="#letters"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg>index</a>
     <button type="button" class="solid-command" data-solid-search-toggle aria-controls="people-search" aria-expanded="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>search</button>
     <button type="button" class="solid-command" commandfor="books-dialog" command="show-modal"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#filter"></use></svg>filter</button>
     <button type="button" class="solid-command" data-contacts-editing aria-pressed="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#edit-2"></use></svg>edit</button>

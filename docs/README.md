@@ -21,7 +21,6 @@ How to use each component: its markup, when to use it, why it works the way it d
 - [List and detail](list-detail.md): `src/list-detail.css`
 - [Side panels](side-panel.md): `src/side-panel.css`
 - [Semantic zoom](semantic-zoom.md) — jump by letter, month or chapter and return to your place
-- [Alphabet index](jump-index.md): `src/jump-index.css`
 - [Embedded view](view.md): `src/view.css`
 - [Embeds, the host's side](embed.md): `src/embed.css`
 
