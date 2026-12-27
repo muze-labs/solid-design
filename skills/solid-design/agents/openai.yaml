@@ -1,0 +1,4 @@
+interface:
+  display_name: "Solid Design"
+  short_description: "Choose UI patterns for Solid apps and the wider web"
+  default_prompt: "Use $solid-design to choose a pattern for this task and show how it fits the app."

@@ -1,20 +1,59 @@
-# Solid Workbench Design
+# Solid Design
 
-Choose **Metro** (Windows Phone 8, the default), **Tokamak**, **Material**, **Pearl** or **Fluent** in the guide. All five use the same component markup. The switch changes stylesheets, navigation treatments and SVG sprites while keeping the current view open. The sections below describe the Metro defaults.
+Solid Design is a style guide for building applications in the
+[Solid ecosystem](https://solid-project.org/) and on the wider web.
+It shows how to organise a screen, choose controls and help people move
+between tasks. Use the patterns in your own design system or build with
+the HTML, CSS and JavaScript examples provided here.
 
-Run `npm ci` and `npm run dev` to try it. Run `npm test` to check all five designs or `npm run site` to build the static website and starter kit. See [Switching designs](docs/design-languages.md) and [Tokamak conventions](docs/tokamak.md).
+Here, **Solid** refers to the ecosystem of apps and data pods. **SolidJS**
+is a JavaScript framework. You can use this guide with any framework or
+with plain HTML, CSS and JavaScript.
 
-CSS-only UI components and documentation for [Solid Workbench](https://github.com/muze-labs/solid-workbench), built as an HTML and CSS extension for [The DS](https://www.npmjs.com/package/@muze-nl/theds).
+Start with [Choose components by task](docs/choose-components.md) or explore
+the [live component guide](examples/index.html). Try the same interaction in
+**Metro** (the default), **Tokamak**, **Material**, **Pearl** and **Fluent**.
+All five designs share the same component markup.
 
-Open **[the component guide](examples/index.html)** for live specimens, markup and usage guidance. Example apps show the components working together: [Film programme](examples/film.html), [People](examples/contacts.html), [Files](examples/files.html), the [Viewer](examples/viewer.html), [Profile](examples/profile.html), [Zett](examples/zett.html), [Notebook](examples/notebook.html), the [Launcher](examples/launcher.html), [Preferences](examples/preferences.html), [Account](examples/account.html), [Sharing](examples/share.html) and [Bookmarks](examples/bookmarks.html). Run `npm run dev` and open <http://127.0.0.1:8000/> to view them (pages use root-relative paths such as `/assets/feather-icons.svg`, so they require a server rather than `file://`).
+Run `npm ci` and `npm run dev`, then open <http://127.0.0.1:8000/>. The
+examples use root-relative paths and need a web server. Run `npm test` to
+check all five designs or `npm run site` to build the website and starter kit.
+See [Switching designs](docs/design-languages.md) and [Tokamak conventions](docs/tokamak.md).
+
+Example apps show how the components work together. Try [Film programme](examples/film.html), [People](examples/contacts.html), [Files](examples/files.html), the [Viewer](examples/viewer.html), [Profile](examples/profile.html), [Zett](examples/zett.html), [Notebook](examples/notebook.html), the [Launcher](examples/launcher.html), [Preferences](examples/preferences.html), [Account](examples/account.html), [Sharing](examples/share.html) and [Bookmarks](examples/bookmarks.html).
+
+## Find a design for your task
+
+To help someone find a contact, start with a grouped list and semantic zoom.
+To explain why a change is still on their device, use a sync indicator.
+If they need to sign in again, pair it with an alert and a sign-in action.
+
+The [Solid Design skill](skills/solid-design/SKILL.md) helps coding agents
+use these examples in other projects. To make it available across Codex
+projects, run the following once from a persistent Solid Design checkout.
+
+```sh
+mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
+ln -s "$PWD/skills/solid-design" "${CODEX_HOME:-$HOME/.codex}/skills/"
+```
+
+Codex can select it automatically or you can name `$solid-design`. For
+projects that require an explicit reminder, or agents without skill support,
+adapt this line in the consuming project's `AGENTS.md` to the checkout location.
+
+```md
+For UI work, start with [Solid Design's task guide](../solid-design/docs/choose-components.md).
+Read the matching example and check the components available in this app
+before designing a new control.
+```
 
 ## Goals and scope
 
-- **Goal.** Provide a set of usable, documented CSS-only components that can be used directly in apps or wrapped in a component library for Solid Workbench. Optional vanilla JavaScript enhancements (`js/*.mjs`) add keyboard navigation, focus handling, filtering and transitions, but every component works with plain HTML and CSS.
-- **Audience.** Developers building new apps that fit in visually with Solid Workbench. A later website or documentation set will spell out other runtime and library dependencies (such as The DS or SimplyFlow).
-- **UI/UX focus.** Any architecture notes in the documentation—and the example apps in `examples/`—exist only to explain UI and UX design choices. The examples are mockups with pretend data, not Solid client implementations.
-- **Relationship to Solid Workbench.** This repository may eventually merge into Solid Workbench's `solid-design` package, but stays separate for now.
-- **Readiness.** Everything implemented so far is considered ready for adoption alongside Solid Workbench, which is itself alpha / pre-alpha.
+- **Patterns.** Use the guide for navigation, editing, feedback and recovery in any web app. Each pattern explains when to use it and how it behaves.
+- **Solid apps.** The examples show how to present identity, sharing and storage across pods. They simulate these services. Your app supplies the data, permissions and sync behaviour.
+- **Components.** The styles extend [The DS](https://www.npmjs.com/package/@muze-nl/theds). Use the HTML and CSS directly or adapt them to your framework. Check the component notes for JavaScript that handles keyboard navigation, focus and other interactions.
+- **Origins.** The patterns grew out of [Solid Workbench](https://github.com/muze-labs/solid-workbench). You can use them independently of Workbench or a Solid connection.
+- **Readiness.** The guide and components are in active development. Check the examples against the needs of your app.
 - **Browser support.** Targets current latest browsers for now; a fixed support baseline will be set at a stable release. Currently tested in Chrome and Firefox (Safari has not yet been tested).
 
 Agents building apps with this design system should also read [AGENTS.md](AGENTS.md), which summarises settled design decisions and open items.

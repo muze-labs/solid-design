@@ -2,7 +2,7 @@
   "name": "@muze-labs/solid-workbench-design",
   "version": "0.1.0",
   "private": true,
-  "description": "Solid Design for Solid Workbench and The DS with five switchable design languages",
+  "description": "A style guide and UI components for the Solid ecosystem (https://solid-project.org/) and the wider web",
   "type": "module",
   "license": "MIT",
   "exports": {
