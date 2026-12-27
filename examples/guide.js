@@ -15,6 +15,12 @@
   $('drawer').onclick = () => drawer(!$('sections').matches('.open'));
   document.querySelector('.scrim').onclick = () => drawer(false);
   matchMedia('(max-width:56rem)').onchange = () => drawer(false);
+  const planning = {
+    calendar: () => import('./calendar.mjs'),
+    'media-list': () => import('./planning-lists.mjs'),
+    kanban: () => import('./planning-lists.mjs')
+  };
+  const started = new Set();
   function show() {
     if (location.hash === '#jump-index') history.replaceState(null,'','#semantic-zoom');
     const target = $(location.hash.slice(1));
@@ -24,6 +30,19 @@
     // Keep the programme and its SimplyFlow model off unrelated guide pages.
     if (page.id === 'data-grid') {
       import('./film.mjs').catch(() => notify('The film programme could not load.'));
+    }
+    if (Object.hasOwn(planning, page.id) && !started.has(page)) {
+      started.add(page);
+      planning[page.id]().then(module => {
+        const root = page.querySelector('.guide-specimen').firstElementChild;
+        if (page.id === 'calendar') module.calendar(root);
+        else module.planningList(root);
+        root.dataset.ready = 'true';
+      }).catch(error => {
+        started.delete(page);
+        console.error(error);
+        notify('The example could not load.');
+      });
     }
     for (const link of links) {
       if (link.hash==='#'+page.id) {

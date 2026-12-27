@@ -291,6 +291,495 @@
 }
 
 @layer component {
+  .solid-calendar {
+    container-type: inline-size;
+    --solid-calendar-mark: var(--solid-accent-text);
+  }
+  .solid-calendar-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @container (min-width: 42rem) {
+    .solid-calendar-layout:has([data-month-panel]:not([hidden])) {
+      grid-template-columns: minmax(18rem, 2fr) minmax(0, 3fr);
+      gap: 2rem;
+    }
+  }
+  .solid-calendar-bar,
+  .solid-calendar-period {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-block-end: 1rem;
+  }
+  .solid-calendar-views,
+  .solid-calendar-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .solid-calendar-views { gap: .125rem; }
+  .solid-calendar-views > .solid-button { padding-inline: .85rem; }
+  .solid-calendar-period .solid-calendar-date { margin: 0; }
+  @container (max-width: 32rem) {
+    .solid-calendar-views,
+    .solid-calendar-navigation { inline-size: 100%; }
+    .solid-calendar-views > .solid-button { flex: 1; padding-inline: .25rem; }
+  }
+  .solid-calendar-heading {
+    cursor: pointer;
+    padding-block: .5rem;
+    font-size: 1.25rem;
+    text-align: center;
+  }
+  .solid-calendar-heading::marker {
+    font-size: .75em;
+    color: var(--solid-calendar-mark);
+  }
+  .solid-calendar-month {
+    inline-size: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .solid-calendar-month th {
+    font-size: .875rem;
+    padding-block: .5rem;
+    color: var(--solid-muted);
+    font-weight: var(--solid-semibold);
+    text-align: center;
+  }
+  .solid-calendar-month td { padding: 0; }
+  .solid-calendar-day {
+    position: relative;
+    inline-size: 100%;
+    min-block-size: max(2.5rem, var(--solid-target));
+    padding: 0;
+    border: 0;
+    border-radius: var(--solid-radius);
+    background: transparent;
+    color: var(--solid-text);
+    font: inherit;
+    cursor: pointer;
+  }
+  .solid-calendar-day[data-adjacent] { color: var(--solid-muted); }
+  .solid-calendar-day:hover { background: var(--solid-selected); }
+  .solid-calendar-day[aria-current="date"] {
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: .15em;
+  }
+  [aria-selected="true"] > .solid-calendar-day {
+    background: var(--solid-accent);
+    color: var(--solid-on-accent);
+  }
+  .solid-calendar-day[data-events]::after {
+    content: "";
+    position: absolute;
+    inset-block-end: .18rem;
+    inset-inline: 0;
+    margin: auto;
+    inline-size: .32rem;
+    block-size: .32rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .solid-calendar-day:focus-visible {
+    outline: 2px solid var(--solid-focus);
+    outline-offset: -2px;
+    box-shadow: inset 0 0 0 4px var(--solid-surface);
+  }
+  .solid-calendar-date {
+    margin: 0 0 .4rem;
+    font: var(--solid-light) 1.4rem/1.3 var(--solid-font);
+    color: var(--solid-calendar-mark);
+  }
+  .solid-calendar-date:not(:first-child) { margin-block-start: 1.4rem; }
+  .solid-calendar-event {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .4rem;
+    padding-block: .6rem;
+    border-block-start: 1px solid var(--solid-divider);
+    overflow-wrap: anywhere;
+  }
+  .solid-calendar-title { display: block; font-size: 1.1rem; }
+  .solid-calendar-time { font-variant-numeric: tabular-nums; font-size: .9rem; }
+  @media (forced-colors: active) {
+    [aria-selected="true"] > .solid-calendar-day { border: 2px solid Highlight; }
+    .solid-calendar-day[data-events]::after { border: 2px solid ButtonText; }
+  }
+}
+
+@layer component {
+  .solid-calendar-info {
+    padding: .5rem 1rem .75rem;
+    border-block-end: 1px solid var(--solid-divider);
+    font-size: .9375rem;
+    overflow-wrap: anywhere;
+  }
+  .solid-calendar-info strong { display: block; font-size: 1.125rem; }
+  .solid-calendar-schedule {
+    --solid-calendar-hour: 4.25rem;
+    --solid-calendar-axis: 3.75rem;
+    position: relative;
+    isolation: isolate;
+    overflow: auto;
+    max-block-size: min(37rem, 66dvh);
+    border-block: 1px solid var(--solid-divider);
+    scroll-padding-inline-start: var(--solid-calendar-axis);
+    scroll-padding-block-start: 6rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .solid-calendar-timetable {
+    display: grid;
+    grid-template-columns: var(--solid-calendar-axis) minmax(0, 1fr);
+    position: relative;
+  }
+  .solid-calendar-week {
+    min-inline-size: calc(var(--solid-calendar-axis) + 7 * 7.5rem);
+    grid-template-columns: var(--solid-calendar-axis) repeat(7, minmax(0, 1fr));
+  }
+  @container (max-width: 27rem) {
+    /* Two complete days beside the pinned hour labels. */
+    .solid-calendar-week {
+      min-inline-size: calc(3.5 * (100cqi - var(--solid-calendar-axis)) + var(--solid-calendar-axis));
+    }
+  }
+  .solid-calendar-dates {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: subgrid;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: var(--solid-surface);
+    border-block-end: 1px solid var(--solid-border);
+  }
+  .solid-calendar-corner,
+  .solid-calendar-ruler {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--solid-surface);
+    color: var(--solid-muted);
+    font-size: .8125rem;
+    text-align: end;
+    padding-inline-end: .5rem;
+  }
+  .solid-calendar-corner { align-content: end; padding-block-end: .5rem; }
+  .solid-calendar-column-head,
+  .solid-calendar-track {
+    border-inline-start: 1px solid var(--solid-divider);
+    min-inline-size: 0;
+  }
+  .solid-calendar-weekday {
+    display: block;
+    inline-size: 100%;
+    min-block-size: var(--solid-target);
+    padding: .25rem;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: var(--solid-text);
+    cursor: pointer;
+  }
+  .solid-calendar-weekday:hover { background: var(--solid-selected); }
+  .solid-calendar-weekday[aria-current] { text-decoration: underline; text-underline-offset: .2em; }
+  .solid-calendar-weekday[data-selected] {
+    color: var(--solid-calendar-mark);
+    box-shadow: inset 0 -3px;
+    font-weight: var(--solid-semibold);
+  }
+  .solid-calendar-ruler span {
+    display: block;
+    block-size: var(--solid-calendar-hour);
+  }
+  .solid-calendar-track {
+    position: relative;
+    block-size: calc(24 * var(--solid-calendar-hour));
+    background-image: linear-gradient(var(--solid-divider) 1px, transparent 1px,
+      transparent 50%, color-mix(in srgb, var(--solid-divider) 45%, transparent) 50%,
+      color-mix(in srgb, var(--solid-divider) 45%, transparent) calc(50% + 1px),
+      transparent calc(50% + 1px));
+    background-size: 100% var(--solid-calendar-hour);
+  }
+  .solid-calendar-track[data-selected] {
+    background-color: color-mix(in srgb, var(--solid-accent) 4%, transparent);
+  }
+  .solid-calendar-slot {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    inline-size: calc(100% - 4px);
+    margin: 2px;
+    padding: .2rem .4rem;
+    border: 0;
+    border-inline-start: .2rem solid var(--solid-calendar-mark);
+    border-radius: var(--solid-radius);
+    background: color-mix(in srgb, var(--solid-accent) 13%, var(--solid-surface));
+    color: var(--solid-text);
+    font: inherit;
+    font-size: .9375rem;
+    line-height: 1.28;
+    cursor: pointer;
+    text-align: start;
+    overflow: hidden;
+  }
+  .solid-calendar-slot:hover,
+  .solid-calendar-slot:has(+ :popover-open) {
+    background: color-mix(in srgb, var(--solid-accent) 23%, var(--solid-surface));
+  }
+  .solid-calendar-column-head > .solid-calendar-slot {
+    min-block-size: 2rem;
+    justify-content: center;
+  }
+  .solid-calendar-track > .solid-calendar-slot {
+    position: absolute;
+    inset-block-start: calc(var(--start) * 100% / 1440);
+    block-size: calc(var(--duration) * 100% / 1440 - 2px);
+    inset-inline-start: calc(var(--lane) * 100% / var(--lanes));
+    inline-size: calc(100% / var(--lanes) - 4px);
+    margin-block: 1px;
+  }
+  .solid-calendar-week .solid-calendar-slot {
+    font-size: .8125rem;
+    padding-inline: .25rem;
+  }
+  .solid-calendar-slot > * {
+    flex: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .solid-calendar-slot strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    flex-shrink: 1;
+    min-block-size: 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+  .solid-calendar-column-head .solid-calendar-slot strong { -webkit-line-clamp: 2; }
+  .solid-calendar-range, .solid-calendar-place { font-size: .8125rem; }
+  .solid-calendar-week .solid-calendar-place,
+  .solid-calendar-slot[data-short] .solid-calendar-range,
+  .solid-calendar-slot[data-short] .solid-calendar-place { display: none; }
+  .solid-calendar-weekday:focus-visible,
+  .solid-calendar-slot:focus-visible { outline-offset: -2px; }
+  @media (forced-colors: active) {
+    .solid-calendar-slot { border: 1px solid ButtonText; }
+    .solid-calendar-weekday[data-selected] { border-block-end: 3px solid Highlight; }
+  }
+}
+
+@layer component {
+  .solid-calendar-times {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+    gap: .5rem;
+  }
+  .solid-calendar-times small { grid-column: 1 / -1; color: var(--solid-muted); }
+  .solid-calendar-slot[draggable="true"] { cursor: grab; user-select: none; }
+  .solid-calendar-column-head .solid-calendar-slot { position: relative; }
+  .solid-calendar-edge, .solid-calendar-grip { display: none; }
+  .solid-calendar-track .solid-calendar-edge {
+    display: grid;
+    position: absolute;
+    inset-inline: 0;
+    block-size: min(.65rem, 27%);
+    cursor: ns-resize;
+    touch-action: none;
+    place-items: center;
+  }
+  .solid-calendar-edge[data-resize="start"] { inset-block-start: 0; align-items: start; }
+  .solid-calendar-edge[data-resize="end"] { inset-block-end: 0; align-items: end; }
+  .solid-calendar-edge::after {
+    content: "";
+    inline-size: min(1.75rem, 35%);
+    border-block-start: 3px solid var(--solid-calendar-mark);
+    border-radius: 2px;
+    opacity: .35;
+  }
+  .solid-calendar-edge:hover::after,
+  .solid-calendar-slot:focus-visible .solid-calendar-edge::after { opacity: 1; }
+
+  @media (any-pointer: coarse) {
+    .solid-calendar-slot[draggable="true"] { padding-inline-end: 1.5rem; }
+    .solid-calendar-slot[draggable="true"] .solid-calendar-grip {
+      display: grid;
+      position: absolute;
+      inset-inline-end: 0;
+      inset-block: 0;
+      inline-size: 1.5rem;
+      place-items: center;
+      color: var(--solid-calendar-mark);
+      font-size: 1.1rem;
+      touch-action: none;
+    }
+    .solid-calendar-track .solid-calendar-edge { block-size: min(1rem, 27%); }
+    /* In split week columns the grip shares the time line so the title
+       can use the full width below it. */
+    .solid-calendar-week .solid-calendar-slot[data-overlap]:not([data-short]) {
+      padding-inline-end: .125rem;
+    }
+    .solid-calendar-week [data-overlap]:not([data-short]) .solid-calendar-grip {
+      inset-block: 0 auto;
+      block-size: 1.5rem;
+    }
+    .solid-calendar-week [data-overlap] .solid-calendar-edge[data-resize="start"] {
+      inset-inline-end: 1.5rem;
+    }
+    .solid-calendar-week [data-overlap] .solid-calendar-range {
+      font-size: .75rem;
+      padding-block-end: .25rem;
+    }
+  }
+
+  .solid-calendar-preview {
+    position: absolute;
+    pointer-events: none;
+    inset-inline: 1px;
+    inset-block-start: calc(var(--start) * 100% / 1440);
+    block-size: calc(var(--duration) * 100% / 1440);
+    background: color-mix(in srgb, var(--solid-accent) 20%, transparent);
+    outline: 2px solid var(--solid-calendar-mark);
+    outline-offset: -2px;
+    border-radius: var(--solid-radius);
+  }
+  .solid-calendar-preview::after {
+    content: attr(data-time);
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 0;
+    padding: .125rem .3rem;
+    color: var(--solid-surface);
+    background: var(--solid-calendar-mark);
+    font-size: .8125rem;
+    font-weight: var(--solid-semibold);
+    white-space: nowrap;
+  }
+  .solid-calendar-preview[data-edge="end"]::after {
+    inset-block-start: auto;
+    inset-block-end: 0;
+  }
+  .solid-calendar-track:not([data-simply-drag-over]) > .solid-calendar-preview[data-edge=""] {
+    display: none;
+  }
+}
+
+@layer component {
+  .solid-media-list { container-type: inline-size; }
+  .solid-media-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    border-block-end: 1px solid var(--solid-divider);
+    padding-block: .5rem;
+    gap: .5rem;
+    overflow-wrap: anywhere;
+  }
+  .solid-media-summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    cursor: pointer;
+    list-style: none;
+    border-radius: var(--solid-radius);
+  }
+  .solid-media-summary:hover { background: var(--solid-selected); }
+  .solid-media-summary::-webkit-details-marker { display: none; }
+  .solid-media-summary strong { display: block; font-size: 1.15rem; }
+  .solid-media-summary time {
+    font-size: .9rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--solid-muted);
+  }
+  .solid-media-art {
+    border-radius: var(--solid-radius);
+    object-fit: cover;
+  }
+  @container (max-width: 28rem) {
+    .solid-media-summary {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: .1rem .5rem;
+    }
+    .solid-media-art { grid-row: span 2; }
+  }
+}
+
+@layer component {
+  .solid-kanban { container-type: inline-size; }
+  .solid-kanban-add {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    padding: .5rem;
+  }
+  .solid-kanban-add input { flex: 1 1 6rem; min-inline-size: 0; }
+  .solid-kanban-add .solid-button { padding-inline: .75rem; }
+  .solid-kanban-lanes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  @container (max-width: 46rem) {
+    .solid-kanban-lanes { grid-template-columns: minmax(0, 1fr); }
+  }
+  .solid-kanban-lane {
+    display: flex;
+    flex-direction: column;
+    background: var(--solid-chrome);
+    border-radius: var(--solid-radius);
+    overflow-wrap: anywhere;
+  }
+  .solid-kanban-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font: var(--solid-light) 1.35rem/1.3 var(--solid-font);
+    margin: .75rem .75rem 0;
+  }
+  .solid-list.solid-kanban-tasks {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: .5rem;
+    padding: .5rem;
+    min-block-size: 5rem;
+  }
+  .solid-kanban-tasks:not(:has(> li))::before {
+    content: attr(data-solid-empty-label);
+    padding: .5rem;
+    color: var(--solid-muted);
+  }
+  .solid-kanban-tasks[data-simply-drag-over] {
+    outline: 2px dashed var(--solid-accent-text);
+    outline-offset: -2px;
+  }
+  .solid-kanban-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: .35rem;
+    align-items: center;
+    padding: .5rem .35rem .5rem 0;
+    background: var(--solid-surface);
+    border: 1px solid var(--solid-divider);
+    border-radius: var(--solid-radius);
+    cursor: grab;
+  }
+}
+
+@layer component {
   .solid-edit-pane {
     max-block-size: var(--solid-editor-height, 17rem);
     overflow: auto;
@@ -2954,6 +3443,86 @@ select.solid-control:not([multiple], [size]):dir(rtl){background-position:.8rem 
 
 @layer component {
 .solid-card,.solid-card-preview {border-radius:var(--solid-radius);}
+}
+
+@layer component {
+  /* Use the justified rows and aspect ratios from cards.css. */
+  .solid-cards.solid-media-cards {
+    container-type: inline-size;
+    --solid-card-height: min(55cqi, clamp(10.5rem, 27cqi, 16rem));
+    gap: .5rem;
+  }
+  /* Let every row divide all available width in proportion to the
+     images, including the final row. Regular cards reserve that space. */
+  .solid-media-cards::after { display: none; }
+  .solid-media-cards > li {
+    /* Flex leaves space unused when grow factors sum to less than one.
+       Scale all ratios equally so a portrait alone fills its row too. */
+    flex-grow: calc(100 * var(--solid-card-ratio, 1));
+  }
+  .solid-card.solid-media-card {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: var(--solid-card-ratio, 1);
+    min-block-size: 100%;
+    align-content: end;
+    background: #171717;
+    border-radius: var(--solid-radius);
+    overflow: hidden;
+  }
+  .solid-media-card > .solid-card-preview {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    block-size: 100%;
+    margin: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  /* Anchor the fade to the first line of text, even when it wraps.
+     Let it extend over the artwork without making the card taller. */
+  .solid-card-overlay {
+    --solid-card-fade: clamp(4.5rem, 12cqi, 8rem);
+    display: grid;
+    align-self: end;
+    gap: .125rem;
+    margin-block-start: calc(-1 * var(--solid-card-fade));
+    padding: var(--solid-card-fade) clamp(.5rem, 3cqi, .875rem) .75rem;
+    color: white;
+    background: linear-gradient(to bottom,
+      transparent,
+      rgb(0 0 0 / 4%) calc(.2 * var(--solid-card-fade)),
+      rgb(0 0 0 / 16%) calc(.4 * var(--solid-card-fade)),
+      rgb(0 0 0 / 33%) calc(.6 * var(--solid-card-fade)),
+      rgb(0 0 0 / 49%) calc(.8 * var(--solid-card-fade)),
+      rgb(0 0 0 / 60%) var(--solid-card-fade),
+      rgb(0 0 0 / 84%));
+  }
+  .solid-card-overlay > .solid-card-title {
+    display: block;
+    font-weight: var(--solid-semibold);
+    font-size: 1.125rem;
+  }
+  .solid-card-overlay > .solid-card-note { color: inherit; }
+  .solid-media-card:hover .solid-card-title { text-decoration: underline; }
+  .solid-media-card:focus-visible {
+    outline: 2px solid var(--solid-focus);
+    outline-offset: 2px;
+  }
+  .solid-high-contrast .solid-card-overlay {
+    --solid-card-fade: .75rem;
+    margin-block-start: 0;
+    background: black;
+  }
+  @media (forced-colors: active) {
+    .solid-card-overlay {
+      --solid-card-fade: .75rem;
+      margin-block-start: 0;
+      background: Canvas;
+      color: LinkText;
+    }
+  }
 }
 
 @layer component {

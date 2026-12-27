@@ -44,6 +44,13 @@ How to use each component: its markup, when to use it, why it works the way it d
 - [Thumbnail strip](strip.md): `src/strip.css`
 - [Reordering](reorder.md): `src/reorder.css`
 
+## Planning and media
+
+- [Calendar](calendar.md) — month, agenda, week and hourly day views, with [research on calendar views](calendar-research.md)
+- [Media cards](media-cards.md) — a justified gallery of photos, videos and album covers with overlaid captions
+- [Media list](media-list.md) — compare and reorder films in a shortlist
+- [Kanban board](kanban.md) — move tasks between stages and copy titles across windows
+
 ## Records
 
 - [Record head](record-head.md): `src/record-head.css`

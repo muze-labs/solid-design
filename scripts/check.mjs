@@ -23,7 +23,7 @@ const page=read('examples/index.html');
 assert.match(page,/Metro stacks icons above their labels. Tokamak places them beside their labels on wide screens/);
 assert.doesNotMatch(page,/icon above a short label|initial as an accent tile|Shows all initials/i);
 const ids=[...page.matchAll(/<section class="guide-pattern" id="([^"]+)"/g)].map(m=>m[1]);
-assert.equal(new Set(ids).size,53);
+assert.equal(new Set(ids).size,57);
 for (const id of ids) assert.ok(page.includes('href="#'+id+'"'),id);
 
 // Agents start from a task and need to reach a real, editable example.
@@ -243,3 +243,4 @@ for(const [id] of gridExamples){
 console.log('Verified live markup and copyable sources for all eight data grid examples.');
 
 await import('./flow-check.mjs');
+await import('./calendar-check.mjs');

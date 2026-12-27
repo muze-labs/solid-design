@@ -44,6 +44,10 @@ Use the interaction to disambiguate similar names.
   versions → `comparison`. A history browser may need both.
 - Confirm an action briefly → `toast`. Show where edits are saved → `sync`.
   If a person must act to recover, pair the status with an `alert`.
+- Browse dates, compare schedules or find overlapping events → `calendar`. Browse artwork
+  with overlaid captions → `media-cards`. Put labels below previews → `cards`.
+  Order films or recordings → `media-list`. Move tasks between stages → `kanban`.
+  Provide Move via the More menu or a visible button for every drag.
 - Read values → `grid-table`. Edit cells, navigate a hierarchy or jump through
   many rows → the corresponding `data-grid` examples.
 

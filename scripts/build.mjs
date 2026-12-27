@@ -12,6 +12,9 @@ await import('./icons.mjs');
 
 const components = [
   ...gridExamples,
+  ['calendar', 'Calendar', 'In Week or Day, drag an event to move it or pull its top or bottom edge to resize it. On touch screens use the dotted grip to move. For exact times, select the event and choose Move.'],
+  ['media-list', 'Media list', 'Open a film to read its synopsis. Drag the films into viewing order or choose Move from the More menu.'],
+  ['kanban', 'Kanban board', 'Move a task between stages or reorder it in its column. Drag a title here from another window to make a copy. Choose Move from the More menu or add a task at the foot of any column.'],
   ['context-tools', 'Dockable toolbar', 'Select a few words or press Ctrl+Space at the cursor. Open Text and try a style. Dock the tools to keep them in one place. Float puts them back beside the selection.'],
   ['workspace', 'Adaptive panes', 'Open the outline and notes. Narrow the window and widen it again. Panels that made room for the page return, while panels you closed stay closed.'],
   ['comparison', 'Compare changes', 'Follow the changes to a workshop quotation. Check the original rate and its effect on the fee. Switch views without losing the current change.'],
@@ -38,6 +41,7 @@ const components = [
   ['collections', 'Collections', 'Show the items of several collections, such as address books, as one list, so people deal with contacts rather than files. Colour each collection like a line on a metro map, never in the accent colour: the note of an item takes the colour of the first shown collection it is in. When the same item appears in several collections, show it once, and say so on its detail page, which names the collections in their colours. On such a combined record, each value names the collection it comes from, under it, in its colour. An empty list says why: a search that found nothing, collections that hold no one yet (with a way to add the first), or no collections shown (with a way to choose them). Offer a filter page with a checkbox per collection: those of this workspace first, then those of other workspaces, then files opened just now. The choice is remembered. While one collection shows, the notes keep their usual grey and the header names it.'],
   ['row-actions', 'Row actions', 'Give a row its own actions when people act on items in place, such as downloading or deleting a file. Put one direct action as a button at the end of the row, and the rest in a menu behind more; a long press or right click on the row opens the same menu. Name each button after its item. After a delete, keep a placeholder with undo in the row for a while rather than asking for confirmation first.'],
   ['cards', 'Cards', 'Show items that are best recognised by a preview, such as documents, slides and photos. Portrait pages, slides and square photos can share a row: each card keeps its own format and a row lines up at one preview height. Name the item below its preview, with one detail.'],
+  ['media-cards', 'Media cards', 'Browse photos, videos and albums by their artwork. Choose a card to open the full image.'],
   ['strip', 'Thumbnail strip', 'Show the parts of a sequence, such as slides or pages, as numbered previews with the current one marked. Use a vertical strip in a side panel and a horizontal one where height is short. The numbers follow the order when items move.'],
   ['reorder', 'Reordering', 'Let people change an order in a separate reorder mode, so that taps and swipes keep their usual meaning; any button can switch it, for example in a toolbar. In that mode each item has buttons to move it up or down, which also work with a keyboard and a screen reader, and a handle to drag it. The new position is announced, and the app stores the order.'],
   ["semantic-zoom", "Semantic zoom", "Select the heading above each list to see the whole collection. Choose a letter, a month or a chapter to jump straight there."],
@@ -92,6 +96,13 @@ await build({
   banner:{js:'// SimplyFlow Model and State · MIT · https://github.com/muze-labs/simplyflow'}
 });
 
+// The planning examples load native drag and drop only when opened.
+await build({
+  stdin: {contents: "export {app} from '@muze-labs/simplyflow-app'", resolveDir:root},
+  bundle:true, format:'esm', outfile:'dist/simplyflow-app.mjs',
+  banner:{js:'// SimplyFlow App · MIT · https://github.com/muze-labs/simplyflow'}
+});
+
 // Both script formats expose the same vanilla enhancements.
 const entry = `export { init, createDataGrid, designLanguages, getDesignLanguage, setDesignLanguage, getIconSet, setIconSet, notify, closeDialog, placeFloatingBar, removeWithUndo } from './js/index.mjs';\n`;
 for (const [format, filename] of [['esm', 'workbench.mjs'], ['iife', 'workbench.js']]) {
@@ -117,11 +128,12 @@ const groups = [
   ['Feedback', ['progress','toast','alert','sync','empty','panel']],
   ['Applications', ['app','view','embed','file-picker']],
   ['Editing and review', ['context-tools','workspace','comparison','trail']],
+  ['Planning and media', ['calendar','media-cards','media-list','kanban']],
   ['Data grids',gridExamples.map(([id])=>id)]
 ];
 const grouped=groups.flatMap(([,ids])=>ids).filter(k=>k!=='principles');
 if(new Set(grouped).size!==components.length || !components.every(([key])=>grouped.includes(key))) throw Error('Each example belongs to one group');
-const icons='layers droplet type align-left mouse-pointer edit-3 check-square aperture clipboard edit settings server menu command git-branch layout sidebar maximize list grid film move archive more-horizontal user phone file-text message-square activity bell alert-circle refresh-cw inbox copy monitor external-link box folder edit-3 sidebar copy git-branch film grid filter edit-3 git-branch image list layers'.split(' ');
+const icons='layers droplet type align-left mouse-pointer edit-3 check-square aperture clipboard edit settings server menu command git-branch layout sidebar maximize list grid film move archive more-horizontal user phone file-text message-square activity bell alert-circle refresh-cw inbox copy monitor external-link box folder edit-3 sidebar copy git-branch calendar image film layout film grid filter edit-3 git-branch image list layers'.split(' ');
 const icon=name=>`<svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
 const sprite=await readFile('assets/feather-icons.svg','utf8');
 const metroDescriptions = {
@@ -149,6 +161,10 @@ for(const [group,ids] of groups){
     const live=(await readFile(`examples/parts/${id}.demo.html`,'utf8').catch(()=>html)).trim();
     specimen=`<div class="guide-specimen">${live}</div>
     <details class="guide-code"><summary>${icon('code')} View HTML</summary><button class="solid-button" data-copy>${icon('copy')} Copy HTML</button><pre><code>${escapeHTML(html)}</code></pre></details>`;
+  }
+  if (['calendar', 'media-list', 'kanban'].includes(id)) {
+    const script = id === 'calendar' ? 'calendar.mjs' : 'planning-lists.mjs';
+    specimen += `<p class="grid-note">The HTML uses <a href="${script}">example JavaScript</a> and SimplyFlow for interaction. Reload to reset the sample data.</p>`;
   }
   sections.push(`<section class="guide-pattern" id="${id}">
     <p class="solid-context">${group}</p>

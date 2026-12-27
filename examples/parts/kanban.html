@@ -1,0 +1,85 @@
+<section class="solid-kanban" aria-label="Festival preparations">
+  <div class="solid-kanban-lanes">
+    <section class="solid-kanban-lane">
+      <h3 class="solid-kanban-heading">To do <span class="solid-group-count">3</span></h3>
+      <ul class="solid-list solid-kanban-tasks" data-solid-empty-label="No tasks" aria-label="To do" data-simply-drop="list" data-simply-sort="vertical" data-simply-value="todo">
+        <li class="solid-kanban-card" draggable="true" data-simply-drag="item" data-simply-value="todo0">
+          <span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true">⠿</span>
+          <span data-title>Book the rooftop screen</span>
+          <button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Book the rooftop screen" data-more>
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg>
+          </button>
+        </li>
+        <li class="solid-kanban-card" draggable="true" data-simply-drag="item" data-simply-value="todo1">
+          <span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true">⠿</span>
+          <span data-title>Pick up the festival passes</span>
+          <button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Pick up the festival passes" data-more>
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg>
+          </button>
+        </li>
+        <li class="solid-kanban-card" draggable="true" data-simply-drag="item" data-simply-value="todo2">
+          <span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true">⠿</span>
+          <span data-title>Check subtitles</span>
+          <button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Check subtitles" data-more>
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg>
+          </button>
+        </li>
+      </ul>
+      <form class="solid-kanban-add">
+        <input required maxlength="160" class="solid-control" aria-label="New task in To do" placeholder="New task">
+        <button class="solid-button" aria-label="Add task to To do">Add task</button>
+      </form>
+    </section>
+    <section class="solid-kanban-lane">
+      <h3 class="solid-kanban-heading">In progress <span class="solid-group-count">2</span></h3>
+      <ul class="solid-list solid-kanban-tasks" data-solid-empty-label="No tasks" aria-label="In progress" data-simply-drop="list" data-simply-sort="vertical" data-simply-value="doing">
+        <li class="solid-kanban-card" draggable="true" data-simply-drag="item" data-simply-value="doing0">
+          <span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true">⠿</span>
+          <span data-title>Print the programme</span>
+          <button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Print the programme" data-more>
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg>
+          </button>
+        </li>
+        <li class="solid-kanban-card" draggable="true" data-simply-drag="item" data-simply-value="doing1">
+          <span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true">⠿</span>
+          <span data-title>Confirm the running order</span>
+          <button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Confirm the running order" data-more>
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg>
+          </button>
+        </li>
+      </ul>
+      <form class="solid-kanban-add">
+        <input required maxlength="160" class="solid-control" aria-label="New task in In progress" placeholder="New task">
+        <button class="solid-button" aria-label="Add task to In progress">Add task</button>
+      </form>
+    </section>
+    <section class="solid-kanban-lane">
+      <h3 class="solid-kanban-heading">Done <span class="solid-group-count">0</span></h3>
+      <ul class="solid-list solid-kanban-tasks" data-solid-empty-label="No tasks" aria-label="Done" data-simply-drop="list" data-simply-sort="vertical" data-simply-value="done">
+      </ul>
+      <form class="solid-kanban-add">
+        <input required maxlength="160" class="solid-control" aria-label="New task in Done" placeholder="New task">
+        <button class="solid-button" aria-label="Add task to Done">Add task</button>
+      </form>
+    </section>
+  </div>
+  <p role="status" class="solid-sr-only"></p>
+  <template data-item-menu>
+    <div class="solid-menu" popover>
+      <button type="button" class="solid-menu-item" data-move>Move…</button>
+    </div>
+  </template>
+  <dialog class="solid-form-dialog" aria-label="Move item">
+    <form method="dialog">
+      <header class="solid-panel-header"><h3 class="solid-panel-title"></h3></header>
+      <div class="solid-panel-content">
+        <label class="solid-field">Column<select class="solid-control" name="column"></select></label>
+        <label class="solid-field">Position<select class="solid-control" name="position"></select></label>
+      </div>
+      <footer class="solid-panel-footer solid-actions">
+        <button class="solid-button solid-button-primary" value="move">Move</button>
+        <button class="solid-button" value="cancel">Cancel</button>
+      </footer>
+    </form>
+  </dialog>
+</section>
