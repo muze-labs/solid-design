@@ -55,6 +55,7 @@ How to use each component: its markup, when to use it, why it works the way it d
 
 ## Editing and review
 
+- [Data grid](data-grid.md) — `src/data-grid.css`, `js/data-grid.mjs`
 - [Dockable toolbar and scrolling command rows](context-tools.md)
 - [Adaptive panes and dividers](workspace.md)
 - [Compare changes](comparison.md)

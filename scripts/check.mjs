@@ -21,7 +21,7 @@ const page=read('examples/index.html');
 assert.match(page,/Metro stacks icons above their labels. Tokamak places them beside their labels on wide screens/);
 assert.doesNotMatch(page,/icon above a short label|initial as an accent tile|Shows all initials/i);
 const ids=[...page.matchAll(/<section class="guide-pattern" id="([^"]+)"/g)].map(m=>m[1]);
-assert.equal(new Set(ids).size,45);
+assert.equal(new Set(ids).size,52);
 for (const id of ids) assert.ok(page.includes('href="#'+id+'"'),id);
 const kit=unzipSync(readFileSync('solid-design-kit.zip'));
 assert.equal(new TextDecoder().decode(kit['workbench.css']),styles);
@@ -195,3 +195,18 @@ for (const name of ['context-tools', 'workspace', 'comparison', 'trail']) {
   assert.ok(read('docs/' + name + '.md').includes('#' + name));
 }
 console.log('Verified editing and review specimens, control targets and documentation.');
+await import('./data-grid-check.mjs');
+
+import {gridExamples} from './grid-guide.mjs';
+const escaped=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+for(const [id] of gridExamples){
+  const section=page.split('<section class="guide-pattern" id="'+id+'">')[1].split('</section>')[0];
+  const files=id==='data-grid'?['film.html','film.mjs','film-data.mjs','film.css']:['parts/'+id+'.html'];
+  for(const file of files){
+    const source=read('examples/'+file).trim();
+    assert.ok(section.includes('<pre><code>'+escaped(source)+'</code></pre>'),file+' source missing or stale');
+    if(id!=='data-grid') assert.ok(section.includes(source),id+' demo differs from source');
+    else if(file==='film.html') assert.ok(section.includes(source.slice(source.indexOf('<div class="film-desk"'),source.indexOf('</main>')).trim()));
+  }
+}
+console.log('Verified live markup and copyable sources for all seven data grid examples.');

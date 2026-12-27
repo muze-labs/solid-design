@@ -222,6 +222,41 @@ async function run(theme) {
   key(doc.activeElement, 'Escape');
   selection.removeAllRanges();
 }
+async function checkGrid() {
+  await resize(375);
+  await page('data-grid');
+  const grid = find('#data-grid [data-mount]');
+  const active = () => doc.getElementById(grid.getAttribute('aria-activedescendant'));
+  const takings = () => grid.querySelector('[data-r="1"][data-c="6"]').textContent;
+  grid.focus();
+  key(grid, 'Home');
+  for (let i = 0; i < 4; i++) key(grid, 'ArrowRight');
+  check(active().getBoundingClientRect().right <= grid.getBoundingClientRect().right + 1,
+    'Free tickets cell visible at phone width');
+  key(grid, 'Enter');
+  const input = active().querySelector('input');
+  input.value = '61';
+  key(input, 'Enter');
+  check(input.getAttribute('aria-invalid') === 'true' &&
+    doc.activeElement === input && input.value === '61' && takings() === '€240.00',
+    'Invalid edit keeps the draft, focus and original takings');
+  input.value = '1';
+  key(input, 'Enter');
+  check(takings() === '€236.00', 'Recalculate after correcting the draft');
+  click('#data-grid [data-undo]');
+  check(takings() === '€240.00', 'Undo restores takings');
+
+  await page('grid-virtual');
+  const archive = find('#archive-list');
+  for (let i = 0; i < 40 && !archive.hasAttribute('aria-rowcount'); i++) {
+    await delay(50);
+  }
+  click('#archive-last');
+  const last = doc.getElementById(archive.getAttribute('aria-activedescendant'));
+  check(last?.parentElement.getAttribute('aria-rowindex') === '100001' &&
+    archive.querySelectorAll('[role=row]').length < 100,
+    'Jump to the last screening without rendering the entire archive');
+}
 async function checkHiddenPeople() {
   // The guide loads People before the App Shell section is displayed.
   const people = find('#app iframe').contentDocument;
@@ -247,6 +282,7 @@ async function checkHiddenPeople() {
 }
 try {
   await checkHiddenPeople();
+  await checkGrid();
   for (const language of ['metro','tokamak']) await run(language);
   status.textContent = 'Passed in Metro and Tokamak';
 } catch (error) {

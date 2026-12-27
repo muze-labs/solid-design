@@ -210,6 +210,78 @@
 }
 
 @layer component {
+  .solid-data-grid {
+    --grid-row: max(2.875rem, var(--solid-target));
+    --grid-paper:var(--solid-pane,var(--solid-surface));
+    --grid-group:color-mix(in srgb,var(--solid-text) 5%,var(--grid-paper));
+    --grid-mark:color-mix(in srgb,var(--solid-accent) 10%,var(--grid-paper));
+    border:1px solid var(--solid-divider);border-radius:var(--solid-radius);
+    background:var(--grid-paper);container:solid-grid / inline-size;
+    position:relative;overflow:auto;overscroll-behavior:contain;
+    font:400 .93rem/1.35 var(--solid-font);font-variant-numeric:tabular-nums;
+    color:var(--solid-text);text-align:start;
+  }
+  table.solid-data-grid {border-spacing:0;border-collapse:separate;width:100%}
+  table.solid-data-grid :is(th,td) {padding:.6rem .8rem;text-align:start;border-block-end:1px solid var(--solid-divider)}
+  .solid-data-grid:is([role=grid],[role=treegrid]) {block-size:var(--grid-height,27rem)}
+  .solid-data-grid:focus {outline:0}
+  .solid-data-grid [role=row] {
+    display:grid;grid-template-columns:var(--grid-columns);width:100%;height:var(--grid-row);
+    box-sizing:border-box;position:absolute;inset-inline-start:0;background:var(--grid-paper)
+  }
+  .solid-data-grid [role=row][data-branch] {--grid-paper-row:var(--grid-group);font-weight:var(--solid-semibold)}
+  .solid-data-grid .solid-grid-body {position:relative}
+  .solid-data-grid .solid-grid-body,.solid-data-grid [role=row] {min-inline-size:var(--grid-min)}
+  .solid-data-grid [role=row].solid-grid-head {
+    position:sticky;inset-block-start:0;z-index:4;font-size:.82rem;
+    color:var(--solid-muted);font-weight:var(--solid-semibold)
+  }
+  .solid-data-grid :is([role=gridcell],[role=columnheader]) {
+    background:var(--grid-paper-row,var(--grid-paper));box-sizing:border-box;display:flex;
+    min-inline-size:0;align-items:center;gap:.55rem;padding-inline:.85rem;
+    white-space:nowrap;overflow:hidden;border-block-end:1px solid var(--solid-divider);
+    border-inline-end:1px solid color-mix(in srgb,var(--solid-divider) 57%,transparent)
+  }
+  .solid-data-grid [role=gridcell] {cursor:cell;user-select:none}
+  .solid-data-grid [role=gridcell] > span {overflow:hidden;text-overflow:ellipsis}
+  .solid-data-grid [data-number] {justify-content:flex-end}
+  .solid-data-grid [role=columnheader]:has(button) {padding:0}
+  .solid-data-grid button {
+    display:flex;width:100%;align-items:center;gap:.4rem;padding:0 .85rem;
+    border:0;background:transparent;box-shadow:none;color:inherit;font:inherit;
+    height:100%;justify-content:inherit;cursor:pointer;min-width:0;margin:0
+  }
+  .solid-data-grid button:focus-visible {outline:2px solid var(--solid-focus);outline-offset:-3px}
+  .solid-data-grid button:hover {background:var(--solid-selected)}
+  .solid-data-grid [aria-sort] button {gap:.22rem;padding-inline:.55rem;color:var(--solid-accent-text)}
+  .solid-data-grid [aria-sort=ascending] button::after {content:"↑"}
+  .solid-data-grid [aria-sort=descending] button::after {content:"↓"}
+  .solid-data-grid [role=row]:not([data-branch]):hover [role=gridcell] {background:color-mix(in srgb,var(--solid-accent) 4%,var(--grid-paper))}
+  .solid-data-grid [role=row] [role=gridcell][aria-selected=true] {background:var(--grid-mark)}
+  .solid-data-grid [data-active] {outline:2px solid var(--solid-accent-text);outline-offset:-2px}
+  .solid-data-grid:focus-visible [data-active] {outline-width:3px}
+  .solid-data-grid [role=gridcell][data-invalid] {outline-color:var(--solid-error)}
+  .solid-data-grid [role=gridcell]:has(:is(input,select)) {padding:2px}
+  .solid-data-grid [role=gridcell] :is(input,select) {
+    color:var(--solid-text);background:var(--grid-paper);border:0;font:inherit;
+    outline:none;margin:0;width:100%;height:100%;padding:0 .45rem;min-inline-size:0;box-sizing:border-box
+  }
+  .solid-data-grid [role=row][data-branch] [role=gridcell]:first-child {cursor:pointer}
+  .solid-data-grid [role=row][data-branch] [role=gridcell]:first-child::before {
+    content:"";width:.44rem;height:.44rem;border:solid currentColor;border-width:0 2px 2px 0;
+    rotate:-45deg;margin-inline:3px .25rem;flex:none
+  }
+  .solid-data-grid [role=row][aria-expanded=true] [role=gridcell]:first-child::before {rotate:45deg;translate:0 -2px}
+  @container solid-grid (width > 36rem) {
+    .solid-data-grid [role=row] > :first-child {position:sticky;inset-inline-start:0;z-index:1}
+  }
+  @media(forced-colors:active) {
+    .solid-data-grid [data-active] {outline-color:Highlight}
+    .solid-data-grid [aria-selected=true] {border:1px solid Highlight}
+  }
+}
+
+@layer component {
   .solid-edit-pane {
     max-block-size: var(--solid-editor-height, 17rem);
     overflow: auto;

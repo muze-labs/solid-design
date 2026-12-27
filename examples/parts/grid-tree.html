@@ -1,0 +1,43 @@
+<div id="programme-tree" aria-label="Screenings by day" style="--grid-height:calc(7 * var(--grid-row) + 2px)"></div>
+<script type="module">
+  const days = [
+    { id: 'fri', title: 'Friday', shows: [
+      { id: 'a', title: 'The Quiet Tide', visitors: 60 },
+      { id: 'b', title: 'After the Signal', visitors: 61 }
+    ] },
+    { id: 'sat', title: 'Saturday', shows: [
+      { id: 'c', title: 'Paper Moons', visitors: 90 },
+      { id: 'd', title: 'A Map of Winter', visitors: 32 }
+    ] }
+  ]
+  const columns = [
+    { key: 'title', label: 'Day and film', width: 12 },
+    { key: 'visitors', label: 'Visitors', width: 6, numeric: true }
+  ]
+  const folded = new Set()
+  const read = (row, column) => String(row[column.key])
+  const grid = SolidWorkbenchDesign.createDataGrid(document.querySelector('#programme-tree'), {
+    read, display: read,
+    decorate(cell, row, column) {
+      if (row.parent && column.key === 'title') cell.style.paddingInlineStart = '2.5rem'
+    },
+    toggle({ id, expanded }) {
+      if (expanded) folded.add(id)
+      else folded.delete(id)
+      refresh(true)
+    }
+  })
+  function refresh(focus = false) {
+    const rows = []
+    for (const { id, title, shows } of days) {
+      const expanded = !folded.has(id)
+      const visitors = shows.reduce((total, show) => total + show.visitors, 0)
+      rows.push({ id, title, visitors, level: 1, expanded })
+      if (expanded) {
+        for (const show of shows) rows.push({ ...show, parent: id, level: 2 })
+      }
+    }
+    grid.update(rows, columns, null, { focus })
+  }
+  refresh()
+</script>

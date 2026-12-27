@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="../dist/workbench.fluent.css" data-solid-sheet="fluent" media="not all">
   <link rel="icon" href="/assets/solid.svg">
   <link rel="stylesheet" href="guide.css">
+  <link rel="stylesheet" href="film.css">
   <link rel="stylesheet" href="files.css" data-solid-sheet="metro">
   <link rel="stylesheet" href="files.tokamak.css" data-solid-sheet="tokamak material pearl fluent" media="not all">
   <script src="../dist/example-design.js"></script>
@@ -127,6 +128,13 @@
 <a class="guide-index-link solid-glaze" href="#workspace"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#sidebar"></use></svg>Adaptive Panes</a>
 <a class="guide-index-link solid-glaze" href="#comparison"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg>Compare Changes</a>
 <a class="guide-index-link solid-glaze" href="#trail"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#git-branch"></use></svg>Connected Lists</a></div>
+<div class="guide-group"><h2 class="guide-group-title">Data grids</h2><a class="guide-index-link solid-glaze" href="#data-grid"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#film"></use></svg>Film Programme</a>
+<a class="guide-index-link solid-glaze" href="#grid-table"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg>Plain Table</a>
+<a class="guide-index-link solid-glaze" href="#grid-sort"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#filter"></use></svg>Sort and Filter</a>
+<a class="guide-index-link solid-glaze" href="#grid-edit"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#edit-3"></use></svg>Editable Cells</a>
+<a class="guide-index-link solid-glaze" href="#grid-tree"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#git-branch"></use></svg>Tree Grid</a>
+<a class="guide-index-link solid-glaze" href="#grid-posters"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#image"></use></svg>Posters</a>
+<a class="guide-index-link solid-glaze" href="#grid-virtual"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#list"></use></svg>Virtual Scrolling</a></div>
       </nav>
       <div class="pages" tabindex="-1" id="content">
         <section class="guide-pattern" id="overview">
@@ -4182,10 +4190,1142 @@
   &lt;/section&gt;
 &lt;/div&gt;</code></pre></details>
   </section>
+<section class="guide-pattern" id="data-grid">
+    <p class="solid-context">Data grids</p>
+    <h2 class="solid-section-title">Film Programme</h2>
+    <p class="guide-description">Try the complete spreadsheet. Tap a poster to change it, or select a cell and press Enter to edit. Choose an example below to see how each part works.</p>
+    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid" aria-current="page">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual">Virtual scrolling</a></nav><div class="guide-specimen">
+    <a class="film-link" href="film.html">Open the full film programme ↗</a>
+    <div class="film-desk" data-film-desk>
+    <div class="film-bar">
+      <label class="film-search"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#search"></use></svg><input type="search" aria-label="Search programme" placeholder="Search films or times"></label>
+      <select aria-label="Filter by screen" data-screen><option value="">All screens</option></select>
+      <button data-fold><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#chevrons-up"></use></svg><span>Collapse all</span></button>
+      <button popovertarget="film-columns" title="Columns" aria-label="Columns"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#sliders"></use></svg><span>Columns</span></button>
+      <div popover id="film-columns"><strong>Show columns</strong></div>
+      <div class="film-history">
+        <button data-undo title="Undo" aria-label="Undo" disabled><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#rotate-ccw"></use></svg></button>
+        <button data-redo title="Redo" aria-label="Redo" disabled><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#rotate-cw"></use></svg></button>
+      </div>
+    </div>
+    <div data-mount aria-label="Film screenings"><table class="solid-data-grid" aria-label="Friday screenings">
+  <thead><tr><th scope="col">Film</th><th scope="col">Time</th><th scope="col">Screen</th><th scope="col">Visitors</th><th scope="col">Free</th><th scope="col">Price</th><th scope="col">Takings</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">The Quiet Tide</th><td>14:00</td><td>Grand</td><td>60</td><td>0</td><td>€4</td><td>€240</td></tr>
+    <tr><th scope="row">After the Signal</th><td>15:30</td><td>Studio 1</td><td>61</td><td>4</td><td>€9.50</td><td>€541.50</td></tr>
+  </tbody>
+</table>
+</div>
+    <p data-empty hidden>No screenings match. <button data-clear>Clear filters</button></p>
+    <div class="film-info">
+      <div class="film-status"><strong data-summary></strong><span data-hint role="status"></span></div>
+      <button data-poster aria-haspopup="dialog"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#image"></use></svg>Change poster</button>
+      <button data-edit><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#edit-3"></use></svg><span>Edit cell</span></button>
+      <button data-cancel hidden>Cancel</button>
+      <button data-save hidden>Apply</button>
+    </div>
+    <dialog data-picker aria-labelledby="poster-heading" aria-describedby="poster-scope">
+      <h2 id="poster-heading">Change poster</h2>
+      <strong data-poster-title></strong>
+      <p id="poster-scope">Applies to every showing of this film.</p>
+      <div data-artwork role="radiogroup" aria-label="Poster artwork"></div>
+      <input data-file type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <button data-browse class="solid-button">Choose image…</button>
+      <small>JPEG, PNG or WebP · Stays in this tab</small>
+      <p data-file-status role="status"></p>
+      <footer>
+        <button data-dismiss class="solid-button">Cancel</button>
+        <button data-confirm class="solid-button solid-button-primary">Apply poster</button>
+      </footer>
+    </dialog>
+    <div class="film-bottom">
+      <select data-volume aria-label="Sample programme"><option value="small">Festival · 18 screenings</option><option value="large">Stress test · 100,000 screenings</option></select>
+      <button data-jump>Last row ↓</button>
+      <button data-start>First row ↑</button>
+      <button data-reset>Reset view</button>
+    </div>
+    <details class="film-help"><summary>Editing and keyboard shortcuts</summary>
+      <p>Choose a cell and use Edit cell, tap it again or press Enter. Tap a poster or choose Change poster. The title and poster belong to every screening of that film. All other inputs belong to one showing. Takings equal (visitors − free) × price.</p>
+      <p>Move with arrows, Home, End or Page Up and Down. Use Ctrl+Home or Ctrl+End for the whole grid. Space folds a day from the first column. Use Shift with arrows or click to select a range. Copy or paste a rectangle with Ctrl+C and Ctrl+V (⌘ on Mac).</p>
+      <p>Enter applies an edit. Tab applies it and moves to the next editable cell. Escape cancels the draft. Undo and Redo work per sample. Sorting applies within days. Reset view keeps your edits. Reloading discards them.</p>
+    </details>
+  </div>
+  </div><details class="guide-code">
+    <summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg> View HTML · film.html</summary>
+    <button class="solid-button" data-copy="HTML"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button>
+    <pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Film programme · Northlight&lt;/title&gt;
+  &lt;link rel="stylesheet" href="theds.css"&gt;
+  &lt;link rel="stylesheet" href="../dist/workbench.css" data-solid-sheet="metro"&gt;
+  &lt;link rel="stylesheet" href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak" media="not all"&gt;
+  &lt;link rel="stylesheet" href="../dist/workbench.material.css" data-solid-sheet="material" media="not all"&gt;
+  &lt;link rel="stylesheet" href="../dist/workbench.pearl.css" data-solid-sheet="pearl" media="not all"&gt;
+  &lt;link rel="stylesheet" href="../dist/workbench.fluent.css" data-solid-sheet="fluent" media="not all"&gt;
+  &lt;link rel="stylesheet" href="film.css"&gt;
+  &lt;script src="../dist/example-design.js"&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body class="solid-theme film-page"&gt;
+ &lt;main&gt;
+  &lt;nav aria-label="Design and appearance" class="festival-nav"&gt;
+    &lt;a href="index.html#data-grid"&gt;‹ &amp;nbsp;Solid Design&lt;/a&gt;
+    &lt;select aria-label="Design" data-design-picker&gt;&lt;option value="metro"&gt;Metro&lt;/option&gt;&lt;option value="tokamak"&gt;Tokamak&lt;/option&gt;&lt;option value="material"&gt;Material&lt;/option&gt;&lt;option value="pearl"&gt;Pearl&lt;/option&gt;&lt;option value="fluent"&gt;Fluent&lt;/option&gt;&lt;/select&gt;
+    &lt;button data-mode-toggle aria-label="Dark mode" title="Dark mode"&gt;&lt;svg aria-hidden="true" class="ds-icon ds-icon-feather"&gt;&lt;use href="/assets/feather-icons.svg#moon"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+  &lt;/nav&gt;
+  &lt;header class="festival-art"&gt;
+    &lt;p&gt;Northlight Film Festival&lt;/p&gt;
+    &lt;h1&gt;Film programme&lt;/h1&gt;
+    &lt;div&gt;Utrecht &amp;nbsp; · &amp;nbsp; 15–17 October 2027&lt;/div&gt;
+  &lt;/header&gt;
+  &lt;div class="film-desk" data-film-desk&gt;
+    &lt;div class="film-bar"&gt;
+      &lt;label class="film-search"&gt;&lt;svg aria-hidden="true" class="ds-icon ds-icon-feather"&gt;&lt;use href="/assets/feather-icons.svg#search"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;input type="search" aria-label="Search programme" placeholder="Search films or times"&gt;&lt;/label&gt;
+      &lt;select aria-label="Filter by screen" data-screen&gt;&lt;option value=""&gt;All screens&lt;/option&gt;&lt;/select&gt;
+      &lt;button data-fold&gt;&lt;svg aria-hidden="true" class="ds-icon ds-icon-feather"&gt;&lt;use href="/assets/feather-icons.svg#chevrons-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;span&gt;Collapse all&lt;/span&gt;&lt;/button&gt;
+      &lt;button popovertarget="film-columns" title="Columns" aria-label="Columns"&gt;&lt;svg aria-hidden="true" class="ds-icon ds-icon-feather"&gt;&lt;use href="/assets/feather-icons.svg#sliders"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;span&gt;Columns&lt;/span&gt;&lt;/button&gt;
+      &lt;div popover id="film-columns"&gt;&lt;strong&gt;Show columns&lt;/strong&gt;&lt;/div&gt;
+      &lt;div class="film-history"&gt;
+        &lt;button data-undo title="Undo" aria-label="Undo" disabled&gt;&lt;svg aria-hidden="true" class="ds-icon ds-icon-feather"&gt;&lt;use href="/assets/feather-icons.svg#rotate-ccw"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+        &lt;button data-redo title="Redo" aria-label="Redo" disabled&gt;&lt;svg aria-hidden="true" class="ds-icon ds-icon-feather"&gt;&lt;use href="/assets/feather-icons.svg#rotate-cw"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+    &lt;div data-mount aria-label="Film screenings"&gt;&lt;table class="solid-data-grid" aria-label="Friday screenings"&gt;
+  &lt;thead&gt;&lt;tr&gt;&lt;th scope="col"&gt;Film&lt;/th&gt;&lt;th scope="col"&gt;Time&lt;/th&gt;&lt;th scope="col"&gt;Screen&lt;/th&gt;&lt;th scope="col"&gt;Visitors&lt;/th&gt;&lt;th scope="col"&gt;Free&lt;/th&gt;&lt;th scope="col"&gt;Price&lt;/th&gt;&lt;th scope="col"&gt;Takings&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;&lt;th scope="row"&gt;The Quiet Tide&lt;/th&gt;&lt;td&gt;14:00&lt;/td&gt;&lt;td&gt;Grand&lt;/td&gt;&lt;td&gt;60&lt;/td&gt;&lt;td&gt;0&lt;/td&gt;&lt;td&gt;€4&lt;/td&gt;&lt;td&gt;€240&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;th scope="row"&gt;After the Signal&lt;/th&gt;&lt;td&gt;15:30&lt;/td&gt;&lt;td&gt;Studio 1&lt;/td&gt;&lt;td&gt;61&lt;/td&gt;&lt;td&gt;4&lt;/td&gt;&lt;td&gt;€9.50&lt;/td&gt;&lt;td&gt;€541.50&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/div&gt;
+    &lt;p data-empty hidden&gt;No screenings match. &lt;button data-clear&gt;Clear filters&lt;/button&gt;&lt;/p&gt;
+    &lt;div class="film-info"&gt;
+      &lt;div class="film-status"&gt;&lt;strong data-summary&gt;&lt;/strong&gt;&lt;span data-hint role="status"&gt;&lt;/span&gt;&lt;/div&gt;
+      &lt;button data-poster aria-haspopup="dialog"&gt;&lt;svg aria-hidden="true" class="ds-icon ds-icon-feather"&gt;&lt;use href="/assets/feather-icons.svg#image"&gt;&lt;/use&gt;&lt;/svg&gt;Change poster&lt;/button&gt;
+      &lt;button data-edit&gt;&lt;svg aria-hidden="true" class="ds-icon ds-icon-feather"&gt;&lt;use href="/assets/feather-icons.svg#edit-3"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;span&gt;Edit cell&lt;/span&gt;&lt;/button&gt;
+      &lt;button data-cancel hidden&gt;Cancel&lt;/button&gt;
+      &lt;button data-save hidden&gt;Apply&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;dialog data-picker aria-labelledby="poster-heading" aria-describedby="poster-scope"&gt;
+      &lt;h2 id="poster-heading"&gt;Change poster&lt;/h2&gt;
+      &lt;strong data-poster-title&gt;&lt;/strong&gt;
+      &lt;p id="poster-scope"&gt;Applies to every showing of this film.&lt;/p&gt;
+      &lt;div data-artwork role="radiogroup" aria-label="Poster artwork"&gt;&lt;/div&gt;
+      &lt;input data-file type="file" accept="image/png,image/jpeg,image/webp" hidden&gt;
+      &lt;button data-browse class="solid-button"&gt;Choose image…&lt;/button&gt;
+      &lt;small&gt;JPEG, PNG or WebP · Stays in this tab&lt;/small&gt;
+      &lt;p data-file-status role="status"&gt;&lt;/p&gt;
+      &lt;footer&gt;
+        &lt;button data-dismiss class="solid-button"&gt;Cancel&lt;/button&gt;
+        &lt;button data-confirm class="solid-button solid-button-primary"&gt;Apply poster&lt;/button&gt;
+      &lt;/footer&gt;
+    &lt;/dialog&gt;
+    &lt;div class="film-bottom"&gt;
+      &lt;select data-volume aria-label="Sample programme"&gt;&lt;option value="small"&gt;Festival · 18 screenings&lt;/option&gt;&lt;option value="large"&gt;Stress test · 100,000 screenings&lt;/option&gt;&lt;/select&gt;
+      &lt;button data-jump&gt;Last row ↓&lt;/button&gt;
+      &lt;button data-start&gt;First row ↑&lt;/button&gt;
+      &lt;button data-reset&gt;Reset view&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;details class="film-help"&gt;&lt;summary&gt;Editing and keyboard shortcuts&lt;/summary&gt;
+      &lt;p&gt;Choose a cell and use Edit cell, tap it again or press Enter. Tap a poster or choose Change poster. The title and poster belong to every screening of that film. All other inputs belong to one showing. Takings equal (visitors − free) × price.&lt;/p&gt;
+      &lt;p&gt;Move with arrows, Home, End or Page Up and Down. Use Ctrl+Home or Ctrl+End for the whole grid. Space folds a day from the first column. Use Shift with arrows or click to select a range. Copy or paste a rectangle with Ctrl+C and Ctrl+V (⌘ on Mac).&lt;/p&gt;
+      &lt;p&gt;Enter applies an edit. Tab applies it and moves to the next editable cell. Escape cancels the draft. Undo and Redo work per sample. Sorting applies within days. Reset view keeps your edits. Reloading discards them.&lt;/p&gt;
+    &lt;/details&gt;
+  &lt;/div&gt;
+ &lt;/main&gt;
+ &lt;script src="../dist/workbench.js"&gt;&lt;/script&gt;
+ &lt;script src="preferences.js"&gt;&lt;/script&gt;
+ &lt;script type="module" src="film.mjs"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+  </details><details class="guide-code">
+    <summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg> View JavaScript · film.mjs</summary>
+    <button class="solid-button" data-copy="JavaScript"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg> Copy JavaScript</button>
+    <pre><code>import {programme,project,value,plan,apply,posterChange,screens} from './film-data.mjs';
+
+const money = new Intl.NumberFormat('en-IE',{style:'currency',currency:'EUR'});
+const number = new Intl.NumberFormat('en-GB');
+const columns=[
+  {key:'title',label:'Film',width:15,edit:true},
+  {key:'time',label:'Time',width:6,edit:true},
+  {key:'screen',label:'Screen',width:7.5,edit:true,choices:screens},
+  {key:'visitors',label:'Visitors',width:6,edit:true,numeric:true},
+  {key:'free',label:'Free',width:5,edit:true,numeric:true},
+  {key:'price',label:'Price',width:6,edit:true,numeric:true},
+  {key:'takings',label:'Takings',width:8,numeric:true}
+];
+const fresh=()=&gt;({query:'',screen:'',closed:new Set(),sort:null});
+function mount(desk){
+  const $=s=&gt;desk.querySelector(s);
+  const el=k=&gt;$('[data-'+k+']');
+  const search=$('input[type=search]'), screen=el('screen'), volume=el('volume');
+  const root=el('mount'), hint=el('hint');
+  const caption=desk.closest('main')?.querySelector('.festival-art div');
+  const festivalCaption=caption?.textContent;
+  const samples=new Map();
+  let view=fresh(), state, result, hidden=new Set();
+  const dataset=()=&gt;{
+    if(!samples.has(volume.value)) samples.set(volume.value,{source:programme(volume.value==='large'),undo:[],redo:[]});
+    state=samples.get(volume.value);
+    if(caption) caption.textContent=volume.value==='large'?'Synthetic archive · 100,000 screenings':festivalCaption;
+  };
+  dataset();
+  const clearError=()=&gt;{hint.removeAttribute('data-error');hint.textContent=''};
+  function error(message){
+    clearError();
+    if(message){hint.dataset.error='';hint.textContent=message}
+  }
+  function message(text){
+    if(!hint.hasAttribute('data-error')) hint.textContent=text;
+  }
+  function read(row,col){
+    const key=col.key;
+    if(!row.show) return key==='title'?row.day.title:key==='takings'?(row.sum/100).toFixed(2):'';
+    const raw=value(state.source,row.show,key);
+    return key==='price'||key==='takings'?(raw/100).toFixed(2):String(raw);
+  }
+  function display(row,col){
+    if(col.key==='takings') return money.format((row.show?value(state.source,row.show,'takings'):row.sum)/100);
+    if(col.key==='price'&amp;&amp;row.show) return money.format(row.show.price/100);
+    return read(row,col);
+  }
+  function decorate(cell,row,col){
+    if(col.key!=='title') return;
+    if(row.show){
+      const film=state.source.films.get(row.show.filmId);
+      const button=document.createElement('button'), art=new Image();
+      button.type='button';button.className='film-thumbnail';button.tabIndex=-1;
+      button.title='Change poster for '+film.title;
+      button.setAttribute('aria-label',button.title);
+      button.setAttribute('aria-haspopup','dialog');
+      button.onclick=event=&gt;{event.stopPropagation();pick(row.id)};
+      art.alt='';art.src=imageURL(film.art);
+      button.append(art);
+      cell.prepend(button);
+    }else{
+      const count=document.createElement('small');
+      count.textContent=number.format(row.count)+(row.count===1?' show':' shows');
+      cell.append(count);
+    }
+  }
+  function select(row,col,box,editing){
+    if(!editing) clearError();
+    el('save').hidden=el('cancel').hidden=!editing;
+    el('poster').hidden=editing || !row?.show;
+    el('edit').hidden=editing || !row?.show || !col?.edit;
+    if(!row){message('');return}
+    const size=(box.right-box.left+1)*(box.bottom-box.top+1);
+    if(editing) message(col.key==='title'?'Title changes apply to every showing of this film.':'Enter to apply · Escape to cancel');
+    else if(size&gt;1) message(number.format(size)+' cells selected · Copy with Ctrl+C or ⌘C');
+    else if(!row.show) message(row.day.title+' · '+(row.expanded?'Collapse':'Expand')+' with Space in the first column.');
+    else if(col.key==='takings') message('('+row.show.visitors+' − '+row.show.free+') × '+money.format(row.show.price/100)+' · Calculated');
+    else message(col.label+' · '+state.source.films.get(row.show.filmId).title+' · '+row.show.time);
+  }
+  function refresh(opts={}){
+    clearError();
+    result=project(state.source,view);
+    el('summary').textContent=number.format(result.count)+' screening'+(result.count===1?'':'s')+' · '+money.format(result.total/100);
+    el('empty').hidden=!!result.count;
+    root.hidden=!result.count;
+    const folded=result.count &amp;&amp; !result.rows.some(r=&gt;r.expanded);
+    el('fold').disabled=!result.count;
+    el('fold').querySelector('span').textContent=folded?'Expand all':'Collapse all';
+    el('fold').setAttribute('aria-label',folded?'Expand all':'Collapse all');
+    el('fold').querySelector('svg').style.rotate=folded?'180deg':'0deg';
+    el('undo').disabled=!state.undo.length;
+    el('redo').disabled=!state.redo.length;
+    for(const id of ['start','jump']) el(id).disabled=!result.count;
+    grid.update(result.rows,columns.filter(c=&gt;!hidden.has(c.key)),view.sort,opts);
+  }
+  const grid=SolidWorkbenchDesign.createDataGrid(root,{
+    read,display,decorate,error,select,
+    toggle(row){
+      if(row.expanded) view.closed.add(row.id);
+      else view.closed.delete(row.id);
+      refresh({focus:true});
+    },
+    sort(col){
+      const prev=view.sort;
+      view.sort=prev?.key!==col.key?{key:col.key,direction:1}:prev.direction===1?{key:col.key,direction:-1}:null;
+      refresh();
+    },
+    commit(cells){
+      const changes=plan(state.source,cells);
+      save(changes,cells[0]);
+      if(!changes.length) return;
+      if(grid.active?.id!==cells[0].id) message('Saved. The edited screening is outside this view.');
+      else if(cells.length&gt;1) message('Applied '+cells.length+' cells · Undo reverses the whole paste.');
+    }
+  });
+  function save(changes,preferred){
+    clearError();
+    if(!changes.length) return;
+    apply(changes);
+    state.undo.push(changes);
+    state.redo.length=0;
+    refresh({focus:true,preferred});
+  }
+  const dialog=el('picker'), gallery=el('artwork'), file=el('file'), confirm=el('confirm');
+  const posters=['Sailboat','Radio signal','Crescent moon','Winter peaks','Orchard','Night tram',
+    'Salt flats','Diving board','Machine','Blue hour','Light beam','Valley'];
+  const imageURL=art=&gt;typeof art==='number'?'images/northlight/'+art+'.svg':art;
+  let target, chosen, load=0;
+  function option(art,label){
+    const wrapper=document.createElement('label');
+    const radio=document.createElement('input'), image=new Image();
+    radio.type='radio';radio.name='poster';radio.checked=art===chosen;
+    radio.setAttribute('aria-label',label);
+    radio.onchange=()=&gt;{
+      ++load;
+      chosen=art;
+      confirm.disabled=art===target.art;
+      el('file-status').textContent='';
+    };
+    image.alt='';image.src=imageURL(art);
+    wrapper.title=label;
+    wrapper.append(radio,image);
+    gallery.append(wrapper);
+  }
+  function showGallery(){
+    gallery.replaceChildren();
+    if(typeof chosen==='string') option(chosen,'Your image');
+    posters.forEach((name,index)=&gt;option(index,name));
+  }
+  function pick(id){
+    if(!grid.finish()) return;
+    const show=state.source.byId.get(id);
+    if(!show) return;
+    grid.go(id,'title');
+    target=state.source.films.get(show.filmId);
+    chosen=target.art;
+    el('poster-title').textContent=target.title;
+    el('file-status').textContent='';
+    confirm.disabled=true;
+    file.value='';
+    showGallery();
+    dialog.showModal();
+    gallery.querySelector(':checked').focus();
+  }
+  el('poster').onclick=()=&gt;pick(grid.active?.id);
+  el('browse').onclick=()=&gt;file.click();
+  file.onchange=async()=&gt;{
+    const source=file.files[0];
+    if(!source) return;
+    const token=++load;
+    file.value='';
+    confirm.disabled=true;
+    el('file-status').textContent='Reading image…';
+    let bitmap;
+    try{
+      if(!['image/png','image/jpeg','image/webp'].includes(source.type)) throw Error();
+      bitmap=await createImageBitmap(source);
+      if(token!==load) return;
+      const canvas=document.createElement('canvas');
+      const scale=Math.min(1,1200/Math.max(bitmap.width,bitmap.height));
+      canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+      canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);
+      chosen=canvas.toDataURL('image/webp',.9);
+      showGallery();
+      gallery.querySelector(':checked').focus();
+      el('file-status').textContent=source.name;
+    }catch{
+      if(token===load) el('file-status').textContent='Could not read that file. Choose a JPEG, PNG or WebP image.';
+    }finally{
+      bitmap?.close();
+      if(token===load) confirm.disabled=chosen===target.art;
+    }
+  };
+  el('dismiss').onclick=()=&gt;dialog.close();
+  dialog.onclose=()=&gt;{++load;gallery.replaceChildren();chosen=target=null};
+  confirm.onclick=()=&gt;{
+    const changes=posterChange(target,chosen);
+    dialog.close();
+    if(!changes.length) return;
+    save(changes,grid.active);
+    message('Poster updated for every showing of '+changes[0].record.title+'.');
+  };
+  for(const name of screens) screen.add(new Option(name,name));
+  const toggles=[];
+  for(const col of columns.slice(1)){
+    const label=document.createElement('label'), box=document.createElement('input');
+    box.type='checkbox';box.checked=true;toggles.push(box);
+    box.onchange=()=&gt;{
+      if(!grid.finish()){box.checked=!box.checked;return}
+      if(box.checked) hidden.delete(col.key);
+      else hidden.add(col.key);
+      refresh();
+    };
+    label.append(box,col.label);$('#film-columns').append(label);
+  }
+  function reset(){
+    view=fresh();search.value=screen.value='';hidden.clear();
+    toggles.forEach(t=&gt;t.checked=true);
+    refresh({reset:true});
+  }
+  search.oninput=()=&gt;{
+    if(!grid.finish()){search.value=view.query;return}
+    view.query=search.value;refresh({reset:true});
+  };
+  screen.onchange=()=&gt;{
+    if(!grid.finish()){screen.value=view.screen;return}
+    view.screen=screen.value;refresh({reset:true});
+  };
+  let sample=volume.value;
+  volume.onchange=()=&gt;{
+    if(!grid.finish()){volume.value=sample;return}
+    sample=volume.value;dataset();reset();
+  };
+  el('reset').onclick=()=&gt;{if(grid.finish()) reset()};
+  el('clear').onclick=()=&gt;{
+    search.value=screen.value=view.query=view.screen='';refresh({reset:true});search.focus();
+  };
+  el('fold').onclick=()=&gt;{
+    if(!grid.finish()) return;
+    const fold=result.rows.some(r=&gt;r.expanded);
+    for(const r of result.rows) if(r.day){
+      if(fold) view.closed.add(r.id);
+      else view.closed.delete(r.id);
+    }
+    refresh({reset:true});
+  };
+  el('edit').onclick=()=&gt;grid.edit();
+  el('cancel').onclick=()=&gt;{grid.finish(true);root.focus({preventScroll:true})};
+  el('save').onclick=()=&gt;{if(grid.finish()) root.focus({preventScroll:true})};
+  for(const id of ['jump','start']) el(id).onclick=()=&gt;{
+    if(grid.finish()) grid.go(result.rows.at(id==='jump'?-1:0)?.id,'title');
+  };
+  function history(redo){
+    if(!grid.finish()) return;
+    const changes=(redo?state.redo:state.undo).pop();
+    if(!changes) return;
+    apply(changes,redo?'after':'before');
+    (redo?state.undo:state.redo).push(changes);
+    refresh({focus:true});
+    message(redo?'Edit restored.':'Edit undone.');
+  }
+  el('undo').onclick=()=&gt;history(false);
+  el('redo').onclick=()=&gt;history(true);
+  root.addEventListener('keydown',e=&gt;{
+    if(!grid.editing &amp;&amp; (e.ctrlKey||e.metaKey) &amp;&amp; e.key.toLowerCase()==='z'){
+      e.preventDefault();history(e.shiftKey);
+    }
+  });
+  const showFree=desk.clientWidth &gt;= 41 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+  refresh({preferred:{id:'show-0',key:showFree?'free':'title'}});
+}
+document.querySelectorAll('[data-film-desk]').forEach(mount);</code></pre>
+  </details><details class="guide-code">
+    <summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg> View data and calculations · film-data.mjs</summary>
+    <button class="solid-button" data-copy="JavaScript"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg> Copy JavaScript</button>
+    <pre><code>// The programme is an ordered publication. A screening refers to a film.
+// The editor can display these values in any order without rewriting that order.
+const titles = [
+  'The Quiet Tide', 'After the Signal', 'Paper Moons', 'A Map of Winter',
+  'The Last Orchard', 'Night Tram', 'Salt Lines', 'Sunday at the Lido',
+  'Soft Machines', 'The Blue Hour', 'Borrowed Light', 'Field Notes'
+];
+const notes = [
+  'On the last ferry of the season, a deckhand recognises a voice from a childhood recording.',
+  'Two radio operators keep a conversation going long after the station closes.',
+  'A projectionist saves the cuttings from every film she screens for her daughter.',
+  'A pair of surveyors return to the lake where their village once stood.',
+  'Three sisters share the final harvest before handing over the keys.',
+  'A sleepless driver takes a detour through the city of his youth.',
+  'A shorebird census draws two old friends back to the salt flats.',
+  'The regulars at an open-air pool prepare for one last swim.',
+  'An apprentice learns to repair the mechanical birds of a travelling fair.',
+  'A photographer waits every evening for the same window to light up.',
+  'Two neighbours turn a courtyard wall into a cinema.',
+  'A sound recordist follows the changing course of a river for a year.'
+];
+export const screens = ['Grand', 'Studio 1', 'Studio 2', 'Rooftop'];
+const schedule = [
+  [0,1,2,3,4,5], [6,7,0,8,2,9], [10,11,5,4,8,0]
+];
+const dates = new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'short',timeZone:'UTC'});
+export function programme(large = false) {
+  const count = large ? 100000 : 18;
+  const films = new Map(titles.map((title,i)=&gt;['film-'+i,{id:'film-'+i,title,art:i,
+    synopsis:notes[i]}]));
+  const days = [], byId = new Map();
+  for (let i=0; i&lt;count; i++) {
+    const d = Math.floor(i/(large ? 100 : 6));
+    if (!days[d]) {
+      const date = new Date(Date.UTC(2027,9,15+d));
+      days.push({id:'day-'+d, date:date.toISOString().slice(0,10),
+        title:dates.format(date)+(large ? ' '+date.getUTCFullYear() : ''),
+        introduction:['Opening night','A day of double bills','Closing programme'][d] || 'Archive programme',
+        screenings:[]});
+    }
+    const n = large ? (i*7+d)%titles.length : schedule[d][i%6];
+    const start = large ? 540+(i%100)*7 : [840,930,1020,1110,1200,1290][i%6];
+    const two = n =&gt; String(n).padStart(2,'0');
+    const screening = {id:'show-'+i,filmId:'film-'+n,time:two(Math.floor(start/60))+':'+two(start%60),
+      screen:screens[(i+d)%4],visitors:i===0 || i===6 ? 60 : 32+(i*29)%87,
+      free:i===6 ? 12 : [0,4,2,0,6,8][i%6], price:i===0 ? 400 : i===6 ? 500 : [800,950,750,1000,1200][i%5]};
+    days[d].screenings.push(screening);
+    byId.set(screening.id,screening);
+  }
+  return {films,days,byId};
+}
+export function amount(show) {
+  return (show.visitors-show.free)*show.price;
+}
+export function value(source,show,key) {
+  if (key==='title') return source.films.get(show.filmId).title;
+  return key==='takings' ? amount(show) : show[key];
+}
+const collate = new Intl.Collator('en',{numeric:true});
+export function project(source,{query='',screen='',sort,closed=new Set()}={}) {
+  const rows = [];
+  let count=0,total=0;
+  const needle=query.trim().toLowerCase();
+  for (const day of source.days) {
+    const wholeDay=!needle || day.title.toLowerCase().includes(needle);
+    const matches=day.screenings.filter(s=&gt;(!screen || screen===s.screen) &amp;&amp;
+      (wholeDay || [source.films.get(s.filmId).title,s.screen,s.time,s.id].some(t=&gt;t.toLowerCase().includes(needle))));
+    if (!matches.length) continue;
+    if (sort) {
+      const get = s=&gt;value(source,s,sort.key);
+      matches.sort((a,b)=&gt;{
+        const x=get(a),y=get(b);
+        return (typeof x==='number' ? x-y : collate.compare(x,y))*sort.direction;
+      });
+    }
+    const sum=matches.reduce((v,s)=&gt;v+amount(s),0);
+    const expanded=!closed.has(day.id);
+    rows.push({id:day.id,level:1,expanded,day,count:matches.length,sum});
+    count+=matches.length;
+    total+=sum;
+    if (expanded) for (const show of matches) rows.push({id:show.id,level:2,parent:day.id,show});
+  }
+  return {rows,count,total};
+}
+
+// Validate a whole rectangular edit before writing anything. Prices use cents.
+// Two screenings of one film may point to a single title in the same paste.
+export function plan(source,cells) {
+  const changes = new Map(), pending = new Map();
+  for (const {id,key,text} of cells) {
+    const show = source.byId.get(id);
+    if (!show || !['title','screen','visitors','price','free','time'].includes(key))
+      throw Error('Day headings and takings are read-only.');
+    const record = key==='title' ? source.films.get(show.filmId) : show;
+    let v=text.trim();
+    if (key==='title' &amp;&amp; (!v || v.length&gt;100)) throw Error('Use a title of 1 to 100 characters.');
+    if (key==='time' &amp;&amp; !/^([01]\d|2[0-3]):[0-5]\d$/.test(v)) throw Error('Use a 24-hour time such as 19:30.');
+    if (key==='screen' &amp;&amp; !screens.includes(v)) throw Error('Choose a screen from the list.');
+    if (key==='price') {
+      v=v.replace(/^€\s*/,'').replace(',','.');
+      if (!/^\d{1,5}(\.\d{1,2})?$/.test(v)) throw Error('Enter a non-negative ticket price with up to two decimals.');
+      v=Math.round(Number(v)*100);
+    }
+    if (key==='visitors' || key==='free') {
+      if (!/^\d{1,6}$/.test(v)) throw Error('Enter a whole number from 0 to 999999.');
+      v=Number(v);
+      if (!pending.has(show)) pending.set(show,{visitors:show.visitors,free:show.free});
+      pending.get(show)[key]=v;
+    }
+    const address=record.id+'/'+key;
+    if (changes.has(address) &amp;&amp; changes.get(address).after!==v) throw Error('One film cannot have two different titles in a single edit.');
+    changes.set(address,{record,key,before:record[key],after:v});
+  }
+  for (const {free,visitors} of pending.values())
+    if (free&gt;visitors) throw Error('Free tickets cannot exceed visitors.');
+  return [...changes.values()].filter(c=&gt;c.before!==c.after);
+}
+// A poster is shared by all screenings, like the title. Keep it out of text paste.
+export function posterChange(film,art) {
+  return film.art===art ? [] : [{record:film,key:'art',before:film.art,after:art}];
+}
+export function apply(changes,side='after') {
+  for (const change of changes) change.record[change.key]=change[side];
+}</code></pre>
+  </details><details class="guide-code">
+    <summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg> View CSS · film.css</summary>
+    <button class="solid-button" data-copy="CSS"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg> Copy CSS</button>
+    <pre><code>@layer page {
+  .film-page {margin:0;background:var(--solid-surface);color:var(--solid-text)}
+  .film-page &gt; main {width:min(94%,74rem);margin-inline:auto;padding-bottom:2rem}
+  .festival-nav,.film-bar,.film-history,.film-info,.film-bottom {display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+  .festival-nav {padding-block:.75rem}
+  .festival-nav a,.film-link {color:var(--solid-accent-text);text-decoration:none;font-weight:var(--solid-semibold);font-size:.94rem}
+  .festival-nav a {margin-inline-end:auto}
+  .festival-nav a:hover,.film-link:hover {text-decoration:underline}
+  .film-link {display:inline-flex;margin-bottom:.75rem}
+  .festival-art {
+    box-sizing:border-box;isolation:isolate;position:relative;overflow:hidden;
+    background:#102238;color:#fff4d9;border-radius:var(--solid-radius);
+    padding:clamp(1.3rem,3vw,2.4rem);line-height:1.35;
+  }
+  .festival-art::before {content:"";position:absolute;inset:0;z-index:-1;background:url(images/northlight/coast.svg) right 48% / auto 118% no-repeat}
+  .festival-art::after {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#102238 0%,#102238ab 32%,#10223800 62%)}
+  .festival-art h1 {margin:.3rem 0 .6rem;color:inherit;font:var(--solid-semibold) clamp(2.1rem,4vw,3.55rem)/1.1 var(--solid-font);letter-spacing:-.043em}
+  .festival-art p {margin:0;color:#ffcc84;font:bold .77rem/1.5 var(--solid-font);letter-spacing:.17em;text-transform:uppercase}
+  .festival-art div {font-size:.94rem}
+  [data-solid-design=metro] .festival-art h1 {font-weight:300;text-transform:lowercase}
+  .film-desk {container:festival / inline-size;min-width:0;overflow-wrap:normal}
+  .film-bar {margin-block:.95rem .8rem}
+  .film-desk .solid-data-grid {--grid-height:clamp(20rem,53vh,39rem)}
+  .film-desk .solid-grid-body [role=gridcell]:first-child img {height:2.15rem;width:1.51rem;object-fit:cover;flex:none;border-radius:min(.18rem,var(--solid-radius))}
+  .film-desk .solid-grid-body [role=gridcell]:first-child {font-weight:var(--solid-semibold)}
+  .film-desk .solid-grid-body [role=gridcell] small {color:var(--solid-muted);font-size:.8rem;margin-left:auto;flex:none}
+  .film-desk .solid-grid-body [role=row]:not([data-branch]) [role=gridcell]:first-child {padding-inline-start:1.45rem}
+  .film-desk .solid-grid-body [role=gridcell][aria-readonly=true][data-number]:not(:empty) {font-weight:var(--solid-semibold)}
+  :is(.film-bar,.film-info,.film-bottom,.festival-nav,[data-empty]) :is(button,select),.film-search {
+    border:1px solid var(--solid-divider);border-radius:var(--solid-radius);cursor:pointer;
+    background:var(--solid-pane,var(--solid-surface));color:var(--solid-text);box-sizing:border-box;
+    font:var(--solid-semibold) .88rem/1.3 var(--solid-font);margin:0;min-width:0;max-width:100%;
+    padding:.35rem .78rem;box-shadow:none;display:inline-flex;align-items:center;gap:.5rem;
+    min-height:max(2.48rem,var(--solid-target));width:auto;white-space:nowrap
+  }
+  :is(.film-bar,.film-info,.film-bottom,.festival-nav) select {appearance:auto;padding-inline:.65rem}
+  .film-history {margin-inline-start:auto;flex-wrap:nowrap;gap:.3rem}
+  .film-search {flex:1;max-width:21rem;min-width:9rem;cursor:text}
+  .film-search input {width:100%;height:auto;min-width:0;min-height:0;padding:0;border:0;outline:0;background:transparent;color:inherit;box-shadow:none;font:400 .94rem var(--solid-font)}
+  .film-search input::placeholder {color:var(--solid-muted)}
+  .film-search:focus-within {outline:2px solid var(--solid-focus)}
+  :is(.film-desk,.festival-nav) .ds-icon {width:1.05rem;height:1.05rem;color:currentColor;flex:none}
+  .film-desk button:disabled {opacity:.42;cursor:default}
+  :is(.film-bar,.film-info,.film-bottom,.festival-nav,[data-empty]) button:enabled:hover {background:var(--solid-selected)}
+  .film-info {padding-block:.7rem;min-height:3.75rem;border-bottom:1px solid var(--solid-divider)}
+  .film-status {min-width:0;overflow-wrap:anywhere;display:flex;gap:.25rem 1rem;align-items:baseline;flex-wrap:wrap;flex:1;font-size:.88rem}
+  .film-status strong {font-variant-numeric:tabular-nums}
+  .film-status span,.film-help {color:var(--solid-muted)}
+  .film-status [data-error] {color:var(--solid-error);font-weight:var(--solid-semibold)}
+  .film-info :is([data-edit],[data-save]) {background:var(--solid-accent);color:var(--solid-on-accent);border-color:transparent}
+  .film-info :is([data-edit],[data-save]):enabled:hover {background:color-mix(in srgb,var(--solid-accent),#000 15%);color:var(--solid-on-accent)}
+  .film-bottom {padding-block:.55rem;gap:.2rem}
+  .film-bottom :is(select,button) {color:var(--solid-accent-text);background:transparent;border-color:transparent;font-size:.84rem;padding-inline:.45rem}
+  .film-bottom select {margin-inline-end:auto;color:var(--solid-text)}
+  .film-help {font-size:.86rem;max-width:78ch;margin:.25rem 0}
+  .film-help summary {cursor:pointer}
+  .film-help p {margin:.6rem 0}
+  .film-desk [data-empty] {text-align:center;margin:2.8rem auto}
+  #film-columns {margin:auto;border:1px solid var(--solid-divider);border-radius:var(--solid-radius);background:var(--solid-pane,var(--solid-surface));color:var(--solid-text);padding:1rem 1.4rem;min-width:13rem;box-shadow:var(--solid-popup-elevation)}
+  #film-columns::backdrop {background:#0b152d42}
+  #film-columns label {display:flex;align-items:center;gap:.7rem;min-height:2.6rem;cursor:pointer}
+  #film-columns input {appearance:auto;width:1rem;height:1rem;margin:0;accent-color:var(--solid-accent)}
+  @container festival (width &lt; 45rem) {
+    .film-bar button span {display:none}
+    .film-bar {gap:.4rem}
+    .film-bar button {padding:.6rem}
+    .film-status {display:grid}
+  }
+  @container festival (width &lt; 32rem) {
+    .film-search {max-width:none;flex-basis:100%}
+    .film-bottom select {width:100%;margin:0}
+    .film-bottom {justify-content:space-between}
+    .film-status {font-size:.78rem}
+    .film-bar select {flex:1;width:5rem}
+    .film-bar button {padding-inline:.56rem}
+    .film-info {gap:.36rem}
+    .film-info button {padding-inline:.55rem}
+  }
+  @media(max-width:44rem){
+    .festival-art::before {background-position:76% 50%;background-size:auto 103%}
+    .festival-art::after {background:linear-gradient(90deg,#102238fa,#102238a6 56%,#10223805 95%)}
+    .festival-art h1 {font-size:clamp(1.6rem,6.6vw,2.4rem)}
+    .festival-art p {font-size:.65rem}
+    .festival-art div {font-size:.8rem}
+  }
+}
+
+@layer page {
+  .film-desk .solid-data-grid button.film-thumbnail {
+    padding:0;width:2.1rem;min-width:2.1rem;justify-content:center;margin-inline:-.3rem;
+    cursor:pointer;position:relative
+  }
+  .film-thumbnail:hover img {outline:2px solid var(--solid-accent-text);outline-offset:1px}
+  .film-desk [data-picker] {
+    width:min(32rem,94vw);max-height:92dvh;overflow:auto;box-sizing:border-box;
+    background:var(--solid-pane,var(--solid-surface));color:var(--solid-text);
+    border:1px solid var(--solid-divider);border-radius:var(--solid-radius);padding:clamp(1rem,3vw,1.5rem);
+    box-shadow:var(--solid-popup-elevation);margin:auto;overflow-wrap:anywhere
+  }
+  .film-desk [data-picker]::backdrop {background:#0b152d70}
+  .film-desk [data-picker] h2 {margin:0 0 .75rem;font:var(--solid-semibold) 1.4rem/1.2 var(--solid-font)}
+  .film-desk [data-picker] p {margin:.2rem 0 .8rem;font-size:.92rem;color:var(--solid-muted)}
+  .film-desk [data-picker] small {display:block;margin:.45rem 0;color:var(--solid-muted)}
+  .film-desk [data-artwork] {display:grid;grid-template-columns:repeat(6,1fr);gap:.8rem;margin:1.1rem .25rem 1.25rem}
+  .film-desk [data-artwork] label {display:block;position:relative;margin:0;padding:0;cursor:pointer}
+  .film-desk [data-artwork] input {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+  .film-desk [data-artwork] img {display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:min(.35rem,var(--solid-radius))}
+  .film-desk [data-artwork] label:hover img {outline:2px solid var(--solid-muted);outline-offset:2px}
+  .film-desk [data-artwork] input:checked + img {outline:3px solid var(--solid-accent-text);outline-offset:2px}
+  .film-desk [data-artwork] label:has(:checked)::after {
+    content:'✓';position:absolute;right:-.32rem;bottom:-.32rem;text-align:center;
+    width:1.35rem;line-height:1.35rem;border-radius:50%;pointer-events:none;
+    color:var(--solid-on-accent);background:var(--solid-accent);font-weight:bold
+  }
+  .film-desk [data-picker] footer {display:flex;justify-content:flex-end;gap:.55rem;border-top:1px solid var(--solid-divider);padding-top:1rem}
+  @container festival (width &lt; 41rem) {
+    .film-status {flex-basis:100%}
+    .film-info {justify-content:flex-end}
+  }
+  @media(max-width:27rem) {
+    .film-desk [data-artwork] {grid-template-columns:repeat(4,1fr)}
+  }
+}</code></pre>
+  </details>
+  </section>
+<section class="guide-pattern" id="grid-table">
+    <p class="solid-context">Data grids</p>
+    <h2 class="solid-section-title">Plain Table</h2>
+    <p class="guide-description">Use a native HTML table to compare a few records. Row and column headings give the numbers context. This example works with CSS alone.</p>
+    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table" aria-current="page">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual">Virtual scrolling</a></nav><div class="guide-specimen grid-sample"><table class="solid-data-grid" aria-label="Friday screenings">
+  <thead><tr><th scope="col">Film</th><th scope="col">Time</th><th scope="col">Screen</th><th scope="col">Visitors</th><th scope="col">Free</th><th scope="col">Price</th><th scope="col">Takings</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">The Quiet Tide</th><td>14:00</td><td>Grand</td><td>60</td><td>0</td><td>€4</td><td>€240</td></tr>
+    <tr><th scope="row">After the Signal</th><td>15:30</td><td>Studio 1</td><td>61</td><td>4</td><td>€9.50</td><td>€541.50</td></tr>
+  </tbody>
+</table></div><details class="guide-code">
+    <summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg> View HTML</summary>
+    <button class="solid-button" data-copy="HTML"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button>
+    <pre><code>&lt;table class="solid-data-grid" aria-label="Friday screenings"&gt;
+  &lt;thead&gt;&lt;tr&gt;&lt;th scope="col"&gt;Film&lt;/th&gt;&lt;th scope="col"&gt;Time&lt;/th&gt;&lt;th scope="col"&gt;Screen&lt;/th&gt;&lt;th scope="col"&gt;Visitors&lt;/th&gt;&lt;th scope="col"&gt;Free&lt;/th&gt;&lt;th scope="col"&gt;Price&lt;/th&gt;&lt;th scope="col"&gt;Takings&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;&lt;th scope="row"&gt;The Quiet Tide&lt;/th&gt;&lt;td&gt;14:00&lt;/td&gt;&lt;td&gt;Grand&lt;/td&gt;&lt;td&gt;60&lt;/td&gt;&lt;td&gt;0&lt;/td&gt;&lt;td&gt;€4&lt;/td&gt;&lt;td&gt;€240&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;th scope="row"&gt;After the Signal&lt;/th&gt;&lt;td&gt;15:30&lt;/td&gt;&lt;td&gt;Studio 1&lt;/td&gt;&lt;td&gt;61&lt;/td&gt;&lt;td&gt;4&lt;/td&gt;&lt;td&gt;€9.50&lt;/td&gt;&lt;td&gt;€541.50&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;</code></pre>
+  </details>
+  </section>
+<section class="guide-pattern" id="grid-sort">
+    <p class="solid-context">Data grids</p>
+    <h2 class="solid-section-title">Sort and Filter</h2>
+    <p class="guide-description">Choose a screen and sort by any heading. A third click restores the programme order. Filtering and sorting leave the original records intact.</p>
+    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort" aria-current="page">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual">Virtual scrolling</a></nav><div class="guide-specimen grid-sample"><label>Screen
+  <select id="screen-filter" class="solid-control">
+    <option value="">All screens</option>
+    <option>Grand</option>
+    <option>Studio</option>
+  </select>
+</label>
+<div id="screen-list" aria-label="Screenings" style="--grid-height:calc(5 * var(--grid-row) + 2px)"></div>
+<script type="module">
+  const rows = [
+    { id: 'a', title: 'The Quiet Tide', screen: 'Grand', time: '14:00' },
+    { id: 'b', title: 'After the Signal', screen: 'Studio', time: '15:30' },
+    { id: 'c', title: 'Paper Moons', screen: 'Studio', time: '17:00' },
+    { id: 'd', title: 'A Map of Winter', screen: 'Grand', time: '18:30' }
+  ]
+  const columns = [
+    { key: 'title', label: 'Film', width: 12 },
+    { key: 'screen', label: 'Screen', width: 7 },
+    { key: 'time', label: 'Time', width: 6 }
+  ]
+  const filter = document.querySelector('#screen-filter')
+  const read = (row, column) => row[column.key]
+  let sort = null
+  const grid = SolidWorkbenchDesign.createDataGrid(document.querySelector('#screen-list'), {
+    read, display: read,
+    sort({ key }) {
+      if (key !== sort?.key) sort = { key, direction: 1 }
+      else if (sort.direction === 1) sort.direction = -1
+      else sort = null
+      refresh()
+    }
+  })
+  function refresh() {
+    const matches = rows.filter(r => !filter.value || r.screen === filter.value)
+    if (sort) {
+      const { key, direction } = sort
+      matches.sort((a, b) => direction * a[key].localeCompare(b[key]))
+    }
+    grid.update(matches, columns, sort)
+  }
+  filter.onchange = refresh
+  refresh()
+</script></div><p class="grid-note">Use inside a solid-theme page with workbench.css and workbench.js loaded.</p><details class="guide-code">
+    <summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg> View HTML and JavaScript</summary>
+    <button class="solid-button" data-copy="HTML"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button>
+    <pre><code>&lt;label&gt;Screen
+  &lt;select id="screen-filter" class="solid-control"&gt;
+    &lt;option value=""&gt;All screens&lt;/option&gt;
+    &lt;option&gt;Grand&lt;/option&gt;
+    &lt;option&gt;Studio&lt;/option&gt;
+  &lt;/select&gt;
+&lt;/label&gt;
+&lt;div id="screen-list" aria-label="Screenings" style="--grid-height:calc(5 * var(--grid-row) + 2px)"&gt;&lt;/div&gt;
+&lt;script type="module"&gt;
+  const rows = [
+    { id: 'a', title: 'The Quiet Tide', screen: 'Grand', time: '14:00' },
+    { id: 'b', title: 'After the Signal', screen: 'Studio', time: '15:30' },
+    { id: 'c', title: 'Paper Moons', screen: 'Studio', time: '17:00' },
+    { id: 'd', title: 'A Map of Winter', screen: 'Grand', time: '18:30' }
+  ]
+  const columns = [
+    { key: 'title', label: 'Film', width: 12 },
+    { key: 'screen', label: 'Screen', width: 7 },
+    { key: 'time', label: 'Time', width: 6 }
+  ]
+  const filter = document.querySelector('#screen-filter')
+  const read = (row, column) =&gt; row[column.key]
+  let sort = null
+  const grid = SolidWorkbenchDesign.createDataGrid(document.querySelector('#screen-list'), {
+    read, display: read,
+    sort({ key }) {
+      if (key !== sort?.key) sort = { key, direction: 1 }
+      else if (sort.direction === 1) sort.direction = -1
+      else sort = null
+      refresh()
+    }
+  })
+  function refresh() {
+    const matches = rows.filter(r =&gt; !filter.value || r.screen === filter.value)
+    if (sort) {
+      const { key, direction } = sort
+      matches.sort((a, b) =&gt; direction * a[key].localeCompare(b[key]))
+    }
+    grid.update(matches, columns, sort)
+  }
+  filter.onchange = refresh
+  refresh()
+&lt;/script&gt;</code></pre>
+  </details>
+  </section>
+<section class="guide-pattern" id="grid-edit">
+    <p class="solid-context">Data grids</p>
+    <h2 class="solid-section-title">Editable Cells</h2>
+    <p class="guide-description">Edit Screen with a menu or enter a number in Free. Paid updates automatically. Try pasting a column of numbers, or enter too many free tickets and correct the draft.</p>
+    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit" aria-current="page">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual">Virtual scrolling</a></nav><div class="guide-specimen grid-sample"><div id="ticket-grid" aria-label="Ticket sales" style="--grid-height:calc(4 * var(--grid-row) + 2px)"></div>
+<p id="ticket-status" role="status"></p>
+<script type="module">
+  const rows = [
+    { id: 'a', title: 'The Quiet Tide', screen: 'Grand', visitors: 60, free: 0 },
+    { id: 'b', title: 'After the Signal', screen: 'Studio', visitors: 61, free: 4 },
+    { id: 'c', title: 'Paper Moons', screen: 'Grand', visitors: 90, free: 2 }
+  ]
+  const screens = ['Grand', 'Studio']
+  const columns = [
+    { key: 'title', label: 'Film', width: 11 },
+    { key: 'screen', label: 'Screen', width: 7, edit: true, choices: screens },
+    { key: 'visitors', label: 'Visitors', width: 6, numeric: true },
+    { key: 'free', label: 'Free', width: 5, numeric: true, edit: true },
+    { key: 'paid', label: 'Paid', width: 5, numeric: true }
+  ]
+  const read = (row, { key }) => String(key === 'paid' ? row.visitors - row.free : row[key])
+  const status = document.querySelector('#ticket-status')
+  const grid = SolidWorkbenchDesign.createDataGrid(document.querySelector('#ticket-grid'), {
+    read, display: read,
+    error(message) { status.textContent = message },
+    commit(cells) {
+      // Check the entire paste before changing any record.
+      const edits = cells.map(({ id, key, text }) => {
+        const row = rows.find(r => r.id === id)
+        if (key === 'free' && (!/^\d+$/.test(text) || Number(text) > row.visitors)) {
+          throw Error('Free tickets must be a whole number between 0 and ' + row.visitors + '.')
+        }
+        if (key === 'screen' && !screens.includes(text)) throw Error('Choose Grand or Studio.')
+        return { row, key, value: key === 'free' ? Number(text) : text }
+      })
+      for (const edit of edits) edit.row[edit.key] = edit.value
+      status.textContent = 'Updated ticket sales.'
+      grid.update(rows, columns, null, { focus: true })
+    }
+  })
+  grid.update(rows, columns, null, { preferred: { id: 'a', key: 'screen' } })
+</script></div><p class="grid-note">Use inside a solid-theme page with workbench.css and workbench.js loaded.</p><details class="guide-code">
+    <summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg> View HTML and JavaScript</summary>
+    <button class="solid-button" data-copy="HTML"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button>
+    <pre><code>&lt;div id="ticket-grid" aria-label="Ticket sales" style="--grid-height:calc(4 * var(--grid-row) + 2px)"&gt;&lt;/div&gt;
+&lt;p id="ticket-status" role="status"&gt;&lt;/p&gt;
+&lt;script type="module"&gt;
+  const rows = [
+    { id: 'a', title: 'The Quiet Tide', screen: 'Grand', visitors: 60, free: 0 },
+    { id: 'b', title: 'After the Signal', screen: 'Studio', visitors: 61, free: 4 },
+    { id: 'c', title: 'Paper Moons', screen: 'Grand', visitors: 90, free: 2 }
+  ]
+  const screens = ['Grand', 'Studio']
+  const columns = [
+    { key: 'title', label: 'Film', width: 11 },
+    { key: 'screen', label: 'Screen', width: 7, edit: true, choices: screens },
+    { key: 'visitors', label: 'Visitors', width: 6, numeric: true },
+    { key: 'free', label: 'Free', width: 5, numeric: true, edit: true },
+    { key: 'paid', label: 'Paid', width: 5, numeric: true }
+  ]
+  const read = (row, { key }) =&gt; String(key === 'paid' ? row.visitors - row.free : row[key])
+  const status = document.querySelector('#ticket-status')
+  const grid = SolidWorkbenchDesign.createDataGrid(document.querySelector('#ticket-grid'), {
+    read, display: read,
+    error(message) { status.textContent = message },
+    commit(cells) {
+      // Check the entire paste before changing any record.
+      const edits = cells.map(({ id, key, text }) =&gt; {
+        const row = rows.find(r =&gt; r.id === id)
+        if (key === 'free' &amp;&amp; (!/^\d+$/.test(text) || Number(text) &gt; row.visitors)) {
+          throw Error('Free tickets must be a whole number between 0 and ' + row.visitors + '.')
+        }
+        if (key === 'screen' &amp;&amp; !screens.includes(text)) throw Error('Choose Grand or Studio.')
+        return { row, key, value: key === 'free' ? Number(text) : text }
+      })
+      for (const edit of edits) edit.row[edit.key] = edit.value
+      status.textContent = 'Updated ticket sales.'
+      grid.update(rows, columns, null, { focus: true })
+    }
+  })
+  grid.update(rows, columns, null, { preferred: { id: 'a', key: 'screen' } })
+&lt;/script&gt;</code></pre>
+  </details>
+  </section>
+<section class="guide-pattern" id="grid-tree">
+    <p class="solid-context">Data grids</p>
+    <h2 class="solid-section-title">Tree Grid</h2>
+    <p class="guide-description">Fold a day by clicking its name or pressing Space in its first cell. The totals include every screening, including the ones hidden from view.</p>
+    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree" aria-current="page">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual">Virtual scrolling</a></nav><div class="guide-specimen grid-sample"><div id="programme-tree" aria-label="Screenings by day" style="--grid-height:calc(7 * var(--grid-row) + 2px)"></div>
+<script type="module">
+  const days = [
+    { id: 'fri', title: 'Friday', shows: [
+      { id: 'a', title: 'The Quiet Tide', visitors: 60 },
+      { id: 'b', title: 'After the Signal', visitors: 61 }
+    ] },
+    { id: 'sat', title: 'Saturday', shows: [
+      { id: 'c', title: 'Paper Moons', visitors: 90 },
+      { id: 'd', title: 'A Map of Winter', visitors: 32 }
+    ] }
+  ]
+  const columns = [
+    { key: 'title', label: 'Day and film', width: 12 },
+    { key: 'visitors', label: 'Visitors', width: 6, numeric: true }
+  ]
+  const folded = new Set()
+  const read = (row, column) => String(row[column.key])
+  const grid = SolidWorkbenchDesign.createDataGrid(document.querySelector('#programme-tree'), {
+    read, display: read,
+    decorate(cell, row, column) {
+      if (row.parent && column.key === 'title') cell.style.paddingInlineStart = '2.5rem'
+    },
+    toggle({ id, expanded }) {
+      if (expanded) folded.add(id)
+      else folded.delete(id)
+      refresh(true)
+    }
+  })
+  function refresh(focus = false) {
+    const rows = []
+    for (const { id, title, shows } of days) {
+      const expanded = !folded.has(id)
+      const visitors = shows.reduce((total, show) => total + show.visitors, 0)
+      rows.push({ id, title, visitors, level: 1, expanded })
+      if (expanded) {
+        for (const show of shows) rows.push({ ...show, parent: id, level: 2 })
+      }
+    }
+    grid.update(rows, columns, null, { focus })
+  }
+  refresh()
+</script></div><p class="grid-note">Use inside a solid-theme page with workbench.css and workbench.js loaded.</p><details class="guide-code">
+    <summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg> View HTML and JavaScript</summary>
+    <button class="solid-button" data-copy="HTML"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button>
+    <pre><code>&lt;div id="programme-tree" aria-label="Screenings by day" style="--grid-height:calc(7 * var(--grid-row) + 2px)"&gt;&lt;/div&gt;
+&lt;script type="module"&gt;
+  const days = [
+    { id: 'fri', title: 'Friday', shows: [
+      { id: 'a', title: 'The Quiet Tide', visitors: 60 },
+      { id: 'b', title: 'After the Signal', visitors: 61 }
+    ] },
+    { id: 'sat', title: 'Saturday', shows: [
+      { id: 'c', title: 'Paper Moons', visitors: 90 },
+      { id: 'd', title: 'A Map of Winter', visitors: 32 }
+    ] }
+  ]
+  const columns = [
+    { key: 'title', label: 'Day and film', width: 12 },
+    { key: 'visitors', label: 'Visitors', width: 6, numeric: true }
+  ]
+  const folded = new Set()
+  const read = (row, column) =&gt; String(row[column.key])
+  const grid = SolidWorkbenchDesign.createDataGrid(document.querySelector('#programme-tree'), {
+    read, display: read,
+    decorate(cell, row, column) {
+      if (row.parent &amp;&amp; column.key === 'title') cell.style.paddingInlineStart = '2.5rem'
+    },
+    toggle({ id, expanded }) {
+      if (expanded) folded.add(id)
+      else folded.delete(id)
+      refresh(true)
+    }
+  })
+  function refresh(focus = false) {
+    const rows = []
+    for (const { id, title, shows } of days) {
+      const expanded = !folded.has(id)
+      const visitors = shows.reduce((total, show) =&gt; total + show.visitors, 0)
+      rows.push({ id, title, visitors, level: 1, expanded })
+      if (expanded) {
+        for (const show of shows) rows.push({ ...show, parent: id, level: 2 })
+      }
+    }
+    grid.update(rows, columns, null, { focus })
+  }
+  refresh()
+&lt;/script&gt;</code></pre>
+  </details>
+  </section>
+<section class="guide-pattern" id="grid-posters">
+    <p class="solid-context">Data grids</p>
+    <h2 class="solid-section-title">Posters</h2>
+    <p class="guide-description">Select a screening and cycle through the artwork. Both showings of The Quiet Tide share one film record. The full programme also lets you choose your own image.</p>
+    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters" aria-current="page">Posters</a><a href="#grid-virtual">Virtual scrolling</a></nav><div class="guide-specimen grid-sample"><div id="poster-list" aria-label="Films and posters" style="--grid-height:calc(4 * var(--grid-row) + 2px)"></div>
+<p>
+  <button id="next-poster" class="solid-button">Next poster</button>
+  <span id="poster-title" role="status"></span>
+</p>
+<script type="module">
+  const films = {
+    tide: { title: 'The Quiet Tide', art: 0 },
+    moons: { title: 'Paper Moons', art: 2 }
+  }
+  const rows = [
+    { id: 'a', film: 'tide', time: '14:00' },
+    { id: 'b', film: 'moons', time: '17:00' },
+    { id: 'c', film: 'tide', time: '21:00' }
+  ]
+  const columns = [
+    { key: 'film', label: 'Film', width: 13 },
+    { key: 'time', label: 'Time', width: 5 }
+  ]
+  const read = (row, col) => col.key === 'film' ? films[row.film].title : row.time
+  let selected
+  const grid = SolidWorkbenchDesign.createDataGrid(document.querySelector('#poster-list'), {
+    read, display: read,
+    decorate(cell, row, column) {
+      if (column.key !== 'film') return
+      const poster = new Image(24, 36)
+      poster.src = 'images/northlight/' + films[row.film].art + '.svg'
+      poster.alt = ''
+      cell.prepend(poster)
+    },
+    select(row) {
+      selected = films[row.film]
+      document.querySelector('#poster-title').textContent = selected.title
+    }
+  })
+  document.querySelector('#next-poster').onclick = () => {
+    selected.art = (selected.art + 1) % 12
+    grid.update(rows, columns)
+  }
+  grid.update(rows, columns)
+</script></div><p class="grid-note">Use inside a solid-theme page with workbench.css and workbench.js loaded. The poster paths refer to the example images in images/northlight/.</p><details class="guide-code">
+    <summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg> View HTML and JavaScript</summary>
+    <button class="solid-button" data-copy="HTML"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button>
+    <pre><code>&lt;div id="poster-list" aria-label="Films and posters" style="--grid-height:calc(4 * var(--grid-row) + 2px)"&gt;&lt;/div&gt;
+&lt;p&gt;
+  &lt;button id="next-poster" class="solid-button"&gt;Next poster&lt;/button&gt;
+  &lt;span id="poster-title" role="status"&gt;&lt;/span&gt;
+&lt;/p&gt;
+&lt;script type="module"&gt;
+  const films = {
+    tide: { title: 'The Quiet Tide', art: 0 },
+    moons: { title: 'Paper Moons', art: 2 }
+  }
+  const rows = [
+    { id: 'a', film: 'tide', time: '14:00' },
+    { id: 'b', film: 'moons', time: '17:00' },
+    { id: 'c', film: 'tide', time: '21:00' }
+  ]
+  const columns = [
+    { key: 'film', label: 'Film', width: 13 },
+    { key: 'time', label: 'Time', width: 5 }
+  ]
+  const read = (row, col) =&gt; col.key === 'film' ? films[row.film].title : row.time
+  let selected
+  const grid = SolidWorkbenchDesign.createDataGrid(document.querySelector('#poster-list'), {
+    read, display: read,
+    decorate(cell, row, column) {
+      if (column.key !== 'film') return
+      const poster = new Image(24, 36)
+      poster.src = 'images/northlight/' + films[row.film].art + '.svg'
+      poster.alt = ''
+      cell.prepend(poster)
+    },
+    select(row) {
+      selected = films[row.film]
+      document.querySelector('#poster-title').textContent = selected.title
+    }
+  })
+  document.querySelector('#next-poster').onclick = () =&gt; {
+    selected.art = (selected.art + 1) % 12
+    grid.update(rows, columns)
+  }
+  grid.update(rows, columns)
+&lt;/script&gt;</code></pre>
+  </details>
+  </section>
+<section class="guide-pattern" id="grid-virtual">
+    <p class="solid-context">Data grids</p>
+    <h2 class="solid-section-title">Virtual Scrolling</h2>
+    <p class="guide-description">Jump through 100,000 screenings. The browser renders the visible rows, a small margin and the active row. Select a range with Shift and the arrow keys.</p>
+    <nav class="grid-examples" aria-label="Data grid examples"><a href="#data-grid">Film programme</a><a href="#grid-table">Plain table</a><a href="#grid-sort">Sort and filter</a><a href="#grid-edit">Editable cells</a><a href="#grid-tree">Tree grid</a><a href="#grid-posters">Posters</a><a href="#grid-virtual" aria-current="page">Virtual scrolling</a></nav><div class="guide-specimen grid-sample"><div id="archive-list" aria-label="Screening archive" style="--grid-height:19rem"></div>
+<p>
+  <button class="solid-button" id="archive-first">First row</button>
+  <button class="solid-button" id="archive-middle">Row 50,000</button>
+  <button class="solid-button" id="archive-last">Last row</button>
+</p>
+<script type="module">
+  const root = document.querySelector('#archive-list')
+  const columns = [
+    { key: 'title', label: 'Film', width: 11 },
+    { key: 'number', label: 'Screening', width: 7, numeric: true }
+  ]
+  const read = (row, column) => String(row[column.key])
+  const grid = SolidWorkbenchDesign.createDataGrid(root, { read, display: read })
+  const titles = ['The Quiet Tide', 'After the Signal', 'Paper Moons', 'A Map of Winter']
+  // Allocate the records only when this example becomes visible.
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return
+    observer.disconnect()
+    const rows = Array.from({ length: 100000 }, (_, i) => ({
+      id: 'show-' + (i + 1), number: i + 1, title: titles[i % titles.length]
+    }))
+    grid.update(rows, columns)
+    document.querySelector('#archive-first').onclick = () => grid.go('show-1', 'title')
+    document.querySelector('#archive-middle').onclick = () => grid.go('show-50000', 'title')
+    document.querySelector('#archive-last').onclick = () => grid.go('show-100000', 'title')
+  })
+  observer.observe(root)
+</script></div><p class="grid-note">Use inside a solid-theme page with workbench.css and workbench.js loaded.</p><details class="guide-code">
+    <summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg> View HTML and JavaScript</summary>
+    <button class="solid-button" data-copy="HTML"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button>
+    <pre><code>&lt;div id="archive-list" aria-label="Screening archive" style="--grid-height:19rem"&gt;&lt;/div&gt;
+&lt;p&gt;
+  &lt;button class="solid-button" id="archive-first"&gt;First row&lt;/button&gt;
+  &lt;button class="solid-button" id="archive-middle"&gt;Row 50,000&lt;/button&gt;
+  &lt;button class="solid-button" id="archive-last"&gt;Last row&lt;/button&gt;
+&lt;/p&gt;
+&lt;script type="module"&gt;
+  const root = document.querySelector('#archive-list')
+  const columns = [
+    { key: 'title', label: 'Film', width: 11 },
+    { key: 'number', label: 'Screening', width: 7, numeric: true }
+  ]
+  const read = (row, column) =&gt; String(row[column.key])
+  const grid = SolidWorkbenchDesign.createDataGrid(root, { read, display: read })
+  const titles = ['The Quiet Tide', 'After the Signal', 'Paper Moons', 'A Map of Winter']
+  // Allocate the records only when this example becomes visible.
+  const observer = new IntersectionObserver(([entry]) =&gt; {
+    if (!entry.isIntersecting) return
+    observer.disconnect()
+    const rows = Array.from({ length: 100000 }, (_, i) =&gt; ({
+      id: 'show-' + (i + 1), number: i + 1, title: titles[i % titles.length]
+    }))
+    grid.update(rows, columns)
+    document.querySelector('#archive-first').onclick = () =&gt; grid.go('show-1', 'title')
+    document.querySelector('#archive-middle').onclick = () =&gt; grid.go('show-50000', 'title')
+    document.querySelector('#archive-last').onclick = () =&gt; grid.go('show-100000', 'title')
+  })
+  observer.observe(root)
+&lt;/script&gt;</code></pre>
+  </details>
+  </section>
         <section class="guide-pattern" id="examples">
           <h2 class="solid-section-title">Example Apps</h2>
           <p class="guide-description">Explore Workbench layouts with sample data. The apps simulate accounts, storage and sharing. No Solid login is required.</p>
-          <ul class="solid-list app-grid"><li><a class="solid-row" href="contacts.html"><img width="44" height="44" src="images/apps/people.svg" alt=""><span>People<span class="solid-row-note">Browse contacts and edit a record.</span></span></a></li><li><a class="solid-row" href="files.html"><img width="44" height="44" src="images/apps/files.svg" alt=""><span>Files<span class="solid-row-note">Explore folders and file previews.</span></span></a></li><li><a class="solid-row" href="notebook.html"><img width="44" height="44" src="images/apps/notebook.svg" alt=""><span>Notebook<span class="solid-row-note">Mix writing, values and live views.</span></span></a></li><li><a class="solid-row" href="preferences.html"><img width="44" height="44" src="images/apps/preferences.svg" alt=""><span>Preferences<span class="solid-row-note">Set the appearance and workspace.</span></span></a></li><li><a class="solid-row" href="documents.html"><img width="44" height="44" src="images/apps/documents.svg" alt=""><span>Documents<span class="solid-row-note">Read pages with layers of notes.</span></span></a></li><li><a class="solid-row" href="launcher.html"><img width="44" height="44" src="images/apps/launcher.svg" alt=""><span>Launcher<span class="solid-row-note">Arrange shortcuts and widgets.</span></span></a></li><li><a class="solid-row" href="profile.html"><img width="44" height="44" src="images/apps/profile.svg" alt=""><span>Profile<span class="solid-row-note">Edit your public details.</span></span></a></li><li><a class="solid-row" href="presenter.html"><img width="44" height="44" src="images/apps/presenter.svg" alt=""><span>Presenter<span class="solid-row-note">Build and present a slide deck.</span></span></a></li><li><a class="solid-row" href="zett.html"><img width="44" height="44" src="images/apps/zett.svg" alt=""><span>Zett<span class="solid-row-note">Edit linked data as records.</span></span></a></li><li><a class="solid-row" href="viewer.html"><img width="44" height="44" src="images/apps/viewer.svg" alt=""><span>Viewer<span class="solid-row-note">Inspect a file in different views.</span></span></a></li><li><a class="solid-row" href="bookmarks.html"><span class="app-symbol"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#bookmark"></use></svg></span><span>Bookmarks<span class="solid-row-note">Save and browse collections of links.</span></span></a></li><li><a class="solid-row" href="share.html"><span class="app-symbol"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#share-2"></use></svg></span><span>Sharing<span class="solid-row-note">Review who can open your files.</span></span></a></li><li><a class="solid-row" href="account.html"><span class="app-symbol"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#user"></use></svg></span><span>Account<span class="solid-row-note">Explore sign-in and connection states.</span></span></a></li><li><a class="solid-row" href="#embed"><span class="app-symbol"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg></span><span>Embeds<span class="solid-row-note">Inspect an example embedded view.</span></span></a></li></ul>
+          <ul class="solid-list app-grid"><li><a class="solid-row" href="film.html"><span class="app-symbol"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#film"></use></svg></span><span>Film programme<span class="solid-row-note">Edit screenings and posters.</span></span></a></li><li><a class="solid-row" href="contacts.html"><img width="44" height="44" src="images/apps/people.svg" alt=""><span>People<span class="solid-row-note">Browse contacts and edit a record.</span></span></a></li><li><a class="solid-row" href="files.html"><img width="44" height="44" src="images/apps/files.svg" alt=""><span>Files<span class="solid-row-note">Explore folders and file previews.</span></span></a></li><li><a class="solid-row" href="notebook.html"><img width="44" height="44" src="images/apps/notebook.svg" alt=""><span>Notebook<span class="solid-row-note">Mix writing, values and live views.</span></span></a></li><li><a class="solid-row" href="preferences.html"><img width="44" height="44" src="images/apps/preferences.svg" alt=""><span>Preferences<span class="solid-row-note">Set the appearance and workspace.</span></span></a></li><li><a class="solid-row" href="documents.html"><img width="44" height="44" src="images/apps/documents.svg" alt=""><span>Documents<span class="solid-row-note">Read pages with layers of notes.</span></span></a></li><li><a class="solid-row" href="launcher.html"><img width="44" height="44" src="images/apps/launcher.svg" alt=""><span>Launcher<span class="solid-row-note">Arrange shortcuts and widgets.</span></span></a></li><li><a class="solid-row" href="profile.html"><img width="44" height="44" src="images/apps/profile.svg" alt=""><span>Profile<span class="solid-row-note">Edit your public details.</span></span></a></li><li><a class="solid-row" href="presenter.html"><img width="44" height="44" src="images/apps/presenter.svg" alt=""><span>Presenter<span class="solid-row-note">Build and present a slide deck.</span></span></a></li><li><a class="solid-row" href="zett.html"><img width="44" height="44" src="images/apps/zett.svg" alt=""><span>Zett<span class="solid-row-note">Edit linked data as records.</span></span></a></li><li><a class="solid-row" href="viewer.html"><img width="44" height="44" src="images/apps/viewer.svg" alt=""><span>Viewer<span class="solid-row-note">Inspect a file in different views.</span></span></a></li><li><a class="solid-row" href="bookmarks.html"><span class="app-symbol"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#bookmark"></use></svg></span><span>Bookmarks<span class="solid-row-note">Save and browse collections of links.</span></span></a></li><li><a class="solid-row" href="share.html"><span class="app-symbol"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#share-2"></use></svg></span><span>Sharing<span class="solid-row-note">Review who can open your files.</span></span></a></li><li><a class="solid-row" href="account.html"><span class="app-symbol"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#user"></use></svg></span><span>Account<span class="solid-row-note">Explore sign-in and connection states.</span></span></a></li><li><a class="solid-row" href="#embed"><span class="app-symbol"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg></span><span>Embeds<span class="solid-row-note">Inspect an example embedded view.</span></span></a></li></ul>
         </section>
       </div>
     </div>
@@ -4200,5 +5340,6 @@
   <script>SolidWorkbenchDesign.init();</script>
   <script src="preferences.js"></script>
   <script src="guide.js"></script>
+  <script type="module" src="film.mjs"></script>
 </body>
 </html>

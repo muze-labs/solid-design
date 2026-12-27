@@ -1,0 +1,29 @@
+<div id="archive-list" aria-label="Screening archive" style="--grid-height:19rem"></div>
+<p>
+  <button class="solid-button" id="archive-first">First row</button>
+  <button class="solid-button" id="archive-middle">Row 50,000</button>
+  <button class="solid-button" id="archive-last">Last row</button>
+</p>
+<script type="module">
+  const root = document.querySelector('#archive-list')
+  const columns = [
+    { key: 'title', label: 'Film', width: 11 },
+    { key: 'number', label: 'Screening', width: 7, numeric: true }
+  ]
+  const read = (row, column) => String(row[column.key])
+  const grid = SolidWorkbenchDesign.createDataGrid(root, { read, display: read })
+  const titles = ['The Quiet Tide', 'After the Signal', 'Paper Moons', 'A Map of Winter']
+  // Allocate the records only when this example becomes visible.
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return
+    observer.disconnect()
+    const rows = Array.from({ length: 100000 }, (_, i) => ({
+      id: 'show-' + (i + 1), number: i + 1, title: titles[i % titles.length]
+    }))
+    grid.update(rows, columns)
+    document.querySelector('#archive-first').onclick = () => grid.go('show-1', 'title')
+    document.querySelector('#archive-middle').onclick = () => grid.go('show-50000', 'title')
+    document.querySelector('#archive-last').onclick = () => grid.go('show-100000', 'title')
+  })
+  observer.observe(root)
+</script>
