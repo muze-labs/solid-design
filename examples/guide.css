@@ -161,7 +161,6 @@
     .plates {grid-template-columns:repeat(2,minmax(0,1fr))}
     .guide-mast-inner {min-height:3.6rem;gap:.35rem;padding:0 .55rem}
     .guide-brand {font-size:1.08rem;gap:.38rem}
-    .guide-brand img {width:1.8rem}
     .find {width:2.4rem}
     .find .solid-control {padding:0;border-color:transparent;box-shadow:none;background:transparent;cursor:pointer;color:transparent}
     .find:focus-within,.find:has(#matches:not([hidden])) {width:auto;position:absolute;inset:.55rem .8rem auto;z-index:5}
@@ -219,7 +218,12 @@
 /* The guide has one navigation tree and a single set of live examples. */
 @layer page {
   :root:not([data-solid-design="tokamak"]) .tokamak-only,
-  :root[data-solid-design="tokamak"] .metro-only {display:none}
+  :root:not([data-solid-design="material"]) .material-only,
+  :root:not([data-solid-design="pearl"]) .pearl-only,
+  :root:not([data-solid-design="fluent"]) .fluent-only,
+  :root[data-solid-design="tokamak"] .foundations-only,
+  :root:is([data-solid-design="metro"],:not([data-solid-design])) .tabs-only,
+  :root[data-solid-design]:not([data-solid-design="metro"]) .metro-only {display:none}
   .languages {display:flex;align-items:center;gap:2px;background:var(--solid-control-surface);padding:2px;box-shadow:var(--solid-well);border:var(--line);border-radius:.65rem}
   .languages button {margin:0;padding:.24rem .87rem;min-height:1.9rem;cursor:pointer;background:transparent;color:var(--solid-muted);font:550 .865rem var(--solid-font);border:1px solid transparent;border-radius:.45rem}
   .languages button:hover {background:var(--solid-selected);color:var(--solid-text)}
@@ -256,7 +260,7 @@
 }
 
 @layer page {
-  :root:not([data-solid-design="tokamak"]) .guide {
+  :root:is([data-solid-design="metro"],:not([data-solid-design])) .guide {
     --solid-frost:var(--solid-surface);
     --solid-pane:var(--solid-surface);
     --solid-well:none;
@@ -269,8 +273,6 @@
 
     .guide-mast {background:var(--solid-surface);box-shadow:none}
     .guide-brand {font-weight:500;letter-spacing:-.02em}
-    .guide-brand img {display:none}
-    .guide-brand::before {content:'';width:1.6rem;height:1.6rem;background:var(--solid-accent);clip-path:polygon(0 0,47% 0,47% 47%,100% 47%,100% 100%,53% 100%,53% 0,100% 0,100% 47%,0 47%,0 53%,47% 53%,47% 100%,0 100%)}
     .languages,.modes,.languages button,.tool,.find kbd,.guide-index-link,.palette button,.guide-code,.guide-specimen,.app-grid li,.plates a,.guide-swatch,.guide-swatch-chip,.app-symbol,.guide-code pre,.source-dialog pre {border-radius:0;box-shadow:none}
     .languages,.modes {background:var(--solid-surface);border:var(--line);padding:0;gap:0}
     .languages button,.modes .tool {min-height:2.3rem}
@@ -345,14 +347,6 @@
   .icon-samples {display:grid;grid-template-columns:repeat(auto-fit,minmax(7.7rem,1fr));gap:.5rem}
   .icon-samples span {display:grid;place-items:center;gap:.45rem;background:var(--solid-chrome);padding:1rem .25rem;font-size:.81rem;border-radius:var(--solid-radius)}
   .icon-samples .glyph {width:2rem;height:2rem}
-  .guide-brand::before {pointer-events:none}
-  .guide-brand {position:relative}
-  :root:not([data-solid-design="tokamak"]) .guide .guide-brand::before {
-    clip-path:none;background:
-      linear-gradient(var(--solid-surface),var(--solid-surface)) center/100% 2px no-repeat,
-      linear-gradient(var(--solid-surface),var(--solid-surface)) center/2px 100% no-repeat,
-      var(--solid-accent)
-  }
 }
 
 @layer page {
@@ -400,10 +394,10 @@
   .zoom-chapters .solid-zoom-list section>p:first-of-type::first-letter {
     float:left;font:2.8rem/.9 Georgia,serif;padding:.15rem .3rem .1rem 0;color:var(--solid-accent-text);
   }
-  :root:not([data-solid-design="tokamak"]) .zoom-examples h3 {
+  :root:is([data-solid-design="metro"],:not([data-solid-design])) .zoom-examples h3 {
     font-size:1.6rem;font-weight:350;text-transform:lowercase;
   }
-  :root:not([data-solid-design="tokamak"]) .zoom-people li span {border-radius:0}
+  :root:is([data-solid-design="metro"],:not([data-solid-design])) .zoom-people li span {border-radius:0}
   @container (max-width:54rem) {
     .zoom-examples {grid-template-columns:1fr;gap:1.75rem}
     .zoom-examples article {display:grid;grid-template-columns:minmax(0,1.45fr) 1fr;gap:0 1.2rem;align-items:start}
@@ -413,5 +407,111 @@
   @container (max-width:36rem) {
     .zoom-examples article {display:block}
     .zoom-examples article>p {margin-top:.7rem}
+  }
+}
+
+@layer page {
+  .language-small {display:none;font:550 .9rem var(--solid-font);background:var(--solid-control-surface);color:var(--solid-text);border:1px solid var(--solid-border);border-radius:var(--solid-radius);padding:.45rem}
+  @media(max-width:72rem) {
+    .guide .languages {display:none}
+    .language-small {display:block}
+  }
+  @media(min-width:72.01rem){
+    .guide .find {width:clamp(15rem,23vw,29rem)}
+    .languages button {padding-inline:.72rem}
+  }
+  :root:is([data-solid-design="material"],[data-solid-design="pearl"],[data-solid-design="fluent"]) .guide {
+    --card:var(--solid-pane);
+    .guide-hero {
+      background:var(--edition-art) right center/auto 100% no-repeat,var(--banner);
+      border-radius:var(--panel-radius);color:var(--solid-text);box-shadow:none;
+    }
+    .guide-hero h1.solid-title,.guide-intro {text-shadow:none}
+    .guide-intro {max-width:52%;text-wrap:balance}
+    .hero-actions .solid-button {background:var(--solid-pane);border-color:transparent;color:var(--solid-accent-text)}
+    .hero-actions .solid-button:first-child {background:var(--solid-accent);color:var(--solid-on-accent)}
+    .hero-actions .solid-button:hover {box-shadow:0 0 0 2px var(--solid-accent-text)}
+    :is(.shelf article,.app-grid li,.guide-code,.guide-specimen,.plates a) {border-radius:var(--panel-radius);box-shadow:none}
+    .metro-plates a {display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:1rem;padding:1.25rem;color:var(--solid-text)}
+    .metro-plates a:hover {background:var(--solid-selected)}
+    .metro-plates .glyph,.metro-plates b {height:2.25rem;width:2.25rem;font-size:1.9rem;line-height:1;font-weight:550;color:var(--solid-accent-text)}
+    .metro-plates a>span {padding:0}
+    .guide-index-link[aria-current=page] {background:var(--solid-selected);color:var(--solid-text);font-weight:620;box-shadow:none}
+    .guide-index-link[aria-current=page] .glyph {color:var(--solid-accent-text)}
+    @media(max-width:68rem) {.guide-hero {background-size:45% auto,cover}}
+    @media(max-width:46rem) {
+      .guide-hero {background-size:37% auto,cover;background-position:105% 3%,center}
+      .guide-intro {max-width:65%;font-size:.96rem}
+      .hero-actions {gap:.4rem}
+      .hero-actions .solid-button {padding-inline:.6rem}
+      .metro-plates a {padding:.92rem}
+    }
+    @media(max-width:26rem) {
+      .hero-actions .glyph {display:none}
+      .hero-actions .solid-button {font-size:.86rem}
+    }
+  }
+  :root[data-solid-design="material"] .guide {
+    --panel-radius:1.6rem;
+    --edition-art:url(/assets/material-shapes.svg);
+    --banner:color-mix(in srgb,var(--solid-accent) 15%,var(--solid-surface));
+    .guide-hero {border-radius:2.1rem}
+    .guide-hero h1.solid-title {font-weight:480;letter-spacing:-.03em}
+    .guide-mast,.guide-index {background:var(--solid-surface);border:0;box-shadow:none}
+    .guide-index-link,.languages,.languages button,.modes,.modes button {border-radius:3rem}
+    .languages button[aria-pressed=true] {background:var(--solid-accent);color:var(--solid-on-accent)}
+    .guide-index-link {min-height:2.65rem;padding-inline:1.1rem}
+    .guide-group-title {text-transform:none;letter-spacing:0;font-size:.87rem}
+    .shelf article,.metro-plates a {background:var(--solid-pane);border-color:transparent}
+    .subhead>.solid-section-title {font-weight:500}
+    .metro-plates a:nth-child(even) {background:var(--solid-chrome)}
+  }
+  :root[data-solid-design="pearl"] .guide {
+    --panel-radius:1.15rem;
+    --edition-art:url(/assets/pearl-glass.svg);
+    --banner:linear-gradient(115deg, var(--solid-pane),light-dark(#deebff,#19345d) 65%,light-dark(#ecc8ff,#45275e));
+    .guide-hero h1.solid-title {font-weight:760;letter-spacing:-.055em}
+    .guide-mast {backdrop-filter:var(--solid-blur)}
+    .guide-index {background:var(--solid-surface)}
+    .guide-index-link .glyph {color:var(--solid-accent-text);width:1.25rem;height:1.25rem}
+    .shelf article,.metro-plates a {border-color:transparent}
+    .languages button[aria-pressed=true] {color:var(--solid-text)}
+    .subhead>.solid-section-title {font-weight:720}
+  }
+  :root[data-solid-design="fluent"] .guide {
+    --panel-radius:.52rem;
+    --edition-art:url(/assets/fluent-folds.svg);
+    --banner:linear-gradient(110deg,var(--solid-pane),light-dark(#c5e5ff,#173964));
+    .languages,.modes,.languages button,.modes .tool {border-radius:var(--solid-radius)}
+    .guide-index-link[aria-current=page] {position:relative;background:var(--solid-pane)}
+    .guide-index-link[aria-current=page]::before {content:"";position:absolute;inset:23% auto 23% 0;width:3px;border-radius:4px;background:var(--solid-accent-text)}
+    .guide-group-title {text-transform:none;letter-spacing:0;font-size:.84rem}
+    .guide-index-link {padding-block:.38rem;min-height:2.2rem}
+    .guide-mast {background:var(--solid-chrome)}
+  }
+}
+@layer page {
+  .guide .metro-plates b {white-space:nowrap;inline-size:auto}
+  @media(min-width:46.01rem) and (max-width:68rem) {
+    .guide .metro-plates a {padding-inline:.75rem}
+  }
+}
+@layer page {
+  .guide .language-small {
+    appearance:auto;align-self:center;line-height:1.25;margin-block:0;min-height:2.35rem;
+  }
+  @media(max-width:46rem) {
+    :root:is([data-solid-design="pearl"],[data-solid-design="fluent"]) .guide .guide-hero {
+      background:var(--banner);position:relative;isolation:isolate;overflow:hidden;
+      &::after {
+        content:"";position:absolute;inset:0 0 0 auto;width:36%;z-index:-1;
+        background:var(--edition-art) right top/auto 100% no-repeat;
+        mask-image:linear-gradient(to right,transparent,#000 90%);
+      }
+    }
+  }
+  @media(max-width:26rem) {
+    .guide .picks {gap:.6rem;padding-inline:.75rem}
+    .guide .picks :is(.solid-choice,.solid-switch-field) {gap:.35rem}
   }
 }

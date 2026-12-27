@@ -1,14 +1,17 @@
-// Keep <use href="/assets/feather-icons.svg#name"> portable. The second
-// sprite lives beside the first and implements the same symbol IDs.
+import { designLanguages } from './languages.mjs';
+const sprites = Object.values(designLanguages);
+// Keep <use href="/assets/feather-icons.svg#name"> portable. All
+// sprites live together and implement the same symbol IDs.
 // A host and its early preference script can each bundle this module.
 // They must share the observer so switching back always disconnects it.
 const watching = Symbol.for('solid-design.iconObserver');
-const pattern = /(^|\/)(?:feather|tokamak)-icons\.svg(#[-\w]+)$/;
+const pattern = new RegExp('(^|/)(?:'+sprites.join('|')+')-icons[.]svg(#[-\\w]+)$');
 export function getIconSet(doc = document) {
-  return doc.documentElement.dataset.solidIcons === 'tokamak' ? 'tokamak' : 'feather';
+  const name = doc.documentElement.dataset.solidIcons;
+  return sprites.includes(name) ? name : 'feather';
 }
 export function setIconSet(value, doc = document) {
-  const name = value === 'tokamak' ? 'tokamak' : 'feather';
+  const name = sprites.includes(value) ? value : 'feather';
   const root = doc.documentElement;
   const previous = getIconSet(doc);
   root.dataset.solidIcons = name;
@@ -20,10 +23,10 @@ export function setIconSet(value, doc = document) {
   };
   doc[watching]?.disconnect();
   delete doc[watching];
-  if (name==='tokamak' || previous!==name) doc.querySelectorAll('use[href]').forEach(update);
+  if (name!=='feather' || previous!==name) doc.querySelectorAll('use[href]').forEach(update);
   // App renderers continue to emit the standard Feather references.
   // Observe only while overriding them. Switching back stops observation.
-  if (name==='tokamak') {
+  if (name!=='feather') {
     const observer = new MutationObserver(records=>{
       for (const change of records) {
         if (change.type==='attributes' && change.target.localName==='use') update(change.target);

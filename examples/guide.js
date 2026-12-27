@@ -109,8 +109,8 @@
     refresh();
     const current=document.querySelector('.guide-pattern[data-current]');
     if(current) document.title=(current.id==='overview'?'Component guide':current.querySelector('h2').innerText)+' · Solid Design';
-    // A material deep link has no equivalent target in Metro.
-    if (location.hash.startsWith('#mat-') && prefs.getDesignLanguage()==='metro') {
+    // Surface examples only appear in the Tokamak notes.
+    if (location.hash.startsWith('#mat-') && prefs.getDesignLanguage()!=='tokamak') {
       history.replaceState(null,'','#principles');
       pages.scrollTop=0;
     }

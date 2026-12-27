@@ -1,12 +1,23 @@
 (() => {
+  // js/languages.mjs
+  var designLanguages = Object.freeze({
+    metro: "feather",
+    tokamak: "tokamak",
+    material: "material",
+    pearl: "pearl",
+    fluent: "fluent"
+  });
+
   // js/icons.mjs
+  var sprites = Object.values(designLanguages);
   var watching = /* @__PURE__ */ Symbol.for("solid-design.iconObserver");
-  var pattern = /(^|\/)(?:feather|tokamak)-icons\.svg(#[-\w]+)$/;
+  var pattern = new RegExp("(^|/)(?:" + sprites.join("|") + ")-icons[.]svg(#[-\\w]+)$");
   function getIconSet(doc = document) {
-    return doc.documentElement.dataset.solidIcons === "tokamak" ? "tokamak" : "feather";
+    const name = doc.documentElement.dataset.solidIcons;
+    return sprites.includes(name) ? name : "feather";
   }
   function setIconSet(value, doc = document) {
-    const name = value === "tokamak" ? "tokamak" : "feather";
+    const name = sprites.includes(value) ? value : "feather";
     const root = doc.documentElement;
     const previous = getIconSet(doc);
     root.dataset.solidIcons = name;
@@ -18,8 +29,8 @@
     };
     doc[watching]?.disconnect();
     delete doc[watching];
-    if (name === "tokamak" || previous !== name) doc.querySelectorAll("use[href]").forEach(update);
-    if (name === "tokamak") {
+    if (name !== "feather" || previous !== name) doc.querySelectorAll("use[href]").forEach(update);
+    if (name !== "feather") {
       const observer = new MutationObserver((records) => {
         for (const change of records) {
           if (change.type === "attributes" && change.target.localName === "use") update(change.target);
@@ -38,10 +49,11 @@
 
   // js/design.mjs
   function getDesignLanguage(doc = document) {
-    return doc.documentElement.dataset.solidDesign === "tokamak" ? "tokamak" : "metro";
+    const value = doc.documentElement.dataset.solidDesign;
+    return Object.hasOwn(designLanguages, value) ? value : "metro";
   }
   function setDesignLanguage(value, doc = document) {
-    const language = value === "tokamak" ? "tokamak" : "metro";
+    const language = typeof value === "string" && Object.hasOwn(designLanguages, value) ? value : "metro";
     const root = doc.documentElement;
     const previous = root.dataset.solidDesign;
     const sheets = doc.querySelectorAll('link[rel="stylesheet"][data-solid-sheet]');
@@ -49,11 +61,11 @@
       throw new Error("Missing stylesheet for " + language);
     }
     for (const sheet of sheets) {
-      const media = sheet.dataset.solidSheet === language ? "all" : "not all";
+      const media = sheet.dataset.solidSheet.split(/\s+/).includes(language) ? "all" : "not all";
       if (sheet.media !== media) sheet.media = media;
     }
     root.dataset.solidDesign = language;
-    setIconSet(language === "tokamak" ? "tokamak" : "feather", doc);
+    setIconSet(designLanguages[language], doc);
     if (previous !== language) {
       doc.dispatchEvent(new CustomEvent("solid-design-change", { detail: { language, previous } }));
     }

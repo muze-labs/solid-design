@@ -1,0 +1,4 @@
+@layer component {
+  .solid-command {border-radius:2rem;font-weight:500}
+  .solid-command-icon {inline-size:1.4rem;block-size:1.4rem}
+}

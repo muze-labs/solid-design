@@ -2,7 +2,7 @@
   "name": "@muze-labs/solid-workbench-design",
   "version": "0.1.0",
   "private": true,
-  "description": "Solid Design for Solid Workbench and The DS, with Metro and Tokamak",
+  "description": "Solid Design for Solid Workbench and The DS with five switchable design languages",
   "type": "module",
   "license": "MIT",
   "exports": {
@@ -13,7 +13,16 @@
     "./src/*": "./src/*",
     "./tokamak.css": "./dist/workbench.tokamak.css",
     "./tokamak": "./dist/tokamak.mjs",
-    "./tokamak-icons.svg": "./assets/tokamak-icons.svg"
+    "./tokamak-icons.svg": "./assets/tokamak-icons.svg",
+    "./material.css": "./dist/workbench.material.css",
+    "./material": "./dist/material.mjs",
+    "./material-icons.svg": "./assets/material-icons.svg",
+    "./pearl.css": "./dist/workbench.pearl.css",
+    "./pearl": "./dist/pearl.mjs",
+    "./pearl-icons.svg": "./assets/pearl-icons.svg",
+    "./fluent.css": "./dist/workbench.fluent.css",
+    "./fluent": "./dist/fluent.mjs",
+    "./fluent-icons.svg": "./assets/fluent-icons.svg"
   },
   "scripts": {
     "build": "node scripts/build.mjs",

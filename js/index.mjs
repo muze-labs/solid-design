@@ -23,6 +23,7 @@ import { enhanceColourPicker } from './colour-picker.mjs';
 import { enhanceCommentsToggle } from './comments.mjs';
 
 export { getIconSet, setIconSet } from './icons.mjs';
+export { designLanguages } from './languages.mjs';
 export { getDesignLanguage, setDesignLanguage } from './design.mjs';
 export { notify } from './toast.mjs';
 export { closeDialog } from './dialog.mjs';

@@ -1,8 +1,8 @@
 # Solid Workbench Design
 
-Choose **Metro** (Windows Phone 8, the default) or **Tokamak** in the guide. Both use the same component markup. The switch changes stylesheets, navigation treatments and SVG sprites while keeping the current view open. The sections below describe the Metro defaults.
+Choose **Metro** (Windows Phone 8, the default), **Tokamak**, **Material**, **Pearl** or **Fluent** in the guide. All five use the same component markup. The switch changes stylesheets, navigation treatments and SVG sprites while keeping the current view open. The sections below describe the Metro defaults.
 
-Run `npm ci` and `npm run dev` to try it. Run `npm test` to check both designs or `npm run site` to build the static website and starter kit. See [Switching designs](docs/design-languages.md) and [Tokamak conventions](docs/tokamak.md).
+Run `npm ci` and `npm run dev` to try it. Run `npm test` to check all five designs or `npm run site` to build the static website and starter kit. See [Switching designs](docs/design-languages.md) and [Tokamak conventions](docs/tokamak.md).
 
 CSS-only UI components and documentation for [Solid Workbench](https://github.com/muze-labs/solid-workbench), built as an HTML and CSS extension for [The DS](https://www.npmjs.com/package/@muze-nl/theds).
 

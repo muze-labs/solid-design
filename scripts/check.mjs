@@ -30,17 +30,12 @@ console.log('Verified',baseline.classes.length,'class names,',Object.keys(baseli
 
 import {readdirSync} from 'node:fs';
 import {css as tokamak} from '../dist/tokamak.mjs';
-import {setDesignLanguage, getDesignLanguage} from '../dist/workbench.mjs';
+import {designLanguages, setDesignLanguage, getDesignLanguage} from '../dist/workbench.mjs';
 import {setDesignLanguage as earlySwitch} from '../js/design.mjs';
 
-const altStyles=read('dist/workbench.tokamak.css');
-assert.deepEqual(Object.keys(tokamak),Object.keys(css));
-assert.equal(altStyles,Object.values(tokamak).join('\n'));
-const altClasses=new Set([...altStyles.matchAll(/\.(solid-[\w-]+)/g)].map(m=>m[1]));
-assert.deepEqual(baseline.classes.filter(name=>!altClasses.has(name)),[]);
-for (const path of ['workbench.tokamak.css','tokamak.mjs','workbench.js','workbench.mjs','assets/feather-icons.svg','assets/tokamak-icons.svg']) {
-  assert.equal(new TextDecoder().decode(kit[path]),read(path.startsWith('assets/')?path:'dist/'+path));
-}
+const names=Object.keys(designLanguages);
+assert.deepEqual(names,['metro','tokamak','material','pearl','fluent']);
+assert.equal(new TextDecoder().decode(kit['workbench.js']),read('dist/workbench.js'));
 
 const symbols=name=>new Map([...read('assets/'+name+'-icons.svg').matchAll(/<symbol id="([\w-]+)"[\s\S]*?<\/symbol>/g)].map(m=>[m[1],m[0]]));
 const feather=symbols('feather'), alternate=symbols('tokamak');
@@ -50,12 +45,52 @@ const used=new Set();
 for (const name of readdirSync('examples').filter(x=>/\.(js|html)$/.test(x))) {
   const source=read('examples/'+name);
   if(name.endsWith('.html')) {
-    for (const language of ['metro','tokamak']) assert.ok(source.includes('data-solid-sheet="'+language+'"'),name);
+    for (const language of names) assert.ok(source.includes('data-solid-sheet="'+language+'"'),name);
     assert.ok(source.includes('/dist/example-design.js'),name);
   }
   for(const [,id] of source.matchAll(/feather-icons\.svg#([\w-]+)["'`]/g)) used.add(id);
 }
 assert.deepEqual([...used].filter(id=>!distinct.has(id)),[]);
+
+const decoder=new TextDecoder();
+for(const [id,sprite] of Object.entries(designLanguages)) {
+  const bundle=id==='metro'?'workbench':id;
+  const filename='workbench'+(id==='metro'?'':'.'+id)+'.css';
+  const module=await import('../dist/'+bundle+'.mjs');
+  const source=read('dist/'+filename);
+  assert.deepEqual(Object.keys(module.css),Object.keys(css));
+  assert.equal(Object.values(module.css).join('\n'),source);
+  const classes=new Set([...source.matchAll(/\.(solid-[\w-]+)/g)].map(m=>m[1]));
+  assert.deepEqual(baseline.classes.filter(name=>!classes.has(name)),[],id);
+  for(const file of [filename,bundle+'.mjs','assets/'+sprite+'-icons.svg']) {
+    assert.equal(decoder.decode(kit[file]),read(file.startsWith('assets/')?file:'dist/'+file));
+  }
+  assert.ok(page.includes('data-design-choice="'+id+'"'));
+  for(const path of ['scripts/starter.html','examples/preferences.html']) {
+    assert.ok(read(path).includes('option value="'+id+'"'),path);
+  }
+  const glyphs=symbols(sprite);
+  assert.deepEqual([...glyphs.keys()],[...feather.keys()]);
+  if(id!=='metro') {
+    for(const key of used) assert.notEqual(glyphs.get(key),feather.get(key),id+' '+key);
+    assert.equal(new Set(['bold','italic','underline'].map(key=>glyphs.get(key).replace(/id="[^"]+"/,''))).size,3);
+  }
+  if(id!=='tokamak') {
+    const path='assets/'+sprite+'-icons.LICENSE.txt';
+    assert.equal(decoder.decode(kit[path]),read(path));
+  }
+}
+
+// Selected Pearl destinations use a second drawing under the same ID.
+// Check controls in the guide, Preferences and People.
+const pearl=symbols('pearl');
+for (const id of ['home','droplet','eye','hard-drive','user','folder','mail','settings']) {
+  assert.match(pearl.get(id),/var\(--pearl-outline,inline\)/,id);
+  assert.match(pearl.get(id),/var\(--pearl-filled,none\)/,id);
+}
+assert.match(pearl.get('hard-drive'),/<g fill="none"><ellipse/);
+assert.match(read('examples/preferences.html'),/href="preferences-app.pearl.css" data-solid-sheet="pearl"/);
+console.log('Verified Pearl selection artwork and storage outline.');
 
 const sheets=['metro','tokamak'].map(solidSheet=>({dataset:{solidSheet}}));
 const icon=href=>({href,localName:'use',nodeType:1,getAttribute(){return this.href},setAttribute(key,value){this.href=value}});
@@ -89,8 +124,21 @@ assert.equal(live.href,'/assets/feather-icons.svg#cloud-off');
 assert.deepEqual(sheets.map(s=>s.media),['all','not all']);
 assert.equal(doc.documentElement.dataset.scheme,'dark');
 assert.deepEqual(changes,['tokamak','metro']);
+assert.throws(()=>setDesignLanguage('pearl',doc),/Missing stylesheet/);
+assert.equal(getDesignLanguage(doc),'metro');
+sheets.push(...names.slice(2).map(solidSheet=>({dataset:{solidSheet}})),{dataset:{solidSheet:'tokamak material pearl fluent'}});
+for (const id of ['material','pearl','fluent','tokamak','pearl','metro']) {
+  setDesignLanguage(id,doc);
+  assert.equal(getDesignLanguage(doc),id);
+  assert.equal(observers.size,id==='metro'?0:1);
+  assert.equal(live.href,'/assets/'+designLanguages[id]+'-icons.svg#cloud-off');
+  assert.equal(sheets.filter(s=>s.media==='all').length,id==='metro'?1:2);
+  assert.equal(sheets[names.indexOf(id)].media,'all');
+}
+assert.equal(setDesignLanguage('unknown',doc),'metro');
+assert.equal(setDesignLanguage('constructor',doc),'metro');
 delete globalThis.MutationObserver;
-console.log('Verified both designs, dynamic icons,',alternate.size,'shared IDs and',distinct.size,'custom symbols.');
+console.log('Verified all five designs,',alternate.size,'shared symbol IDs and',used.size,'static icon references per design.');
 
 const demo = read('examples/parts/semantic-zoom.demo.html').trim();
 assert.ok(page.includes(demo));

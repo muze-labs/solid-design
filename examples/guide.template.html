@@ -3,14 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Solid Design · Metro and Tokamak</title>
+  <title>Solid Design · Component guide</title>
   <link rel="stylesheet" href="theds.css">
   <link rel="stylesheet" href="../dist/workbench.css" data-solid-sheet="metro">
   <link rel="stylesheet" href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak" media="not all">
+  <link rel="stylesheet" href="../dist/workbench.material.css" data-solid-sheet="material" media="not all">
+  <link rel="stylesheet" href="../dist/workbench.pearl.css" data-solid-sheet="pearl" media="not all">
+  <link rel="stylesheet" href="../dist/workbench.fluent.css" data-solid-sheet="fluent" media="not all">
   <link rel="icon" href="/assets/solid.svg">
   <link rel="stylesheet" href="guide.css">
   <link rel="stylesheet" href="files.css" data-solid-sheet="metro">
-  <link rel="stylesheet" href="files.tokamak.css" data-solid-sheet="tokamak" media="not all">
+  <link rel="stylesheet" href="files.tokamak.css" data-solid-sheet="tokamak material pearl fluent" media="not all">
   <script src="../dist/example-design.js"></script>
   <script>
     // Apply saved light/dark, accent and accessibility choices before the first paint; otherwise follow the system.
@@ -44,7 +47,14 @@
       <div class="languages" role="group" aria-label="Design language">
         <button type="button" data-design-choice="metro" aria-pressed="true">Metro</button>
         <button type="button" data-design-choice="tokamak" aria-pressed="false">Tokamak</button>
+        <button type="button" data-design-choice="material" aria-pressed="false">Material</button>
+        <button type="button" data-design-choice="pearl" aria-pressed="false">Pearl</button>
+        <button type="button" data-design-choice="fluent" aria-pressed="false">Fluent</button>
       </div>
+      <select class="language-small" data-design-picker aria-label="Design language">
+        <option value="metro">Metro</option><option value="tokamak">Tokamak</option>
+        <option value="material">Material</option><option value="pearl">Pearl</option><option value="fluent">Fluent</option>
+      </select>
       <div class="modes" role="group" aria-label="Colour scheme">
         <button class="tool" aria-label="Light" title="Light" data-scheme="light">@sun@</button>
         <button class="tool" aria-label="Dark" title="Dark" data-scheme="dark">@moon@</button>
@@ -54,7 +64,10 @@
       <div popover id="settings-menu" class="solid-menu">
         <h2>Appearance</h2>
         <div class="solid-field"><label class="solid-label" for="style-choice">Design language</label>
-          <select class="solid-control" id="style-choice" data-design-picker><option value="metro">Metro · Windows Phone 8</option><option value="tokamak">Tokamak · KDE</option></select>
+          <select class="solid-control" id="style-choice" data-design-picker><option value="metro">Metro · Windows Phone 8</option><option value="tokamak">Tokamak · KDE</option>
+        <option value="material">Material · Android</option>
+        <option value="pearl">Pearl · iOS</option>
+        <option value="fluent">Fluent · Windows</option></select>
         </div>
         <div class="solid-field"><label class="solid-label" for="scheme">Colour scheme</label><select class="solid-control" id="scheme"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></div>
         <div class="solid-field"><label class="solid-label" for="colour">Accent colour</label><div class="palette"><!-- palette --><input type="color" id="colour" aria-label="Custom accent"></div></div>
@@ -81,8 +94,8 @@
               <span>@mail@</span><span>@sun@</span><span>@camera@</span>
               <span>@music@</span><span>@book-open@</span><span>@message-square@</span>
             </div>
-            <h1 class="solid-title"><span class="metro-only">metro</span><span class="tokamak-only">Tokamak Edition</span></h1>
-            <p class="guide-intro"><span class="metro-only">Windows Phone 8 design for Solid Workbench.</span><span class="tokamak-only">A KDE-inspired design system for Solid Workbench.</span></p>
+            <h1 class="solid-title"><span class="metro-only">metro</span><span class="tokamak-only">Tokamak Edition</span><span class="material-only">Material</span><span class="pearl-only">Pearl</span><span class="fluent-only">Fluent</span></h1>
+            <p class="guide-intro"><span class="metro-only">Windows Phone 8 design for Solid Workbench.</span><span class="tokamak-only">A KDE-inspired design system for Solid Workbench.</span><span class="material-only">Android-inspired controls and tonal surfaces.</span><span class="pearl-only">An iOS-inspired take on Solid Workbench.</span><span class="fluent-only">A Windows-inspired workspace for Solid apps.</span></p>
             <div class="hero-actions">
               <a class="solid-button" href="#start">@book-open@Get Started</a>
               <a class="solid-button" href="#examples">@grid@Explore Apps</a>
@@ -131,12 +144,12 @@
               </div>
             </article>
           </div>
-          <div class="subhead"><h2 class="solid-section-title"><span class="tokamak-only">Materials</span><span class="metro-only">Foundations</span></h2><a href="#principles">Design principles</a></div>
+          <div class="subhead"><h2 class="solid-section-title"><span class="tokamak-only">Materials</span><span class="foundations-only">Foundations</span></h2><a href="#principles">Design principles</a></div>
           <div class="plates tokamak-only"><!-- plates --></div>
-          <div class="plates metro-plates metro-only">
+          <div class="plates metro-plates foundations-only">
             <a href="#heading"><b>Aa</b><span>Typography</span></a>
             <a href="#accents">@droplet@<span>Accent colour</span></a>
-            <a href="#pivot">@layout@<span>Pivots</span></a>
+            <a href="#pivot">@layout@<span><span class="metro-only">Pivots</span><span class="tabs-only">Tabs</span></span></a>
             <a href="#semantic-zoom">@maximize@<span>Semantic zoom</span></a>
           </div>
           <dialog class="solid-form-dialog sample-dialog" id="create-folder" aria-labelledby="create-title">
@@ -151,16 +164,16 @@
         </section>
         <section class="guide-pattern" id="start">
           <h2 class="solid-section-title">Getting Started</h2>
-          <p class="guide-description">The same HTML supports both designs. Metro is the default. Choose a design in the header to compare components, then open an example app. The guide remembers your choice in this browser.</p>
+          <p class="guide-description">The same HTML supports all five designs. Metro is the default. Choose a design in the header to compare components, then open an example app. The guide remembers your choice in this browser.</p>
           <div class="solid-actions solid-actions-start downloads"><a class="solid-button solid-button-primary" href="/solid-design-kit.zip" download>@download@Download UI Kit</a><a href="#examples" class="solid-button">@grid@Example Apps</a></div>
           <h3>Symbol icons</h3>
-          <p>Use the same Feather names in both designs. Metro uses Feather. Tokamak uses original drawings based on the <a href="https://nicco.love/tokamak/design/#iconography">Tokamak icon guidelines</a>. Other symbols fall back to Feather.</p>
+          <p>Use the same Feather names in all five designs. Metro uses Feather. Tokamak uses original drawings based on the <a href="https://nicco.love/tokamak/design/#iconography">Tokamak icon guidelines</a>. Material uses Google’s rounded Material Icons, Pearl uses Ionicons and Fluent uses Fluent System Icons. Each sprite includes Feather fallbacks and ships with licence files.</p>
           <div class="icon-samples"><!-- symbols --></div>
           <h3>First page</h3>
           <p>Unpack the kit and serve the folder over HTTP. Save this page next to its assets. The kit includes a working index page.</p>
           <!-- starter -->
           <h3>Moving an existing app</h3>
-          <p>Keep your existing <code>solid-theme</code> root, classes and layer order. For live switching, mark both stylesheet links as shown above and call <code>SolidWorkbenchDesign.setDesignLanguage("tokamak")</code> or pass <code>"metro"</code>. Keep application rules in <code>@layer page</code>.</p>
+          <p>Keep your existing <code>solid-theme</code> root, classes and layer order. For live switching, mark each available stylesheet as shown above and call <code>SolidWorkbenchDesign.setDesignLanguage("tokamak")</code> or pass <code>"metro"</code>, <code>"material"</code>, <code>"pearl"</code> or <code>"fluent"</code>. Keep application rules in <code>@layer page</code>.</p>
           <p>Keep <a href="#pivot">solid-pivot</a> for a fixed set of related views. Use a <a href="#list-detail">list and detail</a> layout when people need to search many destinations. An editable set of open documents needs a separate tab bar with close and reorder controls.</p>
         </section>
         <section class="guide-pattern" id="principles">
@@ -170,6 +183,22 @@
             <p>Let type lead. Give the page title room, keep the context small and use secondary text to distinguish similar items.</p>
             <p>Use one accent for actions and selection. Keep the surfaces flat, corners square and controls easy to reach.</p>
             <p>Try the <a href="#pivot">pivot headers</a> and <a href="#semantic-zoom">semantic zoom</a>. Switch to Tokamak on either page to see how the same links support a different interaction.</p>
+          </div>
+          <div class="material-only language-notes">
+            <h3>Material · Android</h3>
+            <p>Use a tonal background to group related work. Give the main action a filled button and keep secondary commands outlined. The active tab carries a short underline. Try changing the accent in Appearance to see how it tints the whole page.</p>
+            <p>Icons come from <a href="https://github.com/google/material-design-icons">Material Icons</a> in the rounded style.</p>
+          </div>
+          <div class="pearl-only language-notes">
+            <h3>Pearl · iOS</h3>
+            <p>Give each page a strong title. Group related rows on a single surface with fine separators, and use a segmented control to switch between views. Keep actions recognisable by their accent colour.</p>
+            <p>Open <a href="contacts.html">People</a> and scroll until the title contracts. Use the letter heading to jump to S. Select a contact, return to the list and choose New to see a task sheet on a narrow screen.</p>
+            <p>In <a href="preferences.html">Preferences</a>, switch between sections to see selected symbols fill in. Try Reduce motion in Accessibility. The symbols use <a href="https://ionic.io/ionicons">Ionicons</a>.</p>
+          </div>
+          <div class="fluent-only language-notes">
+            <h3>Fluent · Windows</h3>
+            <p>Use compact command bars and neutral panels to leave room for the work. Mark the current row with a short accent line. In a form, follow the focus line as you move between fields.</p>
+            <p>Try the <a href="files.html">Files app</a>. Symbols use <a href="https://github.com/microsoft/fluentui-system-icons">Fluent System Icons</a>.</p>
           </div>
           <div class="tokamak-only language-notes">
           <h3>Tokamak · KDE</h3>

@@ -1,3 +1,4 @@
+import { designLanguages } from '../js/languages.mjs';
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -49,30 +50,38 @@ const components = [
   ['alert', 'Alerts', 'Keep a message where the problem or the task is, for as long as it matters: an error with a way to try again, a warning such as working offline, or work in progress. Say what happened and what the reader can do, and keep their work. The icon and the title carry the meaning, not only the colour. Announce an alert that appears or changes: role="alert" for an error that needs attention now, role="status" otherwise.'],
   ["empty", "Empty States", "Explain why there is nothing to show. Offer a concrete next step where the reader can do something about it."],
   ['file-picker', 'File picker', 'Let people choose a file, a place to save one, or a folder, from their storage rather than by typing an address. The picker is a list dialog: where you are at the top (the storage pod with a button to switch to another, then the folders as breadcrumbs), folders and files below, and up, new folder and cancel in the bar. Opening a folder shows it in place; choosing a file closes the picker with its address. To open a file, files of another kind are dimmed and say why. To save, a name field sits above the bar, and choosing an existing file takes its name. To choose a folder, files are dimmed and a command in the bar takes the folder you are in. Upload puts files in the folder you are in, with their sync states in their rows; to open a file, uploading one you can open chooses it once it is sent. A folder that is not shared with you is dimmed. In a storage pod you can only read, nothing can be made, uploaded or saved.'],
-  ["panel", "Panels and Dialogs", "Use a panel for related controls. Open a modal dialog when a decision must be made before continuing. Frost separates the dialog from the page and Veil softens the blocked content."],
+  ["panel", "Panels and Dialogs", "Use a panel for related controls. Open a modal dialog when a decision must be made before continuing. Keep the active dialog distinct from the surrounding page."],
 ];
-const css = {}, tokamak = {};
-const variants = new Set(await readdir("themes/tokamak"));
-// A guide section built from example code (such as the file picker) has no
-// stylesheet of its own.
-const exampleOnly = new Set(['file-picker']);
-for (const name of ['theme', ...components.map(([id]) => id)]) {
-  if (exampleOnly.has(name)) continue;
-  const id = 'solid-' + name;
-  css[id] = await readFile(`src/${name}.css`, 'utf8');
-  // Unchanged sheets are shared. Use an extra sheet for additive changes
-  // or a complete alternate sheet for components with a different layout.
-  tokamak[id] = variants.has(name+'.css') ? await readFile(`themes/tokamak/${name}.css`,'utf8') : css[id];
-  if (variants.has(name+'.extra.css')) tokamak[id] += '\n'+await readFile(`themes/tokamak/${name}.extra.css`,'utf8');
+// Share the responsive layout and controls. Each design can replace a
+// component or extend its rules, keeping every named sheet standalone.
+const sheets = {};
+async function buildDesign(language, base) {
+  const css = {};
+  const folder = language === 'metro' ? 'src' : 'themes/' + language;
+  const variants = new Set(await readdir(folder));
+  // A guide section built from example code (such as the file picker) has no
+  // stylesheet of its own.
+  const exampleOnly = new Set(['file-picker']);
+  for (const name of ['theme', ...components.map(([id]) => id)]) {
+    if (exampleOnly.has(name)) continue;
+    const id = 'solid-' + name;
+    css[id] = variants.has(name+'.css') ? await readFile(folder+'/'+name+'.css','utf8') : base[id];
+    if (variants.has(name+'.extra.css')) css[id] += '\n'+await readFile(folder+'/'+name+'.extra.css','utf8');
+  }
+  sheets[language] = css;
+  const suffix = language === 'metro' ? '' : '.'+language;
+  await writeFile('dist/workbench'+suffix+'.css', Object.values(css).join('\n'));
+  if (suffix) await writeFile('dist/'+language+'.mjs', 'export const css = '+JSON.stringify(css)+';\n');
 }
-await writeFile('dist/workbench.css', Object.values(css).join('\n'));
-
-await writeFile('dist/workbench.tokamak.css', Object.values(tokamak).join('\n'));
-await writeFile('dist/tokamak.mjs', 'export const css = '+JSON.stringify(tokamak)+';\n');
+await buildDesign('metro');
+await buildDesign('tokamak',sheets.metro);
+const editions = Object.keys(designLanguages).filter(id=>id!=='metro');
+for (const id of editions) if (id!=='tokamak') await buildDesign(id,sheets.tokamak);
+const css=sheets.metro;
 await build({entryPoints:['js/example-design.mjs'],bundle:true,format:'iife',outfile:'dist/example-design.js'});
 
 // Both script formats expose the same named sheets and vanilla enhancements.
-const entry = `export { init, getDesignLanguage, setDesignLanguage, getIconSet, setIconSet, notify, closeDialog, placeFloatingBar, removeWithUndo } from './js/index.mjs';\nexport const css = ${JSON.stringify(css)};\n`;
+const entry = `export { init, designLanguages, getDesignLanguage, setDesignLanguage, getIconSet, setIconSet, notify, closeDialog, placeFloatingBar, removeWithUndo } from './js/index.mjs';\nexport const css = ${JSON.stringify(css)};\n`;
 for (const [format, filename] of [['esm', 'workbench.mjs'], ['iife', 'workbench.js']]) {
   await build({
     stdin: { contents: entry, resolveDir: root },
@@ -115,8 +124,8 @@ for(const [group,ids] of groups){
  for(const id of ids){
   const [,title,description]=components.find(([key])=>key===id)||[id,'Design Principles',''];
   const label=title.replace(/\b[a-z]/g,(c,at)=>at&&/^(and|of|the)\b/.test(title.slice(at))?c:c.toUpperCase());
-  const heading=id==='pivot'?'<span class="metro-only">Pivots</span><span class="tokamak-only">Tabs</span>':label;
-  const intro=metroDescriptions[id]?`<span class="metro-only">${escapeHTML(metroDescriptions[id])}</span><span class="tokamak-only">${escapeHTML(description)}</span>`:escapeHTML(description);
+  const heading=id==='pivot'?'<span class="metro-only">Pivots</span><span class="tabs-only">Tabs</span>':label;
+  const intro=metroDescriptions[id]?`<span class="metro-only">${escapeHTML(metroDescriptions[id])}</span><span class="tabs-only">${escapeHTML(description)}</span>`:escapeHTML(description);
   links.push(`<a class="guide-index-link solid-glaze" href="#${id}">${icon(icons[i++])}${heading}</a>`);
   if(id==='principles')continue;
   const html=(await readFile(`examples/parts/${id}.html`,'utf8')).trim();
@@ -155,8 +164,10 @@ await writeFile('examples/index.html',page);
 // Make the starter available to both the local development server and static sites.
 const {zipSync}=await import('fflate');
 const kit={'index.html':new TextEncoder().encode(starter)};
-for(const path of ['LICENSE','dist/workbench.tokamak.css','dist/tokamak.mjs','dist/workbench.css','dist/workbench.js','dist/workbench.mjs','examples/theds.css',
-  'assets/noto-sans.woff2','assets/noto-sans.LICENSE.txt','assets/feather-icons.svg','assets/tokamak-icons.svg','assets/feather-icons.LICENSE.txt','assets/theds.LICENSE.txt']){
+for(const path of ['LICENSE',...editions.flatMap(id=>['dist/workbench.'+id+'.css','dist/'+id+'.mjs']),'dist/workbench.css','dist/workbench.js','dist/workbench.mjs','examples/theds.css',
+  'assets/noto-sans.woff2','assets/noto-sans.LICENSE.txt',...Object.values(designLanguages).map(name=>'assets/'+name+'-icons.svg'),
+  ...(await readdir('assets')).filter(n=>n.endsWith('-icons.LICENSE.txt')).map(n=>'assets/'+n),'assets/theds.LICENSE.txt']){
   kit[path.replace(/^(dist|examples)\//,'')]=new Uint8Array(await readFile(path));
 }
-await writeFile('solid-design-kit.zip',zipSync(kit));
+// A fixed timestamp keeps identical rebuilds byte-for-byte stable.
+await writeFile('solid-design-kit.zip',zipSync(kit,{mtime:new Date(2026,0,1)}));
