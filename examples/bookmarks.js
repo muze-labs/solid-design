@@ -107,13 +107,13 @@
     return `<li data-solid-in="${esc(bookmark.collection)}"><a class="solid-row" id="row-b-${esc(bookmark.id)}" href="#b-${esc(bookmark.id)}">${rowIcon(bookmark)}${esc(bookmark.title)}<span class="solid-row-note">${esc(whereOf(bookmark) + tagsOf(bookmark))}</span><span hidden>${esc([bookmark.note, bookmark.summary].filter(Boolean).join(' '))}</span></a></li>`;
   }
   // saved is a jump list of months, newest first, as People is of
-  // initials: a month's tile opens the index of every month. Each month of a
+  // initials: a month heading opens the index of every month. Each month of a
   // collection is a resource of its own on the pod, so only the months
   // coming into view are loaded; the pod's listing says which months exist.
   const MONTH_NAMES = B.MONTHS.map(name => name.slice(0, 3).toLowerCase());
   const thisYear = B.TODAY.slice(0, 4);
   const monthOf = bookmark => bookmark.saved ? bookmark.saved.slice(0, 7) : 'unknown';
-  // A month's tile names its year only when it isn't this year; the index
+  // A month heading names its year only when it isn't this year; the index
   // says it to screen readers, so tile and heading read the same.
   function monthLabel(month, yearClass) {
     if (month === 'unknown') return '?';
@@ -604,8 +604,8 @@
     if (results) results.textContent = searchStatus(section.dataset.bmReader);
     if (focus) section.querySelector('.bm-reader-tile')?.focus();
   }
-  // The month tile opens the index in place of the entries; Escape or the
-  // tile again closes it.
+  // The month control opens the index in place of the entries; Escape or the
+  // control again closes it.
   function showIndex(section, open) {
     section.querySelector('.bm-reader-index').hidden = !open;
     section.querySelector('.bm-entries').hidden = open;

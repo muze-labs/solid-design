@@ -1,3 +1,32 @@
+// js/lighting.mjs
+var installed = /* @__PURE__ */ new WeakSet();
+function enhanceLighting(doc) {
+  if (installed.has(doc)) return;
+  installed.add(doc);
+  let frame = 0, target, x = 0, y = 0;
+  doc.addEventListener("pointermove", (event) => {
+    if (doc.documentElement.dataset.solidDesign !== "tokamak" || event.pointerType === "touch") return;
+    target = event.target.closest?.(".solid-button,.solid-command,.solid-menu-item,.solid-pivot-header,.solid-row,.solid-glaze");
+    if (!target) return;
+    x = event.clientX;
+    y = event.clientY;
+    if (!frame) frame = doc.defaultView.requestAnimationFrame(() => {
+      frame = 0;
+      if (!target?.isConnected) return;
+      const rect = target.getBoundingClientRect();
+      target.style.setProperty("--solid-x", x - rect.left + "px");
+      target.style.setProperty("--solid-y", y - rect.top + "px");
+    });
+  }, { passive: true });
+  doc.addEventListener("toggle", (event) => {
+    const menu = event.target;
+    if (doc.documentElement.dataset.solidDesign !== "tokamak" || event.newState !== "open" || !menu.matches(".solid-menu")) return;
+    const rect = menu.getBoundingClientRect();
+    menu.style.setProperty("--veil-x", rect.x + rect.width / 2 + "px");
+    menu.style.setProperty("--veil-y", rect.y + rect.height / 2 + "px");
+  }, true);
+}
+
 // js/app.mjs
 function enhanceCorner(corner) {
   const app = corner.parentElement;
@@ -387,11 +416,35 @@ function enhanceValues(group) {
 
 // js/letter-list.mjs
 function enhanceLetterList(list) {
+  const index = list.querySelector(":scope > .solid-jump-index");
+  if (!index) return;
   const doc = list.ownerDocument;
   const win = doc.defaultView;
   const reduceMotion = win.matchMedia("(prefers-reduced-motion: reduce)");
-  const index = list.querySelector(":scope > .solid-jump-index");
-  if (!index) return;
+  const commands = [...doc.querySelectorAll('a.solid-command[href^="#"]')].filter((link) => link.hash === "#" + index.id);
+  const firstLink = () => index.querySelector(".solid-jump[href]");
+  function sync() {
+    const available = !index.hidden && !!firstLink();
+    const headings = list.querySelectorAll(".solid-group-letter > .solid-jump");
+    for (const link of [...headings, ...commands]) {
+      if (available && link.dataset.solidIndexLink) {
+        link.setAttribute("href", link.dataset.solidIndexLink);
+        delete link.dataset.solidIndexLink;
+        if (commands.includes(link)) link.removeAttribute("aria-disabled");
+      } else if (!available && link.hash === "#" + index.id) {
+        link.dataset.solidIndexLink = link.getAttribute("href");
+        link.removeAttribute("href");
+        if (commands.includes(link)) link.setAttribute("aria-disabled", "true");
+      }
+    }
+  }
+  sync();
+  new MutationObserver(sync).observe(index, {
+    attributes: true,
+    attributeFilter: ["hidden", "href"],
+    childList: true,
+    subtree: true
+  });
   function transition(hash, target, direction, box) {
     const root = doc.documentElement;
     box.style.viewTransitionName = "solid-letter-list";
@@ -406,21 +459,33 @@ function enhanceLetterList(list) {
     });
   }
   list.addEventListener("click", (event) => {
-    const link = event.target.closest('a[href^="#"]');
-    if (!link || reduceMotion.matches || !isPlainClick(event)) return;
-    const toIndex = link.hash === `#${index.id}`;
-    const toGroup = index.contains(link);
-    if (!toIndex && !toGroup) return;
-    const target = doc.getElementById(decodeURIComponent(link.hash.slice(1)));
-    if (!target) return;
-    const box = scroller(list);
-    if (doc.startViewTransition && box !== doc.scrollingElement) {
-      event.preventDefault();
-      transition(link.hash, target, toIndex ? "index" : "list", box);
-    } else if (toGroup) {
-      event.preventDefault();
-      navigateKeepingScroll(win, link.hash, box);
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    const link = event.target.closest(".solid-jump[href]");
+    if (!link || !isPlainClick(event)) return;
+    if (doc.documentElement.dataset.solidDesign !== "tokamak") {
+      if (reduceMotion.matches || doc.documentElement.classList.contains("solid-reduce-motion")) return;
+      const toIndex = link.hash === "#" + index.id;
+      const target = doc.getElementById(link.hash.slice(1));
+      if (!target || !toIndex && !index.contains(link)) return;
+      const box = scroller(list);
+      if (doc.startViewTransition && box !== doc.scrollingElement) {
+        event.preventDefault();
+        transition(link.hash, target, toIndex ? "index" : "list", box);
+      } else if (!toIndex) {
+        event.preventDefault();
+        navigateKeepingScroll(win, link.hash, box);
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      return;
+    }
+    if (link.hash === "#" + index.id) {
+      doc.defaultView.requestAnimationFrame(() => {
+        if (index.matches(":target")) firstLink()?.focus({ preventScroll: true });
+      });
+    } else if (index.contains(link)) {
+      const group = doc.getElementById(link.hash.slice(1));
+      if (!group || !list.contains(group)) return;
+      if (!group.hasAttribute("tabindex")) group.tabIndex = -1;
+      group.focus({ preventScroll: true });
     }
   });
 }
@@ -644,7 +709,8 @@ function enhancePivot(pivot) {
     }
     const root = doc.documentElement;
     const rtl = getComputedStyle(pivot).direction === "rtl";
-    root.style.setProperty("--solid-pivot-shift", `${index > from !== rtl ? 3 : -3}rem`);
+    const shift = root.dataset.solidDesign === "tokamak" ? 4.5 : 3;
+    root.style.setProperty("--solid-pivot-shift", `${index > from !== rtl ? shift : -shift}rem`);
     root.dataset.solidPivot = "";
     panels[from].style.viewTransitionName = "solid-pivot-panel";
     const switching = doc.startViewTransition(() => {
@@ -1365,6 +1431,67 @@ function enhanceCommentsToggle(button) {
   sync();
 }
 
+// js/icons.mjs
+var watching = /* @__PURE__ */ Symbol.for("solid-design.iconObserver");
+var pattern = /(^|\/)(?:feather|tokamak)-icons\.svg(#[-\w]+)$/;
+function getIconSet(doc = document) {
+  return doc.documentElement.dataset.solidIcons === "tokamak" ? "tokamak" : "feather";
+}
+function setIconSet(value, doc = document) {
+  const name = value === "tokamak" ? "tokamak" : "feather";
+  const root = doc.documentElement;
+  const previous = getIconSet(doc);
+  root.dataset.solidIcons = name;
+  const update = (use) => {
+    const href = use.getAttribute("href");
+    if (!href) return;
+    const next = href.replace(pattern, "$1" + name + "-icons.svg$2");
+    if (href !== next) use.setAttribute("href", next);
+  };
+  doc[watching]?.disconnect();
+  delete doc[watching];
+  if (name === "tokamak" || previous !== name) doc.querySelectorAll("use[href]").forEach(update);
+  if (name === "tokamak") {
+    const observer = new MutationObserver((records) => {
+      for (const change of records) {
+        if (change.type === "attributes" && change.target.localName === "use") update(change.target);
+        for (const node of change.addedNodes) {
+          if (node.nodeType !== 1) continue;
+          if (node.localName === "use") update(node);
+          else node.querySelectorAll("use[href]").forEach(update);
+        }
+      }
+    });
+    observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
+    doc[watching] = observer;
+  }
+  return name;
+}
+
+// js/design.mjs
+function getDesignLanguage(doc = document) {
+  return doc.documentElement.dataset.solidDesign === "tokamak" ? "tokamak" : "metro";
+}
+function setDesignLanguage(value, doc = document) {
+  const language = value === "tokamak" ? "tokamak" : "metro";
+  const root = doc.documentElement;
+  const previous = root.dataset.solidDesign;
+  const sheets = doc.querySelectorAll('link[rel="stylesheet"][data-solid-sheet]');
+  if (sheets.length && ![...sheets].some((s) => s.dataset.solidSheet === language)) {
+    throw new Error("Missing stylesheet for " + language);
+  }
+  for (const sheet of sheets) {
+    const media = sheet.dataset.solidSheet === language ? "all" : "not all";
+    if (sheet.media !== media) sheet.media = media;
+  }
+  root.dataset.solidDesign = language;
+  setIconSet(language === "tokamak" ? "tokamak" : "feather", doc);
+  if (previous !== language) {
+    doc.dispatchEvent(new CustomEvent("solid-design-change", { detail: { language, previous } }));
+  }
+  return language;
+}
+
 // js/toast.mjs
 var DURATION = 1e4;
 var hosts = /* @__PURE__ */ new WeakMap();
@@ -1459,6 +1586,7 @@ function notify(text, { title = "", document: doc = globalThis.document } = {}) 
 // js/index.mjs
 var enhanced = /* @__PURE__ */ new WeakSet();
 function init(root = document) {
+  enhanceLighting(root.ownerDocument || root);
   enhanceRowMenus(root.ownerDocument || root);
   for (const element of root.querySelectorAll("[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot, [data-solid-reorder], nav.solid-breadcrumbs, .solid-view, input.solid-title-input, .solid-side[id], .solid-colour-picker, [data-solid-comments-toggle], .solid-app > .solid-app-corner")) {
     if (enhanced.has(element)) continue;
@@ -2548,8 +2676,12 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
 export {
   closeDialog,
   css,
+  getDesignLanguage,
+  getIconSet,
   init,
   notify,
   placeFloatingBar,
-  removeWithUndo
+  removeWithUndo,
+  setDesignLanguage,
+  setIconSet
 };

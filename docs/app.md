@@ -1,5 +1,7 @@
 # App shell
 
+This page describes the Metro defaults. See [switching designs](design-languages.md) and [Tokamak conventions](tokamak.md) for the alternative presentation.
+
 `src/app.css` · see it live in the [component guide](../examples/index.html#app)
 
 The title sits at the top, the view's commands in an application bar ([Command bar](command-bar.md)) at the bottom, and global controls (account, connection, theme) in a slanted corner at the top right. This keeps a large title free of toolbars.

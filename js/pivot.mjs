@@ -89,7 +89,8 @@ export function enhancePivot(pivot) {
     }
     const root = doc.documentElement;
     const rtl = getComputedStyle(pivot).direction === 'rtl';
-    root.style.setProperty('--solid-pivot-shift', `${(index > from) !== rtl ? 3 : -3}rem`);
+    const shift = root.dataset.solidDesign === 'tokamak' ? 4.5 : 3;
+    root.style.setProperty('--solid-pivot-shift', `${(index > from) !== rtl ? shift : -shift}rem`);
     root.dataset.solidPivot = '';
     panels[from].style.viewTransitionName = 'solid-pivot-panel';
     const switching = doc.startViewTransition(() => {

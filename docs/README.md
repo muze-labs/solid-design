@@ -1,5 +1,7 @@
 # Component documentation
 
+This page describes the Metro defaults. See [switching designs](design-languages.md) and [Tokamak conventions](tokamak.md) for the alternative presentation.
+
 How to use each component: its markup, when to use it, why it works the way it does, and any optional JavaScript hooks. The CSS in `src/` keeps only short comments that point here. The [component guide](../examples/index.html) shows each one live.
 
 ## Theme and foundations

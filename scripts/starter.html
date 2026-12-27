@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reading preferences</title>
+  <link rel="stylesheet" href="theds.css">
+  <link rel="stylesheet" href="workbench.css" data-solid-sheet="metro">
+  <link rel="stylesheet" href="workbench.tokamak.css" data-solid-sheet="tokamak" media="not all">
+</head>
+<body class="solid-theme">
+  <main class="solid-app-content">
+    <h1 class="solid-title">Reading Preferences</h1>
+    <label class="solid-field">Design language
+      <select id="design" class="solid-control">
+        <option value="metro">Metro</option>
+        <option value="tokamak">Tokamak</option>
+      </select>
+    </label>
+    <label class="solid-switch-field">
+      <span class="solid-switch-label">Show headings</span>
+      <input class="solid-switch" type="checkbox" role="switch" checked>
+    </label>
+    <h2 class="solid-section-title">Chapter One</h2>
+    <p>Use the switch to change the reading view.</p>
+  </main>
+  <script src="workbench.js"></script>
+  <script>
+    SolidWorkbenchDesign.init()
+    document.querySelector('#design').onchange = function () {
+      SolidWorkbenchDesign.setDesignLanguage(this.value)
+    }
+    document.querySelector('input').onchange = function () {
+      document.querySelector('h2').hidden = !this.checked
+    }
+  </script>
+</body>
+</html>

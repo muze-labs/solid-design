@@ -1,5 +1,7 @@
 # Tabs
 
+This page describes the Metro defaults. See [switching designs](design-languages.md) and [Tokamak conventions](tokamak.md) for the alternative presentation.
+
 `src/pivot.css` · see it live in the [component guide](../examples/index.html#pivot)
 
 Views of one subject side by side, switched by their headers or by swiping the content sideways. Headers are one or two lowercase words in large light type; the current one is in full colour. Keep content that pans sideways, such as a map, out of tabs.

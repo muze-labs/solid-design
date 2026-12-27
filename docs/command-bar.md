@@ -1,5 +1,7 @@
 # Command bar
 
+This page describes the Metro defaults. See [switching designs](design-languages.md) and [Tokamak conventions](tokamak.md) for the alternative presentation.
+
 `src/command-bar.css` · see it live in the [component guide](../examples/index.html#command-bar)
 
 An application bar on flat grey chrome holding the most frequent actions for the current view. Aim for two or three commands on a phone and no more than four; put occasional actions in a [menu](menu.md) behind `more` at the end of the bar. Command labels display in lowercase.

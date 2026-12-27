@@ -1,5 +1,7 @@
 # Grouped list
 
+This page describes the Metro defaults. See [switching designs](design-languages.md) and [Tokamak conventions](tokamak.md) for the alternative presentation.
+
 `src/grouped-list.css` · see it live in the [component guide](../examples/index.html#grouped-list)
 
 Lead with the item name in large light type (`solid-row`), with an optional secondary detail (`solid-row-note`) when it helps distinguish similar items. Group headings (`solid-group-title`) display in the accent colour and in lowercase.

@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bookmarks · Solid Workbench</title>
   <link rel="stylesheet" href="theds.css">
-  <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="../dist/workbench.css" data-solid-sheet="metro">
+  <link rel="stylesheet" href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak" media="not all">
   <link rel="stylesheet" href="bookmarks.css">
+  <link rel="stylesheet" href="bookmarks.tokamak.css" data-solid-sheet="tokamak" media="not all">
+  <script src="../dist/example-design.js"></script>
   <script>
     // Apply saved light/dark, accent and accessibility choices before the first paint; otherwise follow the system.
     const savedMode = localStorage.getItem('solid-guide-mode');
@@ -101,7 +104,7 @@
 
           <!-- Tags: yours and those of the collections you follow, as one. -->
           <section class="solid-pivot-panel solid-letter-list" id="bm-tags" aria-label="Tags">
-            <p id="bm-letters-hint" hidden>Shows all initials</p>
+            <p id="bm-letters-hint" hidden>Go to the alphabet index</p>
             <nav class="solid-jump-index" id="bm-letters" aria-label="Jump to initial"></nav>
             <p class="bm-lead">Your tags and those of the people you follow. The same word in any case is one tag.</p>
             <div data-bm-tags></div>

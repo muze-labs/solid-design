@@ -219,7 +219,7 @@
     const set = (key, text) => {
       for (const el of document.querySelectorAll(`[data-summary="${key}"]`)) el.textContent = text;
     };
-    set('appearance', `${modeLabel} · ${accentDisplayName()}`);
+    set('appearance', `${Prefs.getDesignLanguage()==='metro'?'Metro':'Tokamak'} · ${modeLabel} · ${accentDisplayName()}`);
 
     const a11yBits = [`${Prefs.getTextScale()}% text`, Prefs.getDensity()];
     if (Prefs.getMotion() === 'reduce') a11yBits.push('reduced motion');
@@ -259,6 +259,8 @@
   }
 
   // --- 1. Appearance controls ---
+  document.addEventListener('solid-design-change', updateSummaries);
+  document.getElementById('prefs-design').addEventListener('change', () => recordChange());
   function syncThemeRadios() {
     const mode = Prefs.getMode();
     for (const radio of document.querySelectorAll('input[name="prefs-theme"]')) {
@@ -667,6 +669,7 @@
     modalPreview.showModal();
   });
   document.getElementById('prefs-reset-appearance')?.addEventListener('click', () => {
+    Prefs.setDesignLanguage('metro');
     Prefs.setMode('system');
     Prefs.setAccent('blue');
     Prefs.setTextScale('100');

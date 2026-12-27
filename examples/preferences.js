@@ -188,6 +188,8 @@
 
   window.SolidPreferences = {
     PALETTE,
+    getDesignLanguage: window.SolidExampleDesign.get,
+    setDesignLanguage: window.SolidExampleDesign.set,
     isDark,
     getMode, setMode,
     getAccent, setAccent,

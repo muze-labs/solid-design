@@ -1,5 +1,7 @@
 # Solid Workbench Design: notes for agents
 
+The visual guidance below describes Metro, the default. Keep shared markup and Feather symbol IDs compatible with both designs. See [switching designs](docs/design-languages.md) and [Tokamak conventions](docs/tokamak.md). Run `npm test` after changes.
+
 This repository builds a set of usable CSS-only UI components and documentation for Solid Workbench—apps that keep their data in Solid pods—so developers can build component libraries and new apps that fit in visually with Solid Workbench. It may eventually merge into Solid Workbench's `solid-design` package, but stays separate for now. Everything implemented so far is considered ready for adoption alongside Solid Workbench (alpha / pre-alpha), targeting current latest browsers until a stable release fixes a support baseline.
 
 The architecture and interaction notes below—and the example apps in `examples/`—exist only to explain UI and UX design choices, not as a runtime or Solid client specification. This file records which design choices are settled, and why, so you can follow them rather than redesign them.

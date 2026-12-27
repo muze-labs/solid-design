@@ -1,5 +1,7 @@
 # Alphabet index
 
+This page describes the Metro defaults. See [switching designs](design-languages.md) and [Tokamak conventions](tokamak.md) for the alternative presentation.
+
 `src/jump-index.css` · see it live in the [component guide](../examples/index.html#jump-index)
 
 ## A list grouped by initial

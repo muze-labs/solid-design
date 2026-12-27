@@ -1,3 +1,4 @@
+import { enhanceLighting } from './lighting.mjs';
 import { enhanceCorner } from './app.mjs';
 import { enhanceBreadcrumbs } from './breadcrumbs.mjs';
 import { enhanceDialog } from './dialog.mjs';
@@ -17,6 +18,8 @@ import { enhanceValidation } from './validate.mjs';
 import { enhanceColourPicker } from './colour-picker.mjs';
 import { enhanceCommentsToggle } from './comments.mjs';
 
+export { getIconSet, setIconSet } from './icons.mjs';
+export { getDesignLanguage, setDesignLanguage } from './design.mjs';
 export { notify } from './toast.mjs';
 export { closeDialog } from './dialog.mjs';
 export { placeFloatingBar } from './selection-bar.mjs';
@@ -25,6 +28,7 @@ export { removeWithUndo } from './row-actions.mjs';
 const enhanced = new WeakSet();
 
 export function init(root = document) {
+  enhanceLighting(root.ownerDocument || root);
   enhanceRowMenus(root.ownerDocument || root);
   for (const element of root.querySelectorAll('[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot, [data-solid-reorder], nav.solid-breadcrumbs, .solid-view, input.solid-title-input, .solid-side[id], .solid-colour-picker, [data-solid-comments-toggle], .solid-app > .solid-app-corner')) {
     if (enhanced.has(element)) continue;

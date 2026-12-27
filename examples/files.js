@@ -153,7 +153,7 @@
     header.querySelector('.files-location, .solid-context')?.remove();
     header.insertAdjacentHTML('afterbegin', F.location(at));
     const name = F.nameOf(at);
-    header.querySelector('.solid-title').textContent = name.toLowerCase();
+    header.querySelector('.solid-title').textContent = F.parentOf(at) ? name : 'Files';
     document.querySelector('[data-files-scope] option[value="pod"]').textContent = `all of ${F.PODS[F.podOf(at)].label}`;
     document.title = `${name} · Files`;
     master.setAttribute('aria-label', `In ${name}`);

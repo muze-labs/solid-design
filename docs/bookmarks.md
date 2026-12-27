@@ -1,5 +1,7 @@
 # Bookmarks (example app)
 
+This page describes the Metro defaults. See [switching designs](design-languages.md) and [Tokamak conventions](tokamak.md) for the alternative presentation.
+
 Saving links and places in documents, with a note on why, and seeing what the people you follow save. The example is [Bookmarks](../examples/bookmarks.html); its styles are in `examples/bookmarks.css`, its pretend data in `examples/bookmarks-data.js` and the behaviour shown in `examples/bookmarks.js`.
 
 It draws the screens for Workbench's [Social Bookmarks design](https://github.com/muze-labs/solid-workbench/blob/main/design/solid-social-bookmarks-design.md), which says what the app does and why. This page says how it looks and which components it uses.

@@ -2,7 +2,7 @@
   "name": "@muze-labs/solid-workbench-design",
   "version": "0.1.0",
   "private": true,
-  "description": "Workbench components and HTML patterns for The DS",
+  "description": "Solid Design for Solid Workbench and The DS, with Metro and Tokamak",
   "type": "module",
   "license": "MIT",
   "exports": {
@@ -10,17 +10,24 @@
     "./styles.css": "./dist/workbench.css",
     "./script.js": "./dist/workbench.js",
     "./feather-icons.svg": "./assets/feather-icons.svg",
-    "./src/*": "./src/*"
+    "./src/*": "./src/*",
+    "./tokamak.css": "./dist/workbench.tokamak.css",
+    "./tokamak": "./dist/tokamak.mjs",
+    "./tokamak-icons.svg": "./assets/tokamak-icons.svg"
   },
   "scripts": {
     "build": "node scripts/build.mjs",
-    "dev": "node scripts/build.mjs && node scripts/serve.mjs"
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs",
+    "test": "node scripts/build.mjs && node scripts/check.mjs",
+    "site": "npm run build && node scripts/site.mjs"
   },
   "peerDependencies": {
     "@muze-nl/theds": "^0.2.7"
   },
   "devDependencies": {
+    "@fontsource-variable/noto-sans": "^6.0.1",
     "@muze-nl/theds": "0.2.9",
-    "esbuild": "0.28.2"
+    "esbuild": "0.28.2",
+    "fflate": "^0.8.4"
   }
 }

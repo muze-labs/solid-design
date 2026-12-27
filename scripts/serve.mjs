@@ -21,6 +21,7 @@ const types = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.woff2': 'font/woff2',
+  '.zip': 'application/zip',
   '.txt': 'text/plain; charset=utf-8'
 };
 
@@ -68,6 +69,6 @@ function rebuild() {
       });
   }, 100);
 }
-for (const input of ['src', 'js', 'examples/parts', 'examples/guide.template.html', 'scripts/build.mjs']) {
+for (const input of ['src', 'themes', 'js', 'scripts/starter.html', 'scripts/icons.mjs', 'assets/feather-icons.svg', 'examples/parts', 'examples/guide.template.html', 'scripts/build.mjs']) {
   watch(path.join(root, input), { recursive: true }, rebuild);
 }
