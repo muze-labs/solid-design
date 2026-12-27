@@ -222,7 +222,31 @@ async function run(theme) {
   key(doc.activeElement, 'Escape');
   selection.removeAllRanges();
 }
+async function checkHiddenPeople() {
+  // The guide loads People before the App Shell section is displayed.
+  const people = find('#app iframe').contentDocument;
+  const root = people.documentElement;
+  const original = root.className;
+  try {
+    root.className = 'solid-accent-teal';
+    await delay(50);
+    await page('app');
+    const studio = () => people.querySelector(
+      '[data-books] [data-solid-collection="studio"]'
+    );
+    for (let attempt = 0; attempt < 20; attempt++) {
+      if (studio() && studio().dataset.solidAccent !== 'teal') break;
+      await delay(50);
+    }
+    check(studio(), 'People opens from the hidden App Shell example');
+    check(studio().dataset.solidAccent !== 'teal',
+      'Studio colour avoids the accent set while hidden');
+  } finally {
+    root.className = original;
+  }
+}
 try {
+  await checkHiddenPeople();
   for (const language of ['metro','tokamak']) await run(language);
   status.textContent = 'Passed in Metro and Tokamak';
 } catch (error) {
