@@ -2632,10 +2632,20 @@ select.solid-control:not([multiple], [size]):dir(rtl){background-position:.8rem 
     position:relative;min-block-size:2.65rem;padding:.1rem;
     background:var(--solid-selected);font-size:.98rem;
   }
-  .solid-zoom-grid .solid-zoom-choice[data-amount]::after {
+  /* Activity is secondary to the month label and the current selection. */
+  .solid-zoom-choice[data-amount]::after {
     content:"";position:absolute;inset-inline-start:10%;bottom:.3rem;
-    block-size:3px;inline-size:calc(.8 * var(--solid-zoom-amount));background:currentColor;
-    border-radius:var(--solid-radius);
+    block-size:2px;inline-size:calc(.8 * var(--solid-zoom-amount));
+    background:var(--solid-muted);opacity:.55;border-radius:var(--solid-radius);
+  }
+  .solid-zoom-choice[data-amount][aria-current]::after {background:currentColor}
+  .solid-high-contrast .solid-zoom-choice[data-amount]::after {
+    background:currentColor;opacity:1;block-size:3px;
+  }
+  @media (prefers-contrast:more), (forced-colors:active) {
+    .solid-zoom-choice[data-amount]::after {
+      background:currentColor;opacity:1;block-size:3px;forced-color-adjust:none;
+    }
   }
   .solid-zoom-outline .solid-zoom-choice {inline-size:100%;justify-content:start;text-align:start}
   .solid-zoom-outline .solid-zoom-part {
