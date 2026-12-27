@@ -1,12 +1,31 @@
-# Solid Workbench Design: notes for agents
+# Solid Design for agents
 
 The visual guidance below describes Metro, the default. Keep shared markup and Feather symbol IDs compatible with all five designs. See [switching designs](docs/design-languages.md) and [Tokamak conventions](docs/tokamak.md). Run `npm test` after changes.
 
-This repository builds a set of usable CSS-only UI components and documentation for Solid Workbench—apps that keep their data in Solid pods—so developers can build component libraries and new apps that fit in visually with Solid Workbench. It may eventually merge into Solid Workbench's `solid-design` package, but stays separate for now. Everything implemented so far is considered ready for adoption alongside Solid Workbench (alpha / pre-alpha), targeting current latest browsers until a stable release fixes a support baseline.
+Solid Design is a style guide for the [Solid ecosystem](https://solid-project.org/)
+and the wider web. Use “Solid” for the ecosystem of apps and data pods and
+“SolidJS” for the JavaScript framework. Treat these as independent choices.
 
-The architecture and interaction notes below—and the example apps in `examples/`—exist only to explain UI and UX design choices, not as a runtime or Solid client specification. This file records which design choices are settled, and why, so you can follow them rather than redesign them.
+Describe each pattern in terms of the task it helps
+someone complete. Show how to use it with ordinary HTML and CSS, and explain
+which interactions require JavaScript. Keep the guidance useful across
+frameworks and storage services. The components target current browsers.
+
+The example apps illustrate design choices. Treat details specific to Solid
+Workbench as examples of applying the guide. Keep the distinction between
+a UI pattern and an app's data or protocol requirements clear.
 
 The [README](README.md) explains the goals, setup and links to every component's documentation in [docs/](docs/README.md). The [component guide](examples/index.html) shows each component live, with its markup. Run `npm run dev` and open <http://127.0.0.1:8000/>; the pages need the server, not `file://`.
+
+## Before designing or changing UI
+
+Start with [Choose components by task](docs/choose-components.md).
+Read the matching component notes and authored example, then inspect the
+enhancement if behaviour changes. Reuse the prepared interaction and its
+accessibility behaviour. If it does not fit, identify the missing behaviour
+before introducing a new pattern. Add a task entry for each new component.
+The [Solid Design skill](skills/solid-design/SKILL.md) also covers adopting
+these designs in a host app.
 
 ## Where things are
 

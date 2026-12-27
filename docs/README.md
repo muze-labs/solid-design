@@ -1,4 +1,9 @@
-# Component documentation
+# Solid Design components
+
+Use these patterns to build apps for the [Solid ecosystem](https://solid-project.org/)
+and the wider web.
+[Choose a design by task](choose-components.md) to find the relevant notes
+and editable examples, or browse by component below.
 
 This page describes the Metro defaults. See [switching designs](design-languages.md) and [Tokamak conventions](tokamak.md) for the alternative presentation.
 

@@ -1,4 +1,5 @@
-import {readFileSync} from 'node:fs';
+import {readFileSync, statSync} from 'node:fs';
+import {dirname, resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
@@ -24,6 +25,29 @@ assert.doesNotMatch(page,/icon above a short label|initial as an accent tile|Sho
 const ids=[...page.matchAll(/<section class="guide-pattern" id="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(new Set(ids).size,53);
 for (const id of ids) assert.ok(page.includes('href="#'+id+'"'),id);
+
+// Agents start from a task and need to reach a real, editable example.
+const chooser = 'docs/choose-components.md';
+const examples = new Set();
+for (const file of [chooser, 'skills/solid-design/SKILL.md']) {
+  for (const [, target] of read(file).matchAll(/\]\(([^)]+)\)/g)) {
+    if (target.startsWith('https://')) continue;
+    const [path, fragment] = target.split('#');
+    const linked = resolve(dirname(file), path);
+    assert.ok(statSync(linked, {throwIfNoEntry:false})?.isFile(), file + ' → ' + target);
+    if (linked === resolve('examples/index.html') && fragment) {
+      assert.ok(ids.includes(fragment), 'Missing guide section ' + fragment);
+    }
+    if (file === chooser) examples.add(linked);
+  }
+}
+const components = ids.filter(id => !['overview','start','principles','examples'].includes(id));
+for (const id of components) {
+  const example = id === 'data-grid' ? 'examples/film.html' : 'examples/parts/' + id + '.html';
+  assert.ok(examples.has(resolve(example)), 'Add a task linking to ' + example + ' in ' + chooser);
+}
+console.log('Verified the skill links and task guide for', components.length, 'component examples.');
+
 const kit=unzipSync(readFileSync('solid-design-kit.zip'));
 assert.equal(new TextDecoder().decode(kit['workbench.css']),styles);
 assert.equal(new TextDecoder().decode(kit['index.html']),read('scripts/starter.html'));
