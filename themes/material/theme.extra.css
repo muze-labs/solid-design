@@ -22,3 +22,15 @@
     --solid-ease:cubic-bezier(.2,0,0,1);
   }
 }
+
+@layer component {
+  /* Keep the accent hue in a lightness range that separates the mark
+     from both the text and the surface. Limit chroma to reduce clipping. */
+  .solid-prose :is(caption, figcaption) mark {
+    color: light-dark(black, white);
+    background-color: light-dark(
+      lch(from var(--solid-accent) 55 min(c, 40) h),
+      lch(from var(--solid-accent) 48 min(c, 33) h)
+    );
+  }
+}

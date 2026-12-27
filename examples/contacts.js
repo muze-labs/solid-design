@@ -46,9 +46,9 @@
     if (name) probe.className = `solid-accent-${name}`;
     probe.style.cssText = 'position:absolute;inline-size:0;block-size:0;background:var(--solid-accent)';
     document.body.append(probe);
-    const rgb = getComputedStyle(probe).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(Number);
+    const channels = getComputedStyle(probe).backgroundColor.match(/[\d.]+/g);
     probe.remove();
-    return rgb;
+    return channels?.length >= 3 ? channels.slice(0, 3).map(Number) : null;
   }
   function hsl([r, g, b]) {
     [r, g, b] = [r / 255, g / 255, b / 255];
@@ -64,9 +64,20 @@
     const dh = Math.abs(x.h - y.h);
     return Math.min(dh, 360 - dh) < 30;
   }
+  // Firefox can return empty computed colours in a hidden iframe. Keep
+  // the existing book colours and retry when the frame gets a layout.
+  const whenVisible = new ResizeObserver(refreshColours);
   function assignColours() {
     const accent = rgbOf('');
-    const free = name => !closeTo(rgbOf(name), accent);
+    if (!accent) {
+      whenVisible.observe(document.body);
+      return;
+    }
+    whenVisible.disconnect();
+    const free = name => {
+      const colour = rgbOf(name);
+      return colour && !closeTo(colour, accent);
+    };
     // Each keeps its own colour where it can; only those near the accent move.
     const books = ORDER.map(id => BOOKS[id]);
     const used = new Set(books.map(book => book.preferred));
@@ -460,14 +471,17 @@
 
   // Choosing another accent, here or in another example page, can move an
   // address book to another colour.
-  new MutationObserver(() => {
+  function refreshColours() {
     const before = ORDER.map(id => BOOKS[id].colour).join();
     assignColours();
     if (ORDER.map(id => BOOKS[id].colour).join() === before) return;
     renderBooks();
     refilter();
     update();
-  }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  }
+  new MutationObserver(refreshColours).observe(document.documentElement, {
+    attributes: true, attributeFilter: ['class']
+  });
   // Your own row stays out of a search: it finds people in the books.
   document.getElementById('contact-search')?.addEventListener('input', event => {
     const me = document.querySelector('[data-contact-me]');
