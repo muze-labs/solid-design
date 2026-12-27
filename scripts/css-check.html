@@ -28,7 +28,7 @@ async function specimen(id, bundle) {
   const setup = part === 'calendar' ? "import {calendar as start} from './calendar.mjs'"
     : part === 'media-cards' ? 'const start = () => {}'
     : "import {planningList as start} from './planning-lists.mjs'";
-  return `<!doctype html><base href="/examples/"><link rel="stylesheet" href="theds.css">
+  return `<!doctype html><base href="/examples/"><link rel="stylesheet" href="/examples/theds.css">
     ${links.join('')}
     <script src="../dist/example-design.js"><\/script>
     <body class="solid-theme"><main>${await response.text()}</main>
