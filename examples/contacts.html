@@ -5,9 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>People · Solid Workbench</title>
   <link rel="stylesheet" href="theds.css">
-  <link rel="stylesheet" href="../dist/workbench.css">
-  <link rel="stylesheet" href="files.css">
+  <link rel="stylesheet" href="../dist/workbench.css" data-solid-sheet="metro">
+  <link rel="stylesheet" href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak" media="not all">
+  <link rel="stylesheet" href="files.css" data-solid-sheet="metro">
+  <link rel="stylesheet" href="files.tokamak.css" data-solid-sheet="tokamak" media="not all">
   <link rel="stylesheet" href="contacts.css">
+  <script src="../dist/example-design.js"></script>
   <script>
     // Apply saved light/dark, accent and accessibility choices before the first paint; otherwise follow the system.
     const savedMode = localStorage.getItem('solid-guide-mode');
@@ -59,7 +62,7 @@
     </header>
     <div class="solid-list-detail solid-list-detail-page">
       <section class="solid-master solid-letter-list" id="people" data-solid-filter aria-label="People in the shown address books">
-        <p id="letters-hint" hidden>Shows all initials</p>
+        <p id="letters-hint" hidden>Go to the alphabet index</p>
         <nav class="solid-jump-index" id="letters" aria-label="Jump to initial"></nav>
         <div class="solid-empty" data-solid-empty hidden>
           <p class="solid-empty-title">no one found</p>

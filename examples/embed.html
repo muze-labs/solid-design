@@ -9,8 +9,10 @@
        (mode) and the colour it is shown on (fill, an oklch() colour).
        Everything else comes over the capability bus (embed-page.js). -->
   <link rel="stylesheet" href="theds.css">
-  <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="../dist/workbench.css" data-solid-sheet="metro">
+  <link rel="stylesheet" href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak" media="not all">
   <link rel="stylesheet" href="embed.css">
+  <script src="../dist/example-design.js"></script>
   <script>
     (() => {
       const params = new URLSearchParams(location.search);

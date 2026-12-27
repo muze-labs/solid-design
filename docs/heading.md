@@ -1,5 +1,7 @@
 # Headings
 
+This page describes the Metro defaults. See [switching designs](design-languages.md) and [Tokamak conventions](tokamak.md) for the alternative presentation.
+
 `src/heading.css` · see it live in the [component guide](../examples/index.html#heading)
 
 Put the app or context in a small uppercase label above a large, light page title. Write collection titles in lowercase. On detail pages, give the person or document name the strongest type (`solid-section-title`).

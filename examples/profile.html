@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Profile · Solid Workbench</title>
   <link rel="stylesheet" href="theds.css">
-  <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="../dist/workbench.css" data-solid-sheet="metro">
+  <link rel="stylesheet" href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak" media="not all">
   <link rel="stylesheet" href="profile.css">
+  <script src="../dist/example-design.js"></script>
   <script>
     // Apply saved light/dark, accent and accessibility choices before the first paint; otherwise follow the system.
     const savedMode = localStorage.getItem('solid-guide-mode');

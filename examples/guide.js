@@ -1,75 +1,171 @@
-// Guide only: show one section at a time. The index links, the previous and
-// next links at the end of each section, and any link to something inside a
-// section switch to that section. The choice is remembered; a script in <head>
-// applies it before the first paint.
 (() => {
-  const root = document.documentElement.classList;
-  const toggle = document.getElementById('guide-one');
-  const sections = [...document.querySelectorAll('.guide-pattern')];
-  const links = [...document.querySelectorAll('.guide-index-link')];
-  let current = sections[0];
+  const $ = id => document.getElementById(id);
+  const all = selector => [...document.querySelectorAll(selector)];
+  const links = all('.guide-index-link');
+  const pages = $('content');
+  document.documentElement.classList.add('guide-one');
 
-  // Previous and next links, shown in one-section mode.
-  sections.forEach((section, index) => {
-    const pager = document.createElement('nav');
-    pager.className = 'guide-pager';
-    pager.setAttribute('aria-label', 'Previous and next section');
-    for (const [other, direction] of [[sections[index - 1], 'previous'], [sections[index + 1], 'next']]) {
-      if (!other) continue;
-      const link = document.createElement('a');
-      link.className = `guide-pager-link guide-pager-${direction}`;
-      link.href = `#${other.id}`;
-      const label = document.createElement('span');
-      label.className = 'guide-pager-label';
-      label.textContent = direction;
-      // The space keeps label and name apart in the link's accessible name.
-      link.append(label, ' ', other.querySelector('h2').textContent.trim());
-      pager.append(link);
+  function drawer(open) {
+    $('sections').classList.toggle('open',open);
+    $('drawer').setAttribute('aria-expanded',open);
+    document.querySelector('.scrim').hidden = !open;
+    pages.inert = open;
+    if (open) $('sections').querySelector('[aria-current]')?.focus();
+  }
+  $('drawer').onclick = () => drawer(!$('sections').matches('.open'));
+  document.querySelector('.scrim').onclick = () => drawer(false);
+  matchMedia('(max-width:56rem)').onchange = () => drawer(false);
+  function show() {
+    const target = $(location.hash.slice(1));
+    const page = target?.closest('.guide-pattern') || $('overview');
+    drawer(false);
+    for (const section of all('.guide-pattern')) section.toggleAttribute('data-current',section===page);
+    for (const link of links) {
+      if (link.hash==='#'+page.id) {
+        link.setAttribute('aria-current','page');
+        link.scrollIntoView({block:'nearest'});
+      } else link.removeAttribute('aria-current');
     }
-    section.append(pager);
+    document.title = (page=== $('overview')?'Component guide':page.querySelector('h2').innerText)+' · Solid Design';
+    pages.scrollTop=0;
+    if (target && target!==page && page.contains(target)) target.scrollIntoView({block:'nearest'});
+  }
+  window.addEventListener('hashchange',()=>{
+    const target=$(location.hash.slice(1));
+    // Let components own their internal anchors and keyboard focus.
+    if(target===pages || target?.closest('.guide-pattern[data-current] .guide-specimen')) return;
+    show();
+    pages.focus({preventScroll:true});
   });
-
-  const targetOf = hash => {
-    const id = decodeURIComponent(hash.slice(1));
-    return id ? document.getElementById(id) : null;
+  show();
+  const search = $('find'), results = $('matches');
+  function closeSearch() { results.hidden=true; search.value=''; search.blur(); }
+  function searchPages() {
+    drawer(false);
+    const query=search.value.toLowerCase().trim();
+    results.replaceChildren();
+    for(const link of links) {
+      const section=$(link.hash.slice(1));
+      const text=[link.textContent, link.hash, section.querySelector('.guide-description')?.textContent].join(' ');
+      if (!text.toLowerCase().includes(query)) continue;
+      const item=link.cloneNode(true);
+      item.removeAttribute('aria-current');
+      item.className='';
+      results.append(item);
+    }
+    if (!results.children.length) results.append(Object.assign(document.createElement('p'),{textContent:'No matching components'}));
+    results.hidden=false;
+  }
+  search.oninput=search.onfocus=searchPages;
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a');
+    if (!e.target.closest('.find') || a) closeSearch();
+    if (a?.hash===location.hash && a.getAttribute('href')?.startsWith('#') && !a.closest('.guide-specimen')) show();
+    if(a?.closest('dialog')) a.closest('dialog').close();
+    if(a?.closest('[popover]')) a.closest('[popover]').hidePopover();
+  });
+  document.addEventListener('keydown',e=>{
+    if (document.querySelector('dialog:modal')) return;
+    if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k') {
+      e.preventDefault(); search.focus(); search.select();
+    } else if (e.key==='Escape') {
+      if (!results.hidden) closeSearch();
+      if ($('sections').matches('.open')) {drawer(false);$('drawer').focus();}
+    } else if(e.target.closest('.find') && !results.hidden) {
+      const list=[search,...results.querySelectorAll('a')], i=list.indexOf(e.target);
+      if (e.key==='Enter'&&i===0) list[1]?.click();
+      if (['ArrowDown','ArrowUp'].includes(e.key)) {
+        e.preventDefault(); list[(i+(e.key==='ArrowDown'?1:-1)+list.length)%list.length].focus();
+      }
+    }
+  });
+  document.querySelector('.find').onfocusout=e=>{
+    if(e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) closeSearch();
   };
 
-  function show(section) {
-    if (section) current = section;
-    const one = root.contains('guide-one');
-    for (const each of sections) each.toggleAttribute('data-current', each === current);
-    for (const link of links) {
-      if (one && link.hash === `#${current.id}`) link.setAttribute('aria-current', 'true');
-      else link.removeAttribute('aria-current');
-    }
-    // Open the index group that holds the current section; the others close.
-    const group = links.find(link => link.hash === `#${current.id}`)?.closest('details');
-    if (group && section) group.open = true;
+  const prefs=window.SolidPreferences;
+  function refresh(){
+    for(const b of all('[data-scheme]')) b.setAttribute('aria-pressed',b.dataset.scheme===prefs.getMode());
+    $('scheme').value=prefs.getMode();
+    $('compact').checked=prefs.getDensity()==='compact';
+    $('reduce').checked=prefs.getMotion()==='reduce';
+    $('contrast').checked=prefs.getContrast()==='high';
+    const a=prefs.getAccent();
+    $('colour').value=a.startsWith('#')?a:prefs.PALETTE.find(x=>x.name===a)?.hex||(prefs.getDesignLanguage()==='metro'?'#0050ef':'#236fc8');
   }
-
-  addEventListener('hashchange', () => {
-    const target = targetOf(location.hash);
-    const section = target?.closest('.guide-pattern');
-    if (!section) return;
-    // The browser could not scroll to a target in a hidden section.
-    const wasHidden = root.contains('guide-one') && section !== current;
-    show(section);
-    if (wasHidden) target.scrollIntoView();
+  for(const b of all('[data-scheme]')) b.onclick=()=>{prefs.setMode(b.dataset.scheme);refresh()};
+  for(const b of all('[data-accent]')) b.addEventListener('click',refresh);
+  $('scheme').onchange=e=>{prefs.setMode(e.target.value);refresh()};
+  $('compact').onchange=e=>prefs.setDensity(e.target.checked?'compact':'comfortable');
+  $('reduce').onchange=e=>prefs.setMotion(e.target.checked?'reduce':'system');
+  $('contrast').onchange=e=>prefs.setContrast(e.target.checked?'high':'system');
+  $('colour').oninput=e=>prefs.setAccent(e.target.value);
+  $('defaults').onclick=()=>{
+    prefs.setDesignLanguage('metro');prefs.setMode('system');prefs.setAccent('blue');prefs.setDensity('comfortable');
+    prefs.setMotion('system');prefs.setContrast('system');prefs.setTextScale('100');refresh();
+  };
+  document.addEventListener('solid-design-change',()=>{
+    refresh();
+    const current=document.querySelector('.guide-pattern[data-current]');
+    if(current) document.title=(current.id==='overview'?'Component guide':current.querySelector('h2').innerText)+' · Solid Design';
+    // A material deep link has no equivalent target in Metro.
+    if (location.hash.startsWith('#mat-') && prefs.getDesignLanguage()==='metro') {
+      history.replaceState(null,'','#principles');
+      pages.scrollTop=0;
+    }
   });
+  document.addEventListener('solid-preferences-sync',refresh);
+  refresh();
 
-  toggle.checked = root.contains('guide-one');
-  toggle.addEventListener('change', () => {
-    // Stay with the section in view.
-    const inView = sections.find(section => section.getBoundingClientRect().bottom > 80) || current;
-    root.toggle('guide-one', toggle.checked);
-    localStorage.setItem('solid-guide-one', toggle.checked ? 'on' : '');
-    show(inView);
-    if (toggle.checked) inView.scrollIntoView({ block: 'nearest' });
-  });
-
-  show(targetOf(location.hash)?.closest('.guide-pattern'));
+  const {notify,closeDialog}=SolidWorkbenchDesign;
+  const source=$('source-dialog');
+  for(const b of all('[data-snippet]')) b.onclick=()=>{
+    const article=b.closest('article');
+    const sample=article.querySelector('.sample').cloneNode(true);
+    for(const el of sample.querySelectorAll('[style]')) el.removeAttribute('style');
+    $('source-heading').textContent=b.dataset.snippet;
+    source.querySelector('code').textContent=(sample.innerHTML+(sample.matches('.actions-demo')?'\n'+$('create-folder').outerHTML:'')).trim().replace(/\n {14}/g,'\n');
+    source.querySelector('a').href=article.querySelector('a').hash;
+    source.showModal();
+  };
+  for (const b of all('[data-copy]')) b.onclick=async()=>{
+    const code=b.closest('dialog,.guide-code').querySelector('pre code');
+    try {await navigator.clipboard.writeText(code.textContent);notify('HTML copied')}
+    catch {window.getSelection().selectAllChildren(code);notify('HTML selected. Use your keyboard to copy it.')}
+  };
+  const folders=$('demo-folders'),query=$('file-query'),entry=$('new-name');
+  const initial=[...folders.options].map(o=>o.text);
+  let names=[...initial];
+  function filter(){
+    const visible=names.filter(s=>s.toLowerCase().includes(query.value.toLowerCase()));
+    folders.replaceChildren(...visible.map(s=>new Option(s,s)));
+    folders.disabled=!visible.length;
+    if(folders.disabled) folders.add(new Option('No matches',''));
+  }
+  query.oninput=filter;
+  $('new-folder').querySelector('[value=cancel]').onclick=()=>closeDialog($('create-folder'),'cancel');
+  entry.oninput=()=>entry.setCustomValidity('');
+  $('new-folder').onsubmit=e=>{
+    const name=entry.value.trim();
+    if(!name||names.includes(name)){
+      e.preventDefault();entry.setCustomValidity('Choose a new folder name.');entry.reportValidity();return;
+    }
+    names.push(name);query.value='';filter();folders.value=name;entry.value='';
+  };
+  $('create-folder').onclose=()=>{$('new-folder').reset();entry.setCustomValidity('')};
+  $('save-demo').onclick=()=>{
+    const state={names,folder:folders.value,volume:$('volume').value,choices:all('.picks input').map(i=>i.checked)};
+    localStorage.setItem('solid-playground',JSON.stringify(state));notify('Playground saved in this browser');
+  };
+  function restore(state={}){
+    names=state.names||[...initial];query.value='';filter();folders.value=state.folder||names[0];
+    $('volume').value=state.volume||'65';$('volume').dispatchEvent(new Event('input'));
+    all('.picks input').forEach((el,i)=>el.checked=state.choices?.[i]??el.defaultChecked);
+  }
+  $('reset-play').onclick=()=>{localStorage.removeItem('solid-playground');restore();notify('Playground reset')};
+  const saved=localStorage.getItem('solid-playground');
+  if(saved) restore(JSON.parse(saved));
 })();
-
 // Guide only: buttons open their dialogs with commandfor. Browsers without
 // declarative commands (such as Chrome before 135) get the same from here,
 // as the example pages do in account.js.

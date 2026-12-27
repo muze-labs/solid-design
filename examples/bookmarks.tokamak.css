@@ -1,0 +1,32 @@
+@layer page {
+  /* Keep the calendar's month positions stable even for empty months. */
+  .solid-letter-list>.solid-jump-index.bm-months, .bm-reader-index {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(3.35rem,1fr));
+    gap:.18rem;
+    padding:.5rem;
+    background:var(--solid-control-surface);
+    border-radius:.7rem;
+    box-shadow:var(--solid-well);
+  }
+  .solid-letter-list>.solid-jump-index.bm-months::before {display:none}
+  .solid-letter-list>.solid-jump-index.bm-months>.solid-jump,
+  .bm-reader .bm-reader-index>.solid-jump,.bm-reader .bm-reader-tile {
+    display:inline-flex;aspect-ratio:auto;font-size:.875rem;text-transform:capitalize
+  }
+  .bm-reader-index>.solid-jump[aria-current=true] {
+    outline:none;background:var(--solid-selected);box-shadow:inset 0 0 0 1px var(--solid-accent-text)
+  }
+  .bm-tile-year {align-self:center;margin:0}
+  .solid-letter-list>.solid-jump-index.bm-months:not(:target) {display:none}
+  .bm-months .bm-index-year,.bm-reader-index .bm-index-year {font:600 .82rem var(--solid-font);padding-inline:.5rem}
+}
+@layer page {
+  .solid-letter-list>.solid-jump-index.bm-months, .bm-reader-index {grid-template-columns:repeat(6,minmax(0,1fr))}
+  @container solid-list-detail (max-width:60rem) {
+    .solid-letter-list>.solid-jump-index.bm-months, .bm-reader-index {grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  @media(max-width:26rem){
+    .solid-letter-list>.solid-jump-index.bm-months, .bm-reader-index {grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+}

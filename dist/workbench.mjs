@@ -1,3 +1,32 @@
+// js/lighting.mjs
+var installed = /* @__PURE__ */ new WeakSet();
+function enhanceLighting(doc) {
+  if (installed.has(doc)) return;
+  installed.add(doc);
+  let frame = 0, target, x = 0, y = 0;
+  doc.addEventListener("pointermove", (event) => {
+    if (doc.documentElement.dataset.solidDesign !== "tokamak" || event.pointerType === "touch") return;
+    target = event.target.closest?.(".solid-button,.solid-command,.solid-menu-item,.solid-pivot-header,.solid-row,.solid-glaze");
+    if (!target) return;
+    x = event.clientX;
+    y = event.clientY;
+    if (!frame) frame = doc.defaultView.requestAnimationFrame(() => {
+      frame = 0;
+      if (!target?.isConnected) return;
+      const rect = target.getBoundingClientRect();
+      target.style.setProperty("--solid-x", x - rect.left + "px");
+      target.style.setProperty("--solid-y", y - rect.top + "px");
+    });
+  }, { passive: true });
+  doc.addEventListener("toggle", (event) => {
+    const menu = event.target;
+    if (doc.documentElement.dataset.solidDesign !== "tokamak" || event.newState !== "open" || !menu.matches(".solid-menu")) return;
+    const rect = menu.getBoundingClientRect();
+    menu.style.setProperty("--veil-x", rect.x + rect.width / 2 + "px");
+    menu.style.setProperty("--veil-y", rect.y + rect.height / 2 + "px");
+  }, true);
+}
+
 // js/app.mjs
 function enhanceCorner(corner) {
   const app = corner.parentElement;
@@ -385,13 +414,237 @@ function enhanceValues(group) {
   renumber();
 }
 
+// js/semantic-zoom.mjs
+function enhanceSemanticZoom(root) {
+  const doc = root.ownerDocument;
+  const list = root.querySelector(":scope > .solid-zoom-list");
+  if (!list) return;
+  const groups = [...list.querySelectorAll(":scope > section[data-zoom-key]")];
+  if (!groups.length) return;
+  const keys = root.dataset.zoomKeys?.trim().split(/\s+/);
+  const title = (group) => group.firstElementChild.textContent.trim();
+  const key = (group) => group.dataset.zoomKey;
+  const parent = (group) => group.dataset.zoomParent || "";
+  const parents = [...new Set(groups.map(parent))];
+  const paged = keys && parents.length > 1;
+  const count = (group) => group.querySelectorAll(":scope > ul > li").length;
+  const max = paged ? Math.max(...groups.map(count)) : 0;
+  const make = (tag, cls, label) => {
+    const node = doc.createElement(tag);
+    node.className = cls;
+    if (label) node.textContent = label;
+    return node;
+  };
+  function button(cls, label, action) {
+    const node = make("button", cls, label);
+    node.type = "button";
+    node.addEventListener("click", action);
+    return node;
+  }
+  function arrow(direction, label, action) {
+    const b = button("solid-zoom-arrow " + direction, "", action);
+    b.title = label;
+    b.setAttribute("aria-label", label);
+    return b;
+  }
+  let current = groups[0], page, years = false;
+  const history = [];
+  const toolbar = make("div", "solid-zoom-bar");
+  const toggle = button("solid-zoom-open", "", () => panel.hidden ? open() : close());
+  const back = button("solid-zoom-back", "Back", () => {
+    const saved = history.pop();
+    if (!saved) return;
+    list.scrollTop = saved.anchor.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop - saved.offset;
+    update();
+    if (!history.length) toggle.focus({ preventScroll: true });
+  });
+  const panel = make("nav", "solid-zoom-panel");
+  panel.setAttribute("aria-label", root.dataset.zoomLabel || "Jump to group");
+  panel.hidden = true;
+  toggle.setAttribute("aria-expanded", "false");
+  toolbar.append(toggle, back);
+  root.prepend(toolbar);
+  root.append(panel);
+  root.classList.add("solid-zoom-ready");
+  function update() {
+    current = groups.findLast((g) => g.offsetTop <= list.scrollTop + 1) || groups[0];
+    const label = title(current);
+    if (toggle.textContent !== label) {
+      toggle.textContent = label;
+      toggle.setAttribute("aria-label", label + " \xB7 " + panel.getAttribute("aria-label"));
+    }
+    const last = history.at(-1);
+    back.disabled = !last || !panel.hidden;
+    back.title = last ? "Back to " + title(last.group) : "Back to previous position";
+    back.setAttribute("aria-label", back.title);
+  }
+  function jump(group) {
+    if (Math.abs(list.scrollTop - group.offsetTop) > 1) {
+      const top = list.getBoundingClientRect().top;
+      const anchor = [...current.querySelectorAll("li,p")].find((el) => el.getBoundingClientRect().bottom > top) || current;
+      history.push({ group: current, anchor, offset: anchor.getBoundingClientRect().top - top });
+      list.scrollTop = group.offsetTop;
+      update();
+    }
+    close();
+  }
+  function close(focus = true) {
+    doc.removeEventListener("pointerdown", outside, true);
+    panel.hidden = true;
+    list.inert = false;
+    back.disabled = !history.length;
+    toggle.setAttribute("aria-expanded", "false");
+    if (focus) toggle.focus({ preventScroll: true });
+  }
+  function open() {
+    update();
+    root.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    page = parent(current);
+    years = false;
+    doc.addEventListener("pointerdown", outside, true);
+    panel.hidden = false;
+    list.inert = true;
+    back.disabled = true;
+    toggle.setAttribute("aria-expanded", "true");
+    draw();
+  }
+  function draw() {
+    panel.replaceChildren();
+    const top = make("div", "solid-zoom-heading");
+    const choices = make("div", keys ? "solid-zoom-grid" : "solid-zoom-outline");
+    panel.append(top, choices);
+    if (paged && !years) {
+      const move = (step) => {
+        page = parents[parents.indexOf(page) + step];
+        draw();
+      };
+      const prev = arrow("previous", "Previous year", () => move(1));
+      const next = arrow("next", "Next year", () => move(-1));
+      prev.disabled = page === parents.at(-1);
+      next.disabled = page === parents[0];
+      const pick = button("solid-zoom-year", page, () => {
+        years = true;
+        draw();
+      });
+      pick.setAttribute("aria-label", page + " \xB7 Choose year");
+      top.append(prev, pick, next);
+    } else {
+      top.textContent = years ? "Choose year" : panel.getAttribute("aria-label");
+    }
+    function option(label, group, action, selected) {
+      const b = button("solid-zoom-choice", label, action);
+      choices.append(b);
+      b.disabled = !group;
+      if (selected) b.setAttribute("aria-current", "location");
+      return b;
+    }
+    if (years) {
+      for (const year of parents) {
+        option(year, true, () => {
+          page = year;
+          years = false;
+          draw();
+        }, year === page);
+      }
+    } else if (keys) {
+      const byKey = new Map(groups.filter((g) => parent(g) === page).map((g) => [key(g), g]));
+      for (const name of keys) {
+        const group = byKey.get(name);
+        const b = option(name, group, () => jump(group), group === current);
+        if (group && max) {
+          const n = count(group);
+          b.dataset.amount = n;
+          b.style.setProperty("--solid-zoom-amount", 100 * n / max + "%");
+          b.setAttribute("aria-label", title(group) + ", " + n + (n === 1 ? " item" : " items"));
+        }
+      }
+    } else {
+      let last = "";
+      for (const group of groups) {
+        if (parent(group) !== last) {
+          last = parent(group);
+          choices.append(make("p", "solid-zoom-part", last));
+        }
+        option(title(group), group, () => jump(group), group === current);
+      }
+    }
+    panel.scrollTop = 0;
+    const start = choices.querySelector("[aria-current]") || choices.querySelector("button:enabled");
+    start?.focus({ preventScroll: true });
+    if (start && start.offsetTop + start.offsetHeight > panel.clientHeight)
+      panel.scrollTop = start.offsetTop - panel.clientHeight / 2;
+  }
+  root.addEventListener("keydown", (e) => {
+    if (panel.hidden) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      if (years) {
+        years = false;
+        draw();
+      } else close();
+      return;
+    }
+    const choices = [...panel.querySelectorAll(".solid-zoom-choice:enabled")];
+    const i = choices.indexOf(e.target);
+    if (i < 0) return;
+    let step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 }[e.key];
+    if (!step && !["Home", "End"].includes(e.key)) return;
+    e.preventDefault();
+    let dest;
+    if (e.key === "Home") dest = choices[0];
+    else if (e.key === "End") dest = choices.at(-1);
+    else if (keys && ["ArrowDown", "ArrowUp"].includes(e.key)) {
+      const position = (b) => Math.abs(b.offsetLeft - e.target.offsetLeft);
+      const rows = choices.filter((b) => (b.offsetTop - e.target.offsetTop) * step > 0);
+      dest = rows.sort((a, b) => step * (a.offsetTop - b.offsetTop) || position(a) - position(b))[0];
+    } else dest = choices[i + step];
+    dest?.focus();
+  });
+  root.addEventListener("focusout", (e) => {
+    if (e.relatedTarget && !root.contains(e.relatedTarget) && !panel.hidden) close(false);
+  });
+  const outside = (e) => {
+    if (!toolbar.contains(e.target) && !panel.contains(e.target)) close(false);
+  };
+  list.addEventListener("scroll", update, { passive: true });
+  new ResizeObserver(() => {
+    if (!list.clientHeight && !panel.hidden) close(false);
+    update();
+  }).observe(list);
+  update();
+}
+
 // js/letter-list.mjs
 function enhanceLetterList(list) {
+  const index = list.querySelector(":scope > .solid-jump-index");
+  if (!index) return;
   const doc = list.ownerDocument;
   const win = doc.defaultView;
   const reduceMotion = win.matchMedia("(prefers-reduced-motion: reduce)");
-  const index = list.querySelector(":scope > .solid-jump-index");
-  if (!index) return;
+  const commands = [...doc.querySelectorAll('a.solid-command[href^="#"]')].filter((link) => link.hash === "#" + index.id);
+  const firstLink = () => index.querySelector(".solid-jump[href]");
+  function sync() {
+    const available = !index.hidden && !!firstLink();
+    const headings = list.querySelectorAll(".solid-group-letter > .solid-jump");
+    for (const link of [...headings, ...commands]) {
+      if (available && link.dataset.solidIndexLink) {
+        link.setAttribute("href", link.dataset.solidIndexLink);
+        delete link.dataset.solidIndexLink;
+        if (commands.includes(link)) link.removeAttribute("aria-disabled");
+      } else if (!available && link.hash === "#" + index.id) {
+        link.dataset.solidIndexLink = link.getAttribute("href");
+        link.removeAttribute("href");
+        if (commands.includes(link)) link.setAttribute("aria-disabled", "true");
+      }
+    }
+  }
+  sync();
+  new MutationObserver(sync).observe(index, {
+    attributes: true,
+    attributeFilter: ["hidden", "href"],
+    childList: true,
+    subtree: true
+  });
   function transition(hash, target, direction, box) {
     const root = doc.documentElement;
     box.style.viewTransitionName = "solid-letter-list";
@@ -406,21 +659,33 @@ function enhanceLetterList(list) {
     });
   }
   list.addEventListener("click", (event) => {
-    const link = event.target.closest('a[href^="#"]');
-    if (!link || reduceMotion.matches || !isPlainClick(event)) return;
-    const toIndex = link.hash === `#${index.id}`;
-    const toGroup = index.contains(link);
-    if (!toIndex && !toGroup) return;
-    const target = doc.getElementById(decodeURIComponent(link.hash.slice(1)));
-    if (!target) return;
-    const box = scroller(list);
-    if (doc.startViewTransition && box !== doc.scrollingElement) {
-      event.preventDefault();
-      transition(link.hash, target, toIndex ? "index" : "list", box);
-    } else if (toGroup) {
-      event.preventDefault();
-      navigateKeepingScroll(win, link.hash, box);
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    const link = event.target.closest(".solid-jump[href]");
+    if (!link || !isPlainClick(event)) return;
+    if (doc.documentElement.dataset.solidDesign !== "tokamak") {
+      if (reduceMotion.matches || doc.documentElement.classList.contains("solid-reduce-motion")) return;
+      const toIndex = link.hash === "#" + index.id;
+      const target = doc.getElementById(link.hash.slice(1));
+      if (!target || !toIndex && !index.contains(link)) return;
+      const box = scroller(list);
+      if (doc.startViewTransition && box !== doc.scrollingElement) {
+        event.preventDefault();
+        transition(link.hash, target, toIndex ? "index" : "list", box);
+      } else if (!toIndex) {
+        event.preventDefault();
+        navigateKeepingScroll(win, link.hash, box);
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      return;
+    }
+    if (link.hash === "#" + index.id) {
+      doc.defaultView.requestAnimationFrame(() => {
+        if (index.matches(":target")) firstLink()?.focus({ preventScroll: true });
+      });
+    } else if (index.contains(link)) {
+      const group = doc.getElementById(link.hash.slice(1));
+      if (!group || !list.contains(group)) return;
+      if (!group.hasAttribute("tabindex")) group.tabIndex = -1;
+      group.focus({ preventScroll: true });
     }
   });
 }
@@ -644,7 +909,8 @@ function enhancePivot(pivot) {
     }
     const root = doc.documentElement;
     const rtl = getComputedStyle(pivot).direction === "rtl";
-    root.style.setProperty("--solid-pivot-shift", `${index > from !== rtl ? 3 : -3}rem`);
+    const shift = root.dataset.solidDesign === "tokamak" ? 4.5 : 3;
+    root.style.setProperty("--solid-pivot-shift", `${index > from !== rtl ? shift : -shift}rem`);
     root.dataset.solidPivot = "";
     panels[from].style.viewTransitionName = "solid-pivot-panel";
     const switching = doc.startViewTransition(() => {
@@ -1365,6 +1631,67 @@ function enhanceCommentsToggle(button) {
   sync();
 }
 
+// js/icons.mjs
+var watching = /* @__PURE__ */ Symbol.for("solid-design.iconObserver");
+var pattern = /(^|\/)(?:feather|tokamak)-icons\.svg(#[-\w]+)$/;
+function getIconSet(doc = document) {
+  return doc.documentElement.dataset.solidIcons === "tokamak" ? "tokamak" : "feather";
+}
+function setIconSet(value, doc = document) {
+  const name = value === "tokamak" ? "tokamak" : "feather";
+  const root = doc.documentElement;
+  const previous = getIconSet(doc);
+  root.dataset.solidIcons = name;
+  const update = (use) => {
+    const href = use.getAttribute("href");
+    if (!href) return;
+    const next = href.replace(pattern, "$1" + name + "-icons.svg$2");
+    if (href !== next) use.setAttribute("href", next);
+  };
+  doc[watching]?.disconnect();
+  delete doc[watching];
+  if (name === "tokamak" || previous !== name) doc.querySelectorAll("use[href]").forEach(update);
+  if (name === "tokamak") {
+    const observer = new MutationObserver((records) => {
+      for (const change of records) {
+        if (change.type === "attributes" && change.target.localName === "use") update(change.target);
+        for (const node of change.addedNodes) {
+          if (node.nodeType !== 1) continue;
+          if (node.localName === "use") update(node);
+          else node.querySelectorAll("use[href]").forEach(update);
+        }
+      }
+    });
+    observer.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["href"] });
+    doc[watching] = observer;
+  }
+  return name;
+}
+
+// js/design.mjs
+function getDesignLanguage(doc = document) {
+  return doc.documentElement.dataset.solidDesign === "tokamak" ? "tokamak" : "metro";
+}
+function setDesignLanguage(value, doc = document) {
+  const language = value === "tokamak" ? "tokamak" : "metro";
+  const root = doc.documentElement;
+  const previous = root.dataset.solidDesign;
+  const sheets = doc.querySelectorAll('link[rel="stylesheet"][data-solid-sheet]');
+  if (sheets.length && ![...sheets].some((s) => s.dataset.solidSheet === language)) {
+    throw new Error("Missing stylesheet for " + language);
+  }
+  for (const sheet of sheets) {
+    const media = sheet.dataset.solidSheet === language ? "all" : "not all";
+    if (sheet.media !== media) sheet.media = media;
+  }
+  root.dataset.solidDesign = language;
+  setIconSet(language === "tokamak" ? "tokamak" : "feather", doc);
+  if (previous !== language) {
+    doc.dispatchEvent(new CustomEvent("solid-design-change", { detail: { language, previous } }));
+  }
+  return language;
+}
+
 // js/toast.mjs
 var DURATION = 1e4;
 var hosts = /* @__PURE__ */ new WeakMap();
@@ -1459,11 +1786,13 @@ function notify(text, { title = "", document: doc = globalThis.document } = {}) 
 // js/index.mjs
 var enhanced = /* @__PURE__ */ new WeakSet();
 function init(root = document) {
+  enhanceLighting(root.ownerDocument || root);
   enhanceRowMenus(root.ownerDocument || root);
-  for (const element of root.querySelectorAll("[data-solid-filter], .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot, [data-solid-reorder], nav.solid-breadcrumbs, .solid-view, input.solid-title-input, .solid-side[id], .solid-colour-picker, [data-solid-comments-toggle], .solid-app > .solid-app-corner")) {
+  for (const element of root.querySelectorAll("[data-solid-filter], .solid-semantic-zoom, .solid-letter-list, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot, [data-solid-reorder], nav.solid-breadcrumbs, .solid-view, input.solid-title-input, .solid-side[id], .solid-colour-picker, [data-solid-comments-toggle], .solid-app > .solid-app-corner")) {
     if (enhanced.has(element)) continue;
     if (element.matches(".solid-app > .solid-app-corner")) enhanceCorner(element);
     if (element.matches("[data-solid-filter]")) enhanceFilter(element);
+    if (element.matches(".solid-semantic-zoom")) enhanceSemanticZoom(element);
     if (element.matches(".solid-letter-list")) enhanceLetterList(element);
     if (element.matches(".solid-list-detail")) enhanceListDetail(element);
     if (element.matches(".solid-menu")) enhanceMenu(element);
@@ -2205,7 +2534,7 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
     .solid-row[aria-current="true"] { outline: 2px solid Highlight; }
   }
 }
-`, "solid-comments": '@layer component {\n  /* Threaded comments built on native details/summary. More in docs/comments.md. */\n  .solid-comments-head {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: baseline;\n    justify-content: space-between;\n    gap: 0.5rem;\n    margin-block-end: 0.5rem;\n  }\n  .solid-comments-head > .solid-group-title {\n    margin: 0.5rem 0 0;\n  }\n\n  .solid-comments {\n    --solid-comment-indent: 1rem;\n    --solid-comment-measure: 42rem;\n    list-style: none;\n    margin: 0;\n    padding: 0;\n  }\n  .solid-comments:not(:has(> li)) {\n    display: none;\n  }\n  .solid-comment-item {\n    margin: 0;\n    padding-block: 0.375rem;\n  }\n  .solid-comments > .solid-comment-item + .solid-comment-item {\n    margin-block-start: 0.25rem;\n  }\n\n  /* Indent nested replies with quiet whitespace; reveal one guide line on\n   * hover or focus of the comment header or text to preview its replies. */\n  .solid-comment > .solid-comments {\n    margin-block-start: 0.25rem;\n    padding-inline-start: calc(var(--solid-comment-indent) - 2px);\n    border-inline-start: 2px solid transparent;\n    transition: border-color var(--solid-duration) var(--solid-ease);\n  }\n  .solid-comment:has(\n    > .solid-comment-summary:is(:hover, :focus-visible),\n    > .solid-comment-body:hover\n  ) > .solid-comments {\n    border-inline-start-color: var(--solid-accent-text);\n  }\n\n  /* Stop indenting past five levels on wide screens; negative margin cancels\n   * the guide padding so deep replies align cleanly with zero pixel drift. */\n  .solid-comments .solid-comments .solid-comments .solid-comments .solid-comments .solid-comments .solid-comments {\n    margin-inline-start: -0.5rem;\n    padding-inline-start: calc(0.5rem - 2px);\n  }\n\n  .solid-comment {\n    margin: 0;\n  }\n  .solid-comment-summary {\n    display: inline-flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 0.5rem;\n    max-inline-size: 100%;\n    min-block-size: var(--solid-target);\n    padding: 0.25rem 0.375rem 0.25rem 0;\n    color: var(--solid-muted);\n    font-size: 0.875rem;\n    line-height: 1.35;\n    list-style: none;\n    cursor: pointer;\n  }\n  .solid-comment-summary::-webkit-details-marker {\n    display: none;\n  }\n  /* Flat square disclosure tile: minus when open, plus when collapsed. */\n  .solid-comment-summary::before {\n    content: "\u2212";\n    display: inline-grid;\n    place-items: center;\n    inline-size: 1.5rem;\n    block-size: 1.5rem;\n    flex: none;\n    background: var(--solid-chrome);\n    color: var(--solid-text);\n    font-size: 0.875rem;\n    line-height: 1;\n  }\n  .solid-comment:not([open]) > .solid-comment-summary::before {\n    content: "+";\n  }\n  .solid-comment-summary:hover,\n  .solid-comment-summary:focus-visible {\n    color: var(--solid-accent-text);\n  }\n  .solid-comment-summary:hover .solid-comment-author,\n  .solid-comment-summary:focus-visible .solid-comment-author {\n    color: inherit;\n  }\n  .solid-comment-summary:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n\n  .solid-comment-author {\n    color: var(--solid-text);\n    font-weight: var(--solid-semibold);\n  }\n  /* Shown automatically once comments share the capped indent column (level 5+\n   * on wide screens, level 3+ on phones) so parent context stays clear. */\n  .solid-comment-reply-to {\n    display: none;\n    overflow-wrap: anywhere;\n  }\n  .solid-comment-reply-to::before {\n    content: "\u21B3 " / "in reply to ";\n  }\n  .solid-comments .solid-comments .solid-comments .solid-comments .solid-comments .solid-comments .solid-comment-reply-to:not(:empty) {\n    display: inline;\n  }\n\n  .solid-comment-meta {\n    overflow-wrap: anywhere;\n  }\n  .solid-comment-meta:empty {\n    display: none;\n  }\n  /* Collapsed reply hint appears only while the details element is closed. */\n  .solid-comment-collapsed {\n    display: none;\n    color: var(--solid-accent-text);\n  }\n  .solid-comment:not([open]) > .solid-comment-summary > .solid-comment-collapsed:not(:empty) {\n    display: inline;\n  }\n\n  .solid-comment-body {\n    max-inline-size: var(--solid-comment-measure);\n    margin-block-start: 0.125rem;\n    color: var(--solid-text);\n    line-height: 1.5;\n    overflow-wrap: anywhere;\n  }\n  .solid-comment-body > :first-child {\n    margin-block-start: 0;\n  }\n  .solid-comment-body > :last-child {\n    margin-block-end: 0;\n  }\n  .solid-comment-body p {\n    margin-block: 0.625em;\n  }\n  .solid-comment-body a {\n    color: var(--solid-accent-text);\n    overflow-wrap: anywhere;\n  }\n  .solid-comment-body blockquote {\n    margin: 0.625em 0;\n    padding-inline-start: 0.75rem;\n    border-inline-start: 2px solid var(--solid-divider);\n    color: var(--solid-muted);\n  }\n  .solid-comment-body pre {\n    overflow-x: auto;\n    max-inline-size: 100%;\n    margin-block: 0.625em;\n    padding: 0.625rem 0.75rem;\n    background: var(--solid-chrome);\n    font-size: 0.875rem;\n    line-height: 1.45;\n  }\n  .solid-comment-body code {\n    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;\n    font-size: 0.9em;\n  }\n  .solid-comment-body pre code {\n    font-size: inherit;\n  }\n\n  /* Phones cap indentation at three levels and reveal reply-to from level 3+. */\n  @media (max-width: 30rem) {\n    .solid-comments {\n      --solid-comment-indent: 0.75rem;\n    }\n    .solid-comments .solid-comments .solid-comments .solid-comments .solid-comments {\n      margin-inline-start: -0.5rem;\n      padding-inline-start: calc(0.5rem - 2px);\n    }\n    .solid-comments .solid-comments .solid-comments .solid-comments .solid-comment-reply-to:not(:empty) {\n      display: inline;\n    }\n  }\n  @media (forced-colors: active) {\n    .solid-comment-summary::before {\n      border: 1px solid ButtonText;\n    }\n    .solid-comment:has(\n      > .solid-comment-summary:is(:hover, :focus-visible),\n      > .solid-comment-body:hover\n    ) > .solid-comments {\n      border-inline-start-color: Highlight;\n    }\n  }\n}\n', "solid-pivot": "@layer component {\n  /* Tabs. More in docs/pivot.md. */\n  /* Headers size to the pivot's own width, not the screen's: a pivot in a\n   * list pane beside its detail is as narrow as one on a phone. */\n  .solid-pivot {\n    min-inline-size: 0;\n    container-type: inline-size;\n  }\n  .solid-pivot-headers {\n    display: flex;\n    flex-wrap: nowrap;\n    gap: 1.25rem;\n    overflow-x: auto;\n    scrollbar-width: none;\n    padding-block: 0.25rem;\n  }\n  .solid-pivot-header {\n    flex: none;\n    min-block-size: var(--solid-target);\n    color: var(--solid-muted);\n    font-size: clamp(1.25rem, 6.5cqi, 2.5rem);\n    font-weight: var(--solid-light);\n    line-height: 1.2;\n    text-decoration: none;\n    text-transform: lowercase;\n    transition: color var(--solid-duration) var(--solid-ease);\n  }\n  .solid-pivot-header:is(:hover, :link, :visited):not([aria-selected='true']) {\n    color: var(--solid-muted);\n  }\n  .solid-pivot-header:hover {\n    text-decoration: none;\n  }\n  .solid-pivot-header[aria-selected='true'],\n  .solid-pivot-header[aria-selected='true']:is(:link, :visited) {\n    color: var(--solid-text);\n  }\n  /* Before the script marks one, the first header is the current one. */\n  .solid-pivot:not(:has(> .solid-pivot-panel:target, > .solid-pivot-panel :target)) .solid-pivot-header:first-child:not([aria-selected]) {\n    color: var(--solid-text);\n  }\n  .solid-pivot-header:focus-visible {\n    outline-offset: 0;\n  }\n  .solid-pivot-panel {\n    padding-block-start: var(--solid-gap);\n    /* Sideways swipes switch tabs; vertical ones scroll. */\n    touch-action: pan-y;\n  }\n  .solid-pivot-panel:focus {\n    outline: none;\n  }\n  .solid-pivot-panel:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n  /* Show the panel that is or holds the target, otherwise the first.\n   * Local pivots (data-solid-pivot-ready) switch panels with hidden instead. */\n  .solid-pivot:not([data-solid-pivot-ready]):has(> .solid-pivot-panel:target, > .solid-pivot-panel :target) > .solid-pivot-panel:not(:target, :has(:target)),\n  .solid-pivot:not([data-solid-pivot-ready]):not(:has(> .solid-pivot-panel:target, > .solid-pivot-panel :target)) > .solid-pivot-panel ~ .solid-pivot-panel {\n    display: none;\n  }\n}\n\n/* Switching panels with a view transition (set up by the script). More in\n * docs/pivot.md. */\n@layer component {\n  @keyframes solid-pivot-out {\n    to { opacity: 0; translate: calc(-1 * var(--solid-pivot-shift, 3rem)) 0; }\n  }\n  @keyframes solid-pivot-in {\n    from { opacity: 0; translate: var(--solid-pivot-shift, 3rem) 0; }\n  }\n  :root[data-solid-pivot]::view-transition-old(solid-pivot-panel) {\n    animation: var(--solid-duration-exit, 0.175s) var(--solid-ease-exit, cubic-bezier(0.4, 0, 1, 1)) both solid-pivot-out;\n    mix-blend-mode: normal;\n  }\n  :root[data-solid-pivot]::view-transition-new(solid-pivot-panel) {\n    animation: var(--solid-duration, 0.25s) var(--solid-ease, cubic-bezier(0.1, 0.9, 0.2, 1)) both solid-pivot-in;\n    mix-blend-mode: normal;\n  }\n}\n", "solid-collections": "@layer component {\n  /* Collection colours. More in docs/collections.md. */\n  .solid-collection-text {\n    /* The accent class on this element changes the fill; derive the shade\n     * for text from it here, as the theme does for the page. */\n    --solid-accent-text: light-dark(\n      oklch(from var(--solid-accent) min(l, 0.46) c h),\n      oklch(from var(--solid-accent) max(l, 0.72) c h)\n    );\n    color: var(--solid-accent-text);\n  }\n\n  /* Which collection a value on a combined record comes from: its name,\n   * under the value. More in docs/collections.md. */\n  .solid-collection-source {\n    display: block;\n    color: var(--solid-muted);\n    font-size: 0.875rem;\n    font-weight: normal;\n  }\n  .solid-collection-source.solid-collection-text {\n    color: var(--solid-accent-text);\n  }\n}\n", "solid-row-actions": "@layer component {\n  /* A row with its own actions. More in docs/row-actions.md. */\n  .solid-row-item {\n    display: flex;\n    align-items: stretch;\n    margin: 0;\n  }\n  .solid-row-item > .solid-row {\n    flex: 1;\n    min-inline-size: 0;\n  }\n  /* Touch: a long press opens the row's menu, not the browser's link menu. */\n  .solid-row-item:has(.solid-menu) {\n    -webkit-touch-callout: none;\n  }\n  .solid-row-actions {\n    display: flex;\n    flex: none;\n  }\n  .solid-row-action {\n    display: grid;\n    place-items: center;\n    flex: none;\n    min-inline-size: var(--solid-target);\n    min-block-size: var(--solid-target);\n    margin: 0;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    color: var(--solid-text);\n    text-decoration: none;\n    cursor: pointer;\n  }\n  .solid-row-action:hover {\n    background: var(--solid-selected);\n  }\n  .solid-row-action:focus-visible {\n    outline-offset: -2px;\n  }\n\n  /* A removed item, kept in place for a while so it can be undone. */\n  .solid-row-removed {\n    display: flex;\n    flex: 1;\n    align-items: center;\n    gap: 0.75rem;\n    min-block-size: var(--solid-target);\n    padding: 0.25rem 0 0.25rem 0.75rem;\n    color: var(--solid-muted);\n  }\n  .solid-row-removed-text {\n    flex: 1;\n    min-inline-size: 0;\n    overflow-wrap: anywhere;\n  }\n}\n", "solid-cards": "@layer component {\n  /* Cards. More in docs/cards.md. */\n  .solid-cards {\n    --solid-card-height: clamp(7rem, 20vw, 11rem);\n    display: flex;\n    flex-wrap: wrap;\n    gap: 1rem 0.75rem;\n    margin: 0;\n    padding: 0;\n    list-style: none;\n  }\n  /* Absorb the free space of the last row, so its cards keep their height. */\n  .solid-cards::after {\n    content: '';\n    flex-grow: 1000;\n  }\n  .solid-cards > * {\n    flex: var(--solid-card-ratio, 1) 1 calc(var(--solid-card-ratio, 1) * var(--solid-card-height));\n    min-inline-size: 0;\n    margin: 0;\n  }\n  .solid-card-portrait { --solid-card-ratio: 0.7071; }\n  .solid-card-landscape { --solid-card-ratio: 1.7778; }\n  .solid-card-square { --solid-card-ratio: 1; }\n\n  .solid-card {\n    box-sizing: border-box;\n    display: grid;\n    align-content: start;\n    gap: 0.125rem;\n    inline-size: 100%;\n    margin: 0;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    color: inherit;\n    font: inherit;\n    text-align: start;\n    text-decoration: none;\n    cursor: pointer;\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-card:hover {\n    color: var(--solid-accent-text);\n  }\n  .solid-card:active {\n    scale: var(--solid-press);\n  }\n  .solid-card[aria-current='true'],\n  .solid-card[aria-selected='true'] {\n    color: var(--solid-accent-text);\n  }\n  /* An image, or an empty element for an item without one. */\n  .solid-card-preview {\n    display: block;\n    box-sizing: border-box;\n    inline-size: 100%;\n    aspect-ratio: var(--solid-card-ratio, 1);\n    margin-block-end: 0.375rem;\n    /* An edge for white pages on a white page. */\n    border: 1px solid var(--solid-divider);\n    object-fit: cover;\n    background: var(--solid-chrome);\n  }\n  .solid-card[aria-current='true'] > .solid-card-preview,\n  .solid-card[aria-selected='true'] > .solid-card-preview {\n    outline: 3px solid var(--solid-accent-text);\n    outline-offset: -3px;\n  }\n  .solid-card-title {\n    display: -webkit-box;\n    -webkit-box-orient: vertical;\n    -webkit-line-clamp: 2;\n    overflow: hidden;\n    overflow-wrap: anywhere;\n    line-height: 1.3;\n  }\n  .solid-card-note {\n    font-size: 0.875rem;\n    color: var(--solid-muted);\n    overflow-wrap: anywhere;\n  }\n}\n", "solid-strip": "@layer component {\n  /* A thumbnail strip. More in docs/strip.md. */\n  .solid-strip {\n    display: grid;\n    gap: 0.5rem;\n    margin: 0;\n    padding: 0;\n    list-style: none;\n    counter-reset: solid-thumb;\n  }\n  .solid-strip > li {\n    counter-increment: solid-thumb;\n    margin: 0;\n    min-inline-size: 0;\n  }\n  .solid-strip-horizontal {\n    grid-auto-flow: column;\n    grid-auto-columns: var(--solid-thumb-size, 9rem);\n    overflow-x: auto;\n    padding-block-end: 0.25rem;\n  }\n  .solid-thumb {\n    box-sizing: border-box;\n    display: grid;\n    grid-template-columns: 1.5rem minmax(0, 1fr);\n    gap: 0 0.5rem;\n    align-items: start;\n    inline-size: 100%;\n    margin: 0;\n    padding: 0.375rem 0.375rem 0.375rem 0;\n    border: 0;\n    background: transparent;\n    color: inherit;\n    font: inherit;\n    text-align: start;\n    text-decoration: none;\n    cursor: pointer;\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-thumb::before {\n    content: counter(solid-thumb);\n    grid-row: 1 / span 2;\n    font-size: 0.875rem;\n    color: var(--solid-muted);\n    text-align: end;\n  }\n  .solid-thumb:hover {\n    background: var(--solid-selected);\n  }\n  .solid-thumb:active {\n    scale: var(--solid-press);\n  }\n  .solid-thumb-preview {\n    display: block;\n    box-sizing: border-box;\n    inline-size: 100%;\n    aspect-ratio: var(--solid-card-ratio, 1.7778);\n    border: 1px solid var(--solid-divider);\n    object-fit: cover;\n    background: var(--solid-chrome);\n  }\n  .solid-thumb-title {\n    grid-column: 2;\n    padding-block-start: 0.25rem;\n    font-size: 0.875rem;\n    overflow-wrap: anywhere;\n  }\n  .solid-thumb[aria-current='true']::before {\n    color: var(--solid-accent-text);\n    font-weight: var(--solid-semibold);\n  }\n  .solid-thumb[aria-current='true'] > .solid-thumb-preview {\n    outline: 3px solid var(--solid-accent-text);\n    outline-offset: -3px;\n  }\n}\n", "solid-reorder": "@layer component {\n  /* Reordering a list, strip or grid. More in docs/reorder.md. */\n  [data-solid-reorder] {\n    position: relative;\n  }\n  .solid-reorder-item {\n    display: flex;\n    align-items: center;\n    gap: 0.25rem;\n  }\n  .solid-reorder-item > :first-child {\n    flex: 1;\n    min-inline-size: 0;\n  }\n  .solid-reorder-controls {\n    display: none;\n    flex: none;\n    align-items: center;\n  }\n  [data-solid-reordering] .solid-reorder-controls {\n    display: flex;\n  }\n  .solid-reorder-controls > .solid-row-action:disabled {\n    opacity: 0.3;\n    cursor: default;\n  }\n  .solid-drag-handle {\n    display: grid;\n    place-items: center;\n    min-inline-size: var(--solid-target);\n    min-block-size: var(--solid-target);\n    color: var(--solid-muted);\n    cursor: grab;\n    /* The handle takes the drag, not the page's scrolling. */\n    touch-action: none;\n  }\n  .solid-reorder-item[data-solid-dragging] {\n    opacity: 0.4;\n  }\n  [data-solid-reorder][data-solid-dragging-active],\n  [data-solid-reorder][data-solid-dragging-active] .solid-drag-handle {\n    cursor: grabbing;\n  }\n  /* Where the dragged item will go. */\n  .solid-reorder-marker {\n    position: absolute;\n    z-index: 2;\n    background: var(--solid-accent-text);\n    box-shadow: 0 0 0 1px var(--solid-surface);\n    pointer-events: none;\n  }\n\n  /* SimplyFlow drag and drop. More in docs/reorder.md. */\n  [data-simply-sort='vertical'] > [data-simply-drop-before] {\n    box-shadow: inset 0 4px var(--solid-accent-text);\n  }\n  [data-simply-sort='vertical'][data-simply-drop-end] {\n    box-shadow: inset 0 -4px var(--solid-accent-text);\n  }\n  [data-simply-sort='horizontal'] > [data-simply-drop-before] {\n    box-shadow: inset 4px 0 var(--solid-accent-text);\n  }\n  [data-simply-sort='horizontal'] > [data-simply-drop-before]:dir(rtl) {\n    box-shadow: inset -4px 0 var(--solid-accent-text);\n  }\n  [data-simply-sort='horizontal'][data-simply-drop-end] {\n    box-shadow: inset -4px 0 var(--solid-accent-text);\n  }\n  [data-simply-sort='horizontal'][data-simply-drop-end]:dir(rtl) {\n    box-shadow: inset 4px 0 var(--solid-accent-text);\n  }\n  [data-simply-drop]:not([data-simply-sort])[data-simply-drag-over] {\n    outline: 2px dashed var(--solid-accent-text);\n    outline-offset: -2px;\n  }\n}\n", "solid-jump-index": `@layer component {
+`, "solid-comments": '@layer component {\n  /* Threaded comments built on native details/summary. More in docs/comments.md. */\n  .solid-comments-head {\n    display: flex;\n    flex-wrap: wrap;\n    align-items: baseline;\n    justify-content: space-between;\n    gap: 0.5rem;\n    margin-block-end: 0.5rem;\n  }\n  .solid-comments-head > .solid-group-title {\n    margin: 0.5rem 0 0;\n  }\n\n  .solid-comments {\n    --solid-comment-indent: 1rem;\n    --solid-comment-measure: 42rem;\n    list-style: none;\n    margin: 0;\n    padding: 0;\n  }\n  .solid-comments:not(:has(> li)) {\n    display: none;\n  }\n  .solid-comment-item {\n    margin: 0;\n    padding-block: 0.375rem;\n  }\n  .solid-comments > .solid-comment-item + .solid-comment-item {\n    margin-block-start: 0.25rem;\n  }\n\n  /* Indent nested replies with quiet whitespace; reveal one guide line on\n   * hover or focus of the comment header or text to preview its replies. */\n  .solid-comment > .solid-comments {\n    margin-block-start: 0.25rem;\n    padding-inline-start: calc(var(--solid-comment-indent) - 2px);\n    border-inline-start: 2px solid transparent;\n    transition: border-color var(--solid-duration) var(--solid-ease);\n  }\n  .solid-comment:has(\n    > .solid-comment-summary:is(:hover, :focus-visible),\n    > .solid-comment-body:hover\n  ) > .solid-comments {\n    border-inline-start-color: var(--solid-accent-text);\n  }\n\n  /* Stop indenting past five levels on wide screens; negative margin cancels\n   * the guide padding so deep replies align cleanly with zero pixel drift. */\n  .solid-comments .solid-comments .solid-comments .solid-comments .solid-comments .solid-comments .solid-comments {\n    margin-inline-start: -0.5rem;\n    padding-inline-start: calc(0.5rem - 2px);\n  }\n\n  .solid-comment {\n    margin: 0;\n  }\n  .solid-comment-summary {\n    display: inline-flex;\n    flex-wrap: wrap;\n    align-items: center;\n    gap: 0.5rem;\n    max-inline-size: 100%;\n    min-block-size: var(--solid-target);\n    padding: 0.25rem 0.375rem 0.25rem 0;\n    color: var(--solid-muted);\n    font-size: 0.875rem;\n    line-height: 1.35;\n    list-style: none;\n    cursor: pointer;\n  }\n  .solid-comment-summary::-webkit-details-marker {\n    display: none;\n  }\n  /* Flat square disclosure tile: minus when open, plus when collapsed. */\n  .solid-comment-summary::before {\n    content: "\u2212";\n    display: inline-grid;\n    place-items: center;\n    inline-size: 1.5rem;\n    block-size: 1.5rem;\n    flex: none;\n    background: var(--solid-chrome);\n    color: var(--solid-text);\n    font-size: 0.875rem;\n    line-height: 1;\n  }\n  .solid-comment:not([open]) > .solid-comment-summary::before {\n    content: "+";\n  }\n  .solid-comment-summary:hover,\n  .solid-comment-summary:focus-visible {\n    color: var(--solid-accent-text);\n  }\n  .solid-comment-summary:hover .solid-comment-author,\n  .solid-comment-summary:focus-visible .solid-comment-author {\n    color: inherit;\n  }\n  .solid-comment-summary:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n\n  .solid-comment-author {\n    color: var(--solid-text);\n    font-weight: var(--solid-semibold);\n  }\n  /* Shown automatically once comments share the capped indent column (level 5+\n   * on wide screens, level 3+ on phones) so parent context stays clear. */\n  .solid-comment-reply-to {\n    display: none;\n    overflow-wrap: anywhere;\n  }\n  .solid-comment-reply-to::before {\n    content: "\u21B3 " / "in reply to ";\n  }\n  .solid-comments .solid-comments .solid-comments .solid-comments .solid-comments .solid-comments .solid-comment-reply-to:not(:empty) {\n    display: inline;\n  }\n\n  .solid-comment-meta {\n    overflow-wrap: anywhere;\n  }\n  .solid-comment-meta:empty {\n    display: none;\n  }\n  /* Collapsed reply hint appears only while the details element is closed. */\n  .solid-comment-collapsed {\n    display: none;\n    color: var(--solid-accent-text);\n  }\n  .solid-comment:not([open]) > .solid-comment-summary > .solid-comment-collapsed:not(:empty) {\n    display: inline;\n  }\n\n  .solid-comment-body {\n    max-inline-size: var(--solid-comment-measure);\n    margin-block-start: 0.125rem;\n    color: var(--solid-text);\n    line-height: 1.5;\n    overflow-wrap: anywhere;\n  }\n  .solid-comment-body > :first-child {\n    margin-block-start: 0;\n  }\n  .solid-comment-body > :last-child {\n    margin-block-end: 0;\n  }\n  .solid-comment-body p {\n    margin-block: 0.625em;\n  }\n  .solid-comment-body a {\n    color: var(--solid-accent-text);\n    overflow-wrap: anywhere;\n  }\n  .solid-comment-body blockquote {\n    margin: 0.625em 0;\n    padding-inline-start: 0.75rem;\n    border-inline-start: 2px solid var(--solid-divider);\n    color: var(--solid-muted);\n  }\n  .solid-comment-body pre {\n    overflow-x: auto;\n    max-inline-size: 100%;\n    margin-block: 0.625em;\n    padding: 0.625rem 0.75rem;\n    background: var(--solid-chrome);\n    font-size: 0.875rem;\n    line-height: 1.45;\n  }\n  .solid-comment-body code {\n    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;\n    font-size: 0.9em;\n  }\n  .solid-comment-body pre code {\n    font-size: inherit;\n  }\n\n  /* Phones cap indentation at three levels and reveal reply-to from level 3+. */\n  @media (max-width: 30rem) {\n    .solid-comments {\n      --solid-comment-indent: 0.75rem;\n    }\n    .solid-comments .solid-comments .solid-comments .solid-comments .solid-comments {\n      margin-inline-start: -0.5rem;\n      padding-inline-start: calc(0.5rem - 2px);\n    }\n    .solid-comments .solid-comments .solid-comments .solid-comments .solid-comment-reply-to:not(:empty) {\n      display: inline;\n    }\n  }\n  @media (forced-colors: active) {\n    .solid-comment-summary::before {\n      border: 1px solid ButtonText;\n    }\n    .solid-comment:has(\n      > .solid-comment-summary:is(:hover, :focus-visible),\n      > .solid-comment-body:hover\n    ) > .solid-comments {\n      border-inline-start-color: Highlight;\n    }\n  }\n}\n', "solid-pivot": "@layer component {\n  /* Tabs. More in docs/pivot.md. */\n  /* Headers size to the pivot's own width, not the screen's: a pivot in a\n   * list pane beside its detail is as narrow as one on a phone. */\n  .solid-pivot {\n    min-inline-size: 0;\n    container-type: inline-size;\n  }\n  .solid-pivot-headers {\n    display: flex;\n    flex-wrap: nowrap;\n    gap: 1.25rem;\n    overflow-x: auto;\n    scrollbar-width: none;\n    padding-block: 0.25rem;\n  }\n  .solid-pivot-header {\n    flex: none;\n    min-block-size: var(--solid-target);\n    color: var(--solid-muted);\n    font-size: clamp(1.25rem, 6.5cqi, 2.5rem);\n    font-weight: var(--solid-light);\n    line-height: 1.2;\n    text-decoration: none;\n    text-transform: lowercase;\n    transition: color var(--solid-duration) var(--solid-ease);\n  }\n  .solid-pivot-header:is(:hover, :link, :visited):not([aria-selected='true']) {\n    color: var(--solid-muted);\n  }\n  .solid-pivot-header:hover {\n    text-decoration: none;\n  }\n  .solid-pivot-header[aria-selected='true'],\n  .solid-pivot-header[aria-selected='true']:is(:link, :visited) {\n    color: var(--solid-text);\n  }\n  /* Before the script marks one, the first header is the current one. */\n  .solid-pivot:not(:has(> .solid-pivot-panel:target, > .solid-pivot-panel :target)) .solid-pivot-header:first-child:not([aria-selected]) {\n    color: var(--solid-text);\n  }\n  .solid-pivot-header:focus-visible {\n    outline-offset: 0;\n  }\n  .solid-pivot-panel {\n    padding-block-start: var(--solid-gap);\n    /* Sideways swipes switch tabs; vertical ones scroll. */\n    touch-action: pan-y;\n  }\n  .solid-pivot-panel:focus {\n    outline: none;\n  }\n  .solid-pivot-panel:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n  /* Show the panel that is or holds the target, otherwise the first.\n   * Local pivots (data-solid-pivot-ready) switch panels with hidden instead. */\n  .solid-pivot:not([data-solid-pivot-ready]):has(> .solid-pivot-panel:target, > .solid-pivot-panel :target) > .solid-pivot-panel:not(:target, :has(:target)),\n  .solid-pivot:not([data-solid-pivot-ready]):not(:has(> .solid-pivot-panel:target, > .solid-pivot-panel :target)) > .solid-pivot-panel ~ .solid-pivot-panel {\n    display: none;\n  }\n}\n\n/* Switching panels with a view transition (set up by the script). More in\n * docs/pivot.md. */\n@layer component {\n  @keyframes solid-pivot-out {\n    to { opacity: 0; translate: calc(-1 * var(--solid-pivot-shift, 3rem)) 0; }\n  }\n  @keyframes solid-pivot-in {\n    from { opacity: 0; translate: var(--solid-pivot-shift, 3rem) 0; }\n  }\n  :root[data-solid-pivot]::view-transition-old(solid-pivot-panel) {\n    animation: var(--solid-duration-exit, 0.175s) var(--solid-ease-exit, cubic-bezier(0.4, 0, 1, 1)) both solid-pivot-out;\n    mix-blend-mode: normal;\n  }\n  :root[data-solid-pivot]::view-transition-new(solid-pivot-panel) {\n    animation: var(--solid-duration, 0.25s) var(--solid-ease, cubic-bezier(0.1, 0.9, 0.2, 1)) both solid-pivot-in;\n    mix-blend-mode: normal;\n  }\n}\n", "solid-collections": "@layer component {\n  /* Collection colours. More in docs/collections.md. */\n  .solid-collection-text {\n    /* The accent class on this element changes the fill; derive the shade\n     * for text from it here, as the theme does for the page. */\n    --solid-accent-text: light-dark(\n      oklch(from var(--solid-accent) min(l, 0.46) c h),\n      oklch(from var(--solid-accent) max(l, 0.72) c h)\n    );\n    color: var(--solid-accent-text);\n  }\n\n  /* Which collection a value on a combined record comes from: its name,\n   * under the value. More in docs/collections.md. */\n  .solid-collection-source {\n    display: block;\n    color: var(--solid-muted);\n    font-size: 0.875rem;\n    font-weight: normal;\n  }\n  .solid-collection-source.solid-collection-text {\n    color: var(--solid-accent-text);\n  }\n}\n", "solid-row-actions": "@layer component {\n  /* A row with its own actions. More in docs/row-actions.md. */\n  .solid-row-item {\n    display: flex;\n    align-items: stretch;\n    margin: 0;\n  }\n  .solid-row-item > .solid-row {\n    flex: 1;\n    min-inline-size: 0;\n  }\n  /* Touch: a long press opens the row's menu, not the browser's link menu. */\n  .solid-row-item:has(.solid-menu) {\n    -webkit-touch-callout: none;\n  }\n  .solid-row-actions {\n    display: flex;\n    flex: none;\n  }\n  .solid-row-action {\n    display: grid;\n    place-items: center;\n    flex: none;\n    min-inline-size: var(--solid-target);\n    min-block-size: var(--solid-target);\n    margin: 0;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    color: var(--solid-text);\n    text-decoration: none;\n    cursor: pointer;\n  }\n  .solid-row-action:hover {\n    background: var(--solid-selected);\n  }\n  .solid-row-action:focus-visible {\n    outline-offset: -2px;\n  }\n\n  /* A removed item, kept in place for a while so it can be undone. */\n  .solid-row-removed {\n    display: flex;\n    flex: 1;\n    align-items: center;\n    gap: 0.75rem;\n    min-block-size: var(--solid-target);\n    padding: 0.25rem 0 0.25rem 0.75rem;\n    color: var(--solid-muted);\n  }\n  .solid-row-removed-text {\n    flex: 1;\n    min-inline-size: 0;\n    overflow-wrap: anywhere;\n  }\n}\n", "solid-cards": "@layer component {\n  /* Cards. More in docs/cards.md. */\n  .solid-cards {\n    --solid-card-height: clamp(7rem, 20vw, 11rem);\n    display: flex;\n    flex-wrap: wrap;\n    gap: 1rem 0.75rem;\n    margin: 0;\n    padding: 0;\n    list-style: none;\n  }\n  /* Absorb the free space of the last row, so its cards keep their height. */\n  .solid-cards::after {\n    content: '';\n    flex-grow: 1000;\n  }\n  .solid-cards > * {\n    flex: var(--solid-card-ratio, 1) 1 calc(var(--solid-card-ratio, 1) * var(--solid-card-height));\n    min-inline-size: 0;\n    margin: 0;\n  }\n  .solid-card-portrait { --solid-card-ratio: 0.7071; }\n  .solid-card-landscape { --solid-card-ratio: 1.7778; }\n  .solid-card-square { --solid-card-ratio: 1; }\n\n  .solid-card {\n    box-sizing: border-box;\n    display: grid;\n    align-content: start;\n    gap: 0.125rem;\n    inline-size: 100%;\n    margin: 0;\n    padding: 0;\n    border: 0;\n    background: transparent;\n    color: inherit;\n    font: inherit;\n    text-align: start;\n    text-decoration: none;\n    cursor: pointer;\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-card:hover {\n    color: var(--solid-accent-text);\n  }\n  .solid-card:active {\n    scale: var(--solid-press);\n  }\n  .solid-card[aria-current='true'],\n  .solid-card[aria-selected='true'] {\n    color: var(--solid-accent-text);\n  }\n  /* An image, or an empty element for an item without one. */\n  .solid-card-preview {\n    display: block;\n    box-sizing: border-box;\n    inline-size: 100%;\n    aspect-ratio: var(--solid-card-ratio, 1);\n    margin-block-end: 0.375rem;\n    /* An edge for white pages on a white page. */\n    border: 1px solid var(--solid-divider);\n    object-fit: cover;\n    background: var(--solid-chrome);\n  }\n  .solid-card[aria-current='true'] > .solid-card-preview,\n  .solid-card[aria-selected='true'] > .solid-card-preview {\n    outline: 3px solid var(--solid-accent-text);\n    outline-offset: -3px;\n  }\n  .solid-card-title {\n    display: -webkit-box;\n    -webkit-box-orient: vertical;\n    -webkit-line-clamp: 2;\n    overflow: hidden;\n    overflow-wrap: anywhere;\n    line-height: 1.3;\n  }\n  .solid-card-note {\n    font-size: 0.875rem;\n    color: var(--solid-muted);\n    overflow-wrap: anywhere;\n  }\n}\n", "solid-strip": "@layer component {\n  /* A thumbnail strip. More in docs/strip.md. */\n  .solid-strip {\n    display: grid;\n    gap: 0.5rem;\n    margin: 0;\n    padding: 0;\n    list-style: none;\n    counter-reset: solid-thumb;\n  }\n  .solid-strip > li {\n    counter-increment: solid-thumb;\n    margin: 0;\n    min-inline-size: 0;\n  }\n  .solid-strip-horizontal {\n    grid-auto-flow: column;\n    grid-auto-columns: var(--solid-thumb-size, 9rem);\n    overflow-x: auto;\n    padding-block-end: 0.25rem;\n  }\n  .solid-thumb {\n    box-sizing: border-box;\n    display: grid;\n    grid-template-columns: 1.5rem minmax(0, 1fr);\n    gap: 0 0.5rem;\n    align-items: start;\n    inline-size: 100%;\n    margin: 0;\n    padding: 0.375rem 0.375rem 0.375rem 0;\n    border: 0;\n    background: transparent;\n    color: inherit;\n    font: inherit;\n    text-align: start;\n    text-decoration: none;\n    cursor: pointer;\n    transition: scale var(--solid-duration) var(--solid-ease);\n  }\n  .solid-thumb::before {\n    content: counter(solid-thumb);\n    grid-row: 1 / span 2;\n    font-size: 0.875rem;\n    color: var(--solid-muted);\n    text-align: end;\n  }\n  .solid-thumb:hover {\n    background: var(--solid-selected);\n  }\n  .solid-thumb:active {\n    scale: var(--solid-press);\n  }\n  .solid-thumb-preview {\n    display: block;\n    box-sizing: border-box;\n    inline-size: 100%;\n    aspect-ratio: var(--solid-card-ratio, 1.7778);\n    border: 1px solid var(--solid-divider);\n    object-fit: cover;\n    background: var(--solid-chrome);\n  }\n  .solid-thumb-title {\n    grid-column: 2;\n    padding-block-start: 0.25rem;\n    font-size: 0.875rem;\n    overflow-wrap: anywhere;\n  }\n  .solid-thumb[aria-current='true']::before {\n    color: var(--solid-accent-text);\n    font-weight: var(--solid-semibold);\n  }\n  .solid-thumb[aria-current='true'] > .solid-thumb-preview {\n    outline: 3px solid var(--solid-accent-text);\n    outline-offset: -3px;\n  }\n}\n", "solid-reorder": "@layer component {\n  /* Reordering a list, strip or grid. More in docs/reorder.md. */\n  [data-solid-reorder] {\n    position: relative;\n  }\n  .solid-reorder-item {\n    display: flex;\n    align-items: center;\n    gap: 0.25rem;\n  }\n  .solid-reorder-item > :first-child {\n    flex: 1;\n    min-inline-size: 0;\n  }\n  .solid-reorder-controls {\n    display: none;\n    flex: none;\n    align-items: center;\n  }\n  [data-solid-reordering] .solid-reorder-controls {\n    display: flex;\n  }\n  .solid-reorder-controls > .solid-row-action:disabled {\n    opacity: 0.3;\n    cursor: default;\n  }\n  .solid-drag-handle {\n    display: grid;\n    place-items: center;\n    min-inline-size: var(--solid-target);\n    min-block-size: var(--solid-target);\n    color: var(--solid-muted);\n    cursor: grab;\n    /* The handle takes the drag, not the page's scrolling. */\n    touch-action: none;\n  }\n  .solid-reorder-item[data-solid-dragging] {\n    opacity: 0.4;\n  }\n  [data-solid-reorder][data-solid-dragging-active],\n  [data-solid-reorder][data-solid-dragging-active] .solid-drag-handle {\n    cursor: grabbing;\n  }\n  /* Where the dragged item will go. */\n  .solid-reorder-marker {\n    position: absolute;\n    z-index: 2;\n    background: var(--solid-accent-text);\n    box-shadow: 0 0 0 1px var(--solid-surface);\n    pointer-events: none;\n  }\n\n  /* SimplyFlow drag and drop. More in docs/reorder.md. */\n  [data-simply-sort='vertical'] > [data-simply-drop-before] {\n    box-shadow: inset 0 4px var(--solid-accent-text);\n  }\n  [data-simply-sort='vertical'][data-simply-drop-end] {\n    box-shadow: inset 0 -4px var(--solid-accent-text);\n  }\n  [data-simply-sort='horizontal'] > [data-simply-drop-before] {\n    box-shadow: inset 4px 0 var(--solid-accent-text);\n  }\n  [data-simply-sort='horizontal'] > [data-simply-drop-before]:dir(rtl) {\n    box-shadow: inset -4px 0 var(--solid-accent-text);\n  }\n  [data-simply-sort='horizontal'][data-simply-drop-end] {\n    box-shadow: inset -4px 0 var(--solid-accent-text);\n  }\n  [data-simply-sort='horizontal'][data-simply-drop-end]:dir(rtl) {\n    box-shadow: inset 4px 0 var(--solid-accent-text);\n  }\n  [data-simply-drop]:not([data-simply-sort])[data-simply-drag-over] {\n    outline: 2px dashed var(--solid-accent-text);\n    outline-offset: -2px;\n  }\n}\n", "solid-semantic-zoom": '@layer component {\n  .solid-semantic-zoom {\n    --zoom-paper:var(--solid-pane,var(--solid-surface));\n    --zoom-edge:var(--solid-divider);\n    --zoom-padding:.75rem;\n    position:relative;\n    isolation:isolate;\n    min-inline-size:0;\n    background:var(--zoom-paper);\n    color:var(--solid-text);\n    border:1px solid var(--zoom-edge);\n    border-radius:var(--solid-radius);\n    overflow:clip;\n  }\n  .solid-zoom-list {\n    position:relative;\n    overflow:auto;\n    block-size:var(--solid-zoom-height,22rem);\n    padding-inline:var(--zoom-padding);\n    scrollbar-width:thin;\n    overflow-anchor:none;\n  }\n  .solid-zoom-list > section {position:relative;display:flow-root;margin:0;padding:0}\n  .solid-zoom-list > section:last-child {min-block-size:100%}\n  .solid-zoom-list > section > :first-child {\n    margin:0;\n    font:600 1rem/1.3 var(--solid-font);\n    padding-block:.7rem;\n    color:var(--solid-accent-text);\n  }\n  .solid-zoom-ready .solid-zoom-list > section + section {margin-block-start:2.9rem}\n  .solid-zoom-ready .solid-zoom-list > section > :first-child {\n    position:absolute;bottom:100%;inset-inline:0;\n    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;\n  }\n  .solid-zoom-bar,.solid-zoom-heading {\n    display:flex;align-items:center;justify-content:space-between;gap:.45rem;\n  }\n  .solid-zoom-bar {padding:.56rem;background:var(--zoom-paper);border-block-end:1px solid var(--zoom-edge)}\n  .solid-semantic-zoom button {\n    display:flex;align-items:center;justify-content:center;gap:.55rem;\n    min-block-size:2.65rem;min-inline-size:0;cursor:pointer;\n    padding:.3rem .66rem;\n    font:550 .94rem/1.26 var(--solid-font);\n    border:1px solid transparent;\n    border-radius:var(--solid-radius);\n    background:transparent;color:var(--solid-text);text-transform:none;\n  }\n  .solid-semantic-zoom button:disabled {color:var(--solid-muted);opacity:.6;cursor:default}\n  .solid-semantic-zoom :is(.solid-zoom-open,.solid-zoom-year)::after,.solid-zoom-arrow::before {\n    content:"";flex:none;inline-size:.42rem;block-size:.42rem;\n    border:solid currentColor;border-width:0 1.5px 1.5px 0;\n    transform:translateY(-.1rem) rotate(45deg);\n  }\n  .solid-semantic-zoom .solid-zoom-open[aria-expanded=true]::after {transform:translateY(.06rem) rotate(225deg)}\n  .solid-zoom-arrow.previous::before {transform:rotate(135deg)}\n  .solid-zoom-arrow.next::before {transform:rotate(-45deg)}\n  .solid-semantic-zoom .solid-zoom-open {\n    flex:auto;justify-content:space-between;\n    font-size:1.04rem;text-align:start;padding-inline:.85rem 1rem;\n    background:var(--solid-accent);color:var(--solid-on-accent);\n  }\n  .solid-semantic-zoom .solid-zoom-back {flex:none;font-size:.84rem;padding-inline:.45rem}\n  .solid-zoom-back::before {content:"\u21B6";font:1.3rem/1 var(--solid-font)}\n  .solid-zoom-panel {\n    position:absolute;inset:auto .4rem;top:calc(100% - var(--solid-zoom-height,22rem) + .4rem);\n    box-sizing:border-box;max-block-size:calc(var(--solid-zoom-height,22rem) - .8rem);\n    overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;\n    padding:0 .55rem .55rem;\n    background:var(--zoom-paper);\n    border:1px solid var(--zoom-edge);border-radius:var(--solid-radius);\n    box-shadow:0 6px 19px #0002;\n  }\n  .solid-zoom-panel[hidden] {display:none}\n  .solid-zoom-heading {\n    min-block-size:2.9rem;margin:0;padding-inline:.3rem;\n    font:600 .94rem/1.4 var(--solid-font);\n  }\n  .solid-semantic-zoom .solid-zoom-arrow {min-inline-size:2.5rem}\n  .solid-zoom-grid {\n    display:grid;grid-template-columns:repeat(var(--solid-zoom-columns,6),minmax(0,1fr));gap:.24rem;\n  }\n  .solid-zoom-grid .solid-zoom-choice {\n    position:relative;min-block-size:2.65rem;padding:.1rem;\n    background:var(--solid-selected);font-size:.98rem;\n  }\n  /* Activity is secondary to the month label and the current selection. */\n  .solid-zoom-choice[data-amount]::after {\n    content:"";position:absolute;inset-inline-start:10%;bottom:.3rem;\n    block-size:2px;inline-size:calc(.8 * var(--solid-zoom-amount));\n    background:var(--solid-muted);opacity:.55;border-radius:var(--solid-radius);\n  }\n  .solid-zoom-choice[data-amount][aria-current]::after {background:currentColor}\n  .solid-high-contrast .solid-zoom-choice[data-amount]::after {\n    background:currentColor;opacity:1;block-size:3px;\n  }\n  @media (prefers-contrast:more), (forced-colors:active) {\n    .solid-zoom-choice[data-amount]::after {\n      background:currentColor;opacity:1;block-size:3px;forced-color-adjust:none;\n    }\n  }\n  .solid-zoom-outline .solid-zoom-choice {inline-size:100%;justify-content:start;text-align:start}\n  .solid-zoom-outline .solid-zoom-part {\n    margin:.5rem .3rem .2rem;color:var(--solid-muted);\n    font:600 .78rem/1.5 var(--solid-font);letter-spacing:.04em;text-transform:uppercase;\n  }\n  .solid-semantic-zoom button[aria-current] {background:var(--solid-accent);color:var(--solid-on-accent)}\n  .solid-semantic-zoom button:enabled:hover {box-shadow:inset 0 0 0 1px currentColor}\n  .solid-semantic-zoom :is(button,.solid-zoom-list):focus-visible {\n    outline:2px solid var(--solid-accent-text);outline-offset:1px;\n  }\n  .solid-semantic-zoom .solid-zoom-list:focus-visible {outline-offset:-2px}\n  @media (forced-colors:active) {\n    .solid-semantic-zoom button[aria-current] {border:3px double Highlight}\n    .solid-semantic-zoom button:disabled {color:GrayText;opacity:1}\n  }\n}\n', "solid-jump-index": `@layer component {
   /* Accent tiles with the letter in the lower corner. */
   .solid-jump-index { display: flex; flex-wrap: wrap; gap: 0.375rem; }
   .solid-jump {
@@ -2548,8 +2877,12 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
 export {
   closeDialog,
   css,
+  getDesignLanguage,
+  getIconSet,
   init,
   notify,
   placeFloatingBar,
-  removeWithUndo
+  removeWithUndo,
+  setDesignLanguage,
+  setIconSet
 };

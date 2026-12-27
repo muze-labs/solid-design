@@ -1,5 +1,9 @@
 # Solid Workbench Design
 
+Choose **Metro** (Windows Phone 8, the default) or **Tokamak** in the guide. Both use the same component markup. The switch changes stylesheets, navigation treatments and SVG sprites while keeping the current view open. The sections below describe the Metro defaults.
+
+Run `npm ci` and `npm run dev` to try it. Run `npm test` to check both designs or `npm run site` to build the static website and starter kit. See [Switching designs](docs/design-languages.md) and [Tokamak conventions](docs/tokamak.md).
+
 CSS-only UI components and documentation for [Solid Workbench](https://github.com/muze-labs/solid-workbench), built as an HTML and CSS extension for [The DS](https://www.npmjs.com/package/@muze-nl/theds).
 
 Open **[the component guide](examples/index.html)** for live specimens, markup and usage guidance. Example apps show the components working together: [People](examples/contacts.html), [Files](examples/files.html), the [Viewer](examples/viewer.html), [Profile](examples/profile.html), [Zett](examples/zett.html), [Notebook](examples/notebook.html), the [Launcher](examples/launcher.html), [Preferences](examples/preferences.html), [Account](examples/account.html), [Sharing](examples/share.html) and [Bookmarks](examples/bookmarks.html). Run `npm run dev` and open <http://127.0.0.1:8000/> to view them (pages use root-relative paths such as `/assets/feather-icons.svg`, so they require a server rather than `file://`).
@@ -57,6 +61,7 @@ Each component has its own documentation file in [docs/](docs/README.md) coverin
 - [Tabs](docs/pivot.md) (`src/pivot.css`) — pivot headers and swipeable panels
 - [List and detail](docs/list-detail.md) (`src/list-detail.css`) — responsive master/detail layout and per-pane bars
 - [Side panels](docs/side-panel.md) (`src/side-panel.css`) — resizable start/end panels and narrow overlays
+- [Semantic zoom](docs/semantic-zoom.md) — jump by letter, month or chapter and return to your place
 - [Alphabet index](docs/jump-index.md) (`src/jump-index.css`) — sticky letter tiles and A–Z jump grid
 - [Embedded view](docs/view.md) (`src/view.css`) — full iframe views with loading, failed and blocked states
 - [Embeds, the host's side](docs/embed.md) (`src/embed.css`) — cross-origin widget frames, sizes, host-drawn states and value slots

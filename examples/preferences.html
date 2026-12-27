@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Preferences · Solid Workbench</title>
   <link rel="stylesheet" href="theds.css">
-  <link rel="stylesheet" href="../dist/workbench.css">
-  <link rel="stylesheet" href="preferences-app.css">
+  <link rel="stylesheet" href="../dist/workbench.css" data-solid-sheet="metro">
+  <link rel="stylesheet" href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak" media="not all">
+  <link rel="stylesheet" href="preferences-app.css" data-solid-sheet="metro">
+  <link rel="stylesheet" href="preferences-app.tokamak.css" data-solid-sheet="tokamak" media="not all">
+  <script src="../dist/example-design.js"></script>
   <script>
     // Apply saved appearance & accessibility choices before the first paint.
     const root = document.documentElement;
@@ -72,7 +75,7 @@
           <section class="solid-pivot-panel" id="pivot-system">
             <ul class="solid-list" data-prefs-list="system">
               <li>
-                <a class="solid-row" href="#appearance" data-keywords="theme dark light mode accent highlight colour color palette custom wallpaper background">
+                <a class="solid-row" href="#appearance" data-keywords="design language metro tokamak theme dark light mode accent highlight colour color palette custom wallpaper background">
                   <svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#droplet"></use></svg>
                   appearance
                   <span class="solid-row-note" data-summary="appearance">browser default · blue</span>
@@ -238,7 +241,18 @@
           <div data-recovery-slot></div>
 
           <fieldset class="solid-form-group">
-            <legend class="solid-form-title">theme</legend>
+              <legend class="solid-form-title">design language</legend>
+              <label class="solid-field">
+                <span class="solid-label">Interface style</span>
+                <select class="solid-control" id="prefs-design" data-design-picker>
+                  <option value="metro">Metro · Windows Phone 8</option>
+                  <option value="tokamak">Tokamak · KDE</option>
+                </select>
+              </label>
+              <p class="solid-hint">Changes all open examples. Your colour scheme and accent stay selected.</p>
+            </fieldset>
+            <fieldset class="solid-form-group">
+              <legend class="solid-form-title">colour scheme</legend>
             <div class="prefs-theme-choices" role="radiogroup" aria-label="Theme">
               <label class="prefs-theme-card">
                 <input type="radio" name="prefs-theme" value="system" checked>

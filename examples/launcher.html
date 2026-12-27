@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Studio · Solid Workbench</title>
   <link rel="stylesheet" href="theds.css">
-  <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="../dist/workbench.css" data-solid-sheet="metro">
+  <link rel="stylesheet" href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak" media="not all">
   <link rel="stylesheet" href="launcher.css">
+  <link rel="stylesheet" href="launcher.tokamak.css" data-solid-sheet="tokamak" media="not all">
+  <script src="../dist/example-design.js"></script>
   <script>
     // Apply saved light/dark, accent and accessibility choices before the first paint; otherwise follow the system.
     const savedMode = localStorage.getItem('solid-guide-mode');
@@ -64,9 +67,9 @@
           <li class="launcher-item" data-shortcut="people61"><a class="launcher-shortcut" href="contacts.html"><span class="launcher-shortcut-icon"><img src="images/apps/people.svg" alt=""></span><span class="launcher-shortcut-label">People</span></a></li>
           <li class="launcher-item" data-shortcut="files"><a class="launcher-shortcut" href="files.html"><span class="launcher-shortcut-icon"><img src="images/apps/files.svg" alt=""></span><span class="launcher-shortcut-label">Files</span></a></li>
           <li class="launcher-item" data-shortcut="notebook63"><a class="launcher-shortcut" href="notebook.html"><span class="launcher-shortcut-icon"><img src="images/apps/notebook.svg" alt=""></span><span class="launcher-shortcut-label">Notebook</span></a></li>
-          <li class="launcher-item" data-shortcut="presenter"><a class="launcher-shortcut" href="#screens"><span class="launcher-shortcut-icon"><img src="images/apps/presenter.svg" alt=""></span><span class="launcher-shortcut-label">Presenter</span></a></li>
+          <li class="launcher-item" data-shortcut="presenter"><a class="launcher-shortcut" href="presenter.html"><span class="launcher-shortcut-icon"><img src="images/apps/presenter.svg" alt=""></span><span class="launcher-shortcut-label">Presenter</span></a></li>
           <li class="launcher-widget" data-widget="studio-opening" data-embed="agenda/next" data-source="https://studio.example/Projects/Werkplaats%20West/Opening.ttl" data-size="wide"></li>
-          <li class="launcher-item" data-shortcut="documents"><a class="launcher-shortcut" href="#screens"><span class="launcher-shortcut-icon"><img src="images/apps/documents.svg" alt=""></span><span class="launcher-shortcut-label">Documents</span></a></li>
+          <li class="launcher-item" data-shortcut="documents"><a class="launcher-shortcut" href="documents.html"><span class="launcher-shortcut-icon"><img src="images/apps/documents.svg" alt=""></span><span class="launcher-shortcut-label">Documents</span></a></li>
           <li class="launcher-item" data-shortcut="preferences67"><a class="launcher-shortcut" href="preferences.html"><span class="launcher-shortcut-icon"><img src="images/apps/preferences.svg" alt=""></span><span class="launcher-shortcut-label">Preferences</span></a></li>
           <li class="launcher-widget launcher-widget-plain" data-widget="studio-clock" data-embed="clock/time" data-size="medium"></li>
         </ul>

@@ -1,5 +1,7 @@
 # Component documentation
 
+This page describes the Metro defaults. See [switching designs](design-languages.md) and [Tokamak conventions](tokamak.md) for the alternative presentation.
+
 How to use each component: its markup, when to use it, why it works the way it does, and any optional JavaScript hooks. The CSS in `src/` keeps only short comments that point here. The [component guide](../examples/index.html) shows each one live.
 
 ## Theme and foundations
@@ -18,6 +20,7 @@ How to use each component: its markup, when to use it, why it works the way it d
 - [Tabs](pivot.md): `src/pivot.css`
 - [List and detail](list-detail.md): `src/list-detail.css`
 - [Side panels](side-panel.md): `src/side-panel.css`
+- [Semantic zoom](semantic-zoom.md) — jump by letter, month or chapter and return to your place
 - [Alphabet index](jump-index.md): `src/jump-index.css`
 - [Embedded view](view.md): `src/view.css`
 - [Embeds, the host's side](embed.md): `src/embed.css`

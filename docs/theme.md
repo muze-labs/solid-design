@@ -1,5 +1,7 @@
 # Theme
 
+This page describes the Metro defaults. See [switching designs](design-languages.md) and [Tokamak conventions](tokamak.md) for the alternative presentation.
+
 `src/theme.css`
 
 The theme adapter maps host tokens from `@muze-nl/theds` onto Workbench custom properties (`--solid-*`), preserving The DS layer order (`reset`, `setup`, `theme`, `base`, `component`, `page`, `utility`). Apply `solid-theme` to the app root or to an independently themed component boundary; apply overrides in `@layer page` on the element carrying `solid-theme`.

@@ -3,11 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Component guide · Solid Workbench</title>
+  <title>Solid Design · Metro and Tokamak</title>
   <link rel="stylesheet" href="theds.css">
-  <link rel="stylesheet" href="../dist/workbench.css">
+  <link rel="stylesheet" href="../dist/workbench.css" data-solid-sheet="metro">
+  <link rel="stylesheet" href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak" media="not all">
+  <link rel="icon" href="/assets/solid.svg">
   <link rel="stylesheet" href="guide.css">
-  <link rel="stylesheet" href="files.css">
+  <link rel="stylesheet" href="files.css" data-solid-sheet="metro">
+  <link rel="stylesheet" href="files.tokamak.css" data-solid-sheet="tokamak" media="not all">
+  <script src="../dist/example-design.js"></script>
   <script>
     // Apply saved light/dark, accent and accessibility choices before the first paint; otherwise follow the system.
     const savedMode = localStorage.getItem('solid-guide-mode');
@@ -24,61 +28,173 @@
     if (localStorage.getItem('solid-guide-density') === 'compact') document.documentElement.classList.add('solid-density-compact');
     if (localStorage.getItem('solid-guide-motion') === 'reduce') document.documentElement.classList.add('solid-reduce-motion');
     if (localStorage.getItem('solid-guide-contrast') === 'high') document.documentElement.classList.add('solid-high-contrast');
-    if (localStorage.getItem('solid-guide-one')) document.documentElement.classList.add('guide-one');
   </script>
 </head>
 <body class="solid-theme guide">
-  <div class="solid-app-corner">
-    <button type="button" class="solid-corner-button" data-mode-toggle aria-label="Dark mode" aria-pressed="false">
-      <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true">
-        <use href="/assets/feather-icons.svg#moon"></use>
-      </svg>
-    </button>
-  </div>
+  <a class="skip" href="#content">Skip to content</a>
   <header class="guide-mast"><div class="guide-wrap guide-mast-inner">
-    <a class="guide-brand" href="index.html">Solid Workbench</a>
+    <button class="tool drawer" id="drawer" aria-label="Browse sections" aria-expanded="false" aria-controls="sections">@menu@</button>
+    <a class="guide-brand" aria-label="Solid Design" href="#overview"><img src="/assets/solid.svg" alt="" width="34" height="34">Solid Design</a>
+    <div class="solid-search find">
+      @search@<input type="search" class="solid-control solid-search-input" id="find" placeholder="Search components…" aria-label="Search components" aria-controls="matches" autocomplete="off">
+      <kbd>Ctrl K</kbd>
+      <div id="matches" hidden></div>
+    </div>
+    <div class="mast-tools">
+      <div class="languages" role="group" aria-label="Design language">
+        <button type="button" data-design-choice="metro" aria-pressed="true">Metro</button>
+        <button type="button" data-design-choice="tokamak" aria-pressed="false">Tokamak</button>
+      </div>
+      <div class="modes" role="group" aria-label="Colour scheme">
+        <button class="tool" aria-label="Light" title="Light" data-scheme="light">@sun@</button>
+        <button class="tool" aria-label="Dark" title="Dark" data-scheme="dark">@moon@</button>
+        <button class="tool" aria-label="System" title="Follow system" data-scheme="system">@monitor@</button>
+      </div>
+      <button class="tool appearance" id="appearance" aria-label="Appearance" title="Appearance" popovertarget="settings-menu">@sliders@</button>
+      <div popover id="settings-menu" class="solid-menu">
+        <h2>Appearance</h2>
+        <div class="solid-field"><label class="solid-label" for="style-choice">Design language</label>
+          <select class="solid-control" id="style-choice" data-design-picker><option value="metro">Metro · Windows Phone 8</option><option value="tokamak">Tokamak · KDE</option></select>
+        </div>
+        <div class="solid-field"><label class="solid-label" for="scheme">Colour scheme</label><select class="solid-control" id="scheme"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></div>
+        <div class="solid-field"><label class="solid-label" for="colour">Accent colour</label><div class="palette"><!-- palette --><input type="color" id="colour" aria-label="Custom accent"></div></div>
+        <label class="solid-switch-field"><span class="solid-switch-label">Compact controls</span><input type="checkbox" class="solid-switch" role="switch" id="compact"></label>
+        <label class="solid-switch-field"><span class="solid-switch-label">Reduce motion</span><input type="checkbox" class="solid-switch" role="switch" id="reduce"></label>
+        <label class="solid-switch-field"><span class="solid-switch-label">High contrast</span><input type="checkbox" class="solid-switch" role="switch" id="contrast"></label>
+        <button class="solid-button" id="defaults">Restore Defaults</button>
+      </div>
+    </div>
   </div></header>
   <main class="guide-wrap">
-    <header class="guide-hero">
-      <h1 class="solid-title">component guide</h1>
-      <p class="guide-intro">Build Workbench screens with The DS, plain HTML and a few shared interaction patterns.</p>
-    </header>
     <div class="guide-layout">
-      <nav class="guide-index" aria-label="Components">
-        <label class="solid-choice guide-one-toggle"><input class="solid-choice-input" type="checkbox" id="guide-one"> One section at a time</label>
-        <a class="guide-index-link" href="#principles">Principles</a><!-- index --><a class="guide-index-link" href="#examples">Examples</a></nav>
-      <div>
+      <button class="scrim" hidden tabindex="-1" aria-label="Close navigation"></button>
+      <nav class="guide-index" id="sections" aria-label="Components">
+        <a class="guide-index-link solid-glaze" href="#overview">@home@Overview</a>
+        <a class="guide-index-link solid-glaze" href="#start">@book-open@Getting Started</a>
+        <a class="guide-index-link solid-glaze" href="#examples">@grid@Example Apps</a>
+        <!-- index -->
+      </nav>
+      <div class="pages" tabindex="-1" id="content">
+        <section class="guide-pattern" id="overview">
+          <header class="guide-hero">
+            <div class="metro-art metro-only" aria-hidden="true">
+              <span>@mail@</span><span>@sun@</span><span>@camera@</span>
+              <span>@music@</span><span>@book-open@</span><span>@message-square@</span>
+            </div>
+            <h1 class="solid-title"><span class="metro-only">metro</span><span class="tokamak-only">Tokamak Edition</span></h1>
+            <p class="guide-intro"><span class="metro-only">Windows Phone 8 design for Solid Workbench.</span><span class="tokamak-only">A KDE-inspired design system for Solid Workbench.</span></p>
+            <div class="hero-actions">
+              <a class="solid-button" href="#start">@book-open@Get Started</a>
+              <a class="solid-button" href="#examples">@grid@Explore Apps</a>
+            </div>
+          </header>
+          <div class="subhead"><h2 class="solid-section-title">Component Playground</h2>
+            <button type="button" class="solid-button solid-button-quiet" id="reset-play">@rotate-ccw@Reset</button>
+          </div>
+          <div class="shelf">
+            <article>
+              <header><h3><a href="#button">Buttons</a></h3><button class="tool" data-snippet="Buttons" aria-label="View buttons HTML" title="View HTML">@code@</button></header>
+              <div class="sample actions-demo">
+                <button class="solid-button solid-button-primary" commandfor="create-folder" command="show-modal">@folder-plus@New Folder</button>
+                <button class="solid-button" id="save-demo">@save@Save</button>
+                <div class="solid-menu-scope">
+                  <button class="solid-button solid-menu-trigger" popovertarget="more-demo">More @chevron-down@</button>
+                  <nav class="solid-menu" id="more-demo" popover aria-label="More examples"><ul>
+                    <li><a class="solid-menu-item" href="#button">@mouse-pointer@Button styles</a></li>
+                    <li><a class="solid-menu-item" href="#menu">@menu@Menus</a></li>
+                    <li><a class="solid-menu-item" href="#panel">@layout@Dialogs</a></li>
+                  </ul></nav>
+                </div>
+              </div>
+            </article>
+            <article>
+              <header><h3><a href="#choices">Selection Controls</a></h3><button class="tool" data-snippet="Selection Controls" aria-label="View selection controls HTML" title="View HTML">@code@</button></header>
+              <div class="sample picks">
+                <label class="solid-choice"><input class="solid-choice-input" type="checkbox" checked>Checkbox</label>
+                <label class="solid-choice"><input class="solid-choice-input" type="radio" name="test-radio">Radio</label>
+                <label class="solid-switch-field"><input class="solid-switch" role="switch" type="checkbox" checked><span class="solid-switch-label">Switch</span></label>
+              </div>
+            </article>
+            <article>
+              <header><h3><a href="#field">Input Fields</a></h3><button class="tool" data-snippet="Input Fields" aria-label="View input fields HTML" title="View HTML">@code@</button></header>
+              <div class="sample fields-demo">
+                <div class="solid-search"><svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg><input class="solid-control solid-search-input" id="file-query" type="search" aria-label="Filter folders" placeholder="Find a folder…"></div>
+                <select class="solid-control" id="demo-folders" aria-label="Folder"><option>Documents</option><option>Pictures</option><option>Projects</option><option>Shared</option></select>
+              </div>
+            </article>
+            <article>
+              <header><h3><a href="#choices">Slider</a></h3><button class="tool" data-snippet="Slider" aria-label="View slider HTML" title="View HTML">@code@</button></header>
+              <div class="sample scale-demo">
+                <label for="volume">@volume-2@<span class="solid-sr-only">Volume</span></label>
+                <input type="range" class="solid-slider" min="0" max="100" value="65" id="volume">
+                <span class="solid-slider-value"><output for="volume">65</output>%</span>
+              </div>
+            </article>
+          </div>
+          <div class="subhead"><h2 class="solid-section-title"><span class="tokamak-only">Materials</span><span class="metro-only">Foundations</span></h2><a href="#principles">Design principles</a></div>
+          <div class="plates tokamak-only"><!-- plates --></div>
+          <div class="plates metro-plates metro-only">
+            <a href="#heading"><b>Aa</b><span>Typography</span></a>
+            <a href="#accents">@droplet@<span>Accent colour</span></a>
+            <a href="#pivot">@layout@<span>Pivots</span></a>
+            <a href="#semantic-zoom">@maximize@<span>Semantic zoom</span></a>
+          </div>
+          <dialog class="solid-form-dialog sample-dialog" id="create-folder" aria-labelledby="create-title">
+            <form method="dialog" id="new-folder">
+              <div class="solid-panel-header"><h2 class="solid-panel-title" id="create-title">New Folder</h2></div>
+              <div class="solid-panel-content"><label class="solid-label" for="new-name">Folder name</label>
+              <input class="solid-control" id="new-name" required autofocus maxlength="48" placeholder="Untitled folder">
+              <p class="solid-hint">Add a folder to the input fields example.</p></div>
+              <div class="solid-panel-footer solid-actions"><button class="solid-button" type="button" value="cancel" formnovalidate>Cancel</button><button class="solid-button solid-button-primary" value="create" type="submit">Create</button></div>
+            </form>
+          </dialog>
+        </section>
+        <section class="guide-pattern" id="start">
+          <h2 class="solid-section-title">Getting Started</h2>
+          <p class="guide-description">The same HTML supports both designs. Metro is the default. Choose a design in the header to compare components, then open an example app. The guide remembers your choice in this browser.</p>
+          <div class="solid-actions solid-actions-start downloads"><a class="solid-button solid-button-primary" href="/solid-design-kit.zip" download>@download@Download UI Kit</a><a href="#examples" class="solid-button">@grid@Example Apps</a></div>
+          <h3>Symbol icons</h3>
+          <p>Use the same Feather names in both designs. Metro uses Feather. Tokamak uses original drawings based on the <a href="https://nicco.love/tokamak/design/#iconography">Tokamak icon guidelines</a>. Other symbols fall back to Feather.</p>
+          <div class="icon-samples"><!-- symbols --></div>
+          <h3>First page</h3>
+          <p>Unpack the kit and serve the folder over HTTP. Save this page next to its assets. The kit includes a working index page.</p>
+          <!-- starter -->
+          <h3>Moving an existing app</h3>
+          <p>Keep your existing <code>solid-theme</code> root, classes and layer order. For live switching, mark both stylesheet links as shown above and call <code>SolidWorkbenchDesign.setDesignLanguage("tokamak")</code> or pass <code>"metro"</code>. Keep application rules in <code>@layer page</code>.</p>
+          <p>Keep <a href="#pivot">solid-pivot</a> for a fixed set of related views. Use a <a href="#list-detail">list and detail</a> layout when people need to search many destinations. An editable set of open documents needs a separate tab bar with close and reorder controls.</p>
+        </section>
         <section class="guide-pattern" id="principles">
           <h2 class="solid-section-title">Design principles</h2>
-          <p><strong>Let type lead.</strong> Name the collection, person or document on screen in large, light type. Put the app or context above it as a small uppercase label. Write collection and page titles in lowercase. Keep people's names and document titles as written.</p>
-          <p><strong>Choose actions per view.</strong> A collection needs Open and New. A document needs editing and saving. Keep settings and occasional actions in a labelled disclosure.</p>
-          <p><strong>Keep a clear way back.</strong> Give destinations real links. Use the same reading order on a phone and a wide screen, with a second pane when space allows.</p>
-          <p><strong>Make controls easy to reach.</strong> Use square targets of at least 44 CSS pixels at the default text size. Keep surfaces flat. Separate sections with space and two-tone surfaces rather than shadows. Reserve the accent colour for interaction and selection.</p>
-          <p><strong>Use motion as feedback.</strong> Controls give a little when pressed, and a new detail or dialog slides into place. Both follow the reduced-motion setting.</p>
+          <div class="metro-only language-notes">
+            <h3>Metro · Windows Phone 8</h3>
+            <p>Let type lead. Give the page title room, keep the context small and use secondary text to distinguish similar items.</p>
+            <p>Use one accent for actions and selection. Keep the surfaces flat, corners square and controls easy to reach.</p>
+            <p>Try the <a href="#pivot">pivot headers</a> and <a href="#semantic-zoom">semantic zoom</a>. Switch to Tokamak on either page to see how the same links support a different interaction.</p>
+          </div>
+          <div class="tokamak-only language-notes">
+          <h3>Tokamak · KDE</h3>
+          <p class="guide-description">Choose a surface by its role. These four treatments follow <a href="https://nicco.love/tokamak/design/">Niccolò Venerandi’s Tokamak proposal</a>. Layout and navigation follow the <a href="https://develop.kde.org/hig/">KDE Human Interface Guidelines</a>. This edition is an independent web adaptation.</p>
+          <div class="material-info"><!-- material-info --></div>
+          <h3>Motion</h3>
+          <p>Use a short fade for colour and light. Move tabs in the direction of travel with a damped transition. Menus open beside their controls. Try the <a href="#pivot">tabs</a> and <a href="#menu">menus</a>, then switch on Reduce motion in Appearance.</p>
+          <h3>Icons</h3>
+          <p>The <a href="#start">symbolic sprite</a> switches with the design. Keep the existing Feather names. Full-colour application icons remain independent.</p>
+          </div>
         </section>
         <!-- sections -->
         <section class="guide-pattern" id="examples">
-          <h2 class="solid-section-title">Examples</h2>
-          <p class="guide-description">Complete screens built from these components. They follow the light/dark and colour choices made here.</p>
-          <ul class="solid-list">
-            <li><a class="solid-row" href="contacts.html">Contacts<span class="solid-row-note">An address book in the app shell: a grouped list with sticky initials, list and detail, search and an application bar.</span></a></li>
-            <li><a class="solid-row" href="files.html">Files<span class="solid-row-note">The pod as folders and files: breadcrumbs as the way up, folders and files in two groups, a file's details beside the list, renaming in place, uploads with their sync states, folders not shared with you, and a file picker that moves files, uploads into the folder it shows and lets People open address books.</span></a></li>
-            <li><a class="solid-row" href="profile.html">Profile<span class="solid-row-note">Your public profile, as anyone reads it, edited in place with sync, and shared as a QR code of your WebID. Your own card in People links to it.</span></a></li>
-            <li><a class="solid-row" href="viewer.html">Viewer<span class="solid-row-note">One file on its own page, or inside another app: its views, open in its app, and what a link finds when there is no file to show: moved, deleted, not shared with you, a storage that does not answer, or nothing at all.</span></a></li>
-            <li><a class="solid-row" href="documents.html">Documents<span class="solid-row-note">Reading a PDF: an outline, thumbnails and bookmarks, reading one page, two or all, find, and notes on a selection or a figure, in a private layer or one shared with others.</span></a></li>
-            <li><a class="solid-row" href="presenter.html">Presenter<span class="solid-row-note">A deck of slides: a filmstrip, text edited in place, views of things in a pod drawn by their own apps, a background from the colour picker, presenting full screen, and a new deck from a template.</span></a></li>
-            <li><a class="solid-row" href="notebook.html">Notebook<span class="solid-row-note">A document of cells kept as linked data: text with live references to values, values and code that recalculate, and views of any file Files can show, from People to a PDF. Notebooks come from collections, opened and chosen as address books are, with offline, recovered, conflicting and failed states.</span></a></li>
-            <li><a class="solid-row" href="zett.html">Zett<span class="solid-row-note">Any linked data, edited by meaning: a collection brings resources together in one list, by kind and in each resource's colour, with a filter per resource. New things go into a resource you can change, the one you chose last.</span></a></li>
-            <li><a class="solid-row" href="account.html">Account<span class="solid-row-note">The dialog behind every app's corner: signed in, disconnect, switch account and log out, signing in again after a sign-in ended, and the welcome for someone who hasn't signed in, with signing in by WebID or provider and getting a pod.</span></a></li>
-            <li><a class="solid-row" href="share.html">Sharing<span class="solid-row-note">Sharing a file or folder with people by their WebID, in one dialog every app opens: what they can do, whether it follows its folder, public or not; and an overview of who can open what, and what others share with you.</span></a></li>
-            <li><a class="solid-row" href="bookmarks.html">Bookmarks<span class="solid-row-note">Links and places in documents saved with a note on why, in collections that each have one audience: only you, people you chose, or anyone. A jump list of months that load as they come into view, recent and popular, tags merged with those of people you follow, feeds, following by WebID, and editing in place.</span></a></li>
-            <li><a class="solid-row" href="launcher.html">Launcher<span class="solid-row-note">A workspace home screen: shortcuts with each app's own icon in full colour, links added by pasting or dropping them, and widgets on square cells over a background, screens side by side with arrows between them, and the account name, connection status and a menu with preferences in the corner.</span></a></li>
-            <li><a class="solid-row" href="preferences.html">Preferences<span class="solid-row-note">WP8 system/applications pivot inside a responsive list-detail layout: appearance with the 20-colour palette and custom colour picker, accessibility, workspaces, language and region, default apps, storage, about and diagnostics, and per-app settings.</span></a></li>
-          </ul>
+          <h2 class="solid-section-title">Example Apps</h2>
+          <p class="guide-description">Explore Workbench layouts with sample data. The apps simulate accounts, storage and sharing. No Solid login is required.</p>
+          <ul class="solid-list app-grid"><li><a class="solid-row" href="contacts.html"><img width="44" height="44" src="images/apps/people.svg" alt=""><span>People<span class="solid-row-note">Browse contacts and edit a record.</span></span></a></li><li><a class="solid-row" href="files.html"><img width="44" height="44" src="images/apps/files.svg" alt=""><span>Files<span class="solid-row-note">Explore folders and file previews.</span></span></a></li><li><a class="solid-row" href="notebook.html"><img width="44" height="44" src="images/apps/notebook.svg" alt=""><span>Notebook<span class="solid-row-note">Mix writing, values and live views.</span></span></a></li><li><a class="solid-row" href="preferences.html"><img width="44" height="44" src="images/apps/preferences.svg" alt=""><span>Preferences<span class="solid-row-note">Set the appearance and workspace.</span></span></a></li><li><a class="solid-row" href="documents.html"><img width="44" height="44" src="images/apps/documents.svg" alt=""><span>Documents<span class="solid-row-note">Read pages with layers of notes.</span></span></a></li><li><a class="solid-row" href="launcher.html"><img width="44" height="44" src="images/apps/launcher.svg" alt=""><span>Launcher<span class="solid-row-note">Arrange shortcuts and widgets.</span></span></a></li><li><a class="solid-row" href="profile.html"><img width="44" height="44" src="images/apps/profile.svg" alt=""><span>Profile<span class="solid-row-note">Edit your public details.</span></span></a></li><li><a class="solid-row" href="presenter.html"><img width="44" height="44" src="images/apps/presenter.svg" alt=""><span>Presenter<span class="solid-row-note">Build and present a slide deck.</span></span></a></li><li><a class="solid-row" href="zett.html"><img width="44" height="44" src="images/apps/zett.svg" alt=""><span>Zett<span class="solid-row-note">Edit linked data as records.</span></span></a></li><li><a class="solid-row" href="viewer.html"><img width="44" height="44" src="images/apps/viewer.svg" alt=""><span>Viewer<span class="solid-row-note">Inspect a file in different views.</span></span></a></li><li><a class="solid-row" href="bookmarks.html"><span class="app-symbol">@bookmark@</span><span>Bookmarks<span class="solid-row-note">Save and browse collections of links.</span></span></a></li><li><a class="solid-row" href="share.html"><span class="app-symbol">@share-2@</span><span>Sharing<span class="solid-row-note">Review who can open your files.</span></span></a></li><li><a class="solid-row" href="account.html"><span class="app-symbol">@user@</span><span>Account<span class="solid-row-note">Explore sign-in and connection states.</span></span></a></li><li><a class="solid-row" href="#embed"><span class="app-symbol">@code@</span><span>Embeds<span class="solid-row-note">Inspect an example embedded view.</span></span></a></li></ul>
         </section>
       </div>
     </div>
   </main>
+  <dialog class="solid-form-dialog source-dialog" aria-labelledby="source-heading" id="source-dialog">
+    <header class="solid-panel-header"><h2 class="solid-panel-title" id="source-heading">Example HTML</h2><form method="dialog"><button class="tool" aria-label="Close">@x@</button></form></header>
+    <pre><code></code></pre>
+    <div class="solid-panel-footer solid-actions"><a class="solid-button" href="#button">Component Guide</a><button type="button" class="solid-button solid-button-primary" data-copy>@copy@Copy HTML</button></div>
+  </dialog>
   <script src="../dist/workbench.js"></script>
   <script src="files-data.js"></script>
   <script>SolidWorkbenchDesign.init();</script>
