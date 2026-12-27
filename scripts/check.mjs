@@ -21,7 +21,7 @@ const page=read('examples/index.html');
 assert.match(page,/Metro stacks icons above their labels. Tokamak places them beside their labels on wide screens/);
 assert.doesNotMatch(page,/icon above a short label|initial as an accent tile|Shows all initials/i);
 const ids=[...page.matchAll(/<section class="guide-pattern" id="([^"]+)"/g)].map(m=>m[1]);
-assert.equal(new Set(ids).size,41);
+assert.equal(new Set(ids).size,42);
 for (const id of ids) assert.ok(page.includes('href="#'+id+'"'),id);
 const kit=unzipSync(readFileSync('solid-design-kit.zip'));
 assert.equal(new TextDecoder().decode(kit['workbench.css']),styles);
@@ -91,3 +91,33 @@ assert.equal(doc.documentElement.dataset.scheme,'dark');
 assert.deepEqual(changes,['tokamak','metro']);
 delete globalThis.MutationObserver;
 console.log('Verified both designs, dynamic icons,',alternate.size,'shared IDs and',distinct.size,'custom symbols.');
+
+const demo = read('examples/parts/semantic-zoom.demo.html').trim();
+assert.ok(page.includes(demo));
+assert.ok(css['solid-semantic-zoom'] && tokamak['solid-semantic-zoom']);
+for (const sample of [demo,read('examples/parts/semantic-zoom.html')]) {
+  const structures = [];
+  for (const [,attributes,body] of sample.matchAll(/<div class="solid-semantic-zoom"([^>]*)>([\s\S]*?)<\/div>/g)) {
+    const keys = attributes.match(/data-zoom-keys="([^"]+)"/)?.[1].split(' ');
+    const seen = new Set(), parents = new Set();
+    assert.match(body,/class="solid-zoom-list" role="region" aria-label="[^"]+" tabindex="0"/);
+    for (const [,attrs,label] of body.matchAll(/<section ([^>]*)>\s*<h[34]>([^<]+)</g)) {
+      const parent = attrs.match(/data-zoom-parent="([^"]+)"/)?.[1];
+      const key = attrs.match(/data-zoom-key="([^"]+)"/)?.[1];
+      assert.ok(key);
+      assert.ok(label.trim());
+      assert.ok(!seen.has(parent+'/'+key),'Duplicate zoom destination');
+      seen.add(parent+'/'+key);
+      if (keys) assert.ok(keys.includes(key),'Missing index position for '+key);
+      if (parent) parents.add(parent);
+    }
+    assert.ok(seen.size>1);
+    if (keys && parents.size) {
+      assert.deepEqual([...parents],[...parents].sort().reverse());
+      assert.equal(keys.length,12);
+    }
+    structures.push(keys ? parents.size ? 'calendar' : 'alphabet' : 'outline');
+  }
+  assert.deepEqual(structures,['alphabet','calendar','outline']);
+}
+console.log('Verified semantic zoom samples and index destinations.');

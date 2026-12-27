@@ -61,6 +61,7 @@ Each component has its own documentation file in [docs/](docs/README.md) coverin
 - [Tabs](docs/pivot.md) (`src/pivot.css`) — pivot headers and swipeable panels
 - [List and detail](docs/list-detail.md) (`src/list-detail.css`) — responsive master/detail layout and per-pane bars
 - [Side panels](docs/side-panel.md) (`src/side-panel.css`) — resizable start/end panels and narrow overlays
+- [Semantic zoom](docs/semantic-zoom.md) — jump by letter, month or chapter and return to your place
 - [Alphabet index](docs/jump-index.md) (`src/jump-index.css`) — sticky letter tiles and A–Z jump grid
 - [Embedded view](docs/view.md) (`src/view.css`) — full iframe views with loading, failed and blocked states
 - [Embeds, the host's side](docs/embed.md) (`src/embed.css`) — cross-origin widget frames, sizes, host-drawn states and value slots

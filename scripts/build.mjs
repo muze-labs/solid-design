@@ -33,6 +33,7 @@ const components = [
   ['cards', 'Cards', 'Show items that are best recognised by a preview, such as documents, slides and photos. Portrait pages, slides and square photos can share a row: each card keeps its own format and a row lines up at one preview height. Name the item below its preview, with one detail.'],
   ['strip', 'Thumbnail strip', 'Show the parts of a sequence, such as slides or pages, as numbered previews with the current one marked. Use a vertical strip in a side panel and a horizontal one where height is short. The numbers follow the order when items move.'],
   ['reorder', 'Reordering', 'Let people change an order in a separate reorder mode, so that taps and swipes keep their usual meaning; any button can switch it, for example in a toolbar. In that mode each item has buttons to move it up or down, which also work with a keyboard and a screen reader, and a handle to drag it. The new position is announced, and the app stores the order.'],
+  ["semantic-zoom", "Semantic zoom", "Select the heading above each list to see the whole collection. Choose a letter, a month or a chapter to jump straight there."],
   ["jump-index", "Alphabet Index", "Use a short row of initials to navigate a long list. Only initials with entries appear. Choose a letter to jump to its group, or select a group heading to return to the index. The list stays visible."],
   ['list-detail', 'List and detail', 'Follow a row to open its detail. On a phone the list and the detail form a strip of two panes: swipe between them, or follow a row and the strip scrolls to its detail. On a wide screen the list stays alongside it. The list and the detail each scroll on their own. Browser Back returns to the previous view. A row can also open part of a longer detail, such as one entry in a document, which scrolls into view. In an app page each pane keeps its own bars, so they never stack.'],
   ['side-panel', 'Side panels', 'Keep supporting views, such as an outline, thumbnails or notes, in a panel beside the content: at the start for ways to move through the content, at the end for details and notes. A command in the application bar opens and closes it, showing whether it is open. Drag its inner edge, or use the arrow keys on it, to make it wider or narrower; the app can remember the width. On the page background, a divider and the panel\'s small title set it apart. In a narrow layout the panel lies over the content and dims it, starts closed and closes with Escape or a tap outside it.'],
@@ -87,14 +88,14 @@ const escapeHTML = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;
 const groups = [
   ['Foundations', ['principles','accents','heading','prose']],
   ['Controls', ['button','field','choices','colour-picker','form','title-edit','toolbar']],
-  ['Navigation', ['pivot','menu','command-bar','breadcrumbs','list-detail','side-panel','jump-index']],
+  ['Navigation', ['pivot','menu','command-bar','breadcrumbs','list-detail','side-panel','semantic-zoom','jump-index']],
   ['Lists and records', ['grouped-list','cards','strip','reorder','collections','row-actions','record-head','action-rows','record','comments']],
   ['Feedback', ['progress','toast','alert','sync','empty','panel']],
   ['Applications', ['app','view','embed','file-picker']]
 ];
 const grouped=groups.flatMap(([,ids])=>ids).filter(k=>k!=='principles');
 if(new Set(grouped).size!==components.length || !components.every(([key])=>grouped.includes(key))) throw Error('Each example belongs to one group');
-const icons='layers droplet type align-left mouse-pointer edit-3 check-square aperture clipboard edit settings server menu command git-branch layout sidebar hash list grid film move archive more-horizontal user phone file-text message-square activity bell alert-circle refresh-cw inbox copy monitor external-link box folder'.split(' ');
+const icons='layers droplet type align-left mouse-pointer edit-3 check-square aperture clipboard edit settings server menu command git-branch layout sidebar maximize hash list grid film move archive more-horizontal user phone file-text message-square activity bell alert-circle refresh-cw inbox copy monitor external-link box folder'.split(' ');
 const icon=name=>`<svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
 const sprite=await readFile('assets/feather-icons.svg','utf8');
 const metroDescriptions = {
