@@ -1,0 +1,82 @@
+<div class="solid-editor-frame">
+  <div class="solid-edit-pane">
+    <article contenteditable="true" role="textbox" aria-multiline="true"
+      aria-label="Invitation" aria-keyshortcuts="Control+Space" data-solid-selection-bar="invitation-tools">
+      <h3>Open workshop</h3>
+      <p>Come and meet the printers on Saturday. Bring a sketch or a favourite photograph to turn into a print.</p>
+      <p>The morning session starts at ten. We’ll provide paper, ink and a little help at the press.</p>
+      <p>Meet us by the blue doors.</p>
+    </article>
+  </div>
+  <div class="solid-floating-bar" id="invitation-tools" data-solid-context-tools
+    popover="manual" role="toolbar" aria-label="Invitation tools">
+    <div class="solid-tool-main">
+      <button class="solid-command" data-solid-group-toggle aria-expanded="false" aria-controls="invitation-text">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#type"></use></svg><span>Text</span>
+      </button>
+      <button class="solid-command" data-solid-group-toggle aria-expanded="false" aria-controls="invitation-align">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#align-left"></use></svg><span>Align</span>
+      </button>
+      <button class="solid-command" data-solid-dock>
+        <span data-solid-dock-label><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg><span>Dock</span></span>
+        <span data-solid-float-label hidden><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg><span>Float</span></span>
+      </button>
+    </div>
+    <div class="solid-tool-group" role="group" aria-label="Text style"
+      data-solid-scroll-row id="invitation-text" hidden>
+      <button class="solid-command" data-solid-previous aria-label="Earlier styles">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#chevron-left"></use></svg>
+      </button>
+      <div class="solid-command-track">
+        <button class="solid-command" data-solid-apply="bold" aria-pressed="false">
+          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#bold"></use></svg><span>Bold</span>
+        </button>
+        <button class="solid-command" data-solid-apply="italic" aria-pressed="false">
+          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#italic"></use></svg><span>Italic</span>
+        </button>
+        <button class="solid-command" data-solid-apply="underline" aria-pressed="false">
+          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#underline"></use></svg><span>Underline</span>
+        </button>
+        <button class="solid-command" data-solid-apply="strikeThrough" aria-pressed="false">
+          <svg class="solid-command-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 6c-2-4-11-3-11 1 0 2 2 3 4 4m4 2c3 1 4 2 4 4 0 4-9 5-12 1M3 12h18"/></svg><span>Strike</span>
+        </button>
+        <button class="solid-command" data-solid-apply="removeFormat" aria-label="Clear formatting">
+          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg><span>Clear</span>
+        </button>
+      </div>
+      <button class="solid-command" data-solid-next aria-label="More styles">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#chevron-right"></use></svg>
+      </button>
+    </div>
+    <div class="solid-tool-group" role="group" aria-label="Alignment" id="invitation-align" hidden>
+      <button class="solid-command" data-solid-apply="justifyLeft" aria-pressed="false">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#align-left"></use></svg><span>Left</span>
+      </button>
+      <button class="solid-command" data-solid-apply="justifyCenter" aria-pressed="false">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#align-center"></use></svg><span>Centre</span>
+      </button>
+      <button class="solid-command" data-solid-apply="justifyRight" aria-pressed="false">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#align-right"></use></svg><span>Right</span>
+      </button>
+    </div>
+  </div>
+</div>
+<script>
+  // The host editor owns formatting. Use the same native editing demo as the selection bar.
+  {
+    const tools = document.getElementById('invitation-tools');
+    function showStyle() {
+      for (const button of tools.querySelectorAll('[data-solid-apply][aria-pressed]')) {
+        button.setAttribute('aria-pressed', String(document.queryCommandState(button.dataset.solidApply)));
+      }
+    }
+    tools.addEventListener('solid-selection', showStyle);
+    tools.addEventListener('click', event => {
+      const command = event.target.closest('[data-solid-apply]')?.dataset.solidApply;
+      if (command) {
+        document.execCommand(command);
+        showStyle();
+      }
+    });
+  }
+</script>

@@ -1,0 +1,147 @@
+@layer component {
+  .solid-edit-pane {
+    max-block-size: var(--solid-editor-height, 17rem);
+    overflow: auto;
+    border: 1px solid var(--solid-border);
+    border-radius: var(--solid-radius);
+    background: var(--solid-surface);
+  }
+  /* Extra scroll range is outside the editable and printed document. */
+  @media screen {
+    /* The dock takes space from the editor, never from the next panel. */
+    .solid-editor-frame {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr);
+      block-size: var(--solid-editor-height, 17rem);
+    }
+    .solid-editor-frame > .solid-edit-pane {
+      max-block-size: none;
+      scrollbar-gutter: stable;
+    }
+    .solid-edit-pane[data-solid-room]::after,
+    .solid-editor-frame > .solid-edit-pane::after {
+      content: "";
+      display: block;
+      block-size: var(--solid-tool-clearance, 10rem);
+    }
+    /* Reduce the spacer by the same amount as the scrollport so its
+       maximum scroll position survives a change of toolbar height. */
+    .solid-editor-frame > .solid-edit-pane::after {
+      block-size: max(0px, calc(100% - var(--solid-editor-height, 17rem)
+        + var(--solid-tool-clearance, 10rem)));
+    }
+  }
+  .solid-edit-pane > [contenteditable] {
+    padding: 1rem;
+    line-height: 1.65;
+    outline-offset: -3px;
+  }
+  .solid-floating-bar[data-solid-context-tools] {
+    --solid-command-flow: column;
+    --solid-tool-size: 3.75rem;
+    --solid-subtools: color-mix(in srgb, var(--solid-chrome) 85%, var(--solid-accent-text));
+    --solid-command-size: .8125rem;
+    padding: 0;
+    inline-size: max-content;
+  }
+  .solid-floating-bar[data-solid-inline] {
+    position: relative;
+    /* Only the dock spans the pane. Its two rows share a content-sized
+       column, with the popup sitting above the dock in a zero-height row. */
+    display: grid;
+    grid-template-columns: fit-content(100%);
+    grid-template-rows: 0 auto;
+    inset: auto;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    opacity: 1;
+    box-shadow: none;
+  }
+  .solid-floating-bar[data-solid-inline]::before { display: none; }
+  .solid-tool-main, .solid-tool-group {
+    display: flex;
+    inline-size: 100%;
+    align-items: stretch;
+  }
+  [data-solid-context-tools] .solid-command {
+    flex: none;
+    min-inline-size: var(--solid-tool-size);
+    min-block-size: var(--solid-tool-size);
+    padding: .3rem .4rem;
+    white-space: nowrap;
+  }
+  [data-solid-context-tools] .solid-command-icon {
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+  }
+  [data-solid-dock] > span:not([hidden]) { display: contents; }
+  [data-solid-context-tools] [hidden] { display: none; }
+  [data-solid-context-tools] :is([data-solid-next], [data-solid-previous]) {
+    min-inline-size: var(--solid-target);
+  }
+  .solid-tool-group {
+    position: absolute;
+    inset: 100% auto auto 0;
+    background: var(--solid-subtools);
+    border-block-start: 1px solid var(--solid-divider);
+    box-shadow: var(--solid-popup-elevation);
+    border-radius: var(--solid-radius);
+    z-index: 1;
+  }
+  [data-solid-context-tools]:popover-open > .solid-tool-group {
+    inline-size: max-content;
+    min-inline-size: 100%;
+    max-inline-size: var(--solid-tool-available);
+    /* Shift only the popup if it would cross the right edge. */
+    translate: min(0px, calc(var(--solid-tool-right) - 100%)) 0;
+  }
+  .solid-tool-group[hidden] { display: none; }
+  [data-solid-inline] > .solid-tool-main {
+    grid-area: 2 / 1;
+    inline-size: max-content;
+    max-inline-size: 100%;
+  }
+  [data-solid-inline] > .solid-tool-group {
+    position: relative;
+    grid-area: 1 / 1;
+    align-self: end;
+    inset: auto;
+    inline-size: auto;
+    min-inline-size: 0;
+  }
+  .solid-command-track {
+    display: flex;
+    min-inline-size: 0;
+    flex: 1;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+  .solid-command-track > * { flex: none; }
+  [data-solid-scroll-row] {
+    display: flex;
+    min-inline-size: 0;
+    user-select: none;
+  }
+  [data-solid-scroll-row] .solid-command:focus-visible { outline-offset: -3px; }
+  [data-solid-scroll-row] :is([data-solid-next], [data-solid-previous]) {
+    font-size: 1.375rem;
+    padding-inline: .5rem;
+  }
+  [data-solid-scroll-row]:dir(rtl) :is([data-solid-next], [data-solid-previous]) {
+    transform: scaleX(-1);
+  }
+  .solid-tool-main .solid-command[aria-expanded=true] {
+    background: var(--solid-subtools);
+    color: var(--solid-text);
+    box-shadow: none;
+  }
+  @media (forced-colors: active) {
+    .solid-tool-main .solid-command[aria-expanded=true] { outline: 2px solid Highlight; outline-offset: -3px; }
+  }
+  @media print {
+    .solid-edit-pane { max-block-size: none; overflow: visible; }
+    [data-solid-context-tools] { display: none !important; }
+  }
+}

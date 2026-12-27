@@ -110,6 +110,10 @@
 <a class="guide-index-link solid-glaze" href="#view"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#external-link"></use></svg>Embedded View</a>
 <a class="guide-index-link solid-glaze" href="#embed"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#box"></use></svg>Embeds</a>
 <a class="guide-index-link solid-glaze" href="#file-picker"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#folder"></use></svg>File Picker</a></div>
+<div class="guide-group"><h2 class="guide-group-title">Editing and review</h2><a class="guide-index-link solid-glaze" href="#context-tools"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#edit-3"></use></svg>Dockable Toolbar</a>
+<a class="guide-index-link solid-glaze" href="#workspace"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#sidebar"></use></svg>Adaptive Panes</a>
+<a class="guide-index-link solid-glaze" href="#comparison"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg>Compare Changes</a>
+<a class="guide-index-link solid-glaze" href="#trail"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#git-branch"></use></svg>Connected Lists</a></div>
       </nav>
       <div class="pages" tabindex="-1" id="content">
         <section class="guide-pattern" id="overview">
@@ -3592,6 +3596,556 @@
     document.getElementById('picked-file').value = address || 'nothing (cancelled)';
   });
 &lt;/script&gt;</code></pre></details>
+  </section>
+<section class="guide-pattern" id="context-tools">
+    <p class="solid-context">Editing and review</p>
+    <h2 class="solid-section-title">Dockable Toolbar</h2>
+    <p class="guide-description">Select a few words or press Ctrl+Space at the cursor. Open Text and try a style. Dock the tools to keep them in one place. Float puts them back beside the selection.</p>
+    <div class="guide-specimen"><div class="solid-editor-frame">
+  <div class="solid-edit-pane">
+    <article contenteditable="true" role="textbox" aria-multiline="true"
+      aria-label="Invitation" aria-keyshortcuts="Control+Space" data-solid-selection-bar="invitation-tools">
+      <h3>Open workshop</h3>
+      <p>Come and meet the printers on Saturday. Bring a sketch or a favourite photograph to turn into a print.</p>
+      <p>The morning session starts at ten. We’ll provide paper, ink and a little help at the press.</p>
+      <p>Meet us by the blue doors.</p>
+    </article>
+  </div>
+  <div class="solid-floating-bar" id="invitation-tools" data-solid-context-tools
+    popover="manual" role="toolbar" aria-label="Invitation tools">
+    <div class="solid-tool-main">
+      <button class="solid-command" data-solid-group-toggle aria-expanded="false" aria-controls="invitation-text">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#type"></use></svg><span>Text</span>
+      </button>
+      <button class="solid-command" data-solid-group-toggle aria-expanded="false" aria-controls="invitation-align">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#align-left"></use></svg><span>Align</span>
+      </button>
+      <button class="solid-command" data-solid-dock>
+        <span data-solid-dock-label><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-down"></use></svg><span>Dock</span></span>
+        <span data-solid-float-label hidden><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#arrow-up"></use></svg><span>Float</span></span>
+      </button>
+    </div>
+    <div class="solid-tool-group" role="group" aria-label="Text style"
+      data-solid-scroll-row id="invitation-text" hidden>
+      <button class="solid-command" data-solid-previous aria-label="Earlier styles">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#chevron-left"></use></svg>
+      </button>
+      <div class="solid-command-track">
+        <button class="solid-command" data-solid-apply="bold" aria-pressed="false">
+          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#bold"></use></svg><span>Bold</span>
+        </button>
+        <button class="solid-command" data-solid-apply="italic" aria-pressed="false">
+          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#italic"></use></svg><span>Italic</span>
+        </button>
+        <button class="solid-command" data-solid-apply="underline" aria-pressed="false">
+          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#underline"></use></svg><span>Underline</span>
+        </button>
+        <button class="solid-command" data-solid-apply="strikeThrough" aria-pressed="false">
+          <svg class="solid-command-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 6c-2-4-11-3-11 1 0 2 2 3 4 4m4 2c3 1 4 2 4 4 0 4-9 5-12 1M3 12h18"/></svg><span>Strike</span>
+        </button>
+        <button class="solid-command" data-solid-apply="removeFormat" aria-label="Clear formatting">
+          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg><span>Clear</span>
+        </button>
+      </div>
+      <button class="solid-command" data-solid-next aria-label="More styles">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#chevron-right"></use></svg>
+      </button>
+    </div>
+    <div class="solid-tool-group" role="group" aria-label="Alignment" id="invitation-align" hidden>
+      <button class="solid-command" data-solid-apply="justifyLeft" aria-pressed="false">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#align-left"></use></svg><span>Left</span>
+      </button>
+      <button class="solid-command" data-solid-apply="justifyCenter" aria-pressed="false">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#align-center"></use></svg><span>Centre</span>
+      </button>
+      <button class="solid-command" data-solid-apply="justifyRight" aria-pressed="false">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#align-right"></use></svg><span>Right</span>
+      </button>
+    </div>
+  </div>
+</div>
+<script>
+  // The host editor owns formatting. Use the same native editing demo as the selection bar.
+  {
+    const tools = document.getElementById('invitation-tools');
+    function showStyle() {
+      for (const button of tools.querySelectorAll('[data-solid-apply][aria-pressed]')) {
+        button.setAttribute('aria-pressed', String(document.queryCommandState(button.dataset.solidApply)));
+      }
+    }
+    tools.addEventListener('solid-selection', showStyle);
+    tools.addEventListener('click', event => {
+      const command = event.target.closest('[data-solid-apply]')?.dataset.solidApply;
+      if (command) {
+        document.execCommand(command);
+        showStyle();
+      }
+    });
+  }
+</script></div>
+    <details class="guide-code"><summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg> View HTML</summary><button class="solid-button" data-copy><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button><pre><code>&lt;div class="solid-editor-frame"&gt;
+  &lt;div class="solid-edit-pane"&gt;
+    &lt;article contenteditable="true" role="textbox" aria-multiline="true"
+      aria-label="Invitation" aria-keyshortcuts="Control+Space" data-solid-selection-bar="invitation-tools"&gt;
+      &lt;h3&gt;Open workshop&lt;/h3&gt;
+      &lt;p&gt;Come and meet the printers on Saturday. Bring a sketch or a favourite photograph to turn into a print.&lt;/p&gt;
+      &lt;p&gt;The morning session starts at ten. We’ll provide paper, ink and a little help at the press.&lt;/p&gt;
+      &lt;p&gt;Meet us by the blue doors.&lt;/p&gt;
+    &lt;/article&gt;
+  &lt;/div&gt;
+  &lt;div class="solid-floating-bar" id="invitation-tools" data-solid-context-tools
+    popover="manual" role="toolbar" aria-label="Invitation tools"&gt;
+    &lt;div class="solid-tool-main"&gt;
+      &lt;button class="solid-command" data-solid-group-toggle aria-expanded="false" aria-controls="invitation-text"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#type"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;span&gt;Text&lt;/span&gt;
+      &lt;/button&gt;
+      &lt;button class="solid-command" data-solid-group-toggle aria-expanded="false" aria-controls="invitation-align"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#align-left"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;span&gt;Align&lt;/span&gt;
+      &lt;/button&gt;
+      &lt;button class="solid-command" data-solid-dock&gt;
+        &lt;span data-solid-dock-label&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-down"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;span&gt;Dock&lt;/span&gt;&lt;/span&gt;
+        &lt;span data-solid-float-label hidden&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#arrow-up"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;span&gt;Float&lt;/span&gt;&lt;/span&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="solid-tool-group" role="group" aria-label="Text style"
+      data-solid-scroll-row id="invitation-text" hidden&gt;
+      &lt;button class="solid-command" data-solid-previous aria-label="Earlier styles"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#chevron-left"&gt;&lt;/use&gt;&lt;/svg&gt;
+      &lt;/button&gt;
+      &lt;div class="solid-command-track"&gt;
+        &lt;button class="solid-command" data-solid-apply="bold" aria-pressed="false"&gt;
+          &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#bold"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;span&gt;Bold&lt;/span&gt;
+        &lt;/button&gt;
+        &lt;button class="solid-command" data-solid-apply="italic" aria-pressed="false"&gt;
+          &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#italic"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;span&gt;Italic&lt;/span&gt;
+        &lt;/button&gt;
+        &lt;button class="solid-command" data-solid-apply="underline" aria-pressed="false"&gt;
+          &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#underline"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;span&gt;Underline&lt;/span&gt;
+        &lt;/button&gt;
+        &lt;button class="solid-command" data-solid-apply="strikeThrough" aria-pressed="false"&gt;
+          &lt;svg class="solid-command-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"&gt;&lt;path d="M17 6c-2-4-11-3-11 1 0 2 2 3 4 4m4 2c3 1 4 2 4 4 0 4-9 5-12 1M3 12h18"/&gt;&lt;/svg&gt;&lt;span&gt;Strike&lt;/span&gt;
+        &lt;/button&gt;
+        &lt;button class="solid-command" data-solid-apply="removeFormat" aria-label="Clear formatting"&gt;
+          &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#x"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;span&gt;Clear&lt;/span&gt;
+        &lt;/button&gt;
+      &lt;/div&gt;
+      &lt;button class="solid-command" data-solid-next aria-label="More styles"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#chevron-right"&gt;&lt;/use&gt;&lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="solid-tool-group" role="group" aria-label="Alignment" id="invitation-align" hidden&gt;
+      &lt;button class="solid-command" data-solid-apply="justifyLeft" aria-pressed="false"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#align-left"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;span&gt;Left&lt;/span&gt;
+      &lt;/button&gt;
+      &lt;button class="solid-command" data-solid-apply="justifyCenter" aria-pressed="false"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#align-center"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;span&gt;Centre&lt;/span&gt;
+      &lt;/button&gt;
+      &lt;button class="solid-command" data-solid-apply="justifyRight" aria-pressed="false"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#align-right"&gt;&lt;/use&gt;&lt;/svg&gt;&lt;span&gt;Right&lt;/span&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+  // The host editor owns formatting. Use the same native editing demo as the selection bar.
+  {
+    const tools = document.getElementById('invitation-tools');
+    function showStyle() {
+      for (const button of tools.querySelectorAll('[data-solid-apply][aria-pressed]')) {
+        button.setAttribute('aria-pressed', String(document.queryCommandState(button.dataset.solidApply)));
+      }
+    }
+    tools.addEventListener('solid-selection', showStyle);
+    tools.addEventListener('click', event =&gt; {
+      const command = event.target.closest('[data-solid-apply]')?.dataset.solidApply;
+      if (command) {
+        document.execCommand(command);
+        showStyle();
+      }
+    });
+  }
+&lt;/script&gt;</code></pre></details>
+  </section>
+<section class="guide-pattern" id="workspace">
+    <p class="solid-context">Editing and review</p>
+    <h2 class="solid-section-title">Adaptive Panes</h2>
+    <p class="guide-description">Open the outline and notes. Narrow the window and widen it again. Panels that made room for the page return, while panels you closed stay closed.</p>
+    <div class="guide-specimen"><div class="solid-sides" data-solid-workspace="23">
+  <aside class="solid-side solid-side-start" id="talk-outline" aria-label="Outline" style="--solid-side-size: 11rem">
+    <header class="solid-side-header">
+      <h3 class="solid-side-title">Outline</h3>
+      <button class="solid-side-close" data-solid-side-close aria-label="Close outline">×</button>
+    </header>
+    <div class="solid-side-content">
+      <ul class="solid-side-links">
+        <li><a href="#talk-ink">Inking</a></li>
+        <li><a href="#talk-paper">Paper</a></li>
+        <li><a href="#talk-press">First print</a></li>
+      </ul>
+    </div>
+    <div class="solid-pane-size" role="group" aria-label="Outline size">
+      <button class="solid-command" data-solid-size="smaller"
+        aria-label="Narrow outline" title="Narrow outline">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+          <use href="/assets/feather-icons.svg#chevron-left"></use>
+        </svg>
+      </button>
+      <button class="solid-command" data-solid-size="restore"
+        aria-label="Restore default size of outline" title="Restore default size of outline">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+          <use href="/assets/feather-icons.svg#rotate-ccw"></use>
+        </svg>
+      </button>
+      <button class="solid-command" data-solid-size="larger"
+        aria-label="Widen outline" title="Widen outline">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+          <use href="/assets/feather-icons.svg#chevron-right"></use>
+        </svg>
+      </button>
+    </div>
+    <div class="solid-side-handle" role="separator" aria-label="Outline width"
+      aria-orientation="vertical" aria-controls="talk-outline" tabindex="0"></div>
+  </aside>
+  <div class="solid-sides-main solid-workspace-page">
+    <article tabindex="0" aria-label="Workshop instructions" class="solid-prose">
+      <h3 id="talk-ink" tabindex="-1">Inking the plate</h3>
+      <p>Roll a small pool of black ink into a thin, even layer. Listen for a quiet crackle as the roller lifts.</p>
+      <h3 id="talk-paper" tabindex="-1">Choosing paper</h3>
+      <p>Try a proof on a light sheet first. Position the paper using the two pencil marks on the bed.</p>
+      <h3 id="talk-press" tabindex="-1">The first print</h3>
+      <p>Pull the handle towards you with both hands. Lift the sheet from a corner and hang it up to dry.</p>
+    </article>
+    <section class="solid-bottom-pane" id="talk-cue" style="--solid-side-size: 11rem"
+      data-solid-side-min="140" aria-label="Speaker notes">
+      <div class="solid-side-handle" role="separator" aria-label="Speaker notes height"
+        aria-orientation="horizontal" aria-controls="talk-cue" tabindex="0"></div>
+      <header class="solid-side-header">
+        <h3 class="solid-side-title">Speaker notes</h3>
+      </header>
+      <div class="solid-pane-size" role="group" aria-label="Speaker notes size">
+        <button class="solid-command" data-solid-size="larger"
+          aria-label="Increase height of speaker notes" title="Increase height of speaker notes">
+          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+            <use href="/assets/feather-icons.svg#chevron-up"></use>
+          </svg>
+        </button>
+        <button class="solid-command" data-solid-size="restore"
+          aria-label="Restore default size of speaker notes" title="Restore default size of speaker notes">
+          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+            <use href="/assets/feather-icons.svg#rotate-ccw"></use>
+          </svg>
+        </button>
+        <button class="solid-command" data-solid-size="smaller"
+          aria-label="Decrease height of speaker notes" title="Decrease height of speaker notes">
+          <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+            <use href="/assets/feather-icons.svg#chevron-down"></use>
+          </svg>
+        </button>
+      </div>
+      <div class="solid-side-content" tabindex="0">Pass the proof around. Ask the group which areas need more ink.</div>
+    </section>
+  </div>
+  <aside class="solid-side solid-side-end" id="talk-details" aria-label="Details" style="--solid-side-size: 11rem">
+    <header class="solid-side-header">
+      <h3 class="solid-side-title">Details</h3>
+      <button class="solid-side-close" data-solid-side-close aria-label="Close details">×</button>
+    </header>
+    <div class="solid-side-content">
+      <strong>Saturday</strong><p>10:00 – 11:30<br>Print workshop</p>
+      <label>Group size <input class="solid-control" type="number" min="1" value="8"></label>
+    </div>
+    <div class="solid-pane-size" role="group" aria-label="Details size">
+      <button class="solid-command" data-solid-size="larger"
+        aria-label="Widen details" title="Widen details">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+          <use href="/assets/feather-icons.svg#chevron-left"></use>
+        </svg>
+      </button>
+      <button class="solid-command" data-solid-size="restore"
+        aria-label="Restore default size of details" title="Restore default size of details">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+          <use href="/assets/feather-icons.svg#rotate-ccw"></use>
+        </svg>
+      </button>
+      <button class="solid-command" data-solid-size="smaller"
+        aria-label="Narrow details" title="Narrow details">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true">
+          <use href="/assets/feather-icons.svg#chevron-right"></use>
+        </svg>
+      </button>
+    </div>
+    <div class="solid-side-handle" role="separator" aria-label="Details width"
+      aria-orientation="vertical" aria-controls="talk-details" tabindex="0"></div>
+  </aside>
+</div>
+<nav class="solid-command-bar" aria-label="Workshop panels">
+  <button class="solid-command" data-solid-side-toggle aria-controls="talk-outline">Outline</button>
+  <button class="solid-command" data-solid-side-toggle aria-controls="talk-details">Details</button>
+</nav></div>
+    <details class="guide-code"><summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg> View HTML</summary><button class="solid-button" data-copy><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button><pre><code>&lt;div class="solid-sides" data-solid-workspace="23"&gt;
+  &lt;aside class="solid-side solid-side-start" id="talk-outline" aria-label="Outline" style="--solid-side-size: 11rem"&gt;
+    &lt;header class="solid-side-header"&gt;
+      &lt;h3 class="solid-side-title"&gt;Outline&lt;/h3&gt;
+      &lt;button class="solid-side-close" data-solid-side-close aria-label="Close outline"&gt;×&lt;/button&gt;
+    &lt;/header&gt;
+    &lt;div class="solid-side-content"&gt;
+      &lt;ul class="solid-side-links"&gt;
+        &lt;li&gt;&lt;a href="#talk-ink"&gt;Inking&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="#talk-paper"&gt;Paper&lt;/a&gt;&lt;/li&gt;
+        &lt;li&gt;&lt;a href="#talk-press"&gt;First print&lt;/a&gt;&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/div&gt;
+    &lt;div class="solid-pane-size" role="group" aria-label="Outline size"&gt;
+      &lt;button class="solid-command" data-solid-size="smaller"
+        aria-label="Narrow outline" title="Narrow outline"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;
+          &lt;use href="/assets/feather-icons.svg#chevron-left"&gt;&lt;/use&gt;
+        &lt;/svg&gt;
+      &lt;/button&gt;
+      &lt;button class="solid-command" data-solid-size="restore"
+        aria-label="Restore default size of outline" title="Restore default size of outline"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;
+          &lt;use href="/assets/feather-icons.svg#rotate-ccw"&gt;&lt;/use&gt;
+        &lt;/svg&gt;
+      &lt;/button&gt;
+      &lt;button class="solid-command" data-solid-size="larger"
+        aria-label="Widen outline" title="Widen outline"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;
+          &lt;use href="/assets/feather-icons.svg#chevron-right"&gt;&lt;/use&gt;
+        &lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="solid-side-handle" role="separator" aria-label="Outline width"
+      aria-orientation="vertical" aria-controls="talk-outline" tabindex="0"&gt;&lt;/div&gt;
+  &lt;/aside&gt;
+  &lt;div class="solid-sides-main solid-workspace-page"&gt;
+    &lt;article tabindex="0" aria-label="Workshop instructions" class="solid-prose"&gt;
+      &lt;h3 id="talk-ink" tabindex="-1"&gt;Inking the plate&lt;/h3&gt;
+      &lt;p&gt;Roll a small pool of black ink into a thin, even layer. Listen for a quiet crackle as the roller lifts.&lt;/p&gt;
+      &lt;h3 id="talk-paper" tabindex="-1"&gt;Choosing paper&lt;/h3&gt;
+      &lt;p&gt;Try a proof on a light sheet first. Position the paper using the two pencil marks on the bed.&lt;/p&gt;
+      &lt;h3 id="talk-press" tabindex="-1"&gt;The first print&lt;/h3&gt;
+      &lt;p&gt;Pull the handle towards you with both hands. Lift the sheet from a corner and hang it up to dry.&lt;/p&gt;
+    &lt;/article&gt;
+    &lt;section class="solid-bottom-pane" id="talk-cue" style="--solid-side-size: 11rem"
+      data-solid-side-min="140" aria-label="Speaker notes"&gt;
+      &lt;div class="solid-side-handle" role="separator" aria-label="Speaker notes height"
+        aria-orientation="horizontal" aria-controls="talk-cue" tabindex="0"&gt;&lt;/div&gt;
+      &lt;header class="solid-side-header"&gt;
+        &lt;h3 class="solid-side-title"&gt;Speaker notes&lt;/h3&gt;
+      &lt;/header&gt;
+      &lt;div class="solid-pane-size" role="group" aria-label="Speaker notes size"&gt;
+        &lt;button class="solid-command" data-solid-size="larger"
+          aria-label="Increase height of speaker notes" title="Increase height of speaker notes"&gt;
+          &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;
+            &lt;use href="/assets/feather-icons.svg#chevron-up"&gt;&lt;/use&gt;
+          &lt;/svg&gt;
+        &lt;/button&gt;
+        &lt;button class="solid-command" data-solid-size="restore"
+          aria-label="Restore default size of speaker notes" title="Restore default size of speaker notes"&gt;
+          &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;
+            &lt;use href="/assets/feather-icons.svg#rotate-ccw"&gt;&lt;/use&gt;
+          &lt;/svg&gt;
+        &lt;/button&gt;
+        &lt;button class="solid-command" data-solid-size="smaller"
+          aria-label="Decrease height of speaker notes" title="Decrease height of speaker notes"&gt;
+          &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;
+            &lt;use href="/assets/feather-icons.svg#chevron-down"&gt;&lt;/use&gt;
+          &lt;/svg&gt;
+        &lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class="solid-side-content" tabindex="0"&gt;Pass the proof around. Ask the group which areas need more ink.&lt;/div&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+  &lt;aside class="solid-side solid-side-end" id="talk-details" aria-label="Details" style="--solid-side-size: 11rem"&gt;
+    &lt;header class="solid-side-header"&gt;
+      &lt;h3 class="solid-side-title"&gt;Details&lt;/h3&gt;
+      &lt;button class="solid-side-close" data-solid-side-close aria-label="Close details"&gt;×&lt;/button&gt;
+    &lt;/header&gt;
+    &lt;div class="solid-side-content"&gt;
+      &lt;strong&gt;Saturday&lt;/strong&gt;&lt;p&gt;10:00 – 11:30&lt;br&gt;Print workshop&lt;/p&gt;
+      &lt;label&gt;Group size &lt;input class="solid-control" type="number" min="1" value="8"&gt;&lt;/label&gt;
+    &lt;/div&gt;
+    &lt;div class="solid-pane-size" role="group" aria-label="Details size"&gt;
+      &lt;button class="solid-command" data-solid-size="larger"
+        aria-label="Widen details" title="Widen details"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;
+          &lt;use href="/assets/feather-icons.svg#chevron-left"&gt;&lt;/use&gt;
+        &lt;/svg&gt;
+      &lt;/button&gt;
+      &lt;button class="solid-command" data-solid-size="restore"
+        aria-label="Restore default size of details" title="Restore default size of details"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;
+          &lt;use href="/assets/feather-icons.svg#rotate-ccw"&gt;&lt;/use&gt;
+        &lt;/svg&gt;
+      &lt;/button&gt;
+      &lt;button class="solid-command" data-solid-size="smaller"
+        aria-label="Narrow details" title="Narrow details"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;
+          &lt;use href="/assets/feather-icons.svg#chevron-right"&gt;&lt;/use&gt;
+        &lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="solid-side-handle" role="separator" aria-label="Details width"
+      aria-orientation="vertical" aria-controls="talk-details" tabindex="0"&gt;&lt;/div&gt;
+  &lt;/aside&gt;
+&lt;/div&gt;
+&lt;nav class="solid-command-bar" aria-label="Workshop panels"&gt;
+  &lt;button class="solid-command" data-solid-side-toggle aria-controls="talk-outline"&gt;Outline&lt;/button&gt;
+  &lt;button class="solid-command" data-solid-side-toggle aria-controls="talk-details"&gt;Details&lt;/button&gt;
+&lt;/nav&gt;</code></pre></details>
+  </section>
+<section class="guide-pattern" id="comparison">
+    <p class="solid-context">Editing and review</p>
+    <h2 class="solid-section-title">Compare Changes</h2>
+    <p class="guide-description">Follow the changes to a workshop quotation. Check the original rate and its effect on the fee. Switch views without losing the current change.</p>
+    <div class="guide-specimen"><section data-solid-comparison="both" aria-label="Workshop quotation">
+  <div class="solid-review-nav" data-solid-review-controls hidden>
+    <div role="group" aria-label="Versions">
+      <button class="solid-command" data-solid-view-change="before">Original</button>
+      <button class="solid-command" data-solid-view-change="both">Both</button>
+      <button class="solid-command" data-solid-view-change="after">Revised</button>
+    </div>
+    <div role="group" aria-label="Review changes">
+      <button class="solid-command" data-solid-change-step="-1">Previous</button>
+      <button class="solid-command" data-solid-change-step="1">Next</button>
+    </div>
+    <output data-solid-change-status aria-live="polite"></output>
+  </div>
+  <article class="solid-change">
+    <h3>Hourly rate</h3>
+    <p>Ada changed the workshop rate.</p>
+    <div class="solid-change-pair">
+      <div data-solid-before><small>Original · read-only</small><strong>€95</strong> per hour</div>
+      <div data-solid-after><small>Revised · edited</small><strong>€80</strong> per hour</div>
+    </div>
+    <details><summary>Show context</summary>Community workshops qualify for the education rate.</details>
+  </article>
+  <article class="solid-change">
+    <h3>Workshop fee</h3>
+    <p>The new hourly rate reduces the fee by €180.</p>
+    <div class="solid-change-pair">
+      <div data-solid-before><small>Original · read-only</small><strong>€1,140</strong></div>
+      <div data-solid-after><small>Revised · recalculated</small><strong>€960</strong></div>
+    </div>
+    <details><summary>Show calculation</summary>The booking stays at 12 hours. The hourly rate drops by €15, saving 12 × €15.</details>
+  </article>
+</section></div>
+    <details class="guide-code"><summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg> View HTML</summary><button class="solid-button" data-copy><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button><pre><code>&lt;section data-solid-comparison="both" aria-label="Workshop quotation"&gt;
+  &lt;div class="solid-review-nav" data-solid-review-controls hidden&gt;
+    &lt;div role="group" aria-label="Versions"&gt;
+      &lt;button class="solid-command" data-solid-view-change="before"&gt;Original&lt;/button&gt;
+      &lt;button class="solid-command" data-solid-view-change="both"&gt;Both&lt;/button&gt;
+      &lt;button class="solid-command" data-solid-view-change="after"&gt;Revised&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div role="group" aria-label="Review changes"&gt;
+      &lt;button class="solid-command" data-solid-change-step="-1"&gt;Previous&lt;/button&gt;
+      &lt;button class="solid-command" data-solid-change-step="1"&gt;Next&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;output data-solid-change-status aria-live="polite"&gt;&lt;/output&gt;
+  &lt;/div&gt;
+  &lt;article class="solid-change"&gt;
+    &lt;h3&gt;Hourly rate&lt;/h3&gt;
+    &lt;p&gt;Ada changed the workshop rate.&lt;/p&gt;
+    &lt;div class="solid-change-pair"&gt;
+      &lt;div data-solid-before&gt;&lt;small&gt;Original · read-only&lt;/small&gt;&lt;strong&gt;€95&lt;/strong&gt; per hour&lt;/div&gt;
+      &lt;div data-solid-after&gt;&lt;small&gt;Revised · edited&lt;/small&gt;&lt;strong&gt;€80&lt;/strong&gt; per hour&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;details&gt;&lt;summary&gt;Show context&lt;/summary&gt;Community workshops qualify for the education rate.&lt;/details&gt;
+  &lt;/article&gt;
+  &lt;article class="solid-change"&gt;
+    &lt;h3&gt;Workshop fee&lt;/h3&gt;
+    &lt;p&gt;The new hourly rate reduces the fee by €180.&lt;/p&gt;
+    &lt;div class="solid-change-pair"&gt;
+      &lt;div data-solid-before&gt;&lt;small&gt;Original · read-only&lt;/small&gt;&lt;strong&gt;€1,140&lt;/strong&gt;&lt;/div&gt;
+      &lt;div data-solid-after&gt;&lt;small&gt;Revised · recalculated&lt;/small&gt;&lt;strong&gt;€960&lt;/strong&gt;&lt;/div&gt;
+    &lt;/div&gt;
+    &lt;details&gt;&lt;summary&gt;Show calculation&lt;/summary&gt;The booking stays at 12 hours. The hourly rate drops by €15, saving 12 × €15.&lt;/details&gt;
+  &lt;/article&gt;
+&lt;/section&gt;</code></pre></details>
+  </section>
+<section class="guide-pattern" id="trail">
+    <p class="solid-context">Editing and review</p>
+    <h2 class="solid-section-title">Connected Lists</h2>
+    <p class="guide-description">Follow a branch of the quotation history or trace a fee back to its inputs. Circles mark steps. A square stands for a folded branch. Open it to follow the line.</p>
+    <div class="guide-specimen"><div class="solid-trail-examples">
+  <section>
+    <h3>Quotation history</h3>
+    <ol class="solid-trail" data-solid-trail role="list" aria-label="Revisions">
+      <li><strong>First estimate</strong><small>Monday · 12 hours at €95</small></li>
+      <li>
+        <div class="solid-trail-fork"><strong>Workshop confirmed</strong><small>Tuesday · €1,140</small></div>
+        <details open>
+          <summary>Alternative · 2 edits</summary>
+          <ol class="solid-trail" role="list">
+            <li><strong>Shorter session</strong><small>10 hours at €95</small></li>
+            <li id="talk-alternative" tabindex="-1"><strong>Weekend rate</strong><small>10 hours at €100 · €1,000</small></li>
+          </ol>
+        </details>
+      </li>
+      <li aria-current="step"><strong>Education rate</strong><small>Current draft · 12 hours at €80 · €960</small>
+        <a data-solid-return href="#talk-alternative">Revisit the weekend rate</a>
+      </li>
+    </ol>
+  </section>
+  <section>
+    <h3>Where does €960 come from?</h3>
+    <ol class="solid-trail" data-solid-trail role="list" aria-label="Fee calculation">
+      <li tabindex="-1" id="talk-total">
+        <div class="solid-trail-fork"><strong>Workshop fee · €960</strong><small>Uses hours and rate</small></div>
+        <details>
+          <summary>Hours · 1 booking</summary>
+          <ol class="solid-trail" role="list">
+            <li>Two sessions of 6 hours each</li>
+          </ol>
+        </details>
+      </li>
+      <li><strong>Hourly rate · €80</strong><small>Set by the price list</small></li>
+      <li><strong>Education programme</strong><small>Applies to community workshops</small>
+        <a data-solid-return href="#talk-total">Return to the workshop fee</a>
+      </li>
+    </ol>
+  </section>
+</div></div>
+    <details class="guide-code"><summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg> View HTML</summary><button class="solid-button" data-copy><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button><pre><code>&lt;div class="solid-trail-examples"&gt;
+  &lt;section&gt;
+    &lt;h3&gt;Quotation history&lt;/h3&gt;
+    &lt;ol class="solid-trail" data-solid-trail role="list" aria-label="Revisions"&gt;
+      &lt;li&gt;&lt;strong&gt;First estimate&lt;/strong&gt;&lt;small&gt;Monday · 12 hours at €95&lt;/small&gt;&lt;/li&gt;
+      &lt;li&gt;
+        &lt;div class="solid-trail-fork"&gt;&lt;strong&gt;Workshop confirmed&lt;/strong&gt;&lt;small&gt;Tuesday · €1,140&lt;/small&gt;&lt;/div&gt;
+        &lt;details open&gt;
+          &lt;summary&gt;Alternative · 2 edits&lt;/summary&gt;
+          &lt;ol class="solid-trail" role="list"&gt;
+            &lt;li&gt;&lt;strong&gt;Shorter session&lt;/strong&gt;&lt;small&gt;10 hours at €95&lt;/small&gt;&lt;/li&gt;
+            &lt;li id="talk-alternative" tabindex="-1"&gt;&lt;strong&gt;Weekend rate&lt;/strong&gt;&lt;small&gt;10 hours at €100 · €1,000&lt;/small&gt;&lt;/li&gt;
+          &lt;/ol&gt;
+        &lt;/details&gt;
+      &lt;/li&gt;
+      &lt;li aria-current="step"&gt;&lt;strong&gt;Education rate&lt;/strong&gt;&lt;small&gt;Current draft · 12 hours at €80 · €960&lt;/small&gt;
+        &lt;a data-solid-return href="#talk-alternative"&gt;Revisit the weekend rate&lt;/a&gt;
+      &lt;/li&gt;
+    &lt;/ol&gt;
+  &lt;/section&gt;
+  &lt;section&gt;
+    &lt;h3&gt;Where does €960 come from?&lt;/h3&gt;
+    &lt;ol class="solid-trail" data-solid-trail role="list" aria-label="Fee calculation"&gt;
+      &lt;li tabindex="-1" id="talk-total"&gt;
+        &lt;div class="solid-trail-fork"&gt;&lt;strong&gt;Workshop fee · €960&lt;/strong&gt;&lt;small&gt;Uses hours and rate&lt;/small&gt;&lt;/div&gt;
+        &lt;details&gt;
+          &lt;summary&gt;Hours · 1 booking&lt;/summary&gt;
+          &lt;ol class="solid-trail" role="list"&gt;
+            &lt;li&gt;Two sessions of 6 hours each&lt;/li&gt;
+          &lt;/ol&gt;
+        &lt;/details&gt;
+      &lt;/li&gt;
+      &lt;li&gt;&lt;strong&gt;Hourly rate · €80&lt;/strong&gt;&lt;small&gt;Set by the price list&lt;/small&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;strong&gt;Education programme&lt;/strong&gt;&lt;small&gt;Applies to community workshops&lt;/small&gt;
+        &lt;a data-solid-return href="#talk-total"&gt;Return to the workshop fee&lt;/a&gt;
+      &lt;/li&gt;
+    &lt;/ol&gt;
+  &lt;/section&gt;
+&lt;/div&gt;</code></pre></details>
   </section>
         <section class="guide-pattern" id="examples">
           <h2 class="solid-section-title">Example Apps</h2>

@@ -1,3 +1,7 @@
+import { enhanceTrail } from './trail.mjs';
+import { enhanceComparison } from './comparison.mjs';
+import { enhanceWorkspace } from './workspace.mjs';
+import { enhanceCommandRow } from './context-tools.mjs';
 import { enhanceLighting } from './lighting.mjs';
 import { enhanceCorner } from './app.mjs';
 import { enhanceBreadcrumbs } from './breadcrumbs.mjs';
@@ -30,7 +34,32 @@ const enhanced = new WeakSet();
 export function init(root = document) {
   enhanceLighting(root.ownerDocument || root);
   enhanceRowMenus(root.ownerDocument || root);
-  for (const element of root.querySelectorAll('[data-solid-filter], .solid-semantic-zoom, .solid-list-detail, .solid-menu[popover][id], dialog.solid-form-dialog, [data-solid-selection-bar], [data-solid-reveal], input.solid-slider, [data-solid-values], form[data-solid-validate], .solid-pivot, [data-solid-reorder], nav.solid-breadcrumbs, .solid-view, input.solid-title-input, .solid-side[id], .solid-colour-picker, [data-solid-comments-toggle], .solid-app > .solid-app-corner')) {
+  const selector = [
+    '[data-solid-filter]',
+    '.solid-semantic-zoom',
+    '.solid-list-detail',
+    '.solid-menu[popover][id]',
+    'dialog.solid-form-dialog',
+    '[data-solid-selection-bar]',
+    '[data-solid-reveal]',
+    'input.solid-slider',
+    '[data-solid-values]',
+    'form[data-solid-validate]',
+    '.solid-pivot',
+    '[data-solid-reorder]',
+    'nav.solid-breadcrumbs',
+    '.solid-view',
+    'input.solid-title-input',
+    '[data-solid-scroll-row]',
+    '[data-solid-workspace]',
+    '[data-solid-comparison]',
+    '[data-solid-trail]',
+    '.solid-side[id]',
+    '.solid-colour-picker',
+    '[data-solid-comments-toggle]',
+    '.solid-app > .solid-app-corner'
+  ].join(', ');
+  for (const element of root.querySelectorAll(selector)) {
     if (enhanced.has(element)) continue;
     if (element.matches('.solid-app > .solid-app-corner')) enhanceCorner(element);
     if (element.matches('[data-solid-filter]')) enhanceFilter(element);
@@ -51,6 +80,10 @@ export function init(root = document) {
     if (element.matches('.solid-side[id]')) enhanceSidePanel(element);
     if (element.matches('.solid-colour-picker')) enhanceColourPicker(element);
     if (element.matches('[data-solid-comments-toggle]')) enhanceCommentsToggle(element);
+    if (element.matches('[data-solid-scroll-row]')) enhanceCommandRow(element);
+    if (element.matches('[data-solid-workspace]')) enhanceWorkspace(element);
+    if (element.matches('[data-solid-comparison]')) enhanceComparison(element);
+    if (element.matches('[data-solid-trail]')) enhanceTrail(element);
     enhanced.add(element);
   }
 }

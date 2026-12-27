@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Editing and review checks</title>
+<h1>Editing and review checks</h1>
+<p role="status">Running…</p>
+<iframe title="Component guide" width="1366" height="800"></iframe>
+<script type="module">
+const frame = document.querySelector('iframe');
+const status = document.querySelector('[role=status]');
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+const loaded = new Promise(resolve => frame.addEventListener('load', resolve, {once:true}));
+frame.src = '/examples/#workspace';
+await loaded;
+const win = frame.contentWindow;
+const doc = frame.contentDocument;
+const find = query => doc.querySelector(query);
+const click = query => find(query).click();
+function key(node, key) {
+  node.dispatchEvent(new win.KeyboardEvent('keydown', { key, bubbles:true, cancelable:true }));
+}
+function check(value, message) {
+  if (!value) throw new Error(message);
+}
+async function resize(width) {
+  frame.width = width;
+  await delay(120);
+}
+async function page(id) {
+  win.location.hash = id;
+  await delay(100);
+  check(find('#' + id).hasAttribute('data-current'), id + ' is open');
+}
+async function run(theme) {
+  win.SolidWorkbenchDesign.setDesignLanguage(theme, doc);
+  win.SolidWorkbenchDesign.init(doc);
+  await page('workspace');
+  await resize(1366);
+  const outline = find('#talk-outline');
+  const details = find('#talk-details');
+  const cue = find('#talk-cue');
+  check(!outline.hidden && !details.hidden, 'Both panels initially visible');
+  const width = outline.offsetWidth;
+  click('#talk-outline [data-solid-size=larger]');
+  check(outline.offsetWidth > width, 'Widen outline');
+  click('#talk-outline [data-solid-size=restore]');
+  check(outline.offsetWidth === width, 'Restore outline');
+  for (const button of doc.querySelectorAll('[data-solid-size]')) {
+    check(button.title && button.title === button.getAttribute('aria-label') &&
+      button.querySelector('svg'), 'Named resize icons with tooltips');
+  }
+  click('#talk-details [data-solid-size=larger]');
+  check(details.offsetWidth > width, 'Widen details towards the left');
+  click('#talk-details [data-solid-size=restore]');
+  const height = cue.offsetHeight;
+  key(cue.querySelector('[role=separator]'), 'ArrowUp');
+  check(cue.offsetHeight > height, 'Raise horizontal divider');
+  click('#talk-cue [data-solid-size=smaller]');
+  check(cue.offsetHeight === height, 'Tap to reduce height');
+  // Isolate container width from the guide's responsive sidebar.
+  const layout = find('[data-solid-workspace]');
+  layout.style.width = '680px';
+  await delay(120);
+  check(outline.hidden && !details.hidden, 'Fold one panel at intermediate width');
+  layout.style.removeProperty('width');
+  await resize(390);
+  const raise = find('#talk-cue [data-solid-size=larger]');
+  const lower = find('#talk-cue [data-solid-size=smaller]');
+  const bounds = cue.getBoundingClientRect();
+  check(bounds.right - raise.getBoundingClientRect().right < 3 &&
+    raise.getBoundingClientRect().top - bounds.top < 10 &&
+    bounds.bottom - lower.getBoundingClientRect().bottom < 3,
+    'Height controls at top and bottom right');
+  raise.click();
+  check(cue.offsetHeight > bounds.height, 'Raise notes by tapping up');
+  click('#talk-cue [data-solid-size=restore]');
+  check(cue.offsetHeight === bounds.height, 'Restore notes height');
+  check(outline.hidden && details.hidden, 'Fold both panels');
+  click('button[aria-controls=talk-outline]');
+  check(!outline.hidden && find('.solid-workspace-page').inert, 'Open overlay');
+  click('#talk-outline a');
+  check(outline.hidden && doc.activeElement.id === 'talk-ink', 'Return to passage');
+  click('button[aria-controls=talk-details]');
+  const visitors = find('#talk-details input');
+  visitors.value = '7';
+  click('#talk-details [data-solid-side-close]');
+  await resize(1366);
+  check(!outline.hidden && details.hidden, 'Restore only folded panels');
+  click('button[aria-controls=talk-details]');
+
+  check(visitors.value === '7', 'Preserve an edit on close');
+  await page('comparison');
+  click('[data-solid-change-step="1"]');
+  click('[data-solid-view-change=after]');
+  await resize(360);
+  check(find('.solid-change[aria-current] h3').textContent === 'Workshop fee', 'Same change');
+  check(!find('[data-solid-before]').offsetWidth, 'Only revised amount');
+  click('[data-solid-change-step="-1"]');
+  click('[data-solid-view-change=both]');
+  check(find('[data-solid-before]').offsetWidth, 'Both amounts');
+
+  await page('trail');
+  const branch = find('#trail details');
+  const summary = branch.querySelector('summary');
+  const first = branch.querySelector('li');
+  branch.open = false;
+  check(win.getComputedStyle(summary, '::after').borderRadius === '0px',
+    'Square marks folded branch');
+  click('#trail [data-solid-return]');
+  check(find('#trail details').open && doc.activeElement.id === 'talk-alternative', 'Return through fold');
+
+  check(win.getComputedStyle(summary, '::after').content === 'none',
+    'Expanded branch has no extra station');
+  const label = summary.getBoundingClientRect();
+  const station = first.getBoundingClientRect();
+  check(Math.abs(label.left - station.left) < 1 &&
+    Math.abs(label.bottom - station.top) < 1, 'Branch joins first stop');
+
+  await page('context-tools');
+  const editor = find('.solid-edit-pane article');
+  const bar = find('#invitation-tools');
+  const pane = editor.parentElement;
+  const following = find('#context-tools .guide-code');
+  function layoutPositions() {
+    return [pane, editor.lastElementChild, following].map(node =>
+      node.getBoundingClientRect().top);
+  }
+  function checkStable(before, message) {
+    const after = layoutPositions();
+    check(after.every((top, index) => Math.abs(top - before[index]) < 1), message);
+  }
+  const text = bar.querySelector('button');
+  const last = editor.lastElementChild.firstChild;
+  editor.focus();
+  win.getSelection().setBaseAndExtent(last, 0, last, 4);
+  await delay(400);
+  check(bar.matches(':popover-open'), 'Show toolbar for selected text');
+  check(bar.getBoundingClientRect().top >= win.getSelection().getRangeAt(0).getBoundingClientRect().bottom, 'Float below');
+  text.focus();
+  key(text, 'ArrowDown');
+  check(doc.activeElement.dataset.solidApply === 'bold', 'Down enters floating group');
+  key(doc.activeElement, 'Escape');
+  check(doc.activeElement === text, 'Escape returns to group trigger');
+  pane.scrollTop = pane.scrollHeight;
+  const phone = layoutPositions();
+  click('[data-solid-dock]');
+  check(bar.hasAttribute('data-solid-inline'), 'Dock');
+  checkStable(phone, 'Dock without moving the last line or surrounding page');
+  const normalHeight = bar.offsetHeight;
+  bar.style.setProperty('--solid-tool-size', '5rem');
+  check(bar.offsetHeight > normalHeight, 'Test a taller context');
+  checkStable(phone, 'Taller dock stays inside editor frame');
+  bar.style.removeProperty('--solid-tool-size');
+  checkStable(phone, 'Shorter dock preserves scroll position');
+  key(text, 'ArrowUp');
+  check(doc.activeElement.dataset.solidApply === 'bold', 'Up enters docked group');
+  await resize(320);
+  check(find('[data-solid-next]').offsetWidth, 'Show arrows on overflow');
+  click('[data-solid-next]');
+  check(find('#invitation-text .solid-command-track').scrollLeft > 0, 'Tap to scroll');
+  await resize(1366);
+  for (const toggle of bar.querySelectorAll('[data-solid-group-toggle]')) {
+    if (toggle.getAttribute('aria-expanded') !== 'true') toggle.click();
+    await delay(80);
+    const group = bar.querySelector('.solid-tool-group:not([hidden])');
+    const popup = group.getBoundingClientRect();
+    const main = bar.querySelector('.solid-tool-main').getBoundingClientRect();
+    check(bar.offsetWidth === editor.parentElement.offsetWidth &&
+      popup.width < bar.offsetWidth && popup.width >= main.width &&
+      Math.abs(popup.left - main.left) < 1, 'Compact popup in full-width dock');
+    check(win.getComputedStyle(group).backgroundColor ===
+      win.getComputedStyle(toggle).backgroundColor, 'Popup matches active command');
+    for (const button of bar.querySelectorAll('button')) {
+      if (!button.offsetWidth) continue;
+      check(button.offsetWidth >= 44 && button.offsetHeight >= 44 &&
+        [...button.querySelectorAll('svg')].some(icon => icon.getBoundingClientRect().width),
+        'Touch targets with visible icons');
+    }
+  }
+  click('[data-solid-dock]');
+  check(bar.matches(':popover-open') && win.getSelection().toString() === 'Meet', 'Float with selection');
+  key(doc.activeElement, 'Escape');
+  await delay(250);
+  check(!bar.matches(':popover-open') && doc.activeElement === editor, 'Dismiss without reopening');
+  const selection = win.getSelection();
+  selection.collapse(last, 2);
+  await delay(80);
+  selection.setBaseAndExtent(last, 0, last, 4);
+  key(editor, 'ArrowRight');
+  await delay(300);
+  check(bar.matches(':popover-open'), 'Reopen for selected text');
+  selection.collapse(last, 2);
+  await delay(220);
+  check(!bar.offsetWidth, 'Caret closes automatic toolbar');
+  function requestTools() {
+    editor.dispatchEvent(new win.KeyboardEvent('keydown', {
+      key: ' ', code: 'Space', ctrlKey: true, bubbles: true, cancelable: true
+    }));
+  }
+  requestTools();
+  check(doc.activeElement === text && bar.matches(':popover-open'), 'Ctrl+Space at caret');
+  click('[data-solid-dock]');
+  selection.collapse(last, 3);
+  await delay(240);
+  check(bar.hasAttribute('data-solid-inline'), 'Keep explicitly requested dock');
+  key(doc.activeElement, 'Escape');
+  check(!bar.offsetWidth, 'Escape closes dock');
+  key(editor, 'ArrowRight');
+  selection.setBaseAndExtent(last, 0, last, 4);
+  await delay(300);
+  check(bar.hasAttribute('data-solid-inline'), 'Remember dock placement');
+  pane.scrollTop = pane.scrollHeight;
+  const desktop = layoutPositions();
+  selection.removeAllRanges();
+  await delay(220);
+  check(!bar.offsetWidth, 'Removing selection closes automatic dock');
+  checkStable(desktop, 'Closing a dock at the scroll limit keeps content still');
+  selection.collapse(last, 2);
+  requestTools();
+  click('[data-solid-dock]');
+  key(doc.activeElement, 'Escape');
+  selection.removeAllRanges();
+}
+try {
+  for (const language of ['metro','tokamak']) await run(language);
+  status.textContent = 'Passed in Metro and Tokamak';
+} catch (error) {
+  status.textContent = 'Failed · ' + error.message;
+  console.error(error);
+}
+</script>
+</html>

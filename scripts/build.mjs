@@ -9,6 +9,10 @@ await mkdir('dist', { recursive: true });
 await import('./icons.mjs');
 
 const components = [
+  ['context-tools', 'Dockable toolbar', 'Select a few words or press Ctrl+Space at the cursor. Open Text and try a style. Dock the tools to keep them in one place. Float puts them back beside the selection.'],
+  ['workspace', 'Adaptive panes', 'Open the outline and notes. Narrow the window and widen it again. Panels that made room for the page return, while panels you closed stay closed.'],
+  ['comparison', 'Compare changes', 'Follow the changes to a workshop quotation. Check the original rate and its effect on the fee. Switch views without losing the current change.'],
+  ['trail', 'Connected lists', 'Follow a branch of the quotation history or trace a fee back to its inputs. Circles mark steps. A square stands for a folded branch. Open it to follow the line.'],
   ["accents", "Colours", "Choose an accent for selections, actions and focus. This choice also applies to the example apps. Set a custom colour from Appearance."],
   ["heading", "Typography", "Name the current place in a clear heading. A smaller context line helps distinguish records with similar names. Keep the original spelling of names and file titles."],
   ["prose", "Long-form Text", "Wrap notes and documentation in solid-prose to keep long lines comfortable. Give wide tables their own scrolling region."],
@@ -90,11 +94,12 @@ const groups = [
   ['Navigation', ['pivot','menu','command-bar','breadcrumbs','list-detail','side-panel','semantic-zoom']],
   ['Lists and records', ['grouped-list','cards','strip','reorder','collections','row-actions','record-head','action-rows','record','comments']],
   ['Feedback', ['progress','toast','alert','sync','empty','panel']],
-  ['Applications', ['app','view','embed','file-picker']]
+  ['Applications', ['app','view','embed','file-picker']],
+  ['Editing and review', ['context-tools','workspace','comparison','trail']]
 ];
 const grouped=groups.flatMap(([,ids])=>ids).filter(k=>k!=='principles');
 if(new Set(grouped).size!==components.length || !components.every(([key])=>grouped.includes(key))) throw Error('Each example belongs to one group');
-const icons='layers droplet type align-left mouse-pointer edit-3 check-square aperture clipboard edit settings server menu command git-branch layout sidebar maximize list grid film move archive more-horizontal user phone file-text message-square activity bell alert-circle refresh-cw inbox copy monitor external-link box folder'.split(' ');
+const icons='layers droplet type align-left mouse-pointer edit-3 check-square aperture clipboard edit settings server menu command git-branch layout sidebar maximize list grid film move archive more-horizontal user phone file-text message-square activity bell alert-circle refresh-cw inbox copy monitor external-link box folder edit-3 sidebar copy git-branch'.split(' ');
 const icon=name=>`<svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
 const sprite=await readFile('assets/feather-icons.svg','utf8');
 const metroDescriptions = {

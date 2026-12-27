@@ -1,0 +1,32 @@
+<section data-solid-comparison="both" aria-label="Workshop quotation">
+  <div class="solid-review-nav" data-solid-review-controls hidden>
+    <div role="group" aria-label="Versions">
+      <button class="solid-command" data-solid-view-change="before">Original</button>
+      <button class="solid-command" data-solid-view-change="both">Both</button>
+      <button class="solid-command" data-solid-view-change="after">Revised</button>
+    </div>
+    <div role="group" aria-label="Review changes">
+      <button class="solid-command" data-solid-change-step="-1">Previous</button>
+      <button class="solid-command" data-solid-change-step="1">Next</button>
+    </div>
+    <output data-solid-change-status aria-live="polite"></output>
+  </div>
+  <article class="solid-change">
+    <h3>Hourly rate</h3>
+    <p>Ada changed the workshop rate.</p>
+    <div class="solid-change-pair">
+      <div data-solid-before><small>Original · read-only</small><strong>€95</strong> per hour</div>
+      <div data-solid-after><small>Revised · edited</small><strong>€80</strong> per hour</div>
+    </div>
+    <details><summary>Show context</summary>Community workshops qualify for the education rate.</details>
+  </article>
+  <article class="solid-change">
+    <h3>Workshop fee</h3>
+    <p>The new hourly rate reduces the fee by €180.</p>
+    <div class="solid-change-pair">
+      <div data-solid-before><small>Original · read-only</small><strong>€1,140</strong></div>
+      <div data-solid-after><small>Revised · recalculated</small><strong>€960</strong></div>
+    </div>
+    <details><summary>Show calculation</summary>The booking stays at 12 hours. The hourly rate drops by €15, saving 12 × €15.</details>
+  </article>
+</section>

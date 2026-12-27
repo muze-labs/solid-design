@@ -22,3 +22,5 @@ Place the toolbar immediately after the editable element so Tab reaches it next.
 - Pressing buttons preserves the text selection; Arrow keys move between commands; Escape returns focus to the text.
 - Fires `solid-selection` when the selection changes so the app can update `aria-pressed` states; the app implements what each command does.
 - For non-selection positioning, call `placeFloatingBar(bar, rect, { below, above })` (`below` and `above` are optional x coordinates for the arrow, defaulting to the middle of `rect`).
+
+For grouped tools with a dock and extra scroll room below selected text, see [Dockable toolbar](context-tools.md).

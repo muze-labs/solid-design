@@ -1,0 +1,101 @@
+@layer component {
+  .solid-trail {
+    --solid-rail: var(--solid-accent-text);
+    --solid-branch: light-dark(#c45200, #ffab58);
+    --solid-track-width: .25rem;
+    --solid-stop: 1.2rem;
+    --solid-indent: 1.75rem;
+    margin: 0;
+    padding-inline-start: .75rem;
+    list-style: none;
+  }
+  .solid-trail > li {
+    margin: 0;
+    position: relative;
+    padding-block: .45rem .75rem;
+    padding-inline-start: var(--solid-indent);
+    overflow-wrap: anywhere;
+  }
+  /* Each row owns the rail through it. Overlap at fractional row edges. */
+  .solid-trail > li::before, .solid-trail summary::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(var(--solid-track-width) / -2);
+    inset-block: -1px;
+    border-inline-start: var(--solid-track-width) solid var(--solid-rail);
+  }
+  .solid-trail > li:first-child::before { inset-block-start: var(--solid-stop); }
+  .solid-trail > li:last-child::before {
+    inset-block-end: calc(100% - var(--solid-stop));
+  }
+  .solid-trail > li:only-child::before { display: none; }
+  .solid-trail > li::after, .solid-trail details:not([open]) > summary::after {
+    content: "";
+    position: absolute;
+    box-sizing: border-box;
+    inline-size: 1rem;
+    block-size: 1rem;
+    inset-inline-start: -.5rem;
+    inset-block-start: calc(var(--solid-stop) - .5rem);
+    border: .2rem solid var(--solid-rail);
+    border-radius: 50%;
+    background: var(--solid-surface);
+  }
+  .solid-trail > li[aria-current=step]::after {
+    background: var(--solid-rail);
+    outline: 2px solid var(--solid-rail);
+    outline-offset: 3px;
+  }
+  .solid-trail small { display: block; color: var(--solid-muted); }
+
+  /* Bend out of the parent station, ending on the next track. The
+     fork grows with its label, including when the text wraps. */
+  .solid-trail-fork {
+    position: relative;
+    padding-inline-start: 1rem;
+    padding-block-end: .5rem;
+    min-block-size: 2.5rem;
+  }
+  .solid-trail-fork::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--solid-indent));
+    inset-inline-end: calc(100% - var(--solid-track-width) / 2);
+    inset-block-start: calc(var(--solid-stop) - .45rem - var(--solid-track-width) / 2);
+    inset-block-end: -1px;
+    border-block-start: var(--solid-track-width) solid var(--solid-branch);
+    border-inline-end: var(--solid-track-width) solid var(--solid-branch);
+    border-start-end-radius: var(--solid-indent);
+  }
+  .solid-trail details { --solid-rail: var(--solid-branch); }
+  .solid-trail summary {
+    position: relative;
+    padding-block: .45rem;
+    padding-inline-start: var(--solid-indent);
+    color: var(--solid-accent-text);
+    cursor: pointer;
+  }
+  .solid-trail details:not([open]) > summary::before {
+    inset-block-end: calc(100% - var(--solid-stop));
+  }
+  .solid-trail details:not([open]) > summary::after { border-radius: 0; }
+  .solid-trail details > .solid-trail {
+    --solid-rail: inherit;
+    padding-inline-start: 0;
+  }
+  /* Even a single step has an incoming line from the open disclosure. */
+  .solid-trail details > .solid-trail > li:first-child::before {
+    display: block;
+    inset-block-start: -1px;
+  }
+  .solid-trail a { display: inline-block; padding-block: .3rem; }
+  .solid-trail [tabindex]:focus { outline: 2px solid var(--solid-accent-text); }
+  .solid-trail-examples {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.5rem;
+  }
+  @media (forced-colors: active) {
+    .solid-trail { --solid-rail: CanvasText; --solid-branch: CanvasText; }
+  }
+}
