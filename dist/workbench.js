@@ -21,6 +21,7 @@ var SolidWorkbenchDesign = (() => {
   var stdin_exports = {};
   __export(stdin_exports, {
     closeDialog: () => closeDialog,
+    createDataGrid: () => createDataGrid,
     css: () => css,
     designLanguages: () => designLanguages,
     getDesignLanguage: () => getDesignLanguage,
@@ -32,6 +33,365 @@ var SolidWorkbenchDesign = (() => {
     setDesignLanguage: () => setDesignLanguage,
     setIconSet: () => setIconSet
   });
+
+  // js/data-grid.mjs
+  var sequence = 0;
+  function createDataGrid(root, host) {
+    const doc = root.ownerDocument, prefix = "solid-grid-" + ++sequence + "-";
+    const node = (tag, role, cls) => {
+      const el = doc.createElement(tag);
+      if (role) el.setAttribute("role", role);
+      if (cls) el.className = cls;
+      return el;
+    };
+    const head = node("div", "row", "solid-grid-head");
+    const body = node("div", "rowgroup", "solid-grid-body");
+    root.classList.add("solid-data-grid");
+    root.setAttribute("role", host.toggle ? "treegrid" : "grid");
+    root.setAttribute("aria-multiselectable", "true");
+    root.tabIndex = 0;
+    head.setAttribute("aria-rowindex", 1);
+    root.replaceChildren(head, body);
+    let rows = [], cols = [], indexes = /* @__PURE__ */ new Map(), rendered = /* @__PURE__ */ new Map(), height = 46;
+    let active, anchor, editor, frame;
+    const pos = (p) => [indexes.get(p?.id), cols.findIndex((c) => c.key === p?.key)];
+    const point = (r, c) => ({ id: rows[r].id, key: cols[c].key });
+    const cellId = (r, c) => prefix + r + "-" + c;
+    const editable = (r, c) => !!cols[c]?.edit && rows[r]?.expanded == null && (host.editable?.(rows[r], cols[c]) ?? true);
+    function range() {
+      const [r, c] = pos(active), [a, b] = pos(anchor || active);
+      return { top: Math.min(r, a), left: Math.min(c, b), bottom: Math.max(r, a), right: Math.max(c, b) };
+    }
+    function announce() {
+      const [r, c] = pos(active);
+      host.select?.(rows[r], cols[c], range(), !!editor);
+    }
+    function drawRow(row, r) {
+      const tr = node("div", "row");
+      tr.style.top = r * height + "px";
+      tr.setAttribute("aria-rowindex", r + 2);
+      if (row.level) tr.setAttribute("aria-level", row.level);
+      if (row.expanded != null) {
+        tr.dataset.branch = "";
+        tr.setAttribute("aria-expanded", row.expanded);
+      }
+      cols.forEach((col, c) => {
+        const td = node("div", "gridcell");
+        td.id = cellId(r, c);
+        td.dataset.r = r;
+        td.dataset.c = c;
+        td.toggleAttribute("data-number", !!col.numeric);
+        td.setAttribute("aria-readonly", !editable(r, c));
+        const label = node("span");
+        label.textContent = host.display(row, col);
+        td.title = label.textContent;
+        td.append(label);
+        host.decorate?.(td, row, col);
+        tr.append(td);
+      });
+      return tr;
+    }
+    function paint() {
+      const first = Math.max(0, Math.floor(root.scrollTop / height) - 3);
+      const end = Math.min(rows.length, first + Math.ceil(root.clientHeight / height) + 7);
+      const [r, c] = pos(active), box = range();
+      const wanted = /* @__PURE__ */ new Set();
+      if (r != null && r < first) wanted.add(r);
+      for (let i = first; i < end; i++) wanted.add(i);
+      if (r != null) wanted.add(r);
+      for (const [i, tr] of rendered) if (!wanted.has(i)) {
+        tr.remove();
+        rendered.delete(i);
+      }
+      let previous = null;
+      for (const i of wanted) {
+        let tr = rendered.get(i);
+        if (!tr) {
+          tr = drawRow(rows[i], i);
+          rendered.set(i, tr);
+          body.insertBefore(tr, previous ? previous.nextSibling : body.firstChild);
+        }
+        previous = tr;
+        [...tr.children].forEach((td, j) => {
+          td.toggleAttribute("data-active", i === r && j === c);
+          td.setAttribute("aria-selected", i >= box.top && i <= box.bottom && j >= box.left && j <= box.right);
+        });
+      }
+      if (r == null) root.removeAttribute("aria-activedescendant");
+      else root.setAttribute("aria-activedescendant", cellId(r, c));
+    }
+    function reveal() {
+      const [r, c] = pos(active);
+      if (r == null || !root.clientHeight) return;
+      if (r * height < root.scrollTop) root.scrollTop = r * height;
+      if ((r + 2) * height > root.scrollTop + root.clientHeight) root.scrollTop = (r + 2) * height - root.clientHeight;
+      paint();
+      const cell = rendered.get(r).children[c], first = head.firstChild;
+      const edge = root.getBoundingClientRect().left + root.clientLeft;
+      const pinned = getComputedStyle(first).position === "sticky";
+      const left = edge + (c && pinned ? first.offsetWidth : 0), right = edge + root.clientWidth;
+      const rect = cell.getBoundingClientRect();
+      if (!c && pinned) root.scrollLeft = 0;
+      else if (rect.left < left) root.scrollLeft += rect.left - left;
+      else if (rect.right > right) root.scrollLeft += rect.right - right;
+    }
+    function choose(r, c, extend = false) {
+      if (!rows.length) return;
+      active = point(Math.max(0, Math.min(rows.length - 1, r)), Math.max(0, Math.min(cols.length - 1, c)));
+      if (!extend) anchor = active;
+      root.focus({ preventScroll: true });
+      reveal();
+      announce();
+    }
+    function measure() {
+      const size = head.getBoundingClientRect().height;
+      if (!size) return;
+      if (size !== height) {
+        const offset = root.scrollTop / height;
+        height = size;
+        body.style.height = height * rows.length + "px";
+        for (const [i, tr] of rendered) tr.style.top = i * height + "px";
+        root.scrollTop = offset * height;
+      }
+      paint();
+    }
+    function update(next, columns, sort, { reset = false, focus = false, preferred } = {}) {
+      if (editor) throw Error("Finish the active cell before changing the view.");
+      const [old] = pos(active);
+      const oldParent = rows[old]?.parent;
+      rows = next;
+      cols = columns;
+      indexes = new Map(rows.map((row, i2) => [row.id, i2]));
+      root.setAttribute("aria-rowcount", rows.length + 1);
+      root.setAttribute("aria-colcount", cols.length);
+      root.style.setProperty("--grid-columns", cols.map((c, i2) => i2 ? c.width + "rem" : "minmax(" + c.width + "rem,1fr)").join(" "));
+      root.style.setProperty("--grid-min", cols.reduce((sum, c) => sum + c.width, 0) + "rem");
+      head.replaceChildren();
+      for (const col of cols) {
+        const th = node("div", "columnheader"), button = node("button");
+        th.toggleAttribute("data-number", !!col.numeric);
+        button.type = "button";
+        button.textContent = col.label;
+        if (sort?.key === col.key) th.setAttribute("aria-sort", sort.direction === 1 ? "ascending" : "descending");
+        if (host.sort) {
+          button.title = "Sort by " + col.label;
+          button.onclick = () => {
+            if (!finish()) return;
+            host.sort(col);
+            head.children[cols.indexOf(col)]?.firstChild.focus({ preventScroll: true });
+          };
+          th.append(button);
+        } else th.textContent = col.label;
+        head.append(th);
+      }
+      rendered.clear();
+      body.replaceChildren();
+      body.style.height = height * rows.length + "px";
+      if (reset) root.scrollTo(0, 0);
+      const desired = preferred || (reset ? null : active);
+      const i = reset ? 0 : indexes.get(desired?.id) ?? indexes.get(oldParent) ?? Math.min(old ?? 0, rows.length - 1);
+      active = rows.length ? point(i, Math.max(0, cols.findIndex((c) => c.key === desired?.key))) : null;
+      anchor = active;
+      root.removeAttribute("aria-activedescendant");
+      measure();
+      if (focus) {
+        root.focus({ preventScroll: true });
+        reveal();
+      }
+      announce();
+    }
+    function commit(cells) {
+      try {
+        host.commit(cells);
+        return true;
+      } catch (error) {
+        host.error(error.message);
+        return false;
+      }
+    }
+    function finish(cancel = false) {
+      if (!editor) return true;
+      const input = editor, td = input.parentNode;
+      const [r, c] = pos(active);
+      editor = null;
+      if (!cancel && !commit([{ ...active, text: input.value }])) {
+        editor = input;
+        td.dataset.invalid = "";
+        input.setAttribute("aria-invalid", "true");
+        reveal();
+        input.focus({ preventScroll: true });
+        return false;
+      }
+      if (td.isConnected) {
+        const tr = drawRow(rows[r], r);
+        rendered.get(r).replaceWith(tr);
+        rendered.set(r, tr);
+        paint();
+        if (cancel) host.error("");
+        announce();
+      }
+      return true;
+    }
+    function edit(initial) {
+      if (!active || editor) return;
+      const [r, c] = pos(active), row = rows[r], col = cols[c];
+      if (!editable(r, c)) {
+        if (row.expanded != null) host.toggle(row);
+        else host.explain?.(row, col);
+        return;
+      }
+      anchor = active;
+      reveal();
+      const td = rendered.get(r).children[c];
+      const input = node(col.choices ? "select" : "input");
+      if (col.choices) for (const value of col.choices) input.add(new Option(value, value));
+      else if (col.numeric) input.inputMode = "decimal";
+      input.setAttribute("aria-label", col.label);
+      input.value = initial != null && !col.choices ? initial : host.read(row, col);
+      td.replaceChildren(input);
+      editor = input;
+      input.focus({ preventScroll: true });
+      if (initial == null) input.select?.();
+      announce();
+    }
+    function onClick(event) {
+      const cell = event.target.closest("[role=gridcell]");
+      if (!cell || editor?.contains(event.target)) return;
+      const id = rows[+cell.dataset.r].id, key = cols[+cell.dataset.c].key;
+      if (!finish() || !indexes.has(id)) return;
+      const r = indexes.get(id), c = cols.findIndex((col) => col.key === key);
+      const again = active?.id === id && active.key === key && doc.activeElement === root;
+      choose(r, c, event.shiftKey);
+      if (event.shiftKey) return;
+      if (rows[r].expanded != null && !c) host.toggle(rows[r]);
+      else if (event.detail === 2 || again) edit();
+      else if (!editable(r, c)) host.explain?.(rows[r], cols[c]);
+    }
+    function keydown(e) {
+      if (e.isComposing || !active || head.contains(e.target)) return;
+      const [r, c] = pos(active), k = e.key, mod = e.ctrlKey || e.metaKey;
+      if (editor) {
+        if (!["Escape", "Enter", "Tab"].includes(k)) return;
+        e.preventDefault();
+        if (finish(k === "Escape")) {
+          const [i, j] = pos(active);
+          root.focus({ preventScroll: true });
+          if (k === "Tab" && i != null) {
+            const step = e.shiftKey ? -1 : 1;
+            for (let n = i * cols.length + j + step; n >= 0 && n < rows.length * cols.length; n += step) {
+              const a = Math.floor(n / cols.length), b = n % cols.length;
+              if (editable(a, b)) {
+                choose(a, b);
+                break;
+              }
+            }
+          }
+        }
+        return;
+      }
+      const row = rows[r];
+      const page = Math.max(1, Math.floor(root.clientHeight / height) - 2);
+      let next;
+      if (!c && !e.shiftKey && row.expanded != null && (k === " " || k === "ArrowRight" && !row.expanded || k === "ArrowLeft" && row.expanded)) {
+        e.preventDefault();
+        host.toggle(row);
+        return;
+      }
+      switch (k) {
+        case "ArrowDown":
+          next = [r + 1, c];
+          break;
+        case "ArrowUp":
+          next = [r - 1, c];
+          break;
+        case "ArrowLeft":
+          next = !c && row.parent && !e.shiftKey ? [indexes.get(row.parent), 0] : [r, c - 1];
+          break;
+        case "ArrowRight":
+          next = [r, c + 1];
+          break;
+        case "PageUp":
+          next = [r - page, c];
+          break;
+        case "PageDown":
+          next = [r + page, c];
+          break;
+        case "Home":
+          next = [mod ? 0 : r, 0];
+          break;
+        case "End":
+          next = [mod ? rows.length - 1 : r, cols.length - 1];
+          break;
+        case "Escape":
+          next = [r, c];
+          break;
+        case "F2":
+        case "Enter":
+          e.preventDefault();
+          edit();
+          return;
+        default:
+          if (!mod && !e.altKey && k.length === 1 && editable(r, c)) {
+            e.preventDefault();
+            edit(k);
+          }
+          return;
+      }
+      e.preventDefault();
+      choose(...next, e.shiftKey);
+    }
+    function copy(e) {
+      if (editor || !active || e.target !== root) return;
+      const { top, left, bottom, right } = range();
+      const text = rows.slice(top, bottom + 1).map((row) => cols.slice(left, right + 1).map((col) => host.read(row, col)).join("	")).join("\n");
+      e.preventDefault();
+      e.clipboardData.setData("text/plain", text);
+    }
+    function paste(e) {
+      if (editor || !active || e.target !== root) return;
+      e.preventDefault();
+      const { top, left } = range();
+      const changes = [];
+      const lines = e.clipboardData.getData("text/plain").replace(/\r/g, "").replace(/\n$/, "").split("\n");
+      for (const [i, line] of lines.entries()) for (const [j, text] of line.split("	").entries()) {
+        if (!rows[top + i] || !cols[left + j] || !editable(top + i, left + j))
+          return host.error("The paste would cross a read-only cell or the edge of the grid.");
+        changes.push({ ...point(top + i, left + j), text });
+      }
+      commit(changes);
+    }
+    const events = new AbortController();
+    const observer = new ResizeObserver(measure);
+    observer.observe(root);
+    observer.observe(head);
+    function scroll() {
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = null;
+        paint();
+      });
+    }
+    for (const [type, fn] of Object.entries({ scroll, click: onClick, keydown, copy, paste }))
+      root.addEventListener(type, fn, { signal: events.signal });
+    return {
+      update,
+      edit,
+      finish,
+      get active() {
+        return active;
+      },
+      get editing() {
+        return !!editor;
+      },
+      go(id, key) {
+        if (finish() && indexes.has(id)) choose(indexes.get(id), cols.findIndex((c) => c.key === key));
+      },
+      destroy() {
+        observer.disconnect();
+        events.abort();
+        cancelAnimationFrame(frame);
+      }
+    };
+  }
 
   // js/trail.mjs
   function enhanceTrail(root) {
@@ -2570,7 +2930,7 @@ var SolidWorkbenchDesign = (() => {
     white-space: nowrap;
   }
 }
-`, "solid-context-tools": '@layer component {\n  .solid-edit-pane {\n    max-block-size: var(--solid-editor-height, 17rem);\n    overflow: auto;\n    border: 1px solid var(--solid-border);\n    border-radius: var(--solid-radius);\n    background: var(--solid-surface);\n  }\n  /* Extra scroll range is outside the editable and printed document. */\n  @media screen {\n    /* The dock takes space from the editor, never from the next panel. */\n    .solid-editor-frame {\n      display: grid;\n      grid-template-rows: minmax(0, 1fr) auto;\n      grid-template-columns: minmax(0, 1fr);\n      block-size: var(--solid-editor-height, 17rem);\n    }\n    .solid-editor-frame > .solid-edit-pane {\n      max-block-size: none;\n      scrollbar-gutter: stable;\n    }\n    .solid-edit-pane[data-solid-room]::after,\n    .solid-editor-frame > .solid-edit-pane::after {\n      content: "";\n      display: block;\n      block-size: var(--solid-tool-clearance, 10rem);\n    }\n    /* Reduce the spacer by the same amount as the scrollport so its\n       maximum scroll position survives a change of toolbar height. */\n    .solid-editor-frame > .solid-edit-pane::after {\n      block-size: max(0px, calc(100% - var(--solid-editor-height, 17rem)\n        + var(--solid-tool-clearance, 10rem)));\n    }\n  }\n  .solid-edit-pane > [contenteditable] {\n    padding: 1rem;\n    line-height: 1.65;\n    outline-offset: -3px;\n  }\n  .solid-floating-bar[data-solid-context-tools] {\n    --solid-command-flow: column;\n    --solid-tool-size: 3.75rem;\n    --solid-subtools: color-mix(in srgb, var(--solid-chrome) 85%, var(--solid-accent-text));\n    --solid-command-size: .8125rem;\n    padding: 0;\n    inline-size: max-content;\n  }\n  .solid-floating-bar[data-solid-inline] {\n    position: relative;\n    /* Only the dock spans the pane. Its two rows share a content-sized\n       column, with the popup sitting above the dock in a zero-height row. */\n    display: grid;\n    grid-template-columns: fit-content(100%);\n    grid-template-rows: 0 auto;\n    inset: auto;\n    inline-size: 100%;\n    max-inline-size: 100%;\n    opacity: 1;\n    box-shadow: none;\n  }\n  .solid-floating-bar[data-solid-inline]::before { display: none; }\n  .solid-tool-main, .solid-tool-group {\n    display: flex;\n    inline-size: 100%;\n    align-items: stretch;\n  }\n  [data-solid-context-tools] .solid-command {\n    flex: none;\n    min-inline-size: var(--solid-tool-size);\n    min-block-size: var(--solid-tool-size);\n    padding: .3rem .4rem;\n    white-space: nowrap;\n  }\n  [data-solid-context-tools] .solid-command-icon {\n    inline-size: 1.375rem;\n    block-size: 1.375rem;\n  }\n  [data-solid-dock] > span:not([hidden]) { display: contents; }\n  [data-solid-context-tools] [hidden] { display: none; }\n  [data-solid-context-tools] :is([data-solid-next], [data-solid-previous]) {\n    min-inline-size: var(--solid-target);\n  }\n  .solid-tool-group {\n    position: absolute;\n    inset: 100% auto auto 0;\n    background: var(--solid-subtools);\n    border-block-start: 1px solid var(--solid-divider);\n    box-shadow: var(--solid-popup-elevation);\n    border-radius: var(--solid-radius);\n    z-index: 1;\n  }\n  [data-solid-context-tools]:popover-open > .solid-tool-group {\n    inline-size: max-content;\n    min-inline-size: 100%;\n    max-inline-size: var(--solid-tool-available);\n    /* Shift only the popup if it would cross the right edge. */\n    translate: min(0px, calc(var(--solid-tool-right) - 100%)) 0;\n  }\n  .solid-tool-group[hidden] { display: none; }\n  [data-solid-inline] > .solid-tool-main {\n    grid-area: 2 / 1;\n    inline-size: max-content;\n    max-inline-size: 100%;\n  }\n  [data-solid-inline] > .solid-tool-group {\n    position: relative;\n    grid-area: 1 / 1;\n    align-self: end;\n    inset: auto;\n    inline-size: auto;\n    min-inline-size: 0;\n  }\n  .solid-command-track {\n    display: flex;\n    min-inline-size: 0;\n    flex: 1;\n    overflow-x: auto;\n    overscroll-behavior-inline: contain;\n    scrollbar-width: thin;\n  }\n  .solid-command-track > * { flex: none; }\n  [data-solid-scroll-row] {\n    display: flex;\n    min-inline-size: 0;\n    user-select: none;\n  }\n  [data-solid-scroll-row] .solid-command:focus-visible { outline-offset: -3px; }\n  [data-solid-scroll-row] :is([data-solid-next], [data-solid-previous]) {\n    font-size: 1.375rem;\n    padding-inline: .5rem;\n  }\n  [data-solid-scroll-row]:dir(rtl) :is([data-solid-next], [data-solid-previous]) {\n    transform: scaleX(-1);\n  }\n  .solid-tool-main .solid-command[aria-expanded=true] {\n    background: var(--solid-subtools);\n    color: var(--solid-text);\n    box-shadow: none;\n  }\n  @media (forced-colors: active) {\n    .solid-tool-main .solid-command[aria-expanded=true] { outline: 2px solid Highlight; outline-offset: -3px; }\n  }\n  @media print {\n    .solid-edit-pane { max-block-size: none; overflow: visible; }\n    [data-solid-context-tools] { display: none !important; }\n  }\n}\n', "solid-workspace": '@layer component {\n  [data-solid-workspace] {\n    block-size: var(--solid-workspace-height, 28rem);\n    border: 1px solid var(--solid-divider);\n    border-radius: var(--solid-radius);\n    background: var(--solid-surface);\n  }\n  @container (width > 40rem) {\n    [data-solid-workspace] > .solid-side {\n      max-inline-size: min(60%, var(--solid-side-limit, 60%));\n    }\n  }\n  /* Without enhancement all content remains in reading order. */\n  [data-solid-workspace]:not([data-solid-ready]) {\n    display: block;\n    block-size: auto;\n  }\n  [data-solid-workspace]:not([data-solid-ready]) > .solid-side {\n    position: static;\n    inline-size: 100%;\n    max-inline-size: none;\n  }\n  [data-solid-workspace]:not([data-solid-ready])::before,\n  [data-solid-workspace]:not([data-solid-ready]) :is(.solid-pane-size, .solid-side-handle, .solid-side-close),\n  [data-solid-workspace]:not([data-solid-ready]) + .solid-command-bar { display: none; }\n  .solid-workspace-page {\n    display: flex;\n    flex-direction: column;\n    overflow: hidden;\n  }\n  .solid-workspace-page > article {\n    padding: 1rem;\n    flex: 1;\n    overflow: auto;\n  }\n  .solid-bottom-pane {\n    flex: none;\n    display: grid;\n    grid-template-columns: minmax(0, 1fr) auto;\n    grid-template-rows: auto minmax(0, 1fr);\n    position: relative;\n    block-size: var(--solid-side-size, 9rem);\n    max-block-size: 60%;\n    border-block-start: 1px solid var(--solid-divider);\n    background: var(--solid-chrome);\n  }\n  .solid-bottom-pane > .solid-side-handle {\n    display: block;\n    cursor: row-resize;\n    inset: -6px 0 auto;\n    block-size: 12px;\n    inline-size: 100%;\n  }\n  .solid-bottom-pane > .solid-side-handle::after {\n    inset: 4px 0 auto;\n    inline-size: 100%;\n    block-size: 4px;\n  }\n  .solid-pane-size {\n    display: flex;\n    justify-content: center;\n    flex: none;\n  }\n  .solid-pane-size .solid-command {\n    color: var(--solid-muted);\n    padding: .25rem;\n  }\n  .solid-pane-size .solid-command-icon {\n    inline-size: 1rem;\n    block-size: 1rem;\n  }\n  .solid-pane-size .solid-command:is(:hover, :focus-visible) {\n    color: var(--solid-text);\n  }\n  .solid-side:dir(rtl) [data-solid-size]:not([data-solid-size="restore"]) svg {\n    transform: scaleX(-1);\n  }\n  .solid-bottom-pane > .solid-pane-size {\n    grid-area: 1 / 2 / 3 / 3;\n    flex-direction: column;\n    justify-content: space-between;\n    padding-block-start: 6px;\n  }\n  @container (max-width: 40rem) {\n    .solid-side > .solid-pane-size { display: none; }\n    [data-solid-workspace] > .solid-side { z-index: 5; }\n  }\n}\n', "solid-comparison": '@layer component {\n  [data-solid-comparison] {\n    container-type: inline-size;\n    color: var(--solid-text);\n    background: var(--solid-surface);\n  }\n  .solid-review-nav {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    flex-wrap: wrap;\n    padding: .25rem;\n    background: var(--solid-chrome);\n    border-radius: var(--solid-radius);\n  }\n  .solid-review-nav[hidden] { display: none; }\n  .solid-review-nav .solid-command { padding-inline: .65rem; }\n  .solid-review-nav output { padding-inline: .65rem; font-size: .875rem; }\n  .solid-change {\n    padding: 1rem;\n    border-inline-start: .25rem solid transparent;\n    border-block-end: 1px solid var(--solid-divider);\n    scroll-margin-block: 4rem 1rem;\n  }\n  .solid-change[aria-current] {\n    border-inline-color: var(--solid-accent);\n    background: color-mix(in srgb, var(--solid-accent) 6%, var(--solid-surface));\n  }\n  .solid-change h3 { margin: 0; font-size: 1.1rem; }\n  .solid-change p { margin: .25rem 0 .75rem; }\n  .solid-change-pair { display: grid; gap: .75rem; }\n  .solid-change-pair > div {\n    padding: .75rem;\n    overflow-wrap: anywhere;\n    border: 1px solid var(--solid-divider);\n    background: var(--solid-surface);\n    border-radius: var(--solid-radius);\n  }\n  .solid-change-pair small { display: block; color: var(--solid-muted); }\n  .solid-change-pair strong { font-size: 1.375rem; font-variant-numeric: tabular-nums; }\n  .solid-change summary { cursor: pointer; padding-block: .6rem; }\n  @container (min-width: 29rem) {\n    [data-solid-comparison="both"] .solid-change-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n  }\n  [data-solid-comparison="before"] [data-solid-after],\n  [data-solid-comparison="after"] [data-solid-before] { display: none; }\n  @media (forced-colors: active) {\n    .solid-change[aria-current] { border-inline-color: Highlight; }\n  }\n}\n', "solid-trail": '@layer component {\n  .solid-trail {\n    --solid-rail: var(--solid-accent-text);\n    --solid-branch: light-dark(#c45200, #ffab58);\n    --solid-track-width: .25rem;\n    --solid-stop: 1.2rem;\n    --solid-indent: 1.75rem;\n    margin: 0;\n    padding-inline-start: .75rem;\n    list-style: none;\n  }\n  .solid-trail > li {\n    margin: 0;\n    position: relative;\n    padding-block: .45rem .75rem;\n    padding-inline-start: var(--solid-indent);\n    overflow-wrap: anywhere;\n  }\n  /* Each row owns the rail through it. Overlap at fractional row edges. */\n  .solid-trail > li::before, .solid-trail summary::before {\n    content: "";\n    position: absolute;\n    inset-inline-start: calc(var(--solid-track-width) / -2);\n    inset-block: -1px;\n    border-inline-start: var(--solid-track-width) solid var(--solid-rail);\n  }\n  .solid-trail > li:first-child::before { inset-block-start: var(--solid-stop); }\n  .solid-trail > li:last-child::before {\n    inset-block-end: calc(100% - var(--solid-stop));\n  }\n  .solid-trail > li:only-child::before { display: none; }\n  .solid-trail > li::after, .solid-trail details:not([open]) > summary::after {\n    content: "";\n    position: absolute;\n    box-sizing: border-box;\n    inline-size: 1rem;\n    block-size: 1rem;\n    inset-inline-start: -.5rem;\n    inset-block-start: calc(var(--solid-stop) - .5rem);\n    border: .2rem solid var(--solid-rail);\n    border-radius: 50%;\n    background: var(--solid-surface);\n  }\n  .solid-trail > li[aria-current=step]::after {\n    background: var(--solid-rail);\n    outline: 2px solid var(--solid-rail);\n    outline-offset: 3px;\n  }\n  .solid-trail small { display: block; color: var(--solid-muted); }\n\n  /* Bend out of the parent station, ending on the next track. The\n     fork grows with its label, including when the text wraps. */\n  .solid-trail-fork {\n    position: relative;\n    padding-inline-start: 1rem;\n    padding-block-end: .5rem;\n    min-block-size: 2.5rem;\n  }\n  .solid-trail-fork::before {\n    content: "";\n    position: absolute;\n    inset-inline-start: calc(-1 * var(--solid-indent));\n    inset-inline-end: calc(100% - var(--solid-track-width) / 2);\n    inset-block-start: calc(var(--solid-stop) - .45rem - var(--solid-track-width) / 2);\n    inset-block-end: -1px;\n    border-block-start: var(--solid-track-width) solid var(--solid-branch);\n    border-inline-end: var(--solid-track-width) solid var(--solid-branch);\n    border-start-end-radius: var(--solid-indent);\n  }\n  .solid-trail details { --solid-rail: var(--solid-branch); }\n  .solid-trail summary {\n    position: relative;\n    padding-block: .45rem;\n    padding-inline-start: var(--solid-indent);\n    color: var(--solid-accent-text);\n    cursor: pointer;\n  }\n  .solid-trail details:not([open]) > summary::before {\n    inset-block-end: calc(100% - var(--solid-stop));\n  }\n  .solid-trail details:not([open]) > summary::after { border-radius: 0; }\n  .solid-trail details > .solid-trail {\n    --solid-rail: inherit;\n    padding-inline-start: 0;\n  }\n  /* Even a single step has an incoming line from the open disclosure. */\n  .solid-trail details > .solid-trail > li:first-child::before {\n    display: block;\n    inset-block-start: -1px;\n  }\n  .solid-trail a { display: inline-block; padding-block: .3rem; }\n  .solid-trail [tabindex]:focus { outline: 2px solid var(--solid-accent-text); }\n  .solid-trail-examples {\n    display: grid;\n    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));\n    gap: 1.5rem;\n  }\n  @media (forced-colors: active) {\n    .solid-trail { --solid-rail: CanvasText; --solid-branch: CanvasText; }\n  }\n}\n', "solid-accents": "@layer theme {\n  /* Accent colours. More in docs/accents.md. */\n  .solid-accent-blue.solid-accent-blue,\n  :where(.solid-accent-blue) .solid-theme {\n    --solid-accent: light-dark(#0050ef, #1ba1e2);\n    --solid-on-accent: light-dark(#ffffff, #000000);\n  }\n  .solid-accent-lime.solid-accent-lime,\n  :where(.solid-accent-lime) .solid-theme {\n    --solid-accent: #a4c400;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-green.solid-accent-green,\n  :where(.solid-accent-green) .solid-theme {\n    --solid-accent: #60a917;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-emerald.solid-accent-emerald,\n  :where(.solid-accent-emerald) .solid-theme {\n    --solid-accent: #008a00;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-teal.solid-accent-teal,\n  :where(.solid-accent-teal) .solid-theme {\n    --solid-accent: #00aba9;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-cyan.solid-accent-cyan,\n  :where(.solid-accent-cyan) .solid-theme {\n    --solid-accent: #1ba1e2;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-cobalt.solid-accent-cobalt,\n  :where(.solid-accent-cobalt) .solid-theme {\n    --solid-accent: #0050ef;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-indigo.solid-accent-indigo,\n  :where(.solid-accent-indigo) .solid-theme {\n    --solid-accent: #6a00ff;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-violet.solid-accent-violet,\n  :where(.solid-accent-violet) .solid-theme {\n    --solid-accent: #aa00ff;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-pink.solid-accent-pink,\n  :where(.solid-accent-pink) .solid-theme {\n    --solid-accent: #f472d0;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-magenta.solid-accent-magenta,\n  :where(.solid-accent-magenta) .solid-theme {\n    --solid-accent: #d80073;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-crimson.solid-accent-crimson,\n  :where(.solid-accent-crimson) .solid-theme {\n    --solid-accent: #a20025;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-red.solid-accent-red,\n  :where(.solid-accent-red) .solid-theme {\n    --solid-accent: #e51400;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-orange.solid-accent-orange,\n  :where(.solid-accent-orange) .solid-theme {\n    --solid-accent: #fa6800;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-amber.solid-accent-amber,\n  :where(.solid-accent-amber) .solid-theme {\n    --solid-accent: #f0a30a;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-yellow.solid-accent-yellow,\n  :where(.solid-accent-yellow) .solid-theme {\n    --solid-accent: #e3c800;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-brown.solid-accent-brown,\n  :where(.solid-accent-brown) .solid-theme {\n    --solid-accent: #825a2c;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-olive.solid-accent-olive,\n  :where(.solid-accent-olive) .solid-theme {\n    --solid-accent: #6d8764;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-steel.solid-accent-steel,\n  :where(.solid-accent-steel) .solid-theme {\n    --solid-accent: #647687;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-mauve.solid-accent-mauve,\n  :where(.solid-accent-mauve) .solid-theme {\n    --solid-accent: #76608a;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-taupe.solid-accent-taupe,\n  :where(.solid-accent-taupe) .solid-theme {\n    --solid-accent: #87794e;\n    --solid-on-accent: #000000;\n  }\n  /* Any colour. More in docs/accents.md. */\n  .solid-accent-custom.solid-accent-custom,\n  :where(.solid-accent-custom) .solid-theme {\n    --solid-on-accent: oklch(from var(--solid-accent) clamp(0, (0.565 - l) * 1000, 1) 0 0);\n  }\n  :where(.solid-accent-custom) .solid-theme {\n    --solid-accent: var(--solid-custom-accent, light-dark(#0050ef, #1ba1e2));\n  }\n}\n", "solid-heading": "@layer component {\n  /* An uppercase application title above a large, light page title. */\n  .solid-context, .solid-title, .solid-section-title, .solid-caption {\n    margin: 0;\n    font-family: var(--solid-font);\n    overflow-wrap: anywhere;\n  }\n  .solid-context {\n    font-size: 0.875rem;\n    font-weight: var(--solid-semibold);\n    line-height: 1.5;\n    letter-spacing: 0.04em;\n    text-transform: uppercase;\n    color: var(--solid-text);\n  }\n  .solid-title {\n    margin-inline-start: -0.04em;\n    font-size: var(--solid-title-size);\n    font-weight: var(--solid-light);\n    line-height: 1.05;\n    letter-spacing: -0.02em;\n  }\n  .solid-section-title {\n    font-size: clamp(1.75rem, 3.5vw, 2.5rem);\n    font-weight: var(--solid-light);\n    line-height: 1.15;\n    letter-spacing: -0.01em;\n  }\n  .solid-caption { color: var(--solid-muted); font-size: 0.9375rem; }\n}\n", "solid-prose": '@layer component {\n  /* Long-form text. More in docs/prose.md. */\n  .solid-prose {\n    max-inline-size: 68ch;\n    font-size: 1.0625rem;\n    line-height: 1.6;\n    overflow-wrap: break-word;\n  }\n  .solid-prose :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, figure, table, hr, .solid-prose-scroll) {\n    margin-block: 0;\n  }\n  .solid-prose > * + *,\n  .solid-prose :where(li, dd) > * + * {\n    margin-block-start: 1em;\n  }\n\n  /* Headings: light and large at the top, semibold from the third level down,\n   * with more space above than below. */\n  .solid-prose :is(h1, h2, h3, h4, h5, h6) {\n    font-family: var(--solid-font);\n    line-height: 1.2;\n    text-wrap: balance;\n  }\n  .solid-prose > :is(h1, h2, h3, h4, h5, h6):not(:first-child) {\n    margin-block-start: 1.75em;\n  }\n  .solid-prose > :is(h1, h2, h3, h4, h5, h6) + * {\n    margin-block-start: 0.5em;\n  }\n  .solid-prose h1 {\n    font-size: 2.25rem;\n    font-weight: var(--solid-light);\n    letter-spacing: -0.01em;\n  }\n  .solid-prose h2 {\n    font-size: 1.75rem;\n    font-weight: var(--solid-light);\n  }\n  .solid-prose h3 {\n    font-size: 1.25rem;\n    font-weight: var(--solid-semibold);\n  }\n  .solid-prose :is(h4, h5, h6) {\n    font-size: 1rem;\n    font-weight: var(--solid-semibold);\n  }\n\n  .solid-prose a:is(:link, :visited) {\n    text-decoration: underline;\n    text-decoration-thickness: 1px;\n    text-underline-offset: 0.15em;\n  }\n  .solid-prose a:is(:link, :visited):hover {\n    text-decoration-thickness: 2px;\n  }\n\n  .solid-prose :is(ul, ol) {\n    padding-inline-start: 1.5em;\n  }\n  .solid-prose li {\n    margin: 0;\n    padding-inline-start: 0.25em;\n  }\n  .solid-prose li + li,\n  .solid-prose li > :is(ul, ol) {\n    margin-block-start: 0.25em;\n  }\n  .solid-prose ul > li::marker {\n    color: var(--solid-accent-text);\n  }\n  .solid-prose dt {\n    font-weight: var(--solid-semibold);\n  }\n  .solid-prose dd {\n    margin-inline-start: 1.5em;\n  }\n  .solid-prose dd + dt {\n    margin-block-start: 0.75em;\n  }\n\n  /* A quotation: larger light type beside an accent line. */\n  .solid-prose blockquote {\n    margin-inline: 0;\n    padding-inline-start: 1em;\n    border-inline-start: 4px solid var(--solid-accent);\n    font-size: 1.25rem;\n    font-weight: var(--solid-light);\n    line-height: 1.45;\n  }\n\n  .solid-prose :is(code, kbd, samp) {\n    padding: 0.1em 0.3em;\n    background: var(--solid-chrome);\n    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;\n    font-size: 0.875em;\n  }\n  .solid-prose kbd {\n    box-shadow: inset 0 -2px var(--solid-divider);\n  }\n  .solid-prose pre {\n    padding: 0.75rem 1rem;\n    overflow-x: auto;\n    background: var(--solid-chrome);\n    font-size: 0.875rem;\n    line-height: 1.5;\n    tab-size: 2;\n  }\n  .solid-prose pre code {\n    padding: 0;\n    background: none;\n    font-size: inherit;\n  }\n\n  .solid-prose table {\n    border-collapse: collapse;\n    font-size: 0.9375rem;\n    font-variant-numeric: tabular-nums;\n  }\n  .solid-prose :is(th, td) {\n    padding: 0.5em 1em 0.5em 0;\n    border-block-end: 1px solid var(--solid-divider);\n    text-align: start;\n    vertical-align: top;\n  }\n  .solid-prose th {\n    border-block-end: 2px solid var(--solid-text);\n    font-weight: var(--solid-semibold);\n  }\n  .solid-prose caption {\n    padding-block-end: 0.5em;\n    color: var(--solid-muted);\n    font-size: 0.875rem;\n    text-align: start;\n  }\n  .solid-prose-scroll {\n    max-inline-size: 100%;\n    overflow-x: auto;\n  }\n  .solid-prose-scroll:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n\n  .solid-prose :is(img, video, svg, canvas) {\n    max-inline-size: 100%;\n    block-size: auto;\n  }\n  .solid-prose figure {\n    margin-inline: 0;\n  }\n  .solid-prose figcaption {\n    margin-block-start: 0.5em;\n    color: var(--solid-muted);\n    font-size: 0.875rem;\n  }\n  .solid-prose hr {\n    block-size: 0;\n    margin-block: 2em;\n    border: 0;\n    border-block-start: 1px solid var(--solid-divider);\n  }\n  .solid-prose mark {\n    background: color-mix(in srgb, var(--solid-accent) 35%, transparent);\n    color: inherit;\n  }\n  .solid-prose small {\n    font-size: 0.875em;\n  }\n}\n', "solid-title-edit": "/* The line height of the heading around an editable title, as a length. */\n@property --solid-title-line {\n  syntax: '<length>';\n  inherits: true;\n  initial-value: 0px;\n}\n/* The field's fill while pointed at or focused, so it can fade. */\n@property --solid-title-fill {\n  syntax: '<color>';\n  inherits: false;\n  initial-value: transparent;\n}\n@layer component {\n  /* An editable title. More in docs/title-edit.md. */\n  .solid-title-input {\n    box-sizing: content-box;\n    display: inline-block;\n    field-sizing: content;\n    inline-size: auto;\n    min-inline-size: 3ch;\n    max-inline-size: calc(100% - 0.5rem);\n    /* A title's tight leading would clip descenders, as a field clips its\n     * text to its own line. More in docs/title-edit.md. */\n    block-size: 1lh;\n    margin-block: calc((var(--solid-title-line) - 1lh) / 2) 0;\n    margin-inline: -0.25rem;\n    padding: 0 0.25rem;\n    border: 0;\n    border-radius: 0;\n    outline: none;\n    background: linear-gradient(var(--solid-title-fill), var(--solid-title-fill))\n      bottom / 100% calc(100% - (1lh - var(--solid-title-line)) / 2) no-repeat;\n    color: inherit;\n    font: inherit;\n    letter-spacing: inherit;\n    line-height: 1.3;\n    text-overflow: ellipsis;\n    vertical-align: baseline;\n    transition: --solid-title-fill var(--solid-duration) var(--solid-ease);\n  }\n  :has(> .solid-title-input) {\n    --solid-title-line: 1lh;\n  }\n  /* Without field-sizing, the field takes the heading's width. */\n  @supports not (field-sizing: content) {\n    .solid-title-input {\n      inline-size: calc(100% - 0.5rem);\n    }\n  }\n  .solid-title-input::placeholder {\n    color: var(--solid-muted);\n    opacity: 1;\n  }\n  .solid-title-input:hover {\n    --solid-title-fill: var(--solid-selected);\n  }\n  /* A text field always counts as keyboard focused, so the background and\n   * the accent line mark focus here, without an outline as well. */\n  .solid-title-input:focus {\n    --solid-title-fill: var(--solid-selected);\n    box-shadow: inset 0 -3px var(--solid-accent-text);\n  }\n  .solid-title-input:read-only {\n    --solid-title-fill: transparent;\n    box-shadow: none;\n    cursor: default;\n  }\n  @media (forced-colors: active) {\n    .solid-title-input:focus { outline: 2px solid Highlight; }\n  }\n}\n", "solid-breadcrumbs": `@layer component {
+`, "solid-data-grid": '@layer component {\n  .solid-data-grid {\n    --grid-row: max(2.875rem, var(--solid-target));\n    --grid-paper:var(--solid-pane,var(--solid-surface));\n    --grid-group:color-mix(in srgb,var(--solid-text) 5%,var(--grid-paper));\n    --grid-mark:color-mix(in srgb,var(--solid-accent) 10%,var(--grid-paper));\n    border:1px solid var(--solid-divider);border-radius:var(--solid-radius);\n    background:var(--grid-paper);container:solid-grid / inline-size;\n    position:relative;overflow:auto;overscroll-behavior:contain;\n    font:400 .93rem/1.35 var(--solid-font);font-variant-numeric:tabular-nums;\n    color:var(--solid-text);text-align:start;\n  }\n  table.solid-data-grid {border-spacing:0;border-collapse:separate;width:100%}\n  table.solid-data-grid :is(th,td) {padding:.6rem .8rem;text-align:start;border-block-end:1px solid var(--solid-divider)}\n  .solid-data-grid:is([role=grid],[role=treegrid]) {block-size:var(--grid-height,27rem)}\n  .solid-data-grid:focus {outline:0}\n  .solid-data-grid [role=row] {\n    display:grid;grid-template-columns:var(--grid-columns);width:100%;height:var(--grid-row);\n    box-sizing:border-box;position:absolute;inset-inline-start:0;background:var(--grid-paper)\n  }\n  .solid-data-grid [role=row][data-branch] {--grid-paper-row:var(--grid-group);font-weight:var(--solid-semibold)}\n  .solid-data-grid .solid-grid-body {position:relative}\n  .solid-data-grid .solid-grid-body,.solid-data-grid [role=row] {min-inline-size:var(--grid-min)}\n  .solid-data-grid [role=row].solid-grid-head {\n    position:sticky;inset-block-start:0;z-index:4;font-size:.82rem;\n    color:var(--solid-muted);font-weight:var(--solid-semibold)\n  }\n  .solid-data-grid :is([role=gridcell],[role=columnheader]) {\n    background:var(--grid-paper-row,var(--grid-paper));box-sizing:border-box;display:flex;\n    min-inline-size:0;align-items:center;gap:.55rem;padding-inline:.85rem;\n    white-space:nowrap;overflow:hidden;border-block-end:1px solid var(--solid-divider);\n    border-inline-end:1px solid color-mix(in srgb,var(--solid-divider) 57%,transparent)\n  }\n  .solid-data-grid [role=gridcell] {cursor:cell;user-select:none}\n  .solid-data-grid [role=gridcell] > span {overflow:hidden;text-overflow:ellipsis}\n  .solid-data-grid [data-number] {justify-content:flex-end}\n  .solid-data-grid [role=columnheader]:has(button) {padding:0}\n  .solid-data-grid button {\n    display:flex;width:100%;align-items:center;gap:.4rem;padding:0 .85rem;\n    border:0;background:transparent;box-shadow:none;color:inherit;font:inherit;\n    height:100%;justify-content:inherit;cursor:pointer;min-width:0;margin:0\n  }\n  .solid-data-grid button:focus-visible {outline:2px solid var(--solid-focus);outline-offset:-3px}\n  .solid-data-grid button:hover {background:var(--solid-selected)}\n  .solid-data-grid [aria-sort] button {gap:.22rem;padding-inline:.55rem;color:var(--solid-accent-text)}\n  .solid-data-grid [aria-sort=ascending] button::after {content:"\u2191"}\n  .solid-data-grid [aria-sort=descending] button::after {content:"\u2193"}\n  .solid-data-grid [role=row]:not([data-branch]):hover [role=gridcell] {background:color-mix(in srgb,var(--solid-accent) 4%,var(--grid-paper))}\n  .solid-data-grid [role=row] [role=gridcell][aria-selected=true] {background:var(--grid-mark)}\n  .solid-data-grid [data-active] {outline:2px solid var(--solid-accent-text);outline-offset:-2px}\n  .solid-data-grid:focus-visible [data-active] {outline-width:3px}\n  .solid-data-grid [role=gridcell][data-invalid] {outline-color:var(--solid-error)}\n  .solid-data-grid [role=gridcell]:has(:is(input,select)) {padding:2px}\n  .solid-data-grid [role=gridcell] :is(input,select) {\n    color:var(--solid-text);background:var(--grid-paper);border:0;font:inherit;\n    outline:none;margin:0;width:100%;height:100%;padding:0 .45rem;min-inline-size:0;box-sizing:border-box\n  }\n  .solid-data-grid [role=row][data-branch] [role=gridcell]:first-child {cursor:pointer}\n  .solid-data-grid [role=row][data-branch] [role=gridcell]:first-child::before {\n    content:"";width:.44rem;height:.44rem;border:solid currentColor;border-width:0 2px 2px 0;\n    rotate:-45deg;margin-inline:3px .25rem;flex:none\n  }\n  .solid-data-grid [role=row][aria-expanded=true] [role=gridcell]:first-child::before {rotate:45deg;translate:0 -2px}\n  @container solid-grid (width > 36rem) {\n    .solid-data-grid [role=row] > :first-child {position:sticky;inset-inline-start:0;z-index:1}\n  }\n  @media(forced-colors:active) {\n    .solid-data-grid [data-active] {outline-color:Highlight}\n    .solid-data-grid [aria-selected=true] {border:1px solid Highlight}\n  }\n}\n', "solid-context-tools": '@layer component {\n  .solid-edit-pane {\n    max-block-size: var(--solid-editor-height, 17rem);\n    overflow: auto;\n    border: 1px solid var(--solid-border);\n    border-radius: var(--solid-radius);\n    background: var(--solid-surface);\n  }\n  /* Extra scroll range is outside the editable and printed document. */\n  @media screen {\n    /* The dock takes space from the editor, never from the next panel. */\n    .solid-editor-frame {\n      display: grid;\n      grid-template-rows: minmax(0, 1fr) auto;\n      grid-template-columns: minmax(0, 1fr);\n      block-size: var(--solid-editor-height, 17rem);\n    }\n    .solid-editor-frame > .solid-edit-pane {\n      max-block-size: none;\n      scrollbar-gutter: stable;\n    }\n    .solid-edit-pane[data-solid-room]::after,\n    .solid-editor-frame > .solid-edit-pane::after {\n      content: "";\n      display: block;\n      block-size: var(--solid-tool-clearance, 10rem);\n    }\n    /* Reduce the spacer by the same amount as the scrollport so its\n       maximum scroll position survives a change of toolbar height. */\n    .solid-editor-frame > .solid-edit-pane::after {\n      block-size: max(0px, calc(100% - var(--solid-editor-height, 17rem)\n        + var(--solid-tool-clearance, 10rem)));\n    }\n  }\n  .solid-edit-pane > [contenteditable] {\n    padding: 1rem;\n    line-height: 1.65;\n    outline-offset: -3px;\n  }\n  .solid-floating-bar[data-solid-context-tools] {\n    --solid-command-flow: column;\n    --solid-tool-size: 3.75rem;\n    --solid-subtools: color-mix(in srgb, var(--solid-chrome) 85%, var(--solid-accent-text));\n    --solid-command-size: .8125rem;\n    padding: 0;\n    inline-size: max-content;\n  }\n  .solid-floating-bar[data-solid-inline] {\n    position: relative;\n    /* Only the dock spans the pane. Its two rows share a content-sized\n       column, with the popup sitting above the dock in a zero-height row. */\n    display: grid;\n    grid-template-columns: fit-content(100%);\n    grid-template-rows: 0 auto;\n    inset: auto;\n    inline-size: 100%;\n    max-inline-size: 100%;\n    opacity: 1;\n    box-shadow: none;\n  }\n  .solid-floating-bar[data-solid-inline]::before { display: none; }\n  .solid-tool-main, .solid-tool-group {\n    display: flex;\n    inline-size: 100%;\n    align-items: stretch;\n  }\n  [data-solid-context-tools] .solid-command {\n    flex: none;\n    min-inline-size: var(--solid-tool-size);\n    min-block-size: var(--solid-tool-size);\n    padding: .3rem .4rem;\n    white-space: nowrap;\n  }\n  [data-solid-context-tools] .solid-command-icon {\n    inline-size: 1.375rem;\n    block-size: 1.375rem;\n  }\n  [data-solid-dock] > span:not([hidden]) { display: contents; }\n  [data-solid-context-tools] [hidden] { display: none; }\n  [data-solid-context-tools] :is([data-solid-next], [data-solid-previous]) {\n    min-inline-size: var(--solid-target);\n  }\n  .solid-tool-group {\n    position: absolute;\n    inset: 100% auto auto 0;\n    background: var(--solid-subtools);\n    border-block-start: 1px solid var(--solid-divider);\n    box-shadow: var(--solid-popup-elevation);\n    border-radius: var(--solid-radius);\n    z-index: 1;\n  }\n  [data-solid-context-tools]:popover-open > .solid-tool-group {\n    inline-size: max-content;\n    min-inline-size: 100%;\n    max-inline-size: var(--solid-tool-available);\n    /* Shift only the popup if it would cross the right edge. */\n    translate: min(0px, calc(var(--solid-tool-right) - 100%)) 0;\n  }\n  .solid-tool-group[hidden] { display: none; }\n  [data-solid-inline] > .solid-tool-main {\n    grid-area: 2 / 1;\n    inline-size: max-content;\n    max-inline-size: 100%;\n  }\n  [data-solid-inline] > .solid-tool-group {\n    position: relative;\n    grid-area: 1 / 1;\n    align-self: end;\n    inset: auto;\n    inline-size: auto;\n    min-inline-size: 0;\n  }\n  .solid-command-track {\n    display: flex;\n    min-inline-size: 0;\n    flex: 1;\n    overflow-x: auto;\n    overscroll-behavior-inline: contain;\n    scrollbar-width: thin;\n  }\n  .solid-command-track > * { flex: none; }\n  [data-solid-scroll-row] {\n    display: flex;\n    min-inline-size: 0;\n    user-select: none;\n  }\n  [data-solid-scroll-row] .solid-command:focus-visible { outline-offset: -3px; }\n  [data-solid-scroll-row] :is([data-solid-next], [data-solid-previous]) {\n    font-size: 1.375rem;\n    padding-inline: .5rem;\n  }\n  [data-solid-scroll-row]:dir(rtl) :is([data-solid-next], [data-solid-previous]) {\n    transform: scaleX(-1);\n  }\n  .solid-tool-main .solid-command[aria-expanded=true] {\n    background: var(--solid-subtools);\n    color: var(--solid-text);\n    box-shadow: none;\n  }\n  @media (forced-colors: active) {\n    .solid-tool-main .solid-command[aria-expanded=true] { outline: 2px solid Highlight; outline-offset: -3px; }\n  }\n  @media print {\n    .solid-edit-pane { max-block-size: none; overflow: visible; }\n    [data-solid-context-tools] { display: none !important; }\n  }\n}\n', "solid-workspace": '@layer component {\n  [data-solid-workspace] {\n    block-size: var(--solid-workspace-height, 28rem);\n    border: 1px solid var(--solid-divider);\n    border-radius: var(--solid-radius);\n    background: var(--solid-surface);\n  }\n  @container (width > 40rem) {\n    [data-solid-workspace] > .solid-side {\n      max-inline-size: min(60%, var(--solid-side-limit, 60%));\n    }\n  }\n  /* Without enhancement all content remains in reading order. */\n  [data-solid-workspace]:not([data-solid-ready]) {\n    display: block;\n    block-size: auto;\n  }\n  [data-solid-workspace]:not([data-solid-ready]) > .solid-side {\n    position: static;\n    inline-size: 100%;\n    max-inline-size: none;\n  }\n  [data-solid-workspace]:not([data-solid-ready])::before,\n  [data-solid-workspace]:not([data-solid-ready]) :is(.solid-pane-size, .solid-side-handle, .solid-side-close),\n  [data-solid-workspace]:not([data-solid-ready]) + .solid-command-bar { display: none; }\n  .solid-workspace-page {\n    display: flex;\n    flex-direction: column;\n    overflow: hidden;\n  }\n  .solid-workspace-page > article {\n    padding: 1rem;\n    flex: 1;\n    overflow: auto;\n  }\n  .solid-bottom-pane {\n    flex: none;\n    display: grid;\n    grid-template-columns: minmax(0, 1fr) auto;\n    grid-template-rows: auto minmax(0, 1fr);\n    position: relative;\n    block-size: var(--solid-side-size, 9rem);\n    max-block-size: 60%;\n    border-block-start: 1px solid var(--solid-divider);\n    background: var(--solid-chrome);\n  }\n  .solid-bottom-pane > .solid-side-handle {\n    display: block;\n    cursor: row-resize;\n    inset: -6px 0 auto;\n    block-size: 12px;\n    inline-size: 100%;\n  }\n  .solid-bottom-pane > .solid-side-handle::after {\n    inset: 4px 0 auto;\n    inline-size: 100%;\n    block-size: 4px;\n  }\n  .solid-pane-size {\n    display: flex;\n    justify-content: center;\n    flex: none;\n  }\n  .solid-pane-size .solid-command {\n    color: var(--solid-muted);\n    padding: .25rem;\n  }\n  .solid-pane-size .solid-command-icon {\n    inline-size: 1rem;\n    block-size: 1rem;\n  }\n  .solid-pane-size .solid-command:is(:hover, :focus-visible) {\n    color: var(--solid-text);\n  }\n  .solid-side:dir(rtl) [data-solid-size]:not([data-solid-size="restore"]) svg {\n    transform: scaleX(-1);\n  }\n  .solid-bottom-pane > .solid-pane-size {\n    grid-area: 1 / 2 / 3 / 3;\n    flex-direction: column;\n    justify-content: space-between;\n    padding-block-start: 6px;\n  }\n  @container (max-width: 40rem) {\n    .solid-side > .solid-pane-size { display: none; }\n    [data-solid-workspace] > .solid-side { z-index: 5; }\n  }\n}\n', "solid-comparison": '@layer component {\n  [data-solid-comparison] {\n    container-type: inline-size;\n    color: var(--solid-text);\n    background: var(--solid-surface);\n  }\n  .solid-review-nav {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    flex-wrap: wrap;\n    padding: .25rem;\n    background: var(--solid-chrome);\n    border-radius: var(--solid-radius);\n  }\n  .solid-review-nav[hidden] { display: none; }\n  .solid-review-nav .solid-command { padding-inline: .65rem; }\n  .solid-review-nav output { padding-inline: .65rem; font-size: .875rem; }\n  .solid-change {\n    padding: 1rem;\n    border-inline-start: .25rem solid transparent;\n    border-block-end: 1px solid var(--solid-divider);\n    scroll-margin-block: 4rem 1rem;\n  }\n  .solid-change[aria-current] {\n    border-inline-color: var(--solid-accent);\n    background: color-mix(in srgb, var(--solid-accent) 6%, var(--solid-surface));\n  }\n  .solid-change h3 { margin: 0; font-size: 1.1rem; }\n  .solid-change p { margin: .25rem 0 .75rem; }\n  .solid-change-pair { display: grid; gap: .75rem; }\n  .solid-change-pair > div {\n    padding: .75rem;\n    overflow-wrap: anywhere;\n    border: 1px solid var(--solid-divider);\n    background: var(--solid-surface);\n    border-radius: var(--solid-radius);\n  }\n  .solid-change-pair small { display: block; color: var(--solid-muted); }\n  .solid-change-pair strong { font-size: 1.375rem; font-variant-numeric: tabular-nums; }\n  .solid-change summary { cursor: pointer; padding-block: .6rem; }\n  @container (min-width: 29rem) {\n    [data-solid-comparison="both"] .solid-change-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }\n  }\n  [data-solid-comparison="before"] [data-solid-after],\n  [data-solid-comparison="after"] [data-solid-before] { display: none; }\n  @media (forced-colors: active) {\n    .solid-change[aria-current] { border-inline-color: Highlight; }\n  }\n}\n', "solid-trail": '@layer component {\n  .solid-trail {\n    --solid-rail: var(--solid-accent-text);\n    --solid-branch: light-dark(#c45200, #ffab58);\n    --solid-track-width: .25rem;\n    --solid-stop: 1.2rem;\n    --solid-indent: 1.75rem;\n    margin: 0;\n    padding-inline-start: .75rem;\n    list-style: none;\n  }\n  .solid-trail > li {\n    margin: 0;\n    position: relative;\n    padding-block: .45rem .75rem;\n    padding-inline-start: var(--solid-indent);\n    overflow-wrap: anywhere;\n  }\n  /* Each row owns the rail through it. Overlap at fractional row edges. */\n  .solid-trail > li::before, .solid-trail summary::before {\n    content: "";\n    position: absolute;\n    inset-inline-start: calc(var(--solid-track-width) / -2);\n    inset-block: -1px;\n    border-inline-start: var(--solid-track-width) solid var(--solid-rail);\n  }\n  .solid-trail > li:first-child::before { inset-block-start: var(--solid-stop); }\n  .solid-trail > li:last-child::before {\n    inset-block-end: calc(100% - var(--solid-stop));\n  }\n  .solid-trail > li:only-child::before { display: none; }\n  .solid-trail > li::after, .solid-trail details:not([open]) > summary::after {\n    content: "";\n    position: absolute;\n    box-sizing: border-box;\n    inline-size: 1rem;\n    block-size: 1rem;\n    inset-inline-start: -.5rem;\n    inset-block-start: calc(var(--solid-stop) - .5rem);\n    border: .2rem solid var(--solid-rail);\n    border-radius: 50%;\n    background: var(--solid-surface);\n  }\n  .solid-trail > li[aria-current=step]::after {\n    background: var(--solid-rail);\n    outline: 2px solid var(--solid-rail);\n    outline-offset: 3px;\n  }\n  .solid-trail small { display: block; color: var(--solid-muted); }\n\n  /* Bend out of the parent station, ending on the next track. The\n     fork grows with its label, including when the text wraps. */\n  .solid-trail-fork {\n    position: relative;\n    padding-inline-start: 1rem;\n    padding-block-end: .5rem;\n    min-block-size: 2.5rem;\n  }\n  .solid-trail-fork::before {\n    content: "";\n    position: absolute;\n    inset-inline-start: calc(-1 * var(--solid-indent));\n    inset-inline-end: calc(100% - var(--solid-track-width) / 2);\n    inset-block-start: calc(var(--solid-stop) - .45rem - var(--solid-track-width) / 2);\n    inset-block-end: -1px;\n    border-block-start: var(--solid-track-width) solid var(--solid-branch);\n    border-inline-end: var(--solid-track-width) solid var(--solid-branch);\n    border-start-end-radius: var(--solid-indent);\n  }\n  .solid-trail details { --solid-rail: var(--solid-branch); }\n  .solid-trail summary {\n    position: relative;\n    padding-block: .45rem;\n    padding-inline-start: var(--solid-indent);\n    color: var(--solid-accent-text);\n    cursor: pointer;\n  }\n  .solid-trail details:not([open]) > summary::before {\n    inset-block-end: calc(100% - var(--solid-stop));\n  }\n  .solid-trail details:not([open]) > summary::after { border-radius: 0; }\n  .solid-trail details > .solid-trail {\n    --solid-rail: inherit;\n    padding-inline-start: 0;\n  }\n  /* Even a single step has an incoming line from the open disclosure. */\n  .solid-trail details > .solid-trail > li:first-child::before {\n    display: block;\n    inset-block-start: -1px;\n  }\n  .solid-trail a { display: inline-block; padding-block: .3rem; }\n  .solid-trail [tabindex]:focus { outline: 2px solid var(--solid-accent-text); }\n  .solid-trail-examples {\n    display: grid;\n    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));\n    gap: 1.5rem;\n  }\n  @media (forced-colors: active) {\n    .solid-trail { --solid-rail: CanvasText; --solid-branch: CanvasText; }\n  }\n}\n', "solid-accents": "@layer theme {\n  /* Accent colours. More in docs/accents.md. */\n  .solid-accent-blue.solid-accent-blue,\n  :where(.solid-accent-blue) .solid-theme {\n    --solid-accent: light-dark(#0050ef, #1ba1e2);\n    --solid-on-accent: light-dark(#ffffff, #000000);\n  }\n  .solid-accent-lime.solid-accent-lime,\n  :where(.solid-accent-lime) .solid-theme {\n    --solid-accent: #a4c400;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-green.solid-accent-green,\n  :where(.solid-accent-green) .solid-theme {\n    --solid-accent: #60a917;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-emerald.solid-accent-emerald,\n  :where(.solid-accent-emerald) .solid-theme {\n    --solid-accent: #008a00;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-teal.solid-accent-teal,\n  :where(.solid-accent-teal) .solid-theme {\n    --solid-accent: #00aba9;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-cyan.solid-accent-cyan,\n  :where(.solid-accent-cyan) .solid-theme {\n    --solid-accent: #1ba1e2;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-cobalt.solid-accent-cobalt,\n  :where(.solid-accent-cobalt) .solid-theme {\n    --solid-accent: #0050ef;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-indigo.solid-accent-indigo,\n  :where(.solid-accent-indigo) .solid-theme {\n    --solid-accent: #6a00ff;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-violet.solid-accent-violet,\n  :where(.solid-accent-violet) .solid-theme {\n    --solid-accent: #aa00ff;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-pink.solid-accent-pink,\n  :where(.solid-accent-pink) .solid-theme {\n    --solid-accent: #f472d0;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-magenta.solid-accent-magenta,\n  :where(.solid-accent-magenta) .solid-theme {\n    --solid-accent: #d80073;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-crimson.solid-accent-crimson,\n  :where(.solid-accent-crimson) .solid-theme {\n    --solid-accent: #a20025;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-red.solid-accent-red,\n  :where(.solid-accent-red) .solid-theme {\n    --solid-accent: #e51400;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-orange.solid-accent-orange,\n  :where(.solid-accent-orange) .solid-theme {\n    --solid-accent: #fa6800;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-amber.solid-accent-amber,\n  :where(.solid-accent-amber) .solid-theme {\n    --solid-accent: #f0a30a;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-yellow.solid-accent-yellow,\n  :where(.solid-accent-yellow) .solid-theme {\n    --solid-accent: #e3c800;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-brown.solid-accent-brown,\n  :where(.solid-accent-brown) .solid-theme {\n    --solid-accent: #825a2c;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-olive.solid-accent-olive,\n  :where(.solid-accent-olive) .solid-theme {\n    --solid-accent: #6d8764;\n    --solid-on-accent: #000000;\n  }\n  .solid-accent-steel.solid-accent-steel,\n  :where(.solid-accent-steel) .solid-theme {\n    --solid-accent: #647687;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-mauve.solid-accent-mauve,\n  :where(.solid-accent-mauve) .solid-theme {\n    --solid-accent: #76608a;\n    --solid-on-accent: #ffffff;\n  }\n  .solid-accent-taupe.solid-accent-taupe,\n  :where(.solid-accent-taupe) .solid-theme {\n    --solid-accent: #87794e;\n    --solid-on-accent: #000000;\n  }\n  /* Any colour. More in docs/accents.md. */\n  .solid-accent-custom.solid-accent-custom,\n  :where(.solid-accent-custom) .solid-theme {\n    --solid-on-accent: oklch(from var(--solid-accent) clamp(0, (0.565 - l) * 1000, 1) 0 0);\n  }\n  :where(.solid-accent-custom) .solid-theme {\n    --solid-accent: var(--solid-custom-accent, light-dark(#0050ef, #1ba1e2));\n  }\n}\n", "solid-heading": "@layer component {\n  /* An uppercase application title above a large, light page title. */\n  .solid-context, .solid-title, .solid-section-title, .solid-caption {\n    margin: 0;\n    font-family: var(--solid-font);\n    overflow-wrap: anywhere;\n  }\n  .solid-context {\n    font-size: 0.875rem;\n    font-weight: var(--solid-semibold);\n    line-height: 1.5;\n    letter-spacing: 0.04em;\n    text-transform: uppercase;\n    color: var(--solid-text);\n  }\n  .solid-title {\n    margin-inline-start: -0.04em;\n    font-size: var(--solid-title-size);\n    font-weight: var(--solid-light);\n    line-height: 1.05;\n    letter-spacing: -0.02em;\n  }\n  .solid-section-title {\n    font-size: clamp(1.75rem, 3.5vw, 2.5rem);\n    font-weight: var(--solid-light);\n    line-height: 1.15;\n    letter-spacing: -0.01em;\n  }\n  .solid-caption { color: var(--solid-muted); font-size: 0.9375rem; }\n}\n", "solid-prose": '@layer component {\n  /* Long-form text. More in docs/prose.md. */\n  .solid-prose {\n    max-inline-size: 68ch;\n    font-size: 1.0625rem;\n    line-height: 1.6;\n    overflow-wrap: break-word;\n  }\n  .solid-prose :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, figure, table, hr, .solid-prose-scroll) {\n    margin-block: 0;\n  }\n  .solid-prose > * + *,\n  .solid-prose :where(li, dd) > * + * {\n    margin-block-start: 1em;\n  }\n\n  /* Headings: light and large at the top, semibold from the third level down,\n   * with more space above than below. */\n  .solid-prose :is(h1, h2, h3, h4, h5, h6) {\n    font-family: var(--solid-font);\n    line-height: 1.2;\n    text-wrap: balance;\n  }\n  .solid-prose > :is(h1, h2, h3, h4, h5, h6):not(:first-child) {\n    margin-block-start: 1.75em;\n  }\n  .solid-prose > :is(h1, h2, h3, h4, h5, h6) + * {\n    margin-block-start: 0.5em;\n  }\n  .solid-prose h1 {\n    font-size: 2.25rem;\n    font-weight: var(--solid-light);\n    letter-spacing: -0.01em;\n  }\n  .solid-prose h2 {\n    font-size: 1.75rem;\n    font-weight: var(--solid-light);\n  }\n  .solid-prose h3 {\n    font-size: 1.25rem;\n    font-weight: var(--solid-semibold);\n  }\n  .solid-prose :is(h4, h5, h6) {\n    font-size: 1rem;\n    font-weight: var(--solid-semibold);\n  }\n\n  .solid-prose a:is(:link, :visited) {\n    text-decoration: underline;\n    text-decoration-thickness: 1px;\n    text-underline-offset: 0.15em;\n  }\n  .solid-prose a:is(:link, :visited):hover {\n    text-decoration-thickness: 2px;\n  }\n\n  .solid-prose :is(ul, ol) {\n    padding-inline-start: 1.5em;\n  }\n  .solid-prose li {\n    margin: 0;\n    padding-inline-start: 0.25em;\n  }\n  .solid-prose li + li,\n  .solid-prose li > :is(ul, ol) {\n    margin-block-start: 0.25em;\n  }\n  .solid-prose ul > li::marker {\n    color: var(--solid-accent-text);\n  }\n  .solid-prose dt {\n    font-weight: var(--solid-semibold);\n  }\n  .solid-prose dd {\n    margin-inline-start: 1.5em;\n  }\n  .solid-prose dd + dt {\n    margin-block-start: 0.75em;\n  }\n\n  /* A quotation: larger light type beside an accent line. */\n  .solid-prose blockquote {\n    margin-inline: 0;\n    padding-inline-start: 1em;\n    border-inline-start: 4px solid var(--solid-accent);\n    font-size: 1.25rem;\n    font-weight: var(--solid-light);\n    line-height: 1.45;\n  }\n\n  .solid-prose :is(code, kbd, samp) {\n    padding: 0.1em 0.3em;\n    background: var(--solid-chrome);\n    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;\n    font-size: 0.875em;\n  }\n  .solid-prose kbd {\n    box-shadow: inset 0 -2px var(--solid-divider);\n  }\n  .solid-prose pre {\n    padding: 0.75rem 1rem;\n    overflow-x: auto;\n    background: var(--solid-chrome);\n    font-size: 0.875rem;\n    line-height: 1.5;\n    tab-size: 2;\n  }\n  .solid-prose pre code {\n    padding: 0;\n    background: none;\n    font-size: inherit;\n  }\n\n  .solid-prose table {\n    border-collapse: collapse;\n    font-size: 0.9375rem;\n    font-variant-numeric: tabular-nums;\n  }\n  .solid-prose :is(th, td) {\n    padding: 0.5em 1em 0.5em 0;\n    border-block-end: 1px solid var(--solid-divider);\n    text-align: start;\n    vertical-align: top;\n  }\n  .solid-prose th {\n    border-block-end: 2px solid var(--solid-text);\n    font-weight: var(--solid-semibold);\n  }\n  .solid-prose caption {\n    padding-block-end: 0.5em;\n    color: var(--solid-muted);\n    font-size: 0.875rem;\n    text-align: start;\n  }\n  .solid-prose-scroll {\n    max-inline-size: 100%;\n    overflow-x: auto;\n  }\n  .solid-prose-scroll:focus-visible {\n    outline: 2px solid var(--solid-focus);\n    outline-offset: 2px;\n  }\n\n  .solid-prose :is(img, video, svg, canvas) {\n    max-inline-size: 100%;\n    block-size: auto;\n  }\n  .solid-prose figure {\n    margin-inline: 0;\n  }\n  .solid-prose figcaption {\n    margin-block-start: 0.5em;\n    color: var(--solid-muted);\n    font-size: 0.875rem;\n  }\n  .solid-prose hr {\n    block-size: 0;\n    margin-block: 2em;\n    border: 0;\n    border-block-start: 1px solid var(--solid-divider);\n  }\n  .solid-prose mark {\n    background: color-mix(in srgb, var(--solid-accent) 35%, transparent);\n    color: inherit;\n  }\n  .solid-prose small {\n    font-size: 0.875em;\n  }\n}\n', "solid-title-edit": "/* The line height of the heading around an editable title, as a length. */\n@property --solid-title-line {\n  syntax: '<length>';\n  inherits: true;\n  initial-value: 0px;\n}\n/* The field's fill while pointed at or focused, so it can fade. */\n@property --solid-title-fill {\n  syntax: '<color>';\n  inherits: false;\n  initial-value: transparent;\n}\n@layer component {\n  /* An editable title. More in docs/title-edit.md. */\n  .solid-title-input {\n    box-sizing: content-box;\n    display: inline-block;\n    field-sizing: content;\n    inline-size: auto;\n    min-inline-size: 3ch;\n    max-inline-size: calc(100% - 0.5rem);\n    /* A title's tight leading would clip descenders, as a field clips its\n     * text to its own line. More in docs/title-edit.md. */\n    block-size: 1lh;\n    margin-block: calc((var(--solid-title-line) - 1lh) / 2) 0;\n    margin-inline: -0.25rem;\n    padding: 0 0.25rem;\n    border: 0;\n    border-radius: 0;\n    outline: none;\n    background: linear-gradient(var(--solid-title-fill), var(--solid-title-fill))\n      bottom / 100% calc(100% - (1lh - var(--solid-title-line)) / 2) no-repeat;\n    color: inherit;\n    font: inherit;\n    letter-spacing: inherit;\n    line-height: 1.3;\n    text-overflow: ellipsis;\n    vertical-align: baseline;\n    transition: --solid-title-fill var(--solid-duration) var(--solid-ease);\n  }\n  :has(> .solid-title-input) {\n    --solid-title-line: 1lh;\n  }\n  /* Without field-sizing, the field takes the heading's width. */\n  @supports not (field-sizing: content) {\n    .solid-title-input {\n      inline-size: calc(100% - 0.5rem);\n    }\n  }\n  .solid-title-input::placeholder {\n    color: var(--solid-muted);\n    opacity: 1;\n  }\n  .solid-title-input:hover {\n    --solid-title-fill: var(--solid-selected);\n  }\n  /* A text field always counts as keyboard focused, so the background and\n   * the accent line mark focus here, without an outline as well. */\n  .solid-title-input:focus {\n    --solid-title-fill: var(--solid-selected);\n    box-shadow: inset 0 -3px var(--solid-accent-text);\n  }\n  .solid-title-input:read-only {\n    --solid-title-fill: transparent;\n    box-shadow: none;\n    cursor: default;\n  }\n  @media (forced-colors: active) {\n    .solid-title-input:focus { outline: 2px solid Highlight; }\n  }\n}\n", "solid-breadcrumbs": `@layer component {
   /* Breadcrumbs. More in docs/breadcrumbs.md. */
   .solid-breadcrumbs {
     min-inline-size: 0;

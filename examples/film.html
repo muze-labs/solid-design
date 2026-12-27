@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Film programme · Northlight</title>
+  <link rel="stylesheet" href="theds.css">
+  <link rel="stylesheet" href="../dist/workbench.css" data-solid-sheet="metro">
+  <link rel="stylesheet" href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak" media="not all">
+  <link rel="stylesheet" href="../dist/workbench.material.css" data-solid-sheet="material" media="not all">
+  <link rel="stylesheet" href="../dist/workbench.pearl.css" data-solid-sheet="pearl" media="not all">
+  <link rel="stylesheet" href="../dist/workbench.fluent.css" data-solid-sheet="fluent" media="not all">
+  <link rel="stylesheet" href="film.css">
+  <script src="../dist/example-design.js"></script>
+</head>
+<body class="solid-theme film-page">
+ <main>
+  <nav aria-label="Design and appearance" class="festival-nav">
+    <a href="index.html#data-grid">‹ &nbsp;Solid Design</a>
+    <select aria-label="Design" data-design-picker><option value="metro">Metro</option><option value="tokamak">Tokamak</option><option value="material">Material</option><option value="pearl">Pearl</option><option value="fluent">Fluent</option></select>
+    <button data-mode-toggle aria-label="Dark mode" title="Dark mode"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#moon"></use></svg></button>
+  </nav>
+  <header class="festival-art">
+    <p>Northlight Film Festival</p>
+    <h1>Film programme</h1>
+    <div>Utrecht &nbsp; · &nbsp; 15–17 October 2027</div>
+  </header>
+  <div class="film-desk" data-film-desk>
+    <div class="film-bar">
+      <label class="film-search"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#search"></use></svg><input type="search" aria-label="Search programme" placeholder="Search films or times"></label>
+      <select aria-label="Filter by screen" data-screen><option value="">All screens</option></select>
+      <button data-fold><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#chevrons-up"></use></svg><span>Collapse all</span></button>
+      <button popovertarget="film-columns" title="Columns" aria-label="Columns"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#sliders"></use></svg><span>Columns</span></button>
+      <div popover id="film-columns"><strong>Show columns</strong></div>
+      <div class="film-history">
+        <button data-undo title="Undo" aria-label="Undo" disabled><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#rotate-ccw"></use></svg></button>
+        <button data-redo title="Redo" aria-label="Redo" disabled><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#rotate-cw"></use></svg></button>
+      </div>
+    </div>
+    <div data-mount aria-label="Film screenings"><table class="solid-data-grid" aria-label="Friday screenings">
+  <thead><tr><th scope="col">Film</th><th scope="col">Time</th><th scope="col">Screen</th><th scope="col">Visitors</th><th scope="col">Free</th><th scope="col">Price</th><th scope="col">Takings</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">The Quiet Tide</th><td>14:00</td><td>Grand</td><td>60</td><td>0</td><td>€4</td><td>€240</td></tr>
+    <tr><th scope="row">After the Signal</th><td>15:30</td><td>Studio 1</td><td>61</td><td>4</td><td>€9.50</td><td>€541.50</td></tr>
+  </tbody>
+</table>
+</div>
+    <p data-empty hidden>No screenings match. <button data-clear>Clear filters</button></p>
+    <div class="film-info">
+      <div class="film-status"><strong data-summary></strong><span data-hint role="status"></span></div>
+      <button data-poster aria-haspopup="dialog"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#image"></use></svg>Change poster</button>
+      <button data-edit><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#edit-3"></use></svg><span>Edit cell</span></button>
+      <button data-cancel hidden>Cancel</button>
+      <button data-save hidden>Apply</button>
+    </div>
+    <dialog data-picker aria-labelledby="poster-heading" aria-describedby="poster-scope">
+      <h2 id="poster-heading">Change poster</h2>
+      <strong data-poster-title></strong>
+      <p id="poster-scope">Applies to every showing of this film.</p>
+      <div data-artwork role="radiogroup" aria-label="Poster artwork"></div>
+      <input data-file type="file" accept="image/png,image/jpeg,image/webp" hidden>
+      <button data-browse class="solid-button">Choose image…</button>
+      <small>JPEG, PNG or WebP · Stays in this tab</small>
+      <p data-file-status role="status"></p>
+      <footer>
+        <button data-dismiss class="solid-button">Cancel</button>
+        <button data-confirm class="solid-button solid-button-primary">Apply poster</button>
+      </footer>
+    </dialog>
+    <div class="film-bottom">
+      <select data-volume aria-label="Sample programme"><option value="small">Festival · 18 screenings</option><option value="large">Stress test · 100,000 screenings</option></select>
+      <button data-jump>Last row ↓</button>
+      <button data-start>First row ↑</button>
+      <button data-reset>Reset view</button>
+    </div>
+    <details class="film-help"><summary>Editing and keyboard shortcuts</summary>
+      <p>Choose a cell and use Edit cell, tap it again or press Enter. Tap a poster or choose Change poster. The title and poster belong to every screening of that film. All other inputs belong to one showing. Takings equal (visitors − free) × price.</p>
+      <p>Move with arrows, Home, End or Page Up and Down. Use Ctrl+Home or Ctrl+End for the whole grid. Space folds a day from the first column. Use Shift with arrows or click to select a range. Copy or paste a rectangle with Ctrl+C and Ctrl+V (⌘ on Mac).</p>
+      <p>Enter applies an edit. Tab applies it and moves to the next editable cell. Escape cancels the draft. Undo and Redo work per sample. Sorting applies within days. Reset view keeps your edits. Reloading discards them.</p>
+    </details>
+  </div>
+ </main>
+ <script src="../dist/workbench.js"></script>
+ <script src="preferences.js"></script>
+ <script type="module" src="film.mjs"></script>
+</body>
+</html>

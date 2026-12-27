@@ -47,7 +47,7 @@
     results.replaceChildren();
     for(const link of links) {
       const section=$(link.hash.slice(1));
-      const text=[link.textContent, link.hash, section.querySelector('.guide-description')?.textContent].join(' ');
+      const text=[link.textContent, link.hash, section.querySelector('.solid-context')?.textContent, section.querySelector('.guide-description')?.textContent].join(' ');
       if (!text.toLowerCase().includes(query)) continue;
       const item=link.cloneNode(true);
       item.removeAttribute('aria-current');
@@ -131,8 +131,9 @@
   };
   for (const b of all('[data-copy]')) b.onclick=async()=>{
     const code=b.closest('dialog,.guide-code').querySelector('pre code');
-    try {await navigator.clipboard.writeText(code.textContent);notify('HTML copied')}
-    catch {window.getSelection().selectAllChildren(code);notify('HTML selected. Use your keyboard to copy it.')}
+    const type=b.dataset.copy || 'HTML';
+    try {await navigator.clipboard.writeText(code.textContent);notify(type+' copied')}
+    catch {window.getSelection().selectAllChildren(code);notify(type+' selected. Use your keyboard to copy it.')}
   };
   const folders=$('demo-folders'),query=$('file-query'),entry=$('new-name');
   const initial=[...folders.options].map(o=>o.text);

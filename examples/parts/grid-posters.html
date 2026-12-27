@@ -1,0 +1,41 @@
+<div id="poster-list" aria-label="Films and posters" style="--grid-height:calc(4 * var(--grid-row) + 2px)"></div>
+<p>
+  <button id="next-poster" class="solid-button">Next poster</button>
+  <span id="poster-title" role="status"></span>
+</p>
+<script type="module">
+  const films = {
+    tide: { title: 'The Quiet Tide', art: 0 },
+    moons: { title: 'Paper Moons', art: 2 }
+  }
+  const rows = [
+    { id: 'a', film: 'tide', time: '14:00' },
+    { id: 'b', film: 'moons', time: '17:00' },
+    { id: 'c', film: 'tide', time: '21:00' }
+  ]
+  const columns = [
+    { key: 'film', label: 'Film', width: 13 },
+    { key: 'time', label: 'Time', width: 5 }
+  ]
+  const read = (row, col) => col.key === 'film' ? films[row.film].title : row.time
+  let selected
+  const grid = SolidWorkbenchDesign.createDataGrid(document.querySelector('#poster-list'), {
+    read, display: read,
+    decorate(cell, row, column) {
+      if (column.key !== 'film') return
+      const poster = new Image(24, 36)
+      poster.src = 'images/northlight/' + films[row.film].art + '.svg'
+      poster.alt = ''
+      cell.prepend(poster)
+    },
+    select(row) {
+      selected = films[row.film]
+      document.querySelector('#poster-title').textContent = selected.title
+    }
+  })
+  document.querySelector('#next-poster').onclick = () => {
+    selected.art = (selected.art + 1) % 12
+    grid.update(rows, columns)
+  }
+  grid.update(rows, columns)
+</script>

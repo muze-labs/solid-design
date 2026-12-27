@@ -1,3 +1,4 @@
+import {gridExamples, gridGuide} from './grid-guide.mjs';
 import { designLanguages } from '../js/languages.mjs';
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +11,7 @@ await mkdir('dist', { recursive: true });
 await import('./icons.mjs');
 
 const components = [
+  ...gridExamples,
   ['context-tools', 'Dockable toolbar', 'Select a few words or press Ctrl+Space at the cursor. Open Text and try a style. Dock the tools to keep them in one place. Float puts them back beside the selection.'],
   ['workspace', 'Adaptive panes', 'Open the outline and notes. Narrow the window and widen it again. Panels that made room for the page return, while panels you closed stay closed.'],
   ['comparison', 'Compare changes', 'Follow the changes to a workshop quotation. Check the original rate and its effect on the fee. Switch views without losing the current change.'],
@@ -61,7 +63,7 @@ async function buildDesign(language, base) {
   const variants = new Set(await readdir(folder));
   // A guide section built from example code (such as the file picker) has no
   // stylesheet of its own.
-  const exampleOnly = new Set(['file-picker']);
+  const exampleOnly = new Set(['file-picker', ...gridExamples.slice(1).map(([id]) => id)]);
   for (const name of ['theme', ...components.map(([id]) => id)]) {
     if (exampleOnly.has(name)) continue;
     const id = 'solid-' + name;
@@ -81,7 +83,7 @@ const css=sheets.metro;
 await build({entryPoints:['js/example-design.mjs'],bundle:true,format:'iife',outfile:'dist/example-design.js'});
 
 // Both script formats expose the same named sheets and vanilla enhancements.
-const entry = `export { init, designLanguages, getDesignLanguage, setDesignLanguage, getIconSet, setIconSet, notify, closeDialog, placeFloatingBar, removeWithUndo } from './js/index.mjs';\nexport const css = ${JSON.stringify(css)};\n`;
+const entry = `export { init, createDataGrid, designLanguages, getDesignLanguage, setDesignLanguage, getIconSet, setIconSet, notify, closeDialog, placeFloatingBar, removeWithUndo } from './js/index.mjs';\nexport const css = ${JSON.stringify(css)};\n`;
 for (const [format, filename] of [['esm', 'workbench.mjs'], ['iife', 'workbench.js']]) {
   await build({
     stdin: { contents: entry, resolveDir: root },
@@ -104,11 +106,12 @@ const groups = [
   ['Lists and records', ['grouped-list','cards','strip','reorder','collections','row-actions','record-head','action-rows','record','comments']],
   ['Feedback', ['progress','toast','alert','sync','empty','panel']],
   ['Applications', ['app','view','embed','file-picker']],
-  ['Editing and review', ['context-tools','workspace','comparison','trail']]
+  ['Editing and review', ['context-tools','workspace','comparison','trail']],
+  ['Data grids',gridExamples.map(([id])=>id)]
 ];
 const grouped=groups.flatMap(([,ids])=>ids).filter(k=>k!=='principles');
 if(new Set(grouped).size!==components.length || !components.every(([key])=>grouped.includes(key))) throw Error('Each example belongs to one group');
-const icons='layers droplet type align-left mouse-pointer edit-3 check-square aperture clipboard edit settings server menu command git-branch layout sidebar maximize list grid film move archive more-horizontal user phone file-text message-square activity bell alert-circle refresh-cw inbox copy monitor external-link box folder edit-3 sidebar copy git-branch'.split(' ');
+const icons='layers droplet type align-left mouse-pointer edit-3 check-square aperture clipboard edit settings server menu command git-branch layout sidebar maximize list grid film move archive more-horizontal user phone file-text message-square activity bell alert-circle refresh-cw inbox copy monitor external-link box folder edit-3 sidebar copy git-branch film grid filter edit-3 git-branch image list'.split(' ');
 const icon=name=>`<svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
 const sprite=await readFile('assets/feather-icons.svg','utf8');
 const metroDescriptions = {
@@ -128,14 +131,20 @@ for(const [group,ids] of groups){
   const intro=metroDescriptions[id]?`<span class="metro-only">${escapeHTML(metroDescriptions[id])}</span><span class="tabs-only">${escapeHTML(description)}</span>`:escapeHTML(description);
   links.push(`<a class="guide-index-link solid-glaze" href="#${id}">${icon(icons[i++])}${heading}</a>`);
   if(id==='principles')continue;
-  const html=(await readFile(`examples/parts/${id}.html`,'utf8')).trim();
-  const live=(await readFile(`examples/parts/${id}.demo.html`,'utf8').catch(()=>html)).trim();
+  let specimen;
+  if(gridExamples.some(([key])=>key===id)) {
+    specimen=await gridGuide(id,icon,escapeHTML);
+  } else {
+    const html=(await readFile(`examples/parts/${id}.html`,'utf8')).trim();
+    const live=(await readFile(`examples/parts/${id}.demo.html`,'utf8').catch(()=>html)).trim();
+    specimen=`<div class="guide-specimen">${live}</div>
+    <details class="guide-code"><summary>${icon('code')} View HTML</summary><button class="solid-button" data-copy>${icon('copy')} Copy HTML</button><pre><code>${escapeHTML(html)}</code></pre></details>`;
+  }
   sections.push(`<section class="guide-pattern" id="${id}">
     <p class="solid-context">${group}</p>
     <h2 class="solid-section-title">${heading}</h2>
     <p class="guide-description">${intro}</p>
-    <div class="guide-specimen">${live}</div>
-    <details class="guide-code"><summary>${icon('code')} View HTML</summary><button class="solid-button" data-copy>${icon('copy')} Copy HTML</button><pre><code>${escapeHTML(html)}</code></pre></details>
+    ${specimen}
   </section>`);
  }
  index.push(`<div class="guide-group"><h2 class="guide-group-title">${group}</h2>${links.join('\n')}</div>`);

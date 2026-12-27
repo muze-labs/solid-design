@@ -1,0 +1,38 @@
+<div id="ticket-grid" aria-label="Ticket sales" style="--grid-height:calc(4 * var(--grid-row) + 2px)"></div>
+<p id="ticket-status" role="status"></p>
+<script type="module">
+  const rows = [
+    { id: 'a', title: 'The Quiet Tide', screen: 'Grand', visitors: 60, free: 0 },
+    { id: 'b', title: 'After the Signal', screen: 'Studio', visitors: 61, free: 4 },
+    { id: 'c', title: 'Paper Moons', screen: 'Grand', visitors: 90, free: 2 }
+  ]
+  const screens = ['Grand', 'Studio']
+  const columns = [
+    { key: 'title', label: 'Film', width: 11 },
+    { key: 'screen', label: 'Screen', width: 7, edit: true, choices: screens },
+    { key: 'visitors', label: 'Visitors', width: 6, numeric: true },
+    { key: 'free', label: 'Free', width: 5, numeric: true, edit: true },
+    { key: 'paid', label: 'Paid', width: 5, numeric: true }
+  ]
+  const read = (row, { key }) => String(key === 'paid' ? row.visitors - row.free : row[key])
+  const status = document.querySelector('#ticket-status')
+  const grid = SolidWorkbenchDesign.createDataGrid(document.querySelector('#ticket-grid'), {
+    read, display: read,
+    error(message) { status.textContent = message },
+    commit(cells) {
+      // Check the entire paste before changing any record.
+      const edits = cells.map(({ id, key, text }) => {
+        const row = rows.find(r => r.id === id)
+        if (key === 'free' && (!/^\d+$/.test(text) || Number(text) > row.visitors)) {
+          throw Error('Free tickets must be a whole number between 0 and ' + row.visitors + '.')
+        }
+        if (key === 'screen' && !screens.includes(text)) throw Error('Choose Grand or Studio.')
+        return { row, key, value: key === 'free' ? Number(text) : text }
+      })
+      for (const edit of edits) edit.row[edit.key] = edit.value
+      status.textContent = 'Updated ticket sales.'
+      grid.update(rows, columns, null, { focus: true })
+    }
+  })
+  grid.update(rows, columns, null, { preferred: { id: 'a', key: 'screen' } })
+</script>

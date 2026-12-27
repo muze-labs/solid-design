@@ -6,7 +6,7 @@ Run `npm ci` and `npm run dev` to try it. Run `npm test` to check all five desig
 
 CSS-only UI components and documentation for [Solid Workbench](https://github.com/muze-labs/solid-workbench), built as an HTML and CSS extension for [The DS](https://www.npmjs.com/package/@muze-nl/theds).
 
-Open **[the component guide](examples/index.html)** for live specimens, markup and usage guidance. Example apps show the components working together: [People](examples/contacts.html), [Files](examples/files.html), the [Viewer](examples/viewer.html), [Profile](examples/profile.html), [Zett](examples/zett.html), [Notebook](examples/notebook.html), the [Launcher](examples/launcher.html), [Preferences](examples/preferences.html), [Account](examples/account.html), [Sharing](examples/share.html) and [Bookmarks](examples/bookmarks.html). Run `npm run dev` and open <http://127.0.0.1:8000/> to view them (pages use root-relative paths such as `/assets/feather-icons.svg`, so they require a server rather than `file://`).
+Open **[the component guide](examples/index.html)** for live specimens, markup and usage guidance. Example apps show the components working together: [Film programme](examples/film.html), [People](examples/contacts.html), [Files](examples/files.html), the [Viewer](examples/viewer.html), [Profile](examples/profile.html), [Zett](examples/zett.html), [Notebook](examples/notebook.html), the [Launcher](examples/launcher.html), [Preferences](examples/preferences.html), [Account](examples/account.html), [Sharing](examples/share.html) and [Bookmarks](examples/bookmarks.html). Run `npm run dev` and open <http://127.0.0.1:8000/> to view them (pages use root-relative paths such as `/assets/feather-icons.svg`, so they require a server rather than `file://`).
 
 ## Goals and scope
 
@@ -96,6 +96,7 @@ Each component has its own documentation file in [docs/](docs/README.md) coverin
 
 ### Editing and review
 
+- [Data grid](docs/data-grid.md) — editable, grouped rows with keyboard selection and virtual scrolling
 - [Dockable toolbar and scrolling command rows](docs/context-tools.md)
 - [Adaptive panes and dividers](docs/workspace.md)
 - [Compare changes](docs/comparison.md)

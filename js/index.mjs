@@ -1,3 +1,4 @@
+export { createDataGrid } from './data-grid.mjs';
 import { enhanceTrail } from './trail.mjs';
 import { enhanceComparison } from './comparison.mjs';
 import { enhanceWorkspace } from './workspace.mjs';

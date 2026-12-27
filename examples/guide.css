@@ -515,3 +515,14 @@
     .guide .picks :is(.solid-choice,.solid-switch-field) {gap:.35rem}
   }
 }
+
+@layer page {
+  .grid-examples {display:flex;gap:.3rem 1.15rem;flex-wrap:wrap;margin:0 0 1.1rem;border-bottom:var(--line)}
+  .grid-examples a {color:var(--solid-muted);text-decoration:none;padding:.55rem 0;border-bottom:3px solid transparent;font-size:.92rem;font-weight:var(--solid-semibold)}
+  .grid-examples a:is(:hover,[aria-current]) {color:var(--solid-accent-text);border-color:currentColor}
+  .grid-sample > label {display:flex;align-items:center;gap:.7rem;margin-bottom:1rem}
+  .grid-sample > label select {width:auto}
+  .grid-sample > p {display:flex;gap:.65rem;flex-wrap:wrap;align-items:center;margin:.9rem 0 0}
+  .grid-sample > p:empty {display:none}
+  .guide-pattern > .grid-note {font-size:.875rem;color:var(--solid-muted);margin:.9rem 0}
+}

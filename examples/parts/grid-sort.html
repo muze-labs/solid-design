@@ -1,0 +1,43 @@
+<label>Screen
+  <select id="screen-filter" class="solid-control">
+    <option value="">All screens</option>
+    <option>Grand</option>
+    <option>Studio</option>
+  </select>
+</label>
+<div id="screen-list" aria-label="Screenings" style="--grid-height:calc(5 * var(--grid-row) + 2px)"></div>
+<script type="module">
+  const rows = [
+    { id: 'a', title: 'The Quiet Tide', screen: 'Grand', time: '14:00' },
+    { id: 'b', title: 'After the Signal', screen: 'Studio', time: '15:30' },
+    { id: 'c', title: 'Paper Moons', screen: 'Studio', time: '17:00' },
+    { id: 'd', title: 'A Map of Winter', screen: 'Grand', time: '18:30' }
+  ]
+  const columns = [
+    { key: 'title', label: 'Film', width: 12 },
+    { key: 'screen', label: 'Screen', width: 7 },
+    { key: 'time', label: 'Time', width: 6 }
+  ]
+  const filter = document.querySelector('#screen-filter')
+  const read = (row, column) => row[column.key]
+  let sort = null
+  const grid = SolidWorkbenchDesign.createDataGrid(document.querySelector('#screen-list'), {
+    read, display: read,
+    sort({ key }) {
+      if (key !== sort?.key) sort = { key, direction: 1 }
+      else if (sort.direction === 1) sort.direction = -1
+      else sort = null
+      refresh()
+    }
+  })
+  function refresh() {
+    const matches = rows.filter(r => !filter.value || r.screen === filter.value)
+    if (sort) {
+      const { key, direction } = sort
+      matches.sort((a, b) => direction * a[key].localeCompare(b[key]))
+    }
+    grid.update(matches, columns, sort)
+  }
+  filter.onchange = refresh
+  refresh()
+</script>
