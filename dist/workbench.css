@@ -137,6 +137,396 @@
   }
 }
 
+@layer component {
+  .solid-edit-pane {
+    max-block-size: var(--solid-editor-height, 17rem);
+    overflow: auto;
+    border: 1px solid var(--solid-border);
+    border-radius: var(--solid-radius);
+    background: var(--solid-surface);
+  }
+  /* Extra scroll range is outside the editable and printed document. */
+  @media screen {
+    /* The dock takes space from the editor, never from the next panel. */
+    .solid-editor-frame {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr);
+      block-size: var(--solid-editor-height, 17rem);
+    }
+    .solid-editor-frame > .solid-edit-pane {
+      max-block-size: none;
+      scrollbar-gutter: stable;
+    }
+    .solid-edit-pane[data-solid-room]::after,
+    .solid-editor-frame > .solid-edit-pane::after {
+      content: "";
+      display: block;
+      block-size: var(--solid-tool-clearance, 10rem);
+    }
+    /* Reduce the spacer by the same amount as the scrollport so its
+       maximum scroll position survives a change of toolbar height. */
+    .solid-editor-frame > .solid-edit-pane::after {
+      block-size: max(0px, calc(100% - var(--solid-editor-height, 17rem)
+        + var(--solid-tool-clearance, 10rem)));
+    }
+  }
+  .solid-edit-pane > [contenteditable] {
+    padding: 1rem;
+    line-height: 1.65;
+    outline-offset: -3px;
+  }
+  .solid-floating-bar[data-solid-context-tools] {
+    --solid-command-flow: column;
+    --solid-tool-size: 3.75rem;
+    --solid-subtools: color-mix(in srgb, var(--solid-chrome) 85%, var(--solid-accent-text));
+    --solid-command-size: .8125rem;
+    padding: 0;
+    inline-size: max-content;
+  }
+  .solid-floating-bar[data-solid-inline] {
+    position: relative;
+    /* Only the dock spans the pane. Its two rows share a content-sized
+       column, with the popup sitting above the dock in a zero-height row. */
+    display: grid;
+    grid-template-columns: fit-content(100%);
+    grid-template-rows: 0 auto;
+    inset: auto;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    opacity: 1;
+    box-shadow: none;
+  }
+  .solid-floating-bar[data-solid-inline]::before { display: none; }
+  .solid-tool-main, .solid-tool-group {
+    display: flex;
+    inline-size: 100%;
+    align-items: stretch;
+  }
+  [data-solid-context-tools] .solid-command {
+    flex: none;
+    min-inline-size: var(--solid-tool-size);
+    min-block-size: var(--solid-tool-size);
+    padding: .3rem .4rem;
+    white-space: nowrap;
+  }
+  [data-solid-context-tools] .solid-command-icon {
+    inline-size: 1.375rem;
+    block-size: 1.375rem;
+  }
+  [data-solid-dock] > span:not([hidden]) { display: contents; }
+  [data-solid-context-tools] [hidden] { display: none; }
+  [data-solid-context-tools] :is([data-solid-next], [data-solid-previous]) {
+    min-inline-size: var(--solid-target);
+  }
+  .solid-tool-group {
+    position: absolute;
+    inset: 100% auto auto 0;
+    background: var(--solid-subtools);
+    border-block-start: 1px solid var(--solid-divider);
+    box-shadow: var(--solid-popup-elevation);
+    border-radius: var(--solid-radius);
+    z-index: 1;
+  }
+  [data-solid-context-tools]:popover-open > .solid-tool-group {
+    inline-size: max-content;
+    min-inline-size: 100%;
+    max-inline-size: var(--solid-tool-available);
+    /* Shift only the popup if it would cross the right edge. */
+    translate: min(0px, calc(var(--solid-tool-right) - 100%)) 0;
+  }
+  .solid-tool-group[hidden] { display: none; }
+  [data-solid-inline] > .solid-tool-main {
+    grid-area: 2 / 1;
+    inline-size: max-content;
+    max-inline-size: 100%;
+  }
+  [data-solid-inline] > .solid-tool-group {
+    position: relative;
+    grid-area: 1 / 1;
+    align-self: end;
+    inset: auto;
+    inline-size: auto;
+    min-inline-size: 0;
+  }
+  .solid-command-track {
+    display: flex;
+    min-inline-size: 0;
+    flex: 1;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+  .solid-command-track > * { flex: none; }
+  [data-solid-scroll-row] {
+    display: flex;
+    min-inline-size: 0;
+    user-select: none;
+  }
+  [data-solid-scroll-row] .solid-command:focus-visible { outline-offset: -3px; }
+  [data-solid-scroll-row] :is([data-solid-next], [data-solid-previous]) {
+    font-size: 1.375rem;
+    padding-inline: .5rem;
+  }
+  [data-solid-scroll-row]:dir(rtl) :is([data-solid-next], [data-solid-previous]) {
+    transform: scaleX(-1);
+  }
+  .solid-tool-main .solid-command[aria-expanded=true] {
+    background: var(--solid-subtools);
+    color: var(--solid-text);
+    box-shadow: none;
+  }
+  @media (forced-colors: active) {
+    .solid-tool-main .solid-command[aria-expanded=true] { outline: 2px solid Highlight; outline-offset: -3px; }
+  }
+  @media print {
+    .solid-edit-pane { max-block-size: none; overflow: visible; }
+    [data-solid-context-tools] { display: none !important; }
+  }
+}
+
+@layer component {
+  [data-solid-workspace] {
+    block-size: var(--solid-workspace-height, 28rem);
+    border: 1px solid var(--solid-divider);
+    border-radius: var(--solid-radius);
+    background: var(--solid-surface);
+  }
+  @container (width > 40rem) {
+    [data-solid-workspace] > .solid-side {
+      max-inline-size: min(60%, var(--solid-side-limit, 60%));
+    }
+  }
+  /* Without enhancement all content remains in reading order. */
+  [data-solid-workspace]:not([data-solid-ready]) {
+    display: block;
+    block-size: auto;
+  }
+  [data-solid-workspace]:not([data-solid-ready]) > .solid-side {
+    position: static;
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+  [data-solid-workspace]:not([data-solid-ready])::before,
+  [data-solid-workspace]:not([data-solid-ready]) :is(.solid-pane-size, .solid-side-handle, .solid-side-close),
+  [data-solid-workspace]:not([data-solid-ready]) + .solid-command-bar { display: none; }
+  .solid-workspace-page {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .solid-workspace-page > article {
+    padding: 1rem;
+    flex: 1;
+    overflow: auto;
+  }
+  .solid-bottom-pane {
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    position: relative;
+    block-size: var(--solid-side-size, 9rem);
+    max-block-size: 60%;
+    border-block-start: 1px solid var(--solid-divider);
+    background: var(--solid-chrome);
+  }
+  .solid-bottom-pane > .solid-side-handle {
+    display: block;
+    cursor: row-resize;
+    inset: -6px 0 auto;
+    block-size: 12px;
+    inline-size: 100%;
+  }
+  .solid-bottom-pane > .solid-side-handle::after {
+    inset: 4px 0 auto;
+    inline-size: 100%;
+    block-size: 4px;
+  }
+  .solid-pane-size {
+    display: flex;
+    justify-content: center;
+    flex: none;
+  }
+  .solid-pane-size .solid-command {
+    color: var(--solid-muted);
+    padding: .25rem;
+  }
+  .solid-pane-size .solid-command-icon {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+  .solid-pane-size .solid-command:is(:hover, :focus-visible) {
+    color: var(--solid-text);
+  }
+  .solid-side:dir(rtl) [data-solid-size]:not([data-solid-size="restore"]) svg {
+    transform: scaleX(-1);
+  }
+  .solid-bottom-pane > .solid-pane-size {
+    grid-area: 1 / 2 / 3 / 3;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-block-start: 6px;
+  }
+  @container (max-width: 40rem) {
+    .solid-side > .solid-pane-size { display: none; }
+    [data-solid-workspace] > .solid-side { z-index: 5; }
+  }
+}
+
+@layer component {
+  [data-solid-comparison] {
+    container-type: inline-size;
+    color: var(--solid-text);
+    background: var(--solid-surface);
+  }
+  .solid-review-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: .25rem;
+    background: var(--solid-chrome);
+    border-radius: var(--solid-radius);
+  }
+  .solid-review-nav[hidden] { display: none; }
+  .solid-review-nav .solid-command { padding-inline: .65rem; }
+  .solid-review-nav output { padding-inline: .65rem; font-size: .875rem; }
+  .solid-change {
+    padding: 1rem;
+    border-inline-start: .25rem solid transparent;
+    border-block-end: 1px solid var(--solid-divider);
+    scroll-margin-block: 4rem 1rem;
+  }
+  .solid-change[aria-current] {
+    border-inline-color: var(--solid-accent);
+    background: color-mix(in srgb, var(--solid-accent) 6%, var(--solid-surface));
+  }
+  .solid-change h3 { margin: 0; font-size: 1.1rem; }
+  .solid-change p { margin: .25rem 0 .75rem; }
+  .solid-change-pair { display: grid; gap: .75rem; }
+  .solid-change-pair > div {
+    padding: .75rem;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--solid-divider);
+    background: var(--solid-surface);
+    border-radius: var(--solid-radius);
+  }
+  .solid-change-pair small { display: block; color: var(--solid-muted); }
+  .solid-change-pair strong { font-size: 1.375rem; font-variant-numeric: tabular-nums; }
+  .solid-change summary { cursor: pointer; padding-block: .6rem; }
+  @container (min-width: 29rem) {
+    [data-solid-comparison="both"] .solid-change-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  [data-solid-comparison="before"] [data-solid-after],
+  [data-solid-comparison="after"] [data-solid-before] { display: none; }
+  @media (forced-colors: active) {
+    .solid-change[aria-current] { border-inline-color: Highlight; }
+  }
+}
+
+@layer component {
+  .solid-trail {
+    --solid-rail: var(--solid-accent-text);
+    --solid-branch: light-dark(#c45200, #ffab58);
+    --solid-track-width: .25rem;
+    --solid-stop: 1.2rem;
+    --solid-indent: 1.75rem;
+    margin: 0;
+    padding-inline-start: .75rem;
+    list-style: none;
+  }
+  .solid-trail > li {
+    margin: 0;
+    position: relative;
+    padding-block: .45rem .75rem;
+    padding-inline-start: var(--solid-indent);
+    overflow-wrap: anywhere;
+  }
+  /* Each row owns the rail through it. Overlap at fractional row edges. */
+  .solid-trail > li::before, .solid-trail summary::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(var(--solid-track-width) / -2);
+    inset-block: -1px;
+    border-inline-start: var(--solid-track-width) solid var(--solid-rail);
+  }
+  .solid-trail > li:first-child::before { inset-block-start: var(--solid-stop); }
+  .solid-trail > li:last-child::before {
+    inset-block-end: calc(100% - var(--solid-stop));
+  }
+  .solid-trail > li:only-child::before { display: none; }
+  .solid-trail > li::after, .solid-trail details:not([open]) > summary::after {
+    content: "";
+    position: absolute;
+    box-sizing: border-box;
+    inline-size: 1rem;
+    block-size: 1rem;
+    inset-inline-start: -.5rem;
+    inset-block-start: calc(var(--solid-stop) - .5rem);
+    border: .2rem solid var(--solid-rail);
+    border-radius: 50%;
+    background: var(--solid-surface);
+  }
+  .solid-trail > li[aria-current=step]::after {
+    background: var(--solid-rail);
+    outline: 2px solid var(--solid-rail);
+    outline-offset: 3px;
+  }
+  .solid-trail small { display: block; color: var(--solid-muted); }
+
+  /* Bend out of the parent station, ending on the next track. The
+     fork grows with its label, including when the text wraps. */
+  .solid-trail-fork {
+    position: relative;
+    padding-inline-start: 1rem;
+    padding-block-end: .5rem;
+    min-block-size: 2.5rem;
+  }
+  .solid-trail-fork::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: calc(-1 * var(--solid-indent));
+    inset-inline-end: calc(100% - var(--solid-track-width) / 2);
+    inset-block-start: calc(var(--solid-stop) - .45rem - var(--solid-track-width) / 2);
+    inset-block-end: -1px;
+    border-block-start: var(--solid-track-width) solid var(--solid-branch);
+    border-inline-end: var(--solid-track-width) solid var(--solid-branch);
+    border-start-end-radius: var(--solid-indent);
+  }
+  .solid-trail details { --solid-rail: var(--solid-branch); }
+  .solid-trail summary {
+    position: relative;
+    padding-block: .45rem;
+    padding-inline-start: var(--solid-indent);
+    color: var(--solid-accent-text);
+    cursor: pointer;
+  }
+  .solid-trail details:not([open]) > summary::before {
+    inset-block-end: calc(100% - var(--solid-stop));
+  }
+  .solid-trail details:not([open]) > summary::after { border-radius: 0; }
+  .solid-trail details > .solid-trail {
+    --solid-rail: inherit;
+    padding-inline-start: 0;
+  }
+  /* Even a single step has an incoming line from the open disclosure. */
+  .solid-trail details > .solid-trail > li:first-child::before {
+    display: block;
+    inset-block-start: -1px;
+  }
+  .solid-trail a { display: inline-block; padding-block: .3rem; }
+  .solid-trail [tabindex]:focus { outline: 2px solid var(--solid-accent-text); }
+  .solid-trail-examples {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.5rem;
+  }
+  @media (forced-colors: active) {
+    .solid-trail { --solid-rail: CanvasText; --solid-branch: CanvasText; }
+  }
+}
+
 @layer theme {
   /* Accent colours. More in docs/accents.md. */
   .solid-accent-blue.solid-accent-blue,

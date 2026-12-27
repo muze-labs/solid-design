@@ -21,7 +21,7 @@ const page=read('examples/index.html');
 assert.match(page,/Metro stacks icons above their labels. Tokamak places them beside their labels on wide screens/);
 assert.doesNotMatch(page,/icon above a short label|initial as an accent tile|Shows all initials/i);
 const ids=[...page.matchAll(/<section class="guide-pattern" id="([^"]+)"/g)].map(m=>m[1]);
-assert.equal(new Set(ids).size,41);
+assert.equal(new Set(ids).size,45);
 for (const id of ids) assert.ok(page.includes('href="#'+id+'"'),id);
 const kit=unzipSync(readFileSync('solid-design-kit.zip'));
 assert.equal(new TextDecoder().decode(kit['workbench.css']),styles);
@@ -136,3 +136,14 @@ for (const [file,expected] of [['contacts.html',1],['bookmarks.html',2],['parts/
   assert.doesNotMatch(html,/<section data-solid-group data-zoom-key="." [^>]+>\s*<(?!h[34]\b)/,file);
 }
 console.log('Verified migration of People, Bookmarks, the contact picker and collection examples.');
+
+for (const name of ['context-tools', 'workspace', 'comparison', 'trail']) {
+  const part = read('examples/parts/' + name + '.html').trim();
+  assert.ok(page.includes(part), name + ' missing from the guide');
+  assert.ok(css['solid-' + name] && tokamak['solid-' + name]);
+  for (const [, target] of part.matchAll(/(?:aria-controls|data-solid-selection-bar)="([^"]+)"/g)) {
+    assert.equal(part.split('id="' + target + '"').length, 2, 'Expected one target for ' + target);
+  }
+  assert.ok(read('docs/' + name + '.md').includes('#' + name));
+}
+console.log('Verified editing and review specimens, control targets and documentation.');

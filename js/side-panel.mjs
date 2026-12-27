@@ -1,3 +1,5 @@
+import { enhanceDivider } from './divider.mjs';
+
 // Side panels (.solid-side in .solid-sides).
 //
 // - Buttons with data-solid-side-toggle and aria-controls naming the panel
@@ -18,7 +20,7 @@ export function enhanceSidePanel(panel) {
   const doc = panel.ownerDocument;
   const win = doc.defaultView;
   const layout = panel.closest('.solid-sides');
-  if (!layout || !panel.id) return;
+  if (!layout || !panel.id || layout.hasAttribute('data-solid-workspace')) return;
   const toggles = () => [...doc.querySelectorAll(`[data-solid-side-toggle][aria-controls~="${CSS.escape(panel.id)}"]`)];
   // The same width as the stylesheet's container query: below it, panels lie
   // over the content.
@@ -81,60 +83,5 @@ export function enhanceSidePanel(panel) {
     }
   }).observe(layout);
 
-  // Resizing.
-  const handle = panel.querySelector(':scope > .solid-side-handle');
-  if (!handle) return;
-  const atEnd = panel.classList.contains('solid-side-end');
-  const bounds = () => {
-    const min = Number(panel.dataset.solidSideMin) || 160;
-    const max = Number(panel.dataset.solidSideMax) || Math.round(layout.clientWidth * 0.6);
-    return { min, max: Math.max(min, max) };
-  };
-  // Only a panel that can be resized (open, beside the content) has a width
-  // to report.
-  function describe(width = Math.round(panel.getBoundingClientRect().width)) {
-    if (panel.hidden || overlay()) return;
-    const { min, max } = bounds();
-    handle.setAttribute('aria-valuemin', String(min));
-    handle.setAttribute('aria-valuemax', String(max));
-    handle.setAttribute('aria-valuenow', String(width));
-  }
-  function resize(width) {
-    const { min, max } = bounds();
-    const value = Math.round(Math.min(max, Math.max(min, width)));
-    panel.style.setProperty('--solid-side-size', `${value}px`);
-    describe(value);
-    panel.dispatchEvent(new CustomEvent('solid-side-resize', { bubbles: true, detail: { width: value } }));
-  }
-  // Moving toward the content widens the panel: right for a start panel in a
-  // left-to-right layout, left for an end panel; mirrored right to left.
-  const grow = () => (atEnd ? -1 : 1) * (getComputedStyle(layout).direction === 'rtl' ? -1 : 1);
-
-  let drag = null;
-  handle.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
-    event.preventDefault();
-    drag = { x: event.clientX, width: panel.getBoundingClientRect().width, id: event.pointerId };
-    handle.setPointerCapture(event.pointerId);
-    handle.setAttribute('data-solid-dragging', '');
-    handle.focus({ preventScroll: true });
-  });
-  handle.addEventListener('pointermove', event => {
-    if (drag && event.pointerId === drag.id) resize(drag.width + (event.clientX - drag.x) * grow());
-  });
-  handle.addEventListener('lostpointercapture', () => {
-    drag = null;
-    handle.removeAttribute('data-solid-dragging');
-  });
-  handle.addEventListener('keydown', event => {
-    const width = panel.getBoundingClientRect().width;
-    const step = (event.shiftKey ? 64 : 16) * grow();
-    const { min, max } = bounds();
-    const next = { ArrowRight: width + step, ArrowLeft: width - step, Home: min, End: max }[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    resize(next);
-  });
-  new win.ResizeObserver(() => describe()).observe(panel);
-  describe();
+  enhanceDivider(panel, layout);
 }

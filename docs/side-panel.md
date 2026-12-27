@@ -34,3 +34,5 @@ A layout holding a `solid-sides-main` area and `solid-side` panels beside it: `s
 ## Narrow layouts
 
 Below `40rem`, a panel lies over the content (at most `20rem` or `85%` wide), slides in from its side, dims the content behind it, and cannot be resized. With the script it starts closed, takes focus when opened, closes on Escape or a tap on the dimmed area, and returns focus to its toggle button. Widening the layout restores panels as they were.
+
+For two panels that compete for room, a bottom pane and tap controls for resizing, see [Adaptive panes](workspace.md).

@@ -94,6 +94,15 @@ Each component has its own documentation file in [docs/](docs/README.md) coverin
 - [Forms](docs/form.md) (`src/form.css`) — form groups, repeated values, file inputs, property lists and edit dialogs
 - [Floating toolbar](docs/toolbar.md) (`src/toolbar.css`) — selection-anchored popover toolbar
 
+### Editing and review
+
+- [Dockable toolbar and scrolling command rows](docs/context-tools.md)
+- [Adaptive panes and dividers](docs/workspace.md)
+- [Compare changes](docs/comparison.md)
+- [Connected lists](docs/trail.md)
+- [Questions for later trials](docs/interaction-research.md)
+
+
 ### Messages and dialogs
 
 - [Progress](docs/progress.md) (`src/progress.css`) — indeterminate running dots, progress bars and per-row upload progress

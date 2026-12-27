@@ -8,7 +8,7 @@ Choose Tokamak in the guide or in Preferences. Metro is the default. See [Switch
 
 Run `npm ci` and `npm run dev`. Open the URL printed by the server. With prebuilt files, any HTTP server serving the project root works at `/examples/`. For a minimal installation, unpack `solid-design-kit.zip` at a web root. The kit includes a working index page, the foundation CSS, bundles, font, icons and licences.
 
-The guide has 37 component sections, a material reference, a playground and a gallery. The playground saves its sample folders and controls in browser storage when you select Save. Its Reset affects only that sample. Appearance is shared with the demos. The apps simulate storage, identity and sharing using sample data.
+The guide has 45 component sections, a material reference, a playground and a gallery. The playground saves its sample folders and controls in browser storage when you select Save. Its Reset affects only that sample. Appearance is shared with the demos. The apps simulate storage, identity and sharing using sample data.
 
 ## Migration
 

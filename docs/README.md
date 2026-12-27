@@ -53,6 +53,15 @@ How to use each component: its markup, when to use it, why it works the way it d
 - [Forms](form.md): `src/form.css`
 - [Floating toolbar](toolbar.md): `src/toolbar.css`
 
+## Editing and review
+
+- [Dockable toolbar and scrolling command rows](context-tools.md)
+- [Adaptive panes and dividers](workspace.md)
+- [Compare changes](comparison.md)
+- [Connected lists](trail.md)
+- [Questions for later trials](interaction-research.md)
+
+
 ## Messages and dialogs
 
 - [Progress](progress.md): `src/progress.css`

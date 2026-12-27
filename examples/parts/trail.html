@@ -1,0 +1,39 @@
+<div class="solid-trail-examples">
+  <section>
+    <h3>Quotation history</h3>
+    <ol class="solid-trail" data-solid-trail role="list" aria-label="Revisions">
+      <li><strong>First estimate</strong><small>Monday · 12 hours at €95</small></li>
+      <li>
+        <div class="solid-trail-fork"><strong>Workshop confirmed</strong><small>Tuesday · €1,140</small></div>
+        <details open>
+          <summary>Alternative · 2 edits</summary>
+          <ol class="solid-trail" role="list">
+            <li><strong>Shorter session</strong><small>10 hours at €95</small></li>
+            <li id="talk-alternative" tabindex="-1"><strong>Weekend rate</strong><small>10 hours at €100 · €1,000</small></li>
+          </ol>
+        </details>
+      </li>
+      <li aria-current="step"><strong>Education rate</strong><small>Current draft · 12 hours at €80 · €960</small>
+        <a data-solid-return href="#talk-alternative">Revisit the weekend rate</a>
+      </li>
+    </ol>
+  </section>
+  <section>
+    <h3>Where does €960 come from?</h3>
+    <ol class="solid-trail" data-solid-trail role="list" aria-label="Fee calculation">
+      <li tabindex="-1" id="talk-total">
+        <div class="solid-trail-fork"><strong>Workshop fee · €960</strong><small>Uses hours and rate</small></div>
+        <details>
+          <summary>Hours · 1 booking</summary>
+          <ol class="solid-trail" role="list">
+            <li>Two sessions of 6 hours each</li>
+          </ol>
+        </details>
+      </li>
+      <li><strong>Hourly rate · €80</strong><small>Set by the price list</small></li>
+      <li><strong>Education programme</strong><small>Applies to community workshops</small>
+        <a data-solid-return href="#talk-total">Return to the workshop fee</a>
+      </li>
+    </ol>
+  </section>
+</div>

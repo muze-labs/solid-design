@@ -1,0 +1,88 @@
+@layer component {
+  [data-solid-workspace] {
+    block-size: var(--solid-workspace-height, 28rem);
+    border: 1px solid var(--solid-divider);
+    border-radius: var(--solid-radius);
+    background: var(--solid-surface);
+  }
+  @container (width > 40rem) {
+    [data-solid-workspace] > .solid-side {
+      max-inline-size: min(60%, var(--solid-side-limit, 60%));
+    }
+  }
+  /* Without enhancement all content remains in reading order. */
+  [data-solid-workspace]:not([data-solid-ready]) {
+    display: block;
+    block-size: auto;
+  }
+  [data-solid-workspace]:not([data-solid-ready]) > .solid-side {
+    position: static;
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+  [data-solid-workspace]:not([data-solid-ready])::before,
+  [data-solid-workspace]:not([data-solid-ready]) :is(.solid-pane-size, .solid-side-handle, .solid-side-close),
+  [data-solid-workspace]:not([data-solid-ready]) + .solid-command-bar { display: none; }
+  .solid-workspace-page {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .solid-workspace-page > article {
+    padding: 1rem;
+    flex: 1;
+    overflow: auto;
+  }
+  .solid-bottom-pane {
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    position: relative;
+    block-size: var(--solid-side-size, 9rem);
+    max-block-size: 60%;
+    border-block-start: 1px solid var(--solid-divider);
+    background: var(--solid-chrome);
+  }
+  .solid-bottom-pane > .solid-side-handle {
+    display: block;
+    cursor: row-resize;
+    inset: -6px 0 auto;
+    block-size: 12px;
+    inline-size: 100%;
+  }
+  .solid-bottom-pane > .solid-side-handle::after {
+    inset: 4px 0 auto;
+    inline-size: 100%;
+    block-size: 4px;
+  }
+  .solid-pane-size {
+    display: flex;
+    justify-content: center;
+    flex: none;
+  }
+  .solid-pane-size .solid-command {
+    color: var(--solid-muted);
+    padding: .25rem;
+  }
+  .solid-pane-size .solid-command-icon {
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+  .solid-pane-size .solid-command:is(:hover, :focus-visible) {
+    color: var(--solid-text);
+  }
+  .solid-side:dir(rtl) [data-solid-size]:not([data-solid-size="restore"]) svg {
+    transform: scaleX(-1);
+  }
+  .solid-bottom-pane > .solid-pane-size {
+    grid-area: 1 / 2 / 3 / 3;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-block-start: 6px;
+  }
+  @container (max-width: 40rem) {
+    .solid-side > .solid-pane-size { display: none; }
+    [data-solid-workspace] > .solid-side { z-index: 5; }
+  }
+}

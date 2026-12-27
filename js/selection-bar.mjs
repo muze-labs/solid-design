@@ -1,3 +1,5 @@
+import { enhanceContextTools } from './context-tools.mjs';
+
 // A floating toolbar for a text selection. Mark the editable element with
 // data-solid-selection-bar naming the toolbar (a solid-floating-bar popover):
 // the toolbar shows while text in it is selected, placed by placeFloatingBar.
@@ -17,13 +19,19 @@ export function enhanceSelectionBar(editable) {
   // The selection's box, and where the arrow points: the middle of a
   // selection on one line; for several lines, its end (where the cursor
   // usually is) when the bar is below it, its start when above.
-  function selectionPlace() {
+  function selectionPlace(allowCaret = false) {
     const selection = doc.getSelection();
-    if (!selection?.rangeCount || selection.isCollapsed) return null;
+    if (!selection?.rangeCount || (!allowCaret && selection.isCollapsed)) return null;
     const range = selection.getRangeAt(0);
     if (!editable.contains(range.commonAncestorContainer)) return null;
     const rect = range.getBoundingClientRect();
-    if (!rect.width && !rect.height) return null;
+    if (!rect.width && !rect.height) {
+      // An empty paragraph may have no caret rectangle.
+      if (!range.collapsed) return null;
+      const node = range.startContainer;
+      const block = node.nodeType === 1 ? node : node.parentElement;
+      return { rect: block.getBoundingClientRect() };
+    }
     const lines = [...range.getClientRects()].filter(line => line.width || line.height);
     if (!lines.length || rect.height < lines[0].height * 1.5) return { rect };
     const rtl = getComputedStyle(editable).direction === 'rtl';
@@ -35,6 +43,10 @@ export function enhanceSelectionBar(editable) {
       return (atEnd !== rtl) ? line.right : line.left;
     };
     return { rect, below: edge(true, lines.at(-1)), above: edge(false, lines[0]) };
+  }
+  if (bar.hasAttribute('data-solid-context-tools')) {
+    enhanceContextTools(editable, bar, selectionPlace, placeFloatingBar);
+    return;
   }
   function update() {
     // Only while editing here: a selection outlives focus moving elsewhere.
@@ -89,7 +101,7 @@ export function enhanceSelectionBar(editable) {
 // a selection. The bar's arrow points at `below` or `above` (a client x), or
 // at the middle of `rect`; data-solid-side tells the styles which side the
 // bar is on.
-export function placeFloatingBar(bar, rect, { below, above } = {}) {
+export function placeFloatingBar(bar, rect, { below, above, belowOnly = false } = {}) {
   const win = bar.ownerDocument.defaultView;
   const viewport = win.visualViewport;
   const view = viewport
@@ -102,7 +114,7 @@ export function placeFloatingBar(bar, rect, { below, above } = {}) {
   const height = bar.offsetHeight;
   let side = 'below';
   let top = rect.bottom + gap;
-  if (top + height > view.top + view.height - edge && rect.top - gap - height >= view.top + edge) {
+  if (!belowOnly && top + height > view.top + view.height - edge && rect.top - gap - height >= view.top + edge) {
     side = 'above';
     top = rect.top - gap - height;
   }
