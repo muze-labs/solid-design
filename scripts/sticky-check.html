@@ -1,0 +1,135 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Film programme · Virtual scrolling lab</title>
+<style>
+  body{font:16px/1.5 system-ui;margin:2rem auto;max-width:68rem;padding:0 1rem;color:#173044}
+  h1{font-size:1.75rem;margin:.5rem 0} p{max-width:75ch} a{color:#006390}
+  button{font:inherit;background:#005d84;color:white;border:0;border-radius:.35rem;padding:.45rem 1rem;cursor:pointer}
+  button:disabled{opacity:.6} nav{display:flex;flex-wrap:wrap;gap:1.4rem;margin-block:1rem}
+  pre{white-space:pre-wrap;line-height:1.7;background:#f0f5f8;padding:.9rem}
+  iframe{border:1px solid #ccd7df} section{overflow:auto}
+</style>
+<h1>Grid scrolling checks</h1>
+<p>Compare stationary and continuous scrolling with the same 100,000 screenings. The checks include compact rows, wrapping text, an open editor and keyboard navigation.</p>
+<nav>
+<a href="../examples/film.html?sample=large&rows=synopses">Row by row</a>
+<a href="../examples/film.html?sample=large&rows=synopses&scroll=continuous">Continuous</a>
+<a href="../examples/index.html#grid-simplyflow">SimplyFlow table</a>
+</nav>
+<button>Run comparison</button>
+<pre aria-live="polite">Ready</pre>
+<section><iframe title="Test programme" width="1040" height="800"></iframe></section>
+<script type="module">
+const frame=document.querySelector('iframe'), output=document.querySelector('pre'), run=document.querySelector('button');
+const log=text=>output.textContent+=text+'\n';
+const rect=e=>e.getBoundingClientRect();
+const tick=()=>new Promise(resolve=>frame.contentWindow.requestAnimationFrame(resolve));
+async function settle(n=2){while(n--) await tick()}
+async function openPage(path,selector){
+  await new Promise(resolve=>{frame.onload=resolve;frame.src='../examples/'+path});
+  const d=frame.contentDocument;
+  await d.fonts.ready;
+  for(let n=0;n<180&&!d.querySelector(selector);n++) await tick();
+  if(!d.querySelector(selector)) throw Error('Missing '+selector);
+  await settle();
+  return d;
+}
+async function trial(mode,mixed){
+  frame.width=1040;
+  const sticky=mode==='sticky';
+  const d=await openPage('film.html?sample=large'+(sticky?'':'&scroll=continuous')+(mixed?'&rows=synopses':''),'[data-mount] [role=gridcell]');
+  const g=d.querySelector('[data-mount]'), head=g.querySelector('.solid-grid-head');
+  const body=g.querySelector('.solid-grid-body');
+  const all=()=>[...body.querySelectorAll('[role=row]:not([data-parked])')];
+  const index=r=>+r.getAttribute('aria-rowindex');
+  const visible=()=>all().filter(r=>rect(r).bottom>rect(head).bottom+.1 && rect(r).top<rect(g).top+g.clientTop+g.clientHeight-.1);
+  const errors=new Set(), check=(ok,message)=>{if(!ok)errors.add(message)};
+  let checks=0,peak=0;
+  const covers=()=>{
+    const rows=visible(), top=rect(head).bottom, bottom=rect(g).top+g.clientTop+g.clientHeight;
+    return rows.length && rect(rows[0]).top<=top+1 && rect(rows.at(-1)).bottom>=bottom-1 &&
+      rows.every((r,i)=>!i || (index(r)===index(rows[i-1])+1 && Math.abs(rect(r).top-rect(rows[i-1]).bottom)<1));
+  };
+  function inspect(label){
+    checks++;peak=Math.max(peak,body.querySelectorAll('[role=row]').length);
+    check(covers(),'gap or overlap at '+label);
+    check(Math.abs(rect(head).top-rect(g).top-g.clientTop)<1,'header');
+    check(!!d.getElementById(g.getAttribute('aria-activedescendant')),'active target');
+  }
+  check(body.dataset.scrolling===mode,'layout');
+  check(g.hasAttribute('data-measure-rows')===mixed,'height mode');
+  check(d.querySelector('[data-model]').value==='simplyflow','model');
+  const row=all()[1], y0=rect(row).top, step=rect(all()[0]).height;
+  for(const y of [10,step-1,step]){
+    g.scrollTop=y;await settle();inspect(y);
+    check(Math.abs(y0-rect(row).top-(sticky && y<step ? 0 : y))<1,'boundary at '+y);
+  }
+  g.scrollTop=0;await settle();
+  row.firstElementChild.dispatchEvent(new MouseEvent('click',{bubbles:true,detail:2}));
+  const editor=row.querySelector('input');
+  if(!editor) throw Error('Editor missing');
+  editor.value='Uncommitted';
+  const picker=d.querySelector('[data-scrolling-mode]');
+  const change=value=>{
+    picker.value=value;picker.dispatchEvent(new Event('change'));
+    check(body.dataset.scrolling===value && editor.isConnected && editor.value==='Uncommitted','mode change');
+  };
+  change(sticky?'continuous':'sticky');change(mode);
+  const jumps=[.6,.15,1,0];
+  for(const part of jumps){
+    const previous=index(visible()[0]);
+    g.scrollTop=Math.round((g.scrollHeight-g.clientHeight)*part);
+
+    await settle(3);inspect('jump '+part);
+    const shown=visible();
+
+    check(shown.length && Math.abs(index(shown[0])-previous)>100,'stale after '+part);
+    check(d.activeElement===editor && editor.value==='Uncommitted','editor lost');
+    if(part===.6){
+      const edge=rect(head).bottom, first=shown[0];
+      // Pick an offset inside a row, away from either boundary.
+      if(sticky){
+        const h=rect(first).height;
+        check(Math.abs(rect(first).top-edge)<1,'mid-list alignment');
+        g.scrollTop+=h+2;await settle(3);
+        const here=visible()[0];
+        check(index(here)>index(first) && Math.abs(rect(here).top-edge)<1,'mid-list step');
+      }else{
+        const middle=shown[1], initial=rect(middle).top;
+        g.scrollTop+=13;await settle();
+        check(Math.abs(rect(middle).top-initial+13)<1,'mid-list movement');
+      }
+      inspect('middle');
+    }
+    if(part===1)check(index(shown.at(-1))===+g.getAttribute('aria-rowcount') &&
+      Math.abs(rect(shown.at(-1)).bottom-rect(g).top-g.clientTop-g.clientHeight)<1,'last edge');
+    if(part===0)check(shown.includes(row) && rect(editor).height>0,'return');
+  }
+  editor.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+  check(!editor.isConnected && !g.querySelector('input') && g.querySelector('[data-active]').title==='The Quiet Tide','cancel');
+  for(const k of ['End','PageUp','PageDown','Home']){
+    g.dispatchEvent(new KeyboardEvent('keydown',{key:k,ctrlKey:k.length<5,bubbles:true}));
+    await settle();inspect(k);
+    check(visible().includes(g.querySelector('[data-active]').parentNode),'reveal '+k);
+  }
+  frame.width=720;await settle(4);
+  g.scrollLeft=145;await settle();inspect('resize');
+  check(g.scrollLeft>0 && Math.abs(rect(visible()[0].firstElementChild).left-rect(g).left-g.clientLeft)<1,'pinned column');
+  g.scrollLeft=0;
+  head.querySelector('button').click();await settle();inspect('sort');
+  d.querySelector('[data-fold]').click();await settle();inspect('fold');
+  check(+g.getAttribute('aria-rowcount')===1001,'collapse');
+  log(mode+' · '+(mixed?'mixed':'fixed')+' · '+checks+' checks · peak '+peak+' mounted · '+(errors.size?[...errors].join(', '):'PASS'));
+}
+run.onclick=async()=>{
+  run.disabled=true;output.textContent='';
+  const only=new URL(location.href).searchParams.get('only');
+  for(const mixed of [true,false])for(const mode of ['sticky','continuous']){
+    if(only && mode!==only)continue;
+    run.textContent='Checking '+mode+' · '+(mixed?'mixed':'fixed');
+    try{await trial(mode,mixed)}catch(e){log(mode+' · '+e.message)}
+  }
+  log('Finished');run.disabled=false;run.textContent='Run comparison';
+};
+</script>

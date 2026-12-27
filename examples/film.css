@@ -51,7 +51,7 @@
   .film-info :is([data-edit],[data-save]):enabled:hover {background:color-mix(in srgb,var(--solid-accent),#000 15%);color:var(--solid-on-accent)}
   .film-bottom {padding-block:.55rem;gap:.2rem}
   .film-bottom :is(select,button) {color:var(--solid-accent-text);background:transparent;border-color:transparent;font-size:.84rem;padding-inline:.45rem}
-  .film-bottom select {margin-inline-end:auto;color:var(--solid-text)}
+  .film-bottom [data-volume] {margin-inline-end:auto;color:var(--solid-text)}
   .film-help {font-size:.86rem;max-width:78ch;margin:.25rem 0}
   .film-help summary {cursor:pointer}
   .film-help p {margin:.6rem 0}
@@ -68,7 +68,7 @@
   }
   @container festival (width < 32rem) {
     .film-search {max-width:none;flex-basis:100%}
-    .film-bottom select {width:100%;margin:0}
+    .film-bottom [data-volume] {width:100%;margin:0}
     .film-bottom {justify-content:space-between}
     .film-status {font-size:.78rem}
     .film-bar select {flex:1;width:5rem}
@@ -119,5 +119,39 @@
   }
   @media(max-width:27rem) {
     .film-desk [data-artwork] {grid-template-columns:repeat(4,1fr)}
+  }
+}
+
+@layer page {
+  .film-help a {color:var(--solid-accent-text)}
+  .film-help + .film-help {margin-top:.65rem}
+  @container festival (width < 32rem) {
+    .film-bar .film-history {margin-inline-start:auto}
+  }
+}
+
+@layer page {
+  .film-synopsis {
+    display:block;font-weight:400;font-size:.86rem;line-height:1.25rem;
+    color:var(--solid-muted);margin-top:.25rem;max-width:65ch
+  }
+  .film-desk [data-measure-rows] [role=gridcell]:first-child img {
+    width:2.25rem;height:3.375rem
+  }
+  .film-desk [data-measure-rows] [role=gridcell]:first-child > span {
+    line-height:1.25rem;padding-block:.5625rem
+  }
+  .film-desk .solid-data-grid[data-measure-rows] button.film-thumbnail {
+    width:2.25rem;min-width:2.25rem;margin:0;align-self:start;height:auto;padding-block:.5rem
+  }
+  .film-bar [data-notes][aria-pressed=true] {
+    color:var(--solid-accent-text);background:var(--solid-selected);border-color:currentColor
+  }
+  @container festival (width < 62rem) {
+    .film-search {max-width:none;flex-basis:100%}
+  }
+  @container festival (width < 36rem) {
+    .film-bar select {flex:1 1 43%;width:auto}
+    .film-bar button span {display:none}
   }
 }

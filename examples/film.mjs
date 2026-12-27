@@ -12,13 +12,20 @@ const columns=[
   {key:'takings',label:'Takings',width:8,numeric:true}
 ];
 const fresh=()=>({query:'',screen:'',closed:new Set(),sort:null});
-function mount(desk){
+function mount(desk,filmModel){
   const $=s=>desk.querySelector(s);
   const el=k=>$('[data-'+k+']');
   const search=$('input[type=search]'), screen=el('screen'), volume=el('volume');
   const root=el('mount'), hint=el('hint');
   const caption=desk.closest('main')?.querySelector('.festival-art div');
   const festivalCaption=caption?.textContent;
+  const engine=el('model'), url=new URL(location.href);
+  if(caption && url.searchParams.get('sample')==='large') volume.value='large';
+  let notes=!!caption && url.searchParams.get('rows')==='synopses';
+  let flow=caption && url.searchParams.get('model')==='original' ? null : filmModel();
+  engine.value=flow?'simplyflow':'original';
+  const scrolling=el('scrolling-mode');
+  scrolling.value=caption && url.searchParams.get('scroll')==='continuous'?'continuous':'sticky';
   const samples=new Map();
   let view=fresh(), state, result, hidden=new Set();
   const dataset=()=>{
@@ -50,6 +57,12 @@ function mount(desk){
     if(col.key!=='title') return;
     if(row.show){
       const film=state.source.films.get(row.show.filmId);
+      if(notes){
+        const note=document.createElement('span');
+        note.className='film-synopsis';
+        note.textContent=film.synopsis;
+        cell.firstChild.append(note);
+      }
       const button=document.createElement('button'), art=new Image();
       button.type='button';button.className='film-thumbnail';button.tabIndex=-1;
       button.title='Change poster for '+film.title;
@@ -80,7 +93,7 @@ function mount(desk){
   }
   function refresh(opts={}){
     clearError();
-    result=project(state.source,view);
+    result=flow ? flow.project(state.source,view) : project(state.source,view);
     el('summary').textContent=number.format(result.count)+' screening'+(result.count===1?'':'s')+' · '+money.format(result.total/100);
     el('empty').hidden=!!result.count;
     root.hidden=!result.count;
@@ -92,10 +105,13 @@ function mount(desk){
     el('undo').disabled=!state.undo.length;
     el('redo').disabled=!state.redo.length;
     for(const id of ['start','jump']) el(id).disabled=!result.count;
-    grid.update(result.rows,columns.filter(c=>!hidden.has(c.key)),view.sort,opts);
+    el('notes').setAttribute('aria-pressed',String(notes));
+    grid.update(result.rows,columns.filter(c=>!hidden.has(c.key)),view.sort,{...opts,measureRows:notes});
   }
   const grid=SolidWorkbenchDesign.createDataGrid(root,{
+    scrolling:scrolling.value,
     read,display,decorate,error,select,
+    window(...args){return flow?.window(...args)},
     toggle(row){
       if(row.expanded) view.closed.add(row.id);
       else view.closed.delete(row.id);
@@ -231,7 +247,7 @@ function mount(desk){
   let sample=volume.value;
   volume.onchange=()=>{
     if(!grid.finish()){volume.value=sample;return}
-    sample=volume.value;dataset();reset();
+    sample=volume.value;dataset();reset();remember();
   };
   el('reset').onclick=()=>{if(grid.finish()) reset()};
   el('clear').onclick=()=>{
@@ -268,7 +284,40 @@ function mount(desk){
       e.preventDefault();history(e.shiftKey);
     }
   });
+  function remember(){
+    if(!caption) return;
+    if(!flow) url.searchParams.set('model','original');
+    else url.searchParams.delete('model');
+    if(scrolling.value==='continuous') url.searchParams.set('scroll','continuous');
+    else url.searchParams.delete('scroll');
+    if(notes) url.searchParams.set('rows','synopses');
+    else url.searchParams.delete('rows');
+    if(volume.value==='large') url.searchParams.set('sample','large');
+    else url.searchParams.delete('sample');
+    window.history.replaceState(null,'',url);
+  }
+  scrolling.onchange=()=>{
+    grid.setScrolling(scrolling.value);
+    remember();
+  };
+  el('notes').onclick=()=>{
+    if(!grid.finish()) return;
+    notes=!notes;
+    refresh();
+    remember();
+  };
+  engine.onchange=()=>{
+    if(!grid.finish()){engine.value=flow?'simplyflow':'original';return}
+    flow?.destroy();
+    flow=engine.value==='simplyflow'?filmModel():null;
+    refresh();
+    remember();
+  };
   const showFree=desk.clientWidth >= 41 * parseFloat(getComputedStyle(document.documentElement).fontSize);
   refresh({preferred:{id:'show-0',key:showFree?'free':'title'}});
 }
-document.querySelectorAll('[data-film-desk]').forEach(mount);
+const desks=document.querySelectorAll('[data-film-desk]');
+if(desks.length){
+  const {filmModel}=await import('./film-flow.mjs');
+  for(const desk of desks) mount(desk,filmModel);
+}

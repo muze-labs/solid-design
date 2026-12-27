@@ -2,6 +2,22 @@
 
 Use a table to read and compare records. Add a grid when the work involves moving from cell to cell, editing many values or navigating a large hierarchy. Try the [film programme](../examples/film.html) or the [component guide](../examples/index.html#data-grid).
 
+## Scrolling
+
+**Row by row** is the default. The group sticks under the header and the text stays in place until the next row reaches it. This keeps a stable reading position when scanning columns. The final page aligns to the bottom, and a row taller than the viewport can move within the viewport so its contents remain reachable.
+
+**Continuous** follows the pixel position of the scrollbar. Pass `scrolling: 'continuous'` to `createDataGrid` in the host options, or switch an existing grid with `grid.setScrolling('continuous')`. Use `grid.setScrolling('sticky')` to return to row steps. The active cell, selection and any draft stay mounted. Scrolling is a view preference and never changes the underlying document.
+
+Try the [default](../examples/film.html?sample=large) or [continuous](../examples/film.html?sample=large&scroll=continuous) programme. The control below the grid changes the URL in the standalone example. The embedded guide applies the choice only to that grid.
+
+## SimplyFlow and measured rows
+
+The [film programme](../examples/film.html?rows=synopses&sample=large) and [virtual scrolling example](../examples/index.html#grid-virtual) now use SimplyFlow by default. See [the adapter and tracking options](simplyflow-grid.md).
+
+Pass `{measureRows:true}` as the fourth argument to `grid.update` for naturally wrapping rows. The grid calculates offset and count from the available height. Offscreen rows begin with an estimate. As the browser measures content the scrollbar adjusts. The grid keeps the top row anchored, or stays at the end if the reader is already there. Compact mode skips the height index.
+
+The optional host callback `window(rows, offset, count, redraw)` returns a contiguous slice from the supplied projection. A deferred model calls `redraw()` when its slice changes. The grid resolves the actual start from the first returned row ID and keeps the active cell alive independently.
+
 ## Examples in the guide
 
 [Plain table](../examples/index.html#grid-table) · [Sort and filter](../examples/index.html#grid-sort) · [Editable cells](../examples/index.html#grid-edit) · [Tree grid](../examples/index.html#grid-tree) · [Posters](../examples/index.html#grid-posters) · [Virtual scrolling](../examples/index.html#grid-virtual) · [Film programme](../examples/index.html#data-grid)
@@ -69,7 +85,7 @@ A local JPEG, PNG or WebP stays in this tab. The example scales its longest side
 - Enter applies an edit. Escape cancels. Tab applies and advances to an editable cell. Shift with arrows or click selects a rectangle. Copy and paste use plain tab-separated values without embedded tabs or line breaks.
 - Validate all `{ id, key, text }` changes synchronously in `commit(cells)` before writing any. Throw to keep an invalid draft visible. Use `grid.finish()` before changing the view and stop if it returns false. Use `grid.finish(true)` to cancel. Call `grid.destroy()` when removing the component.
 
-The grid renders a window of fixed-height rows and retains the active row. The 100,000-screening example keeps the full dataset in memory. Server paging, variable-height content, persistence and spreadsheet formula evaluation are outside this example.
+The grid renders a small window plus the active row. The 100,000-screening example keeps the full dataset in memory. Server paging, persistence and spreadsheet formula evaluation are outside this example.
 
 ## Review
 

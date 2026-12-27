@@ -21,6 +21,10 @@
     const page = target?.closest('.guide-pattern') || $('overview');
     drawer(false);
     for (const section of all('.guide-pattern')) section.toggleAttribute('data-current',section===page);
+    // Keep the programme and its SimplyFlow model off unrelated guide pages.
+    if (page.id === 'data-grid') {
+      import('./film.mjs').catch(() => notify('The film programme could not load.'));
+    }
     for (const link of links) {
       if (link.hash==='#'+page.id) {
         link.setAttribute('aria-current','page');

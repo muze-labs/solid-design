@@ -1,3 +1,8 @@
+<label><input id="archive-notes" type="checkbox" checked> Show synopses</label>
+<label>Scrolling <select id="archive-scrolling">
+  <option value="sticky">Row by row</option>
+  <option value="continuous">Continuous</option>
+</select></label>
 <div id="archive-list" aria-label="Screening archive" style="--grid-height:19rem"></div>
 <p>
   <button class="solid-button" id="archive-first">First row</button>
@@ -11,16 +16,43 @@
     { key: 'number', label: 'Screening', width: 7, numeric: true }
   ]
   const read = (row, column) => String(row[column.key])
-  const grid = SolidWorkbenchDesign.createDataGrid(root, { read, display: read })
   const titles = ['The Quiet Tide', 'After the Signal', 'Paper Moons', 'A Map of Winter']
+  const notes = document.querySelector('#archive-notes')
+  const synopses = [
+    'On the last ferry of the season, a deckhand recognises a voice from a childhood recording.',
+    'Two radio operators stay on air after closing time.',
+    'A projectionist saves the cuttings from every film she screens for her daughter.',
+    'Two surveyors return to a vanished village.'
+  ]
   // Allocate the records only when this example becomes visible.
-  const observer = new IntersectionObserver(([entry]) => {
+  const observer = new IntersectionObserver(async ([entry]) => {
     if (!entry.isIntersecting) return
     observer.disconnect()
     const rows = Array.from({ length: 100000 }, (_, i) => ({
       id: 'show-' + (i + 1), number: i + 1, title: titles[i % titles.length]
     }))
-    grid.update(rows, columns)
+    const {model, scroll, batch, raw} = await import('../dist/simplyflow.mjs')
+    const archive = model({data:rows})
+    archive.addEffect(scroll({rowCount:12}))
+    const grid = SolidWorkbenchDesign.createDataGrid(root, {
+      read, display: read,
+      decorate(cell, row, column) {
+        if (column.key !== 'title' || !notes.checked) return
+        const caption = document.createElement('span')
+        caption.style.cssText = 'display:block;max-width:52ch;color:var(--solid-muted);font-size:.875rem'
+        caption.textContent = synopses[(row.number - 1) % titles.length]
+        cell.firstChild.append(caption)
+      },
+      window(records, offset, rowCount) {
+        batch(() => Object.assign(archive.state.options.scroll, {offset, rowCount}))
+        return raw(archive.view.current)
+      }
+    })
+    const mode = document.querySelector('#archive-scrolling')
+    mode.onchange = () => grid.setScrolling(mode.value)
+    const refresh = () => grid.update(rows, columns, null, {measureRows: notes.checked})
+    notes.onchange = refresh
+    refresh()
     document.querySelector('#archive-first').onclick = () => grid.go('show-1', 'title')
     document.querySelector('#archive-middle').onclick = () => grid.go('show-50000', 'title')
     document.querySelector('#archive-last').onclick = () => grid.go('show-100000', 'title')

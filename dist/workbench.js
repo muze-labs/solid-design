@@ -33,6 +33,39 @@ var SolidWorkbenchDesign = (() => {
     setIconSet: () => setIconSet
   });
 
+  // js/row-heights.mjs
+  function rowHeights(length, estimate) {
+    const sums = new Float64Array(length + 1);
+    const measured = new Float64Array(length);
+    const firstBit = length ? 2 ** Math.floor(Math.log2(length)) : 0;
+    return {
+      top(index) {
+        let pixels = index * estimate;
+        for (let i = index; i > 0; i -= i & -i) pixels += sums[i];
+        return pixels;
+      },
+      at(pixels) {
+        let row = 0, correction = 0;
+        for (let bit = firstBit; bit; bit >>= 1) {
+          const next = row + bit;
+          if (next <= length && next * estimate + correction + sums[next] <= pixels) {
+            correction += sums[next];
+            row = next;
+          }
+        }
+        return Math.min(row, Math.max(0, length - 1));
+      },
+      set(index, height) {
+        if (index < 0 || index >= length || !Number.isFinite(height) || height <= 0) return false;
+        const delta = height - (measured[index] || estimate);
+        if (!delta) return false;
+        measured[index] = height;
+        for (let i = index + 1; i <= length; i += i & -i) sums[i] += delta;
+        return true;
+      }
+    };
+  }
+
   // js/data-grid.mjs
   var sequence = 0;
   function createDataGrid(root, host) {
@@ -51,8 +84,68 @@ var SolidWorkbenchDesign = (() => {
     root.tabIndex = 0;
     head.setAttribute("aria-rowindex", 1);
     root.replaceChildren(head, body);
+    const group = node("div", "presentation", "solid-grid-window");
+    body.append(group);
+    let from = 0;
+    let sticky = host.scrolling !== "continuous";
+    body.dataset.scrolling = sticky ? "sticky" : "continuous";
+    function setScrolling(mode) {
+      if (mode !== "sticky" && mode !== "continuous") throw TypeError("Unknown grid scrolling mode");
+      sticky = mode === "sticky";
+      body.dataset.scrolling = mode;
+      if (root.clientHeight) paint();
+    }
+    function placeGroup() {
+      if (!rows.length) return;
+      if (!sticky) {
+        group.style.top = top(from) + "px";
+        group.style.height = "";
+        return;
+      }
+      const available = viewport(), y = root.scrollTop, total = top(rows.length);
+      const start = top(from), inside = Math.max(0, y - start);
+      const excess = Math.max(0, top(from + 1) - start - available);
+      const shift = y + available >= total - 0.5 ? Math.max(0, total - available - start) : Math.min(inside, excess);
+      group.style.top = height - shift + "px";
+      group.style.height = Math.min(total, available + shift) + "px";
+    }
     let rows = [], cols = [], indexes = /* @__PURE__ */ new Map(), rendered = /* @__PURE__ */ new Map(), height = 46;
     let active, anchor, editor, frame;
+    let sizes, measured = false, width = 0;
+    const top = (i) => sizes ? sizes.top(i) : i * height;
+    const rowAt = (y) => sizes ? sizes.at(y) : Math.max(0, Math.floor(y / height));
+    const viewport = () => Math.max(1, root.clientHeight - height);
+    function bookmark() {
+      const y = root.scrollTop, i = rowAt(y);
+      return { i, fraction: (y - top(i)) / Math.max(1, top(i + 1) - top(i)), bottom: y > 0 && y + viewport() >= top(rows.length) - 1 };
+    }
+    function position(mark) {
+      body.style.height = top(rows.length) + "px";
+      if (mark && rows.length) {
+        const i = Math.min(mark.i, rows.length - 1);
+        const y = mark.bottom ? top(rows.length) - viewport() : top(i) + Math.min(mark.fraction * (top(i + 1) - top(i)), top(i + 1) - top(i) - 1);
+        if (Math.abs(y - root.scrollTop) > 0.5) root.scrollTop = y;
+      }
+      if (rendered.size) placeGroup();
+    }
+    function resetLayout(mark) {
+      width = root.clientWidth;
+      sizes = measured ? rowHeights(rows.length, Math.round(height * 1.8)) : null;
+      position(mark);
+    }
+    function reconcile() {
+      if (!sizes || !root.clientHeight) return;
+      const mark = bookmark();
+      let changed = false;
+      for (const [i, tr] of rendered) {
+        if (sizes.set(i, tr.getBoundingClientRect().height)) changed = true;
+      }
+      if (changed) {
+        position(mark);
+        scroll();
+      }
+    }
+    const rowObserver = new ResizeObserver(reconcile);
     const pos = (p) => [indexes.get(p?.id), cols.findIndex((c) => c.key === p?.key)];
     const point = (r, c) => ({ id: rows[r].id, key: cols[c].key });
     const cellId = (r, c) => prefix + r + "-" + c;
@@ -67,7 +160,7 @@ var SolidWorkbenchDesign = (() => {
     }
     function drawRow(row, r) {
       const tr = node("div", "row");
-      tr.style.top = r * height + "px";
+      if (measured) rowObserver.observe(tr);
       tr.setAttribute("aria-rowindex", r + 2);
       if (row.level) tr.setAttribute("aria-level", row.level);
       if (row.expanded != null) {
@@ -91,14 +184,20 @@ var SolidWorkbenchDesign = (() => {
       return tr;
     }
     function paint() {
-      const first = Math.max(0, Math.floor(root.scrollTop / height) - 3);
-      const end = Math.min(rows.length, first + Math.ceil(root.clientHeight / height) + 7);
+      const first = Math.max(0, rowAt(root.scrollTop) - (sticky ? 0 : 3));
+      const count = sizes ? rowAt(root.scrollTop + viewport()) - first + 5 : Math.ceil(root.clientHeight / height) + 7;
+      const slice = host.window?.(rows, first, count, scroll);
+      const offset = slice?.length ? indexes.get(slice[0].id) : first;
+      const start = sticky ? first : offset;
+      const end = Math.min(rows.length, offset + (slice?.length ?? count));
+      from = start;
       const [r, c] = pos(active), box = range();
       const wanted = /* @__PURE__ */ new Set();
-      if (r != null && r < first) wanted.add(r);
-      for (let i = first; i < end; i++) wanted.add(i);
+      if (r != null && r < start) wanted.add(r);
+      for (let i = start; i < end; i++) wanted.add(i);
       if (r != null) wanted.add(r);
       for (const [i, tr] of rendered) if (!wanted.has(i)) {
+        rowObserver.unobserve(tr);
         tr.remove();
         rendered.delete(i);
       }
@@ -108,23 +207,34 @@ var SolidWorkbenchDesign = (() => {
         if (!tr) {
           tr = drawRow(rows[i], i);
           rendered.set(i, tr);
-          body.insertBefore(tr, previous ? previous.nextSibling : body.firstChild);
+          group.insertBefore(tr, previous ? previous.nextSibling : group.firstChild);
         }
+        tr.toggleAttribute("data-parked", i < start || i >= end);
         previous = tr;
         [...tr.children].forEach((td, j) => {
           td.toggleAttribute("data-active", i === r && j === c);
           td.setAttribute("aria-selected", i >= box.top && i <= box.bottom && j >= box.left && j <= box.right);
         });
       }
+      placeGroup();
+      reconcile();
       if (r == null) root.removeAttribute("aria-activedescendant");
       else root.setAttribute("aria-activedescendant", cellId(r, c));
     }
     function reveal() {
       const [r, c] = pos(active);
       if (r == null || !root.clientHeight) return;
-      if (r * height < root.scrollTop) root.scrollTop = r * height;
-      if ((r + 2) * height > root.scrollTop + root.clientHeight) root.scrollTop = (r + 2) * height - root.clientHeight;
-      paint();
+      for (let pass = 0; pass < (measured ? 2 : 1); pass++) {
+        const y = root.scrollTop, start = top(r), end = top(r + 1);
+        const visibleTop = sticky ? top(rowAt(y)) : y;
+        if (start < visibleTop || end - start > viewport() || start < y && y + viewport() >= top(rows.length) - 0.5)
+          root.scrollTop = sticky ? Math.ceil(start) : start;
+        else if (end > visibleTop + viewport()) {
+          const target = end - viewport(), first2 = rowAt(target);
+          root.scrollTop = sticky && top(first2) < target ? Math.ceil(top(first2 + 1)) : target;
+        } else if (pass) break;
+        paint();
+      }
       const cell = rendered.get(r).children[c], first = head.firstChild;
       const edge = root.getBoundingClientRect().left + root.clientLeft;
       const pinned = getComputedStyle(first).position === "sticky";
@@ -145,17 +255,18 @@ var SolidWorkbenchDesign = (() => {
     function measure() {
       const size = head.getBoundingClientRect().height;
       if (!size) return;
-      if (size !== height) {
-        const offset = root.scrollTop / height;
+      if (size !== height || measured && width !== root.clientWidth) {
+        const mark = bookmark();
         height = size;
-        body.style.height = height * rows.length + "px";
-        for (const [i, tr] of rendered) tr.style.top = i * height + "px";
-        root.scrollTop = offset * height;
+        resetLayout(mark);
       }
       paint();
     }
-    function update(next, columns, sort, { reset = false, focus = false, preferred } = {}) {
+    function update(next, columns, sort, { reset = false, focus = false, preferred, measureRows = false } = {}) {
       if (editor) throw Error("Finish the active cell before changing the view.");
+      const mark = reset ? null : bookmark();
+      measured = measureRows;
+      root.toggleAttribute("data-measure-rows", measured);
       const [old] = pos(active);
       const oldParent = rows[old]?.parent;
       rows = next;
@@ -183,9 +294,12 @@ var SolidWorkbenchDesign = (() => {
         } else th.textContent = col.label;
         head.append(th);
       }
+      rowObserver.disconnect();
       rendered.clear();
-      body.replaceChildren();
-      body.style.height = height * rows.length + "px";
+      group.replaceChildren();
+      from = 0;
+      group.style.top = group.style.height = "";
+      resetLayout(mark);
       if (reset) root.scrollTo(0, 0);
       const desired = preferred || (reset ? null : active);
       const i = reset ? 0 : indexes.get(desired?.id) ?? indexes.get(oldParent) ?? Math.min(old ?? 0, rows.length - 1);
@@ -223,6 +337,7 @@ var SolidWorkbenchDesign = (() => {
       }
       if (td.isConnected) {
         const tr = drawRow(rows[r], r);
+        rowObserver.unobserve(rendered.get(r));
         rendered.get(r).replaceWith(tr);
         rendered.set(r, tr);
         paint();
@@ -247,6 +362,7 @@ var SolidWorkbenchDesign = (() => {
       else if (col.numeric) input.inputMode = "decimal";
       input.setAttribute("aria-label", col.label);
       input.value = initial != null && !col.choices ? initial : host.read(row, col);
+      if (measured) td.parentNode.style.minHeight = top(r + 1) - top(r) + "px";
       td.replaceChildren(input);
       editor = input;
       input.focus({ preventScroll: true });
@@ -310,10 +426,10 @@ var SolidWorkbenchDesign = (() => {
           next = [r, c + 1];
           break;
         case "PageUp":
-          next = [r - page, c];
+          next = [sizes ? Math.min(r - 1, rowAt(top(r) - viewport())) : r - page, c];
           break;
         case "PageDown":
-          next = [r + page, c];
+          next = [sizes ? Math.max(r + 1, rowAt(top(r) + viewport())) : r + page, c];
           break;
         case "Home":
           next = [mod ? 0 : r, 0];
@@ -341,21 +457,21 @@ var SolidWorkbenchDesign = (() => {
     }
     function copy(e) {
       if (editor || !active || e.target !== root) return;
-      const { top, left, bottom, right } = range();
-      const text = rows.slice(top, bottom + 1).map((row) => cols.slice(left, right + 1).map((col) => host.read(row, col)).join("	")).join("\n");
+      const { top: top2, left, bottom, right } = range();
+      const text = rows.slice(top2, bottom + 1).map((row) => cols.slice(left, right + 1).map((col) => host.read(row, col)).join("	")).join("\n");
       e.preventDefault();
       e.clipboardData.setData("text/plain", text);
     }
     function paste(e) {
       if (editor || !active || e.target !== root) return;
       e.preventDefault();
-      const { top, left } = range();
+      const { top: top2, left } = range();
       const changes = [];
       const lines = e.clipboardData.getData("text/plain").replace(/\r/g, "").replace(/\n$/, "").split("\n");
       for (const [i, line] of lines.entries()) for (const [j, text] of line.split("	").entries()) {
-        if (!rows[top + i] || !cols[left + j] || !editable(top + i, left + j))
+        if (!rows[top2 + i] || !cols[left + j] || !editable(top2 + i, left + j))
           return host.error("The paste would cross a read-only cell or the edge of the grid.");
-        changes.push({ ...point(top + i, left + j), text });
+        changes.push({ ...point(top2 + i, left + j), text });
       }
       commit(changes);
     }
@@ -375,6 +491,7 @@ var SolidWorkbenchDesign = (() => {
       update,
       edit,
       finish,
+      setScrolling,
       get active() {
         return active;
       },
@@ -385,6 +502,7 @@ var SolidWorkbenchDesign = (() => {
         if (finish() && indexes.has(id)) choose(indexes.get(id), cols.findIndex((c) => c.key === key));
       },
       destroy() {
+        rowObserver.disconnect();
         observer.disconnect();
         events.abort();
         cancelAnimationFrame(frame);
