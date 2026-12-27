@@ -26,18 +26,25 @@
   };
   const sectionParam = params.get('section') || appSections[appParam] || '';
   const initialHash = !embedded ? decodeURIComponent(location.hash.slice(1)) : '';
-  const initialSection = document.getElementById(sectionParam)
-    ? sectionParam
-    : (initialHash && document.getElementById(initialHash)?.classList.contains('solid-detail') ? initialHash : 'appearance');
+  // Use the layout's actual container breakpoint, including in dialogs and
+  // with a custom text scale. A single pane starts on the list unless linked.
+  const split = layout.querySelector('.prefs-master').offsetWidth < layout.clientWidth;
+  const section = id => document.getElementById(id)?.matches('.prefs-detail') ? id : '';
+  const initialSection = section(initialHash) || section(sectionParam) || (split ? 'appearance' : '');
 
-  if (embedded) {
-    document.getElementById(initialSection)?.setAttribute('data-solid-current', '');
-  } else if (!initialHash && matchMedia('(min-width: 48rem)').matches) {
-    // On wide desktop screens, open directly on the first section instead of an empty right pane.
-    history.replaceState(null, '', `#${initialSection}`);
+  if (embedded && initialSection) {
+    document.getElementById(initialSection).setAttribute('data-solid-current', '');
+  } else if (!initialHash && initialSection) {
+    // replaceState changes the URL without reliably activating CSS :target.
+    location.replace(`#${initialSection}`);
   }
 
   SolidWorkbenchDesign.init();
+  if (embedded && initialSection && !split) {
+    // Scroll only the embedded app, never its host page.
+    const strip = layout.closest('.solid-app-scroll');
+    strip.scrollTo({ left: document.getElementById(initialSection).offsetLeft, behavior: 'instant' });
+  }
 
   const Prefs = window.SolidPreferences;
   const icon = name => `<svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
@@ -219,7 +226,7 @@
     const set = (key, text) => {
       for (const el of document.querySelectorAll(`[data-summary="${key}"]`)) el.textContent = text;
     };
-    set('appearance', `${Prefs.getDesignLanguage()==='metro'?'Metro':'Tokamak'} · ${modeLabel} · ${accentDisplayName()}`);
+    set('appearance', `${Prefs.getDesignLanguage().replace(/^./, c => c.toUpperCase())} · ${modeLabel} · ${accentDisplayName()}`);
 
     const a11yBits = [`${Prefs.getTextScale()}% text`, Prefs.getDensity()];
     if (Prefs.getMotion() === 'reduce') a11yBits.push('reduced motion');

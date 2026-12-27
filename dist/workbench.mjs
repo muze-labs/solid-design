@@ -1294,7 +1294,10 @@ function enhanceListDetail(layout) {
       if (focusDetail) target.focus({ preventScroll: true });
     } else if (previous) {
       const destination = local ? null : doc.querySelector(":target");
-      if (!destination || master.contains(destination)) previous.focus();
+      if (!destination || master.contains(destination)) {
+        previous.focus({ preventScroll: true });
+        scrollIntoViewInline(master);
+      }
     }
     layout.dispatchEvent(new CustomEvent("solid-detail-change", {
       bubbles: true,
@@ -1313,6 +1316,8 @@ function enhanceListDetail(layout) {
     let previous = null;
     for (const link of links) if (link.href === event?.oldURL) previous = link;
     applySelection(anchor, { previous, focusDetail: Boolean(event) || Boolean(anchor) });
+    const detail = detailOf(anchor);
+    if (event && detail) scrollIntoViewInline(detail);
   }
   master?.addEventListener("click", (event) => {
     const link = event.target.closest('a[href^="#"]');
@@ -1321,11 +1326,11 @@ function enhanceListDetail(layout) {
     const detail = detailOf(anchor);
     if (!detail) return;
     event.preventDefault();
-    if (local) {
-      applySelection(anchor, { focusDetail: true });
-    } else {
+    if (!local && link.hash !== win.location.hash) {
       navigateKeepingScroll(win, link.hash, scroller(master));
+      return;
     }
+    applySelection(anchor, { focusDetail: true });
     scrollIntoViewInline(detail);
   });
   if (local) {
@@ -1335,8 +1340,9 @@ function enhanceListDetail(layout) {
       const target = doc.getElementById(decodeURIComponent(link.hash.slice(1)));
       if (!target || !master?.contains(target)) return;
       event.preventDefault();
-      scrollIntoViewInline(master);
       const returnRow = master.querySelector('.solid-row[aria-current="true"]') || target;
+      applySelection(null, { focusDetail: false });
+      scrollIntoViewInline(master);
       returnRow.focus({ preventScroll: true });
     });
   }
@@ -2153,14 +2159,25 @@ function enhanceCommentsToggle(button) {
   sync();
 }
 
+// js/languages.mjs
+var designLanguages = Object.freeze({
+  metro: "feather",
+  tokamak: "tokamak",
+  material: "material",
+  pearl: "pearl",
+  fluent: "fluent"
+});
+
 // js/icons.mjs
+var sprites = Object.values(designLanguages);
 var watching = /* @__PURE__ */ Symbol.for("solid-design.iconObserver");
-var pattern = /(^|\/)(?:feather|tokamak)-icons\.svg(#[-\w]+)$/;
+var pattern = new RegExp("(^|/)(?:" + sprites.join("|") + ")-icons[.]svg(#[-\\w]+)$");
 function getIconSet(doc = document) {
-  return doc.documentElement.dataset.solidIcons === "tokamak" ? "tokamak" : "feather";
+  const name = doc.documentElement.dataset.solidIcons;
+  return sprites.includes(name) ? name : "feather";
 }
 function setIconSet(value, doc = document) {
-  const name = value === "tokamak" ? "tokamak" : "feather";
+  const name = sprites.includes(value) ? value : "feather";
   const root = doc.documentElement;
   const previous = getIconSet(doc);
   root.dataset.solidIcons = name;
@@ -2172,8 +2189,8 @@ function setIconSet(value, doc = document) {
   };
   doc[watching]?.disconnect();
   delete doc[watching];
-  if (name === "tokamak" || previous !== name) doc.querySelectorAll("use[href]").forEach(update);
-  if (name === "tokamak") {
+  if (name !== "feather" || previous !== name) doc.querySelectorAll("use[href]").forEach(update);
+  if (name !== "feather") {
     const observer = new MutationObserver((records) => {
       for (const change of records) {
         if (change.type === "attributes" && change.target.localName === "use") update(change.target);
@@ -2192,10 +2209,11 @@ function setIconSet(value, doc = document) {
 
 // js/design.mjs
 function getDesignLanguage(doc = document) {
-  return doc.documentElement.dataset.solidDesign === "tokamak" ? "tokamak" : "metro";
+  const value = doc.documentElement.dataset.solidDesign;
+  return Object.hasOwn(designLanguages, value) ? value : "metro";
 }
 function setDesignLanguage(value, doc = document) {
-  const language = value === "tokamak" ? "tokamak" : "metro";
+  const language = typeof value === "string" && Object.hasOwn(designLanguages, value) ? value : "metro";
   const root = doc.documentElement;
   const previous = root.dataset.solidDesign;
   const sheets = doc.querySelectorAll('link[rel="stylesheet"][data-solid-sheet]');
@@ -2203,11 +2221,11 @@ function setDesignLanguage(value, doc = document) {
     throw new Error("Missing stylesheet for " + language);
   }
   for (const sheet of sheets) {
-    const media = sheet.dataset.solidSheet === language ? "all" : "not all";
+    const media = sheet.dataset.solidSheet.split(/\s+/).includes(language) ? "all" : "not all";
     if (sheet.media !== media) sheet.media = media;
   }
   root.dataset.solidDesign = language;
-  setIconSet(language === "tokamak" ? "tokamak" : "feather", doc);
+  setIconSet(designLanguages[language], doc);
   if (previous !== language) {
     doc.dispatchEvent(new CustomEvent("solid-design-change", { detail: { language, previous } }));
   }
@@ -3596,6 +3614,7 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
 export {
   closeDialog,
   css,
+  designLanguages,
   getDesignLanguage,
   getIconSet,
   init,

@@ -53,7 +53,11 @@ export function enhanceListDetail(layout) {
       if (focusDetail) target.focus({ preventScroll: true });
     } else if (previous) {
       const destination = local ? null : doc.querySelector(':target');
-      if (!destination || master.contains(destination)) previous.focus();
+      if (!destination || master.contains(destination)) {
+        // Focus must not jump the strip ahead of its return scroll.
+        previous.focus({ preventScroll: true });
+        scrollIntoViewInline(master);
+      }
     }
     layout.dispatchEvent(new CustomEvent('solid-detail-change', {
       bubbles: true,
@@ -74,6 +78,9 @@ export function enhanceListDetail(layout) {
     let previous = null;
     for (const link of links) if (link.href === event?.oldURL) previous = link;
     applySelection(anchor, { previous, focusDetail: Boolean(event) || Boolean(anchor) });
+    // Browser Forward and Back can reopen a section without a row click.
+    const detail = detailOf(anchor);
+    if (event && detail) scrollIntoViewInline(detail);
   }
 
   // Opening a detail would make the browser scroll its target into view. When
@@ -89,11 +96,12 @@ export function enhanceListDetail(layout) {
     if (!detail) return;
 
     event.preventDefault();
-    if (local) {
-      applySelection(anchor, { focusDetail: true });
-    } else {
+    if (!local && link.hash !== win.location.hash) {
       navigateKeepingScroll(win, link.hash, scroller(master));
+      return; // hashchange handles the scroll, including history navigation.
     }
+    // Local selections and re-opening a swiped-away detail have no hashchange.
+    applySelection(anchor, { focusDetail: true });
     scrollIntoViewInline(detail);
   });
 
@@ -106,8 +114,9 @@ export function enhanceListDetail(layout) {
       const target = doc.getElementById(decodeURIComponent(link.hash.slice(1)));
       if (!target || !master?.contains(target)) return;
       event.preventDefault();
-      scrollIntoViewInline(master);
       const returnRow = master.querySelector('.solid-row[aria-current="true"]') || target;
+      applySelection(null, { focusDetail: false });
+      scrollIntoViewInline(master);
       returnRow.focus({ preventScroll: true });
     });
   }

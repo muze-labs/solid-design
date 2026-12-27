@@ -1,0 +1,18 @@
+<svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <path id="petal" d="M-19 0Q-28-101 0-101T19 0Z"/>
+    <g id="quarter"><use href="#petal"/><use href="#petal" transform="rotate(22.5)"/><use href="#petal" transform="rotate(45)"/><use href="#petal" transform="rotate(67.5)"/></g>
+  </defs>
+  <g transform="translate(26 8) rotate(-12 220 140)">
+    <rect x="68" y="12" width="285" height="130" rx="65" fill="#a5bbff"/>
+    <path d="M216 12v130H86Z" fill="#344c97"/>
+    <rect x="216" y="142" width="130" height="130" rx="28" fill="#ffb38f"/>
+    <path d="M238 250a87 87 0 0 1 87-87 87 87 0 0 1-87 87" fill="#8a3c27"/>
+    <g transform="translate(120 174)" fill="#5866c2">
+      <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/><use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+      <circle r="75"/><circle r="32" fill="#e1e6ff"/>
+    </g>
+    <circle cx="345" cy="80" r="85" fill="#7ad9c2"/>
+    <path d="M345 14Q348 77 411 80Q348 83 345 146Q342 83 279 80Q342 77 345 14" fill="#074e4a"/>
+  </g>
+</svg>

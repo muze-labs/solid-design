@@ -1,0 +1,20 @@
+<svg viewBox="0 0 560 300" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x1="0" x2="1" y2=".6">
+      <stop stop-color="#b6f3ff"/><stop offset=".42" stop-color="#53beff"/><stop offset=".82" stop-color="#215bdf"/><stop offset="1" stop-color="#2a309b"/>
+    </linearGradient>
+    <linearGradient id="sea" x1=".2" x2=".85" y1="0" y2="1">
+      <stop stop-color="#89eaff"/><stop offset=".45" stop-color="#2180eb"/><stop offset=".72" stop-color="#103cac"/><stop offset="1" stop-color="#6335bf"/>
+    </linearGradient>
+    <path id="sheet" d="M8 371Q45 199 184 163C383 112 176-110 584-47V385Z"/>
+  </defs>
+  <g stroke="#c6f4ff" stroke-opacity=".48">
+    <use href="#sheet" fill="url(#sky)"/>
+    <use href="#sheet" fill="url(#sky)" transform="translate(24 9)"/>
+    <use href="#sheet" fill="url(#sea)" transform="translate(53 23)"/>
+    <use href="#sheet" fill="url(#sky)" transform="translate(86 37)"/>
+    <use href="#sheet" fill="url(#sea)" transform="translate(124 51)"/>
+    <use href="#sheet" fill="url(#sky)" transform="translate(166 89)"/>
+    <use href="#sheet" fill="url(#sea)" transform="translate(221 137)"/>
+  </g>
+</svg>

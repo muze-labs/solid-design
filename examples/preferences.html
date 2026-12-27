@@ -7,8 +7,12 @@
   <link rel="stylesheet" href="theds.css">
   <link rel="stylesheet" href="../dist/workbench.css" data-solid-sheet="metro">
   <link rel="stylesheet" href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak" media="not all">
+  <link rel="stylesheet" href="../dist/workbench.material.css" data-solid-sheet="material" media="not all">
+  <link rel="stylesheet" href="../dist/workbench.pearl.css" data-solid-sheet="pearl" media="not all">
+  <link rel="stylesheet" href="../dist/workbench.fluent.css" data-solid-sheet="fluent" media="not all">
   <link rel="stylesheet" href="preferences-app.css" data-solid-sheet="metro">
-  <link rel="stylesheet" href="preferences-app.tokamak.css" data-solid-sheet="tokamak" media="not all">
+  <link rel="stylesheet" href="preferences-app.tokamak.css" data-solid-sheet="tokamak material pearl fluent" media="not all">
+  <link rel="stylesheet" href="preferences-app.pearl.css" data-solid-sheet="pearl" media="not all">
   <script src="../dist/example-design.js"></script>
   <script>
     // Apply saved appearance & accessibility choices before the first paint.
@@ -75,7 +79,7 @@
           <section class="solid-pivot-panel" id="pivot-system">
             <ul class="solid-list" data-prefs-list="system">
               <li>
-                <a class="solid-row" href="#appearance" data-keywords="design language metro tokamak theme dark light mode accent highlight colour color palette custom wallpaper background">
+                <a class="solid-row" href="#appearance" data-keywords="design language metro tokamak material pearl fluent android ios windows theme dark light mode accent highlight colour color palette custom wallpaper background">
                   <svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#droplet"></use></svg>
                   appearance
                   <span class="solid-row-note" data-summary="appearance">browser default · blue</span>
@@ -218,7 +222,7 @@
         </div>
       </section>
 
-      <!-- Placeholder when no detail is open (narrow fallback; JS selects #appearance on load) -->
+      <!-- Placeholder for the second pane when no section is open -->
       <div class="solid-detail-empty">
         <p class="solid-empty-title">choose a section</p>
         <p class="solid-empty-text">Settings take effect as soon as you change them and sync to your pod.</p>
@@ -247,6 +251,9 @@
                 <select class="solid-control" id="prefs-design" data-design-picker>
                   <option value="metro">Metro · Windows Phone 8</option>
                   <option value="tokamak">Tokamak · KDE</option>
+                  <option value="material">Material · Android</option>
+                  <option value="pearl">Pearl · iOS</option>
+                  <option value="fluent">Fluent · Windows</option>
                 </select>
               </label>
               <p class="solid-hint">Changes all open examples. Your colour scheme and accent stay selected.</p>

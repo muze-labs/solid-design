@@ -3,14 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Solid Design · Metro and Tokamak</title>
+  <title>Solid Design · Component guide</title>
   <link rel="stylesheet" href="theds.css">
   <link rel="stylesheet" href="../dist/workbench.css" data-solid-sheet="metro">
   <link rel="stylesheet" href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak" media="not all">
+  <link rel="stylesheet" href="../dist/workbench.material.css" data-solid-sheet="material" media="not all">
+  <link rel="stylesheet" href="../dist/workbench.pearl.css" data-solid-sheet="pearl" media="not all">
+  <link rel="stylesheet" href="../dist/workbench.fluent.css" data-solid-sheet="fluent" media="not all">
   <link rel="icon" href="/assets/solid.svg">
   <link rel="stylesheet" href="guide.css">
   <link rel="stylesheet" href="files.css" data-solid-sheet="metro">
-  <link rel="stylesheet" href="files.tokamak.css" data-solid-sheet="tokamak" media="not all">
+  <link rel="stylesheet" href="files.tokamak.css" data-solid-sheet="tokamak material pearl fluent" media="not all">
   <script src="../dist/example-design.js"></script>
   <script>
     // Apply saved light/dark, accent and accessibility choices before the first paint; otherwise follow the system.
@@ -44,7 +47,14 @@
       <div class="languages" role="group" aria-label="Design language">
         <button type="button" data-design-choice="metro" aria-pressed="true">Metro</button>
         <button type="button" data-design-choice="tokamak" aria-pressed="false">Tokamak</button>
+        <button type="button" data-design-choice="material" aria-pressed="false">Material</button>
+        <button type="button" data-design-choice="pearl" aria-pressed="false">Pearl</button>
+        <button type="button" data-design-choice="fluent" aria-pressed="false">Fluent</button>
       </div>
+      <select class="language-small" data-design-picker aria-label="Design language">
+        <option value="metro">Metro</option><option value="tokamak">Tokamak</option>
+        <option value="material">Material</option><option value="pearl">Pearl</option><option value="fluent">Fluent</option>
+      </select>
       <div class="modes" role="group" aria-label="Colour scheme">
         <button class="tool" aria-label="Light" title="Light" data-scheme="light"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#sun"></use></svg></button>
         <button class="tool" aria-label="Dark" title="Dark" data-scheme="dark"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#moon"></use></svg></button>
@@ -54,7 +64,10 @@
       <div popover id="settings-menu" class="solid-menu">
         <h2>Appearance</h2>
         <div class="solid-field"><label class="solid-label" for="style-choice">Design language</label>
-          <select class="solid-control" id="style-choice" data-design-picker><option value="metro">Metro · Windows Phone 8</option><option value="tokamak">Tokamak · KDE</option></select>
+          <select class="solid-control" id="style-choice" data-design-picker><option value="metro">Metro · Windows Phone 8</option><option value="tokamak">Tokamak · KDE</option>
+        <option value="material">Material · Android</option>
+        <option value="pearl">Pearl · iOS</option>
+        <option value="fluent">Fluent · Windows</option></select>
         </div>
         <div class="solid-field"><label class="solid-label" for="scheme">Colour scheme</label><select class="solid-control" id="scheme"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System</option></select></div>
         <div class="solid-field"><label class="solid-label" for="colour">Accent colour</label><div class="palette"><button class="solid-theme solid-accent-blue" title="blue" aria-label="blue" data-accent="blue"></button><button class="solid-theme solid-accent-violet" title="violet" aria-label="violet" data-accent="violet"></button><button class="solid-theme solid-accent-magenta" title="magenta" aria-label="magenta" data-accent="magenta"></button><button class="solid-theme solid-accent-red" title="red" aria-label="red" data-accent="red"></button><button class="solid-theme solid-accent-orange" title="orange" aria-label="orange" data-accent="orange"></button><button class="solid-theme solid-accent-emerald" title="emerald" aria-label="emerald" data-accent="emerald"></button><button class="solid-theme solid-accent-teal" title="teal" aria-label="teal" data-accent="teal"></button><input type="color" id="colour" aria-label="Custom accent"></div></div>
@@ -83,7 +96,7 @@
 <a class="guide-index-link solid-glaze" href="#form"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#clipboard"></use></svg>Forms</a>
 <a class="guide-index-link solid-glaze" href="#title-edit"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#edit"></use></svg>Editable Title</a>
 <a class="guide-index-link solid-glaze" href="#toolbar"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#settings"></use></svg>Floating Toolbar</a></div>
-<div class="guide-group"><h2 class="guide-group-title">Navigation</h2><a class="guide-index-link solid-glaze" href="#pivot"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#server"></use></svg><span class="metro-only">Pivots</span><span class="tokamak-only">Tabs</span></a>
+<div class="guide-group"><h2 class="guide-group-title">Navigation</h2><a class="guide-index-link solid-glaze" href="#pivot"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#server"></use></svg><span class="metro-only">Pivots</span><span class="tabs-only">Tabs</span></a>
 <a class="guide-index-link solid-glaze" href="#menu"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#menu"></use></svg>Menus</a>
 <a class="guide-index-link solid-glaze" href="#command-bar"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#command"></use></svg>Command Bar</a>
 <a class="guide-index-link solid-glaze" href="#breadcrumbs"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#git-branch"></use></svg>Breadcrumbs</a>
@@ -122,8 +135,8 @@
               <span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#mail"></use></svg></span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#sun"></use></svg></span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#camera"></use></svg></span>
               <span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#music"></use></svg></span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#book-open"></use></svg></span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#message-square"></use></svg></span>
             </div>
-            <h1 class="solid-title"><span class="metro-only">metro</span><span class="tokamak-only">Tokamak Edition</span></h1>
-            <p class="guide-intro"><span class="metro-only">Windows Phone 8 design for Solid Workbench.</span><span class="tokamak-only">A KDE-inspired design system for Solid Workbench.</span></p>
+            <h1 class="solid-title"><span class="metro-only">metro</span><span class="tokamak-only">Tokamak Edition</span><span class="material-only">Material</span><span class="pearl-only">Pearl</span><span class="fluent-only">Fluent</span></h1>
+            <p class="guide-intro"><span class="metro-only">Windows Phone 8 design for Solid Workbench.</span><span class="tokamak-only">A KDE-inspired design system for Solid Workbench.</span><span class="material-only">Android-inspired controls and tonal surfaces.</span><span class="pearl-only">An iOS-inspired take on Solid Workbench.</span><span class="fluent-only">A Windows-inspired workspace for Solid apps.</span></p>
             <div class="hero-actions">
               <a class="solid-button" href="#start"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#book-open"></use></svg>Get Started</a>
               <a class="solid-button" href="#examples"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg>Explore Apps</a>
@@ -172,12 +185,12 @@
               </div>
             </article>
           </div>
-          <div class="subhead"><h2 class="solid-section-title"><span class="tokamak-only">Materials</span><span class="metro-only">Foundations</span></h2><a href="#principles">Design principles</a></div>
+          <div class="subhead"><h2 class="solid-section-title"><span class="tokamak-only">Materials</span><span class="foundations-only">Foundations</span></h2><a href="#principles">Design principles</a></div>
           <div class="plates tokamak-only"><a href="#mat-Pastel"><span class="material m-Pastel"><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#layers"></use></svg></span></span><span>Pastel</span></a><a href="#mat-Frost"><span class="material m-Frost"><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud"></use></svg></span></span><span>Frost</span></a><a href="#mat-Glaze"><span class="material m-Glaze"><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#mouse-pointer"></use></svg></span></span><span>Glaze</span></a><a href="#mat-Veil"><span class="material m-Veil"><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#maximize"></use></svg></span></span><span>Veil</span></a></div>
-          <div class="plates metro-plates metro-only">
+          <div class="plates metro-plates foundations-only">
             <a href="#heading"><b>Aa</b><span>Typography</span></a>
             <a href="#accents"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#droplet"></use></svg><span>Accent colour</span></a>
-            <a href="#pivot"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#layout"></use></svg><span>Pivots</span></a>
+            <a href="#pivot"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#layout"></use></svg><span><span class="metro-only">Pivots</span><span class="tabs-only">Tabs</span></span></a>
             <a href="#semantic-zoom"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#maximize"></use></svg><span>Semantic zoom</span></a>
           </div>
           <dialog class="solid-form-dialog sample-dialog" id="create-folder" aria-labelledby="create-title">
@@ -192,10 +205,10 @@
         </section>
         <section class="guide-pattern" id="start">
           <h2 class="solid-section-title">Getting Started</h2>
-          <p class="guide-description">The same HTML supports both designs. Metro is the default. Choose a design in the header to compare components, then open an example app. The guide remembers your choice in this browser.</p>
+          <p class="guide-description">The same HTML supports all five designs. Metro is the default. Choose a design in the header to compare components, then open an example app. The guide remembers your choice in this browser.</p>
           <div class="solid-actions solid-actions-start downloads"><a class="solid-button solid-button-primary" href="/solid-design-kit.zip" download><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#download"></use></svg>Download UI Kit</a><a href="#examples" class="solid-button"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg>Example Apps</a></div>
           <h3>Symbol icons</h3>
-          <p>Use the same Feather names in both designs. Metro uses Feather. Tokamak uses original drawings based on the <a href="https://nicco.love/tokamak/design/#iconography">Tokamak icon guidelines</a>. Other symbols fall back to Feather.</p>
+          <p>Use the same Feather names in all five designs. Metro uses Feather. Tokamak uses original drawings based on the <a href="https://nicco.love/tokamak/design/#iconography">Tokamak icon guidelines</a>. Material uses Google’s rounded Material Icons, Pearl uses Ionicons and Fluent uses Fluent System Icons. Each sprite includes Feather fallbacks and ships with licence files.</p>
           <div class="icon-samples"><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#folder-plus"></use></svg>folder-plus</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#save"></use></svg>save</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>search</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud-off"></use></svg>cloud-off</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#upload-cloud"></use></svg>upload-cloud</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>alert-circle</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#check-circle"></use></svg>check-circle</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#user"></use></svg>user</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#settings"></use></svg>settings</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#calendar"></use></svg>calendar</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#mail"></use></svg>mail</span><span><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#book-open"></use></svg>book-open</span></div>
           <h3>First page</h3>
           <p>Unpack the kit and serve the folder over HTTP. Save this page next to its assets. The kit includes a working index page.</p>
@@ -208,6 +221,9 @@
   &lt;link rel="stylesheet" href="theds.css"&gt;
   &lt;link rel="stylesheet" href="workbench.css" data-solid-sheet="metro"&gt;
   &lt;link rel="stylesheet" href="workbench.tokamak.css" data-solid-sheet="tokamak" media="not all"&gt;
+  &lt;link rel="stylesheet" href="workbench.material.css" data-solid-sheet="material" media="not all"&gt;
+  &lt;link rel="stylesheet" href="workbench.pearl.css" data-solid-sheet="pearl" media="not all"&gt;
+  &lt;link rel="stylesheet" href="workbench.fluent.css" data-solid-sheet="fluent" media="not all"&gt;
 &lt;/head&gt;
 &lt;body class="solid-theme"&gt;
   &lt;main class="solid-app-content"&gt;
@@ -216,6 +232,9 @@
       &lt;select id="design" class="solid-control"&gt;
         &lt;option value="metro"&gt;Metro&lt;/option&gt;
         &lt;option value="tokamak"&gt;Tokamak&lt;/option&gt;
+        &lt;option value="material"&gt;Material&lt;/option&gt;
+        &lt;option value="pearl"&gt;Pearl&lt;/option&gt;
+        &lt;option value="fluent"&gt;Fluent&lt;/option&gt;
       &lt;/select&gt;
     &lt;/label&gt;
     &lt;label class="solid-switch-field"&gt;
@@ -239,7 +258,7 @@
 &lt;/html&gt;
 </code></pre></div>
           <h3>Moving an existing app</h3>
-          <p>Keep your existing <code>solid-theme</code> root, classes and layer order. For live switching, mark both stylesheet links as shown above and call <code>SolidWorkbenchDesign.setDesignLanguage("tokamak")</code> or pass <code>"metro"</code>. Keep application rules in <code>@layer page</code>.</p>
+          <p>Keep your existing <code>solid-theme</code> root, classes and layer order. For live switching, mark each available stylesheet as shown above and call <code>SolidWorkbenchDesign.setDesignLanguage("tokamak")</code> or pass <code>"metro"</code>, <code>"material"</code>, <code>"pearl"</code> or <code>"fluent"</code>. Keep application rules in <code>@layer page</code>.</p>
           <p>Keep <a href="#pivot">solid-pivot</a> for a fixed set of related views. Use a <a href="#list-detail">list and detail</a> layout when people need to search many destinations. An editable set of open documents needs a separate tab bar with close and reorder controls.</p>
         </section>
         <section class="guide-pattern" id="principles">
@@ -249,6 +268,22 @@
             <p>Let type lead. Give the page title room, keep the context small and use secondary text to distinguish similar items.</p>
             <p>Use one accent for actions and selection. Keep the surfaces flat, corners square and controls easy to reach.</p>
             <p>Try the <a href="#pivot">pivot headers</a> and <a href="#semantic-zoom">semantic zoom</a>. Switch to Tokamak on either page to see how the same links support a different interaction.</p>
+          </div>
+          <div class="material-only language-notes">
+            <h3>Material · Android</h3>
+            <p>Use a tonal background to group related work. Give the main action a filled button and keep secondary commands outlined. The active tab carries a short underline. Try changing the accent in Appearance to see how it tints the whole page.</p>
+            <p>Icons come from <a href="https://github.com/google/material-design-icons">Material Icons</a> in the rounded style.</p>
+          </div>
+          <div class="pearl-only language-notes">
+            <h3>Pearl · iOS</h3>
+            <p>Give each page a strong title. Group related rows on a single surface with fine separators, and use a segmented control to switch between views. Keep actions recognisable by their accent colour.</p>
+            <p>Open <a href="contacts.html">People</a> and scroll until the title contracts. Use the letter heading to jump to S. Select a contact, return to the list and choose New to see a task sheet on a narrow screen.</p>
+            <p>In <a href="preferences.html">Preferences</a>, switch between sections to see selected symbols fill in. Try Reduce motion in Accessibility. The symbols use <a href="https://ionic.io/ionicons">Ionicons</a>.</p>
+          </div>
+          <div class="fluent-only language-notes">
+            <h3>Fluent · Windows</h3>
+            <p>Use compact command bars and neutral panels to leave room for the work. Mark the current row with a short accent line. In a form, follow the focus line as you move between fields.</p>
+            <p>Try the <a href="files.html">Files app</a>. Symbols use <a href="https://github.com/microsoft/fluentui-system-icons">Fluent System Icons</a>.</p>
           </div>
           <div class="tokamak-only language-notes">
           <h3>Tokamak · KDE</h3>
@@ -314,7 +349,7 @@
 <section class="guide-pattern" id="heading">
     <p class="solid-context">Foundations</p>
     <h2 class="solid-section-title">Typography</h2>
-    <p class="guide-description"><span class="metro-only">Use a small uppercase context above a large, light page title. Preserve the spelling of names and user content.</span><span class="tokamak-only">Name the current place in a clear heading. A smaller context line helps distinguish records with similar names. Keep the original spelling of names and file titles.</span></p>
+    <p class="guide-description"><span class="metro-only">Use a small uppercase context above a large, light page title. Preserve the spelling of names and user content.</span><span class="tabs-only">Name the current place in a clear heading. A smaller context line helps distinguish records with similar names. Keep the original spelling of names and file titles.</span></p>
     <div class="guide-specimen"><header>
   <p class="solid-context">Address book</p>
   <h2 class="solid-title">people</h2>
@@ -862,8 +897,8 @@
   </section>
 <section class="guide-pattern" id="pivot">
     <p class="solid-context">Navigation</p>
-    <h2 class="solid-section-title"><span class="metro-only">Pivots</span><span class="tokamak-only">Tabs</span></h2>
-    <p class="guide-description"><span class="metro-only">Use large, light pivot headings for related views. Choose a heading, swipe, or use the arrow keys to switch panels.</span><span class="tokamak-only">Switch between related views of one subject. The existing solid-pivot links become fixed navigation tabs. Use Left, Right, Home or End. On narrow screens page tabs move below the content. Keep a single view unlabelled by a redundant tab.</span></p>
+    <h2 class="solid-section-title"><span class="metro-only">Pivots</span><span class="tabs-only">Tabs</span></h2>
+    <p class="guide-description"><span class="metro-only">Use large, light pivot headings for related views. Choose a heading, swipe, or use the arrow keys to switch panels.</span><span class="tabs-only">Switch between related views of one subject. The existing solid-pivot links become fixed navigation tabs. Use Left, Right, Home or End. On narrow screens page tabs move below the content. Keep a single view unlabelled by a redundant tab.</span></p>
     <div class="guide-specimen"><div class="solid-pivot">
   <nav class="solid-pivot-headers" aria-label="Settings">
     <a class="solid-pivot-header" href="#settings-general">general</a>
@@ -1013,7 +1048,7 @@
 <section class="guide-pattern" id="command-bar">
     <p class="solid-context">Navigation</p>
     <h2 class="solid-section-title">Command Bar</h2>
-    <p class="guide-description"><span class="metro-only">Keep frequent actions visible. The application bar stacks icons above short labels. Use More for occasional commands.</span><span class="tokamak-only">Group frequent actions on a toolbar. Use icons with short labels, keep unavailable commands in place and move occasional actions to More. On compact screens the app bar sits within thumb reach.</span></p>
+    <p class="guide-description"><span class="metro-only">Keep frequent actions visible. The application bar stacks icons above short labels. Use More for occasional commands.</span><span class="tabs-only">Group frequent actions on a toolbar. Use icons with short labels, keep unavailable commands in place and move occasional actions to More. On compact screens the app bar sits within thumb reach.</span></p>
     <div class="guide-specimen"><nav class="solid-command-bar" aria-label="Apps">
   <a class="solid-command" href="contacts.html">People</a>
   <a class="solid-command" href="bookmarks.html">Bookmarks</a>
@@ -2998,7 +3033,7 @@
 <section class="guide-pattern" id="panel">
     <p class="solid-context">Feedback</p>
     <h2 class="solid-section-title">Panels and Dialogs</h2>
-    <p class="guide-description">Use a panel for related controls. Open a modal dialog when a decision must be made before continuing. Frost separates the dialog from the page and Veil softens the blocked content.</p>
+    <p class="guide-description">Use a panel for related controls. Open a modal dialog when a decision must be made before continuing. Keep the active dialog distinct from the surrounding page.</p>
     <div class="guide-specimen"><details class="solid-panel solid-panel-docked" open>
   <summary class="solid-disclosure">Reading preferences</summary>
   <div class="solid-panel-content">
@@ -3265,7 +3300,7 @@
 <section class="guide-pattern" id="app">
     <p class="solid-context">Applications</p>
     <h2 class="solid-section-title">App Shell</h2>
-    <p class="guide-description"><span class="metro-only">Keep the page title prominent and common commands within reach in the bottom bar. The corner holds account and window controls.</span><span class="tokamak-only">Keep the title and context visible above the content. On wide screens use a top toolbar for shell actions. Keep commands for a single pane inside that pane. The account controls stay at the top right.</span></p>
+    <p class="guide-description"><span class="metro-only">Keep the page title prominent and common commands within reach in the bottom bar. The corner holds account and window controls.</span><span class="tabs-only">Keep the title and context visible above the content. On wide screens use a top toolbar for shell actions. Keep commands for a single pane inside that pane. The account controls stay at the top right.</span></p>
     <div class="guide-specimen"><iframe class="guide-frame" src="contacts.html" title="Contacts example in the app shell"></iframe></div>
     <details class="guide-code"><summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg> View HTML</summary><button class="solid-button" data-copy><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button><pre><code>&lt;body class="solid-theme solid-app"&gt;
   &lt;div class="solid-app-corner"&gt;
