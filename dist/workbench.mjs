@@ -2392,6 +2392,7 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
 @property --solid-accent { syntax: '<color>'; inherits: true; initial-value: #0050ef; }
 @property --solid-on-accent { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
 @property --solid-accent-text { syntax: '<color>'; inherits: true; initial-value: #0050ef; }
+@property --solid-focus { syntax: '<color>'; inherits: true; initial-value: #1a1a1a; }
 @property --solid-error { syntax: '<color>'; inherits: true; initial-value: #c50f00; }
 
 @layer theme {
@@ -2504,6 +2505,19 @@ var css = { "solid-theme": `@layer reset, setup, theme, base, component, page, u
   /* New views slide up into place. */
   @keyframes solid-enter {
     from { opacity: 0; translate: 0 1rem; }
+  }
+}
+
+@layer component {
+  /* Keep the accent hue in a lightness range that separates the mark
+     from both the text and the surface. Limit chroma to reduce clipping. */
+  .solid-prose :is(caption, figcaption) mark {
+    color: light-dark(black, white);
+    background-color: light-dark(
+      lch(from var(--solid-accent) 55 min(c, 40) h),
+      lch(from color-mix(in srgb, var(--solid-accent) 65%, black)
+        clamp(41, l, 47) min(c, 34) h)
+    );
   }
 }
 

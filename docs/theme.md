@@ -40,3 +40,11 @@ Accessibility and density overrides follow the same pattern on `solid-theme` or 
 Registered colours resolve `light-dark()` on the theme element so text boxes (which use `color-scheme: light` in both modes) still receive dark-mode values where needed, and `--solid-accent-text` can be derived from the chosen accent.
 
 All `--ds-*` references stay inside `src/theme.css`; components use `--solid-*` tokens. Values from Windows Phone 8 that fall short of WCAG AA contrast (such as subtle text and white on cyan) are adjusted here.
+
+## Metro and Material contrast checks
+
+Run the [browser contrast checks](../scripts/contrast-check.html) from the development server. They measure highlighted photo captions, the selected Compare command and the email field's keyboard focus outline in both modes, with and without increased contrast, using the default and named accents. The checks cover flat backgrounds in these examples. Custom accents and other surfaces need separate testing.
+
+In both designs a highlighted caption uses black text in light mode and white text in dark mode. Material mixes some main text colour into selected command labels to keep them distinct from the tinted selection. Metro resolves the focus colour on the theme so a light input on a dark page keeps a visible outer ring.
+
+Caption highlights take their hue from the accent. The styles limit lightness and chroma in LCH so the text stays readable against the highlight (4.5:1 minimum) and the highlight stands out against the surrounding surface (3:1 design target). Metro dark starts from a 65% accent tint over black. Material dark uses a lighter highlight to stand out against its tinted surface. Native text selection remains under browser control.

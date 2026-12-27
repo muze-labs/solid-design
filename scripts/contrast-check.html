@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Metro and Material contrast checks</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 1rem auto; padding: 0 1rem; max-width: 62rem; font: 1rem/1.5 system-ui; }
+  section { overflow: auto; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { padding: .3rem .6rem; text-align: left; border-bottom: 1px solid #999; }
+  .below { font-weight: bold; color: #962509; background: #fff1eb; }
+  iframe { width: 100%; border: 0; }
+</style>
+<h1>Metro and Material contrast checks</h1>
+<p role="status">Running…</p>
+<p>Text needs 4.5:1 against its highlight. We also aim for 3:1 between the highlight
+and its surroundings. “Below” marks pairs that miss their target.</p>
+<section aria-label="Caption results">
+<table>
+<thead><tr><th>Design</th><th>Mode</th><th>High contrast</th><th>Accent</th>
+<th>Text</th><th>Highlight</th></tr></thead>
+<tbody></tbody>
+</table>
+</section>
+<iframe title="Component guide" width="1000" height="600"></iframe>
+<script type="module">
+const status = document.querySelector('[role=status]');
+const frame = document.querySelector('iframe');
+const loaded = new Promise(resolve => frame.addEventListener('load', resolve, {once:true}));
+frame.src = '/examples/#prose';
+await loaded;
+const win = frame.contentWindow;
+const doc = frame.contentDocument;
+const root = doc.documentElement;
+const accents = [...doc.querySelectorAll('#accents [data-accent]')].map(b => b.dataset.accent);
+const pixel = document.createElement('canvas').getContext('2d', {willReadFrequently:true});
+
+// Let the browser resolve mixed colours and paint translucent fills over
+// the guide's actual surfaces. These specimens have flat backgrounds.
+function luminance() {
+  const rgb = pixel.getImageData(0, 0, 1, 1).data.slice(0, 3);
+  const [r, g, b] = Array.from(rgb, channel => {
+    const v = channel / 255;
+    return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  });
+  return .2126 * r + .7152 * g + .0722 * b;
+}
+function paint(colour) {
+  pixel.fillStyle = colour;
+  pixel.fillRect(0, 0, 1, 1);
+}
+const results = document.querySelector('tbody');
+let count = 0;
+let faint = 0;
+const failures = [];
+function showPair(row, ratio, target) {
+  const cell = row.insertCell();
+  cell.textContent = ratio.toFixed(2) + ':1';
+  if (ratio < target) {
+    cell.className = 'below';
+    cell.textContent += ' · Below';
+  }
+}
+function check(selector, property, minimum) {
+  const item = doc.querySelector(selector);
+  const layers = [];
+  const start = property === 'color' ? item : item.parentElement;
+  for (let node = start; node; node = node.parentElement) {
+    layers.unshift(win.getComputedStyle(node).backgroundColor);
+  }
+  paint('white');
+  layers.forEach(paint);
+  const background = luminance();
+  paint(win.getComputedStyle(item)[property]);
+  const foreground = luminance();
+  const ratio = (Math.max(background, foreground) + .05) /
+    (Math.min(background, foreground) + .05);
+  if (ratio < minimum) {
+    if (property === 'backgroundColor') {
+      faint++;
+    } else {
+      failures.push([root.dataset.solidDesign, root.className, selector,
+        property, ratio.toFixed(2), 'below', minimum].join(' '));
+    }
+  }
+  count++;
+  return ratio;
+}
+
+try {
+  if (accents.length < 21) throw new Error('Missing guide accents');
+  const style = doc.createElement('style');
+  style.textContent = '* { transition: none !important; animation: none !important; }';
+  doc.head.append(style);
+  for (const design of ['metro', 'material']) {
+    win.SolidWorkbenchDesign.setDesignLanguage(design, doc);
+    // Chrome can still be using the previous sheet in the switching task.
+    // Wait for the new design's target size before measuring the palette.
+    const expected = design === 'metro' ? '2.75rem' : '2.625rem';
+    const target = () => win.getComputedStyle(doc.body)
+      .getPropertyValue('--solid-target').trim();
+    for (let i = 0; i < 120 && target() !== expected; i++) {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    }
+    if (target() !== expected) throw new Error('Styles did not switch to ' + design);
+    for (const mode of ['light', 'dark']) {
+      for (const accent of ['', ...accents]) {
+        root.className = 'ds-' + mode + 'mode';
+        if (accent) root.classList.add('solid-accent-' + accent);
+        doc.querySelector('#field-email').focus({preventScroll:true});
+        for (const high of [false, true]) {
+          root.classList.toggle('solid-high-contrast', high);
+          const text = check('#prose figcaption mark', 'color', 4.5);
+          const fill = check('#prose figcaption mark', 'backgroundColor', 3);
+          const row = results.insertRow();
+          for (const value of [design, mode, high ? 'on' : 'off', accent || 'default']) {
+            row.insertCell().textContent = value;
+          }
+          showPair(row, text, 4.5);
+          showPair(row, fill, 3);
+          check('#comparison [data-solid-view-change=both][aria-pressed=true]', 'color', 4.5);
+          check('#field-email:focus-visible', 'outlineColor', 3);
+        }
+      }
+    }
+  }
+  status.textContent = count + ' checks · ' + failures.length +
+    ' text or focus failures · ' + faint + ' highlights below 3:1 out of ' +
+    results.rows.length + '.';
+  for (const failure of failures) {
+    const note = document.createElement('p');
+    note.textContent = failure;
+    status.append(note);
+  }
+} catch (error) {
+  status.textContent = 'Failed · ' + error.message;
+  console.error(error);
+}
+</script>
+</html>
