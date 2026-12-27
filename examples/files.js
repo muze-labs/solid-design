@@ -21,7 +21,7 @@
   };
   let at = fromUrl();
   const esc = F.escape;
-  const commandIcon = name => `<svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
+  const commandIcon = name => `<svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${name}"></use></svg>`;
 
   // Pin to home: a widget on the current workspace's home screen, for each
   // embed the apps offer of this file or folder (embeds.js).

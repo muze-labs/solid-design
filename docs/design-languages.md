@@ -14,44 +14,44 @@ These are independent adaptations. All five retain the same Semantic Zoom behavi
 
 ## Integrating an app
 
-Load The DS first. Mark each design's stylesheet so the switch can activate it. Keep app-specific styles shared wherever possible. If the app has separate styles for each design, use the same pair of attributes for those links.
+For a fixed design, link its CSS and sprite directly. For a switcher, put these links in the head after The DS. The browser can download a stylesheet even when its media query does not match, so keep the URL in `data-solid-href` until the user needs it.
 
 ```html
 <link rel="stylesheet" href="/theds.css">
-<link rel="stylesheet" href="/dist/workbench.css" data-solid-sheet="metro">
-<link rel="stylesheet" href="/dist/workbench.tokamak.css" data-solid-sheet="tokamak" media="not all">
-<link rel="stylesheet" href="/dist/workbench.material.css" data-solid-sheet="material" media="not all">
-<link rel="stylesheet" href="/dist/workbench.pearl.css" data-solid-sheet="pearl" media="not all">
-<link rel="stylesheet" href="/dist/workbench.fluent.css" data-solid-sheet="fluent" media="not all">
+<noscript><link rel="stylesheet" href="/dist/workbench.css"></noscript>
+<link rel="stylesheet" data-solid-href="/dist/workbench.css" data-solid-sheet="metro">
+<link rel="stylesheet" data-solid-href="/dist/workbench.tokamak.css" data-solid-sheet="tokamak">
+<link rel="stylesheet" data-solid-href="/dist/workbench.material.css" data-solid-sheet="material">
+<link rel="stylesheet" data-solid-href="/dist/workbench.pearl.css" data-solid-sheet="pearl">
+<link rel="stylesheet" data-solid-href="/dist/workbench.fluent.css" data-solid-sheet="fluent">
 <script src="/dist/workbench.js"></script>
+<script>
+  const design = SolidWorkbenchDesign
+  design.setDesignLanguage('tokamak').catch(console.error)
+</script>
 ```
 
-```js
-const design = SolidWorkbenchDesign
-design.setDesignLanguage('tokamak')
-design.getDesignLanguage() // 'tokamak'
-design.setDesignLanguage('metro')
-```
+Call the setter in the head with the initial preference so it can select the sprite before the body is parsed. For later choices, use `await design.setDesignLanguage('pearl')`. The current design stays active until every selected sheet loads. A failed load rejects the promise and allows a retry. The most recent request wins. Superseded calls resolve to `undefined`. Loaded sheets stay available for the lifetime of the document. Ordinary links with `href` retain the synchronous API.
 
-The same functions are named exports from `dist/workbench.mjs`. They accept an optional document as the last argument. The setter changes the media of marked links, sets `data-solid-design` on the document element, selects the icon set and emits `solid-design-change` on the document with `detail.language` and `detail.previous`. The current DOM stays mounted. Call the setter in each app document. The optional example code in `js/example-design.mjs` shows how to share the preference across tabs.
+The same functions are named exports from `dist/workbench.mjs`. They accept an optional document as the last argument. The setter changes the media of marked sheets, sets `data-solid-design` on the document element, selects the icon set and emits `solid-design-change` on the document with `detail.language` and `detail.previous`. The current DOM stays mounted. Call the setter in each app document. The optional example code in `js/example-design.mjs` shows how to share the preference across tabs.
 
 Offer only the styles you ship. The exported `designLanguages` object maps IDs to sprite basenames. One marked link per offered design names its complete stylesheet. A supporting app stylesheet may list multiple IDs, such as `data-solid-sheet="tokamak material pearl fluent"`. Unmarked links stay active. Unknown identifiers fall back to Metro. When marked links exist, a missing design sheet throws before changing the current selection.
 
-For hosts that manage CSS directly, each module exports a `css` object with the same component keys. Use `dist/workbench.mjs` for Metro and `dist/<id>.mjs` for the others. Install the selected sheets in your host and call the setter to update behaviour and icons. Shadow roots need their own styles and sprite handling.
+For hosts that manage CSS directly, each module exports a `css` object with the same component keys. Import `css` from `dist/<id>.mjs` for the chosen design. Metro now lives in `dist/metro.mjs` (package subpath `./metro`). Both standard scripts omit embedded CSS. Install the selected sheets in your host and call the setter to update behaviour and icons. Shadow roots need their own styles and sprite handling.
 
 Each CSS bundle stands alone. The build starts with Metro, applies Tokamak’s responsive shell and component rules, then derives each of the three other editions separately. In a theme folder, `button.css` replaces the inherited button sheet and `button.extra.css` extends it. Some components such as the sync indicators use shared rules with the current design’s colour and spacing tokens.
 
 ## Icons
 
-Serve the selected sprites from the same directory on the app's origin. Existing markup works unchanged.
+Serve the selected sprites from the same directory on the app's origin. With deferred design links, use `data-solid-href` on SVG references too. This prevents a speculative Feather download. For static HTML without JavaScript, use ordinary `href` pointing to the chosen sprite.
 
 ```html
 <svg class="ds-icon ds-icon-feather" aria-hidden="true">
-  <use href="/assets/feather-icons.svg#folder-plus"></use>
+  <use data-solid-href="/assets/feather-icons.svg#folder-plus"></use>
 </svg>
 ```
 
-The switch preserves the directory and symbol name. In every design except Metro, a document observer also adapts newly inserted icons and changes to a use element's href. Returning to Metro disconnects the observer. Other sprite filenames and inline fragment references stay untouched. To override just the icons, call `setIconSet('feather')` or pass any other sprite basename after selecting a design. The next design change restores the matching set.
+The switch preserves the directory and symbol name. A document observer resolves deferred URLs on insertion and adapts changes to existing references. With ordinary stylesheet links it runs only for designs other than Metro. Other sprite filenames and inline fragment references stay untouched. To override just the icons, call `setIconSet('feather')` or pass any other sprite basename after selecting a design. The next design change restores the matching set.
 
 The Tokamak sprite has the same 276 IDs as Feather. It combines 128 original drawings inspired by the [proposal](https://nicco.love/tokamak/design/) with 148 Feather fallbacks. These drawings are independent of KDE. Preserve the Feather licence when distributing any sprite. Add artwork in `scripts/icons.mjs` and rebuild. The generator keeps the original symbol wherever a replacement is absent.
 

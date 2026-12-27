@@ -9,7 +9,7 @@
   const params = new URLSearchParams(location.search);
   const inDialog = document.documentElement.classList.contains('share-in-dialog');
   const esc = value => String(value ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const icon = (name, extra = '') => `<svg class="ds-icon ds-icon-feather${extra}" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
+  const icon = (name, extra = '') => `<svg class="ds-icon ds-icon-feather${extra}" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${name}"></use></svg>`;
   const level = id => S.LEVELS[id]?.label || id;
   const first = name => name.split(' ')[0];
 

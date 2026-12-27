@@ -123,14 +123,13 @@ All components work without JavaScript using native HTML and CSS. To add progres
 ```
 
 ```js
-import { init, notify, closeDialog, placeFloatingBar, removeWithUndo, css } from './dist/workbench.mjs';
+import { init, notify, closeDialog, placeFloatingBar, removeWithUndo } from './dist/workbench.mjs';
 
 init(document);
-console.log(css['solid-grouped-list']);
 ```
 
 - Call `init(container)` again after inserting new markup; each component is wired once.
-- `css` exports the ordered, namespaced CSS strings (`solid-theme`, `solid-accents`, …) for consumers that compose CSS in JavaScript, like The DS. `init()` does not load stylesheets.
+- For CSS strings, use `import { css } from "./dist/metro.mjs"` or the [selected design module](docs/design-languages.md). This replaces the former `workbench.mjs` CSS export and `SolidWorkbenchDesign.css`. Each module exports the ordered, namespaced CSS strings (`solid-theme`, `solid-accents`, …) for consumers that compose CSS in JavaScript, like The DS. `init()` does not load stylesheets.
 - Details for each enhancement and helper (`notify`, `closeDialog`, `placeFloatingBar`, `removeWithUndo`) are in the corresponding component file under [docs/](docs/README.md).
 
 ## Build and edit

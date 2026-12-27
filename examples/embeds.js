@@ -34,7 +34,7 @@
   const F = window.SolidFiles;
   const Z = window.SolidZett;
   const esc = text => String(text ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-  const icon = name => `<svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
+  const icon = name => `<svg class="ds-icon ds-icon-feather" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${name}"></use></svg>`;
   const SIZES = ['small', 'medium', 'wide', 'large'];
 
   // The embed pages live on another origin, as an app's would: here the
@@ -232,7 +232,7 @@
     channel.port1.onmessage = ({ data }) => {
       if (data.type === 'hello') {
         if (data.embed !== name) return;
-        send({ type: 'grant', show: { source, item }, read: data.wants?.includes('read') ? granted : [], open: Boolean(data.wants?.includes('open')) });
+        send({ type: 'grant', design: SolidExampleDesign.get(), show: { source, item }, read: data.wants?.includes('read') ? granted : [], open: Boolean(data.wants?.includes('open')) });
       } else if (data.type === 'read') {
         // Only what was granted; a pretend network takes a moment.
         const allowed = granted.includes(data.address);
@@ -260,6 +260,13 @@
   // loading, the rest, three at a time. A sliver at the edge, such as the
   // next home screen peeking in, is not on screen.
   const frames = new Set();
+  document.addEventListener('solid-design-change', ({detail}) => {
+    for (const frame of frames) {
+      if (frame.isConnected) {
+        frame.solidPort?.postMessage({type: 'changed', design: detail.language});
+      }
+    }
+  });
   const onScreen = new Set();
   const measured = new WeakSet();
   const seen = new IntersectionObserver(entries => {

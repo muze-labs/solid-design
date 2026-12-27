@@ -22,10 +22,10 @@
   const waiting = () => signedIn() && (state() !== 'connected' || offline()) ? 2 : 0;
   const set = (key, value) => value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value);
 
-  const icon = name => `<svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
-  const syncIcon = name => `<svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
+  const icon = name => `<svg class="ds-icon ds-icon-feather" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${name}"></use></svg>`;
+  const syncIcon = name => `<svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${name}"></use></svg>`;
   const alertHTML = (kind, iconName, title, text, action = '') =>
-    `<div class="solid-alert solid-alert-${kind}" role="status"><svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${iconName}"></use></svg><div class="solid-alert-body"><p class="solid-alert-title">${title}</p><p class="solid-alert-text">${text}</p></div>${action && `<div class="solid-alert-actions">${action}</div>`}</div>`;
+    `<div class="solid-alert solid-alert-${kind}" role="status"><svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${iconName}"></use></svg><div class="solid-alert-body"><p class="solid-alert-title">${title}</p><p class="solid-alert-text">${text}</p></div>${action && `<div class="solid-alert-actions">${action}</div>`}</div>`;
   const row = (action, verb, note) => `<li><button type="button" class="solid-row" data-action="${action}">${verb}<span class="solid-row-note">${note}</span></button></li>`;
   const changes = n => `${n} change${n === 1 ? '' : 's'}`;
 

@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Account · Solid Workbench</title>
   <link rel="stylesheet" href="theds.css">
-  <link rel="stylesheet" href="../dist/workbench.css" data-solid-sheet="metro">
-  <link rel="stylesheet" href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak" media="not all">
-  <link rel="stylesheet" href="../dist/workbench.material.css" data-solid-sheet="material" media="not all">
-  <link rel="stylesheet" href="../dist/workbench.pearl.css" data-solid-sheet="pearl" media="not all">
-  <link rel="stylesheet" href="../dist/workbench.fluent.css" data-solid-sheet="fluent" media="not all">
+  <noscript><link rel="stylesheet" href="../dist/workbench.css"></noscript>
+  <link rel="stylesheet" data-solid-href="../dist/workbench.css" data-solid-sheet="metro">
+  <link rel="stylesheet" data-solid-href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak">
+  <link rel="stylesheet" data-solid-href="../dist/workbench.material.css" data-solid-sheet="material">
+  <link rel="stylesheet" data-solid-href="../dist/workbench.pearl.css" data-solid-sheet="pearl">
+  <link rel="stylesheet" data-solid-href="../dist/workbench.fluent.css" data-solid-sheet="fluent">
   <link rel="stylesheet" href="account.css">
   <script src="../dist/example-design.js"></script>
   <script>
@@ -67,7 +68,7 @@
     </div>
     <nav class="solid-command-bar solid-app-bar" aria-label="Account">
       <div class="solid-menu-scope">
-        <button type="button" class="solid-command solid-menu-trigger" popovertarget="account-example"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-horizontal"></use></svg>more</button>
+        <button type="button" class="solid-command solid-menu-trigger" popovertarget="account-example"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#more-horizontal"></use></svg>more</button>
         <div class="solid-menu" id="account-example" popover>
           <p class="solid-menu-heading" id="account-example-heading">try it in this example</p>
           <ul role="list" aria-labelledby="account-example-heading">
@@ -117,7 +118,7 @@
       </header>
       <div class="solid-app-content">
         <p>Your sign-in at login.sam.example has ended, so your pod can't take changes from this device for now.</p>
-        <p class="solid-sync solid-sync-pending"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#upload-cloud"></use></svg><span class="solid-sync-text">2 changes are kept on this device, and sync once you sign in</span></p>
+        <p class="solid-sync solid-sync-pending"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#upload-cloud"></use></svg><span class="solid-sync-text">2 changes are kept on this device, and sync once you sign in</span></p>
         <p class="solid-actions solid-actions-start">
           <button type="button" class="solid-button solid-button-primary" data-sign-in="sam">Sign in</button>
           <button type="button" class="solid-button" data-account-close>Not now</button>
@@ -140,9 +141,9 @@
         <p class="account-lead">Workbench keeps your things, such as contacts, files and notes, in a pod: storage on the web that is yours.</p>
         <p>You choose who keeps your pod and who may see what in it. Any Solid app can work with it, and Workbench keeps nothing itself.</p>
         <ul class="solid-list account-ways">
-          <li><button type="button" class="solid-row" data-go="signin"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#log-in"></use></svg>sign in<span class="solid-row-note">with the pod you have</span></button></li>
-          <li><button type="button" class="solid-row" data-go="getpod"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#plus-circle"></use></svg>get a pod<span class="solid-row-note">choose who keeps your things</span></button></li>
-          <li><button type="button" class="solid-row" data-account-local><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#hard-drive"></use></svg>not now<span class="solid-row-note">start on this device, and move your things to a pod later</span></button></li>
+          <li><button type="button" class="solid-row" data-go="signin"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#log-in"></use></svg>sign in<span class="solid-row-note">with the pod you have</span></button></li>
+          <li><button type="button" class="solid-row" data-go="getpod"><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#plus-circle"></use></svg>get a pod<span class="solid-row-note">choose who keeps your things</span></button></li>
+          <li><button type="button" class="solid-row" data-account-local><svg class="ds-icon ds-icon-feather solid-row-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#hard-drive"></use></svg>not now<span class="solid-row-note">start on this device, and move your things to a pod later</span></button></li>
         </ul>
       </div>
     </div>

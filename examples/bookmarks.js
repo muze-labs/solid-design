@@ -14,7 +14,7 @@
   const S = window.SolidSharing;
   const C = window.SolidContacts;
   const esc = text => String(text ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-  const icon = (name, className = 'solid-row-icon') => `<svg class="ds-icon ds-icon-feather ${className}" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
+  const icon = (name, className = 'solid-row-icon') => `<svg class="ds-icon ds-icon-feather ${className}" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${name}"></use></svg>`;
   const read = (key, fallback) => {
     try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
   };

@@ -19,7 +19,7 @@
   const items = document.querySelector('[data-nb-items]');
   const master = document.getElementById('notebooks');
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
-  const commandIcon = name => `<svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
+  const commandIcon = name => `<svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${name}"></use></svg>`;
 
   const STUDIO = 'https://studio.example/';
   const ref = name => `<a class="nb-ref" contenteditable="false" data-ref="${name}"></a>`;
@@ -154,7 +154,7 @@
     const embed = E.forView(cell.view);
     if (node && embed && sizeOf(cell) !== 'full') return `<div class="solid-embed-box" data-size="${sizeOf(cell)}">${E.frame(embed, { source: cell.source })}</div>`;
     if (!node || !cell.view) return `<div class="solid-alert solid-alert-warning nb-denied" role="status">
-        <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#lock"></use></svg>
+        <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#lock"></use></svg>
         <div class="solid-alert-body"><p class="solid-alert-title">${esc(fileName(cell.source))} is not shared with you</p><p class="solid-alert-text">It is at ${esc(cell.source.replace(/^https:\/\//, ''))}. Ask its owner for access to see it here.</p></div>
       </div>`;
     const frame = (src, title) => `<div class="solid-view nb-frame" data-solid-view="loading"><iframe class="solid-view-frame" title="${esc(title)}" data-src="${esc(src)}"></iframe><div class="solid-view-loading"><div class="solid-progress" aria-hidden="true"><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span><span class="solid-progress-dot"></span></div><p class="solid-status">loading ${esc(title.toLowerCase())}…</p></div></div>`;
@@ -172,7 +172,7 @@
   // kept until you choose. Yours counts until then, as it is what you see.
   function conflictHTML(cell) {
     return `<div class="nb-conflict" role="group" aria-label="${esc(cell.name)} changed in two places">
-      <p class="nb-conflict-mark"><span class="solid-sync solid-sync-conflict"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-triangle"></use></svg><span class="solid-sync-text">changed in two places</span></span></p>
+      <p class="nb-conflict-mark"><span class="solid-sync solid-sync-conflict"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#alert-triangle"></use></svg><span class="solid-sync-text">changed in two places</span></span></p>
       <div class="solid-actions solid-actions-start">
         <button type="button" class="solid-button" data-nb-keep="mine">Keep ${esc(cell.value)}<span class="nb-conflict-note">yours, ${esc(cell.mine.when)}</span></button>
         <button type="button" class="solid-button" data-nb-keep="theirs">Keep ${esc(cell.theirs.value)}<span class="nb-conflict-note">${esc(cell.theirs.by)}, ${esc(cell.theirs.when)}</span></button>
@@ -183,7 +183,7 @@
   // conflict, or that it didn't load.
   function bannerHTML(nb) {
     const alert = (kind, iconName, title, text, actions = '') => `<div class="solid-alert${kind === 'info' ? '' : ` solid-alert-${kind}`} nb-banner" role="status" data-nb-banner>
-      <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${iconName}"></use></svg>
+      <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${iconName}"></use></svg>
       <div class="solid-alert-body"><p class="solid-alert-title">${title}</p><p class="solid-alert-text">${text}</p></div>
       ${actions ? `<div class="solid-alert-actions">${actions}</div>` : ''}
     </div>`;
@@ -194,7 +194,7 @@
     return '';
   }
 
-  const mark = (kind, iconName, text) => `<span class="solid-sync solid-sync-${kind}"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${iconName}"></use></svg><span class="solid-sync-text">${text}</span></span>`;
+  const mark = (kind, iconName, text) => `<span class="solid-sync solid-sync-${kind}"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${iconName}"></use></svg><span class="solid-sync-text">${text}</span></span>`;
   function statusHTML(nb) {
     if (STATE === 'offline') return mark('offline', 'cloud-off', 'offline · waiting to sync');
     if (STATE === 'recovered' && nb?.id === 'opening') return mark('pending', 'upload-cloud', '2 changes waiting to sync');
@@ -312,7 +312,7 @@
       <details class="solid-group" data-solid-group data-group="${id}" aria-labelledby="nb-group-${id}"${opened.has(id) || failed ? ' open' : ''}>
         <summary><h2 class="solid-group-title" id="nb-group-${id}">${esc(collection.name)}</h2><span class="solid-group-count">${list.length}</span></summary>
         ${failed ? `<div class="solid-alert solid-alert-warning nb-collection-alert" role="status">
-          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud-off"></use></svg>
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#cloud-off"></use></svg>
           <div class="solid-alert-body"><p class="solid-alert-title">${esc(collection.name)} didn't load</p><p class="solid-alert-text">atelier-zuid.example doesn't answer. These are the copies on this device, from ${esc(list[0]?.edited || 'before')}.</p></div>
           <div class="solid-alert-actions"><a class="solid-button" href="notebook.html">Try again</a></div>
         </div>` : ''}

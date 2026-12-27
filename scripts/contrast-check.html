@@ -94,7 +94,7 @@ try {
   style.textContent = '* { transition: none !important; animation: none !important; }';
   doc.head.append(style);
   for (const design of ['metro', 'material']) {
-    win.SolidWorkbenchDesign.setDesignLanguage(design, doc);
+    await win.SolidWorkbenchDesign.setDesignLanguage(design, doc);
     // Chrome can still be using the previous sheet in the switching task.
     // Wait for the new design's target size before measuring the palette.
     const expected = design === 'metro' ? '2.75rem' : '2.625rem';

@@ -10,7 +10,7 @@
 (() => {
   const F = window.SolidFiles;
   const esc = F.escape;
-  const commandIcon = name => `<svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
+  const commandIcon = name => `<svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${name}"></use></svg>`;
 
   // A file's text: what it says, or for linked data its Turtle.
   const textOf = (node, address) => node.text || (F.typeOf(node) === 'text/turtle' ? F.source(node, address) : '');
@@ -57,7 +57,7 @@
         <p class="solid-status">loading ${esc(title.toLowerCase())}…</p>
       </div>
       <div class="solid-alert solid-alert-error solid-view-failed">
-        <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+        <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#alert-circle"></use></svg>
         <div class="solid-alert-body"><p class="solid-alert-title">${esc(title)} could not be shown</p><p class="solid-alert-text">${esc(failText)}</p></div>
         <div class="solid-alert-actions">
           <button type="button" class="solid-button" data-view-retry>Try again</button>
@@ -109,7 +109,7 @@
       </div>
       <div class="solid-search-bar files-find" hidden>
         <div class="solid-search">
-          <svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>
+          <svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#search"></use></svg>
           <input class="solid-control solid-search-input" type="search" autocomplete="off" aria-label="Find in ${esc(node.name)}" data-files-find-input>
         </div>
         <p class="solid-status" role="status" data-files-find-status></p>

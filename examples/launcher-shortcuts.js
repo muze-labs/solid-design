@@ -7,7 +7,7 @@
 (() => {
   const home = document.getElementById('screens');
   const esc = text => String(text).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-  const commandIcon = name => `<svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
+  const commandIcon = name => `<svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${name}"></use></svg>`;
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
   const A = 'images/apps/';
 
@@ -131,7 +131,7 @@
     colourBox.innerHTML = `<fieldset class="solid-colour-picker"><legend class="solid-legend">Colour</legend><div class="solid-colours">
       ${PALETTE.map(([label, hex]) => tile(label, hex)).join('')}
       ${custom && !PALETTE.some(([, hex]) => hex === custom) ? tile(custom, custom, ' solid-colour-added') : ''}
-      <label class="solid-colour solid-colour-other" title="Other colour…"><input type="color" aria-label="Other colour…"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#plus"></use></svg></label>
+      <label class="solid-colour solid-colour-other" title="Other colour…"><input type="color" aria-label="Other colour…"><svg class="ds-icon ds-icon-feather" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#plus"></use></svg></label>
     </div></fieldset>`;
     SolidWorkbenchDesign.init(colourBox);
     const preview = dialog.querySelector('[data-preview-cell]');

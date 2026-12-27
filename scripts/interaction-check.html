@@ -33,7 +33,7 @@ async function page(id) {
   check(find('#' + id).hasAttribute('data-current'), id + ' is open');
 }
 async function run(theme) {
-  win.SolidWorkbenchDesign.setDesignLanguage(theme, doc);
+  await win.SolidWorkbenchDesign.setDesignLanguage(theme, doc);
   win.SolidWorkbenchDesign.init(doc);
   await page('workspace');
   await resize(1366);
@@ -280,7 +280,43 @@ async function checkHiddenPeople() {
     root.className = original;
   }
 }
+async function checkThemeLoading() {
+  const design = win.SolidWorkbenchDesign;
+  const initial = design.getDesignLanguage(doc);
+  const links = [...doc.querySelectorAll('link[data-solid-sheet]')];
+  for (const link of links) {
+    const required = link.dataset.solidSheet.split(' ').includes(initial);
+    check(link.hasAttribute('href') === required, 'Only initial styles requested');
+  }
+  const sprites = win.performance.getEntriesByType('resource')
+    .filter(entry => entry.name.includes('-icons.svg'));
+  const sprite = design.designLanguages[initial];
+  check(sprites.every(entry => entry.name.includes('/' + sprite + '-icons.svg')),
+    'Only the initial icon sprite requested');
+
+  const next = initial === 'pearl' ? 'material' : 'pearl';
+  const link = find('link[data-solid-sheet="' + next + '"]');
+  const url = link.dataset.solidHref;
+  link.dataset.solidHref = '/dist/intentionally-missing.css';
+  let failed = false;
+  try {
+    await design.setDesignLanguage(next, doc);
+  } catch {
+    failed = true;
+  }
+  check(failed && design.getDesignLanguage(doc) === initial,
+    'Failed stylesheet preserves current selection');
+  find('link[data-solid-sheet="' + next + '"]').dataset.solidHref = url;
+  await design.setDesignLanguage(next, doc);
+  check(design.getDesignLanguage(doc) === next, 'Retry succeeds');
+
+  const pending = design.setDesignLanguage('fluent', doc);
+  await design.setDesignLanguage(initial, doc);
+  await pending;
+  check(design.getDesignLanguage(doc) === initial, 'Latest choice wins');
+}
 try {
+  await checkThemeLoading();
   await checkHiddenPeople();
   await checkGrid();
   for (const language of ['metro','tokamak']) await run(language);

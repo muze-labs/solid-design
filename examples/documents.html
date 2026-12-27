@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Annual report · Documents · Solid Workbench</title>
   <link rel="stylesheet" href="theds.css">
-  <link rel="stylesheet" href="../dist/workbench.css" data-solid-sheet="metro">
-  <link rel="stylesheet" href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak" media="not all">
-  <link rel="stylesheet" href="../dist/workbench.material.css" data-solid-sheet="material" media="not all">
-  <link rel="stylesheet" href="../dist/workbench.pearl.css" data-solid-sheet="pearl" media="not all">
-  <link rel="stylesheet" href="../dist/workbench.fluent.css" data-solid-sheet="fluent" media="not all">
-  <link rel="stylesheet" href="documents.css" data-solid-sheet="metro">
-  <link rel="stylesheet" href="documents.tokamak.css" data-solid-sheet="tokamak material pearl fluent" media="not all">
+  <noscript><link rel="stylesheet" href="../dist/workbench.css"></noscript>
+  <link rel="stylesheet" data-solid-href="../dist/workbench.css" data-solid-sheet="metro">
+  <link rel="stylesheet" data-solid-href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak">
+  <link rel="stylesheet" data-solid-href="../dist/workbench.material.css" data-solid-sheet="material">
+  <link rel="stylesheet" data-solid-href="../dist/workbench.pearl.css" data-solid-sheet="pearl">
+  <link rel="stylesheet" data-solid-href="../dist/workbench.fluent.css" data-solid-sheet="fluent">
+  <noscript><link rel="stylesheet" href="documents.css"></noscript>
+  <link rel="stylesheet" data-solid-href="documents.css" data-solid-sheet="metro">
+  <link rel="stylesheet" data-solid-href="documents.tokamak.css" data-solid-sheet="tokamak material pearl fluent">
   <script src="../dist/example-design.js"></script>
   <script>
     // Apply saved light/dark, accent and accessibility choices before the first paint; otherwise follow the system.
@@ -37,11 +39,11 @@
   <div class="solid-app-corner">
     <button type="button" class="solid-corner-name" data-account-name commandfor="profile-dialog" command="show-modal" title="View your profile">Sam Jansen</button>
     <button type="button" class="solid-corner-button" data-connection-status commandfor="account-dialog" command="show-modal" aria-label="Connected. Open account" title="Connected">
-      <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud"></use></svg>
+      <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#cloud"></use></svg>
     </button>
     <div class="solid-menu-scope">
       <button type="button" class="solid-corner-button solid-corner-marker solid-menu-trigger" popovertarget="account-menu" aria-label="Account and preferences" title="Account and preferences">
-        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#user"></use></svg>
+        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#user"></use></svg>
       </button>
       <div class="solid-menu" id="account-menu" popover>
         <ul role="list">
@@ -61,7 +63,7 @@
     <aside class="solid-side solid-side-start" id="documents-contents" aria-labelledby="contents-title" style="--solid-side-size: 15rem">
       <header class="solid-side-header">
         <h2 class="solid-side-title" id="contents-title">contents</h2>
-        <button type="button" class="solid-side-close" data-solid-side-close aria-label="Close contents"><svg class="ds-icon ds-icon-feather " aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg></button>
+        <button type="button" class="solid-side-close" data-solid-side-close aria-label="Close contents"><svg class="ds-icon ds-icon-feather " aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#x"></use></svg></button>
       </header>
       <div class="solid-side-content">
         <div class="solid-pivot documents-pivot">
@@ -143,15 +145,15 @@
           </article>
       </div>
       <div class="solid-floating-bar" id="documents-selection" popover="manual" role="toolbar" aria-label="Note on the selection">
-        <button type="button" class="solid-command" data-selection-highlight><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#edit-3"></use></svg>highlight</button>
-        <button type="button" class="solid-command" data-selection-comment><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#message-square"></use></svg>comment</button>
+        <button type="button" class="solid-command" data-selection-highlight><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#edit-3"></use></svg>highlight</button>
+        <button type="button" class="solid-command" data-selection-comment><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#message-square"></use></svg>comment</button>
       </div>
     </main>
 
     <aside class="solid-side solid-side-end" id="documents-notes" aria-labelledby="notes-title" style="--solid-side-size: 20rem">
       <header class="solid-side-header">
         <h2 class="solid-side-title" id="notes-title">notes</h2>
-        <button type="button" class="solid-side-close" data-solid-side-close aria-label="Close notes"><svg class="ds-icon ds-icon-feather " aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg></button>
+        <button type="button" class="solid-side-close" data-solid-side-close aria-label="Close notes"><svg class="ds-icon ds-icon-feather " aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#x"></use></svg></button>
       </header>
       <div class="solid-side-content documents-notes">
         <fieldset class="solid-choices documents-layers">
@@ -173,7 +175,7 @@
           <div class="solid-field">
             <label class="solid-label" for="composer-text">Note</label>
             <textarea class="solid-control solid-textarea" id="composer-text" rows="4" data-composer-text></textarea>
-            <p class="solid-hint" data-composer-draft hidden><span class="solid-sync solid-sync-local"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#hard-drive"></use></svg><span class="solid-sync-text">draft saved on this device</span></span></p>
+            <p class="solid-hint" data-composer-draft hidden><span class="solid-sync solid-sync-local"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#hard-drive"></use></svg><span class="solid-sync-text">draft saved on this device</span></span></p>
           </div>
           <div class="solid-actions solid-actions-start">
             <button class="solid-button solid-button-primary">Add</button>
@@ -185,7 +187,7 @@
                 <header class="documents-note-head">
                   <a class="documents-note-anchor" href="#page-1" data-note-go="n1">page 1</a>
                   <div class="solid-menu-scope">
-                    <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="note-menu-n1" aria-label="More for this note"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
+                    <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="note-menu-n1" aria-label="More for this note"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
                     <div class="solid-menu" id="note-menu-n1" popover><ul role="list">
                       <li><button type="button" class="solid-menu-item" data-note-copy="n1">copy to Project review…</button></li>
                       <li><button type="button" class="solid-menu-item" data-note-delete="n1">delete</button></li>
@@ -201,7 +203,7 @@
                 <header class="documents-note-head">
                   <a class="documents-note-anchor" href="#page-2" data-note-go="n2">region on page 2</a>
                   <div class="solid-menu-scope">
-                    <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="note-menu-n2" aria-label="More for this note"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
+                    <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="note-menu-n2" aria-label="More for this note"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
                     <div class="solid-menu" id="note-menu-n2" popover><ul role="list">
                       <li><button type="button" class="solid-menu-item" data-note-copy="n2">copy to Project review…</button></li>
                       <li><button type="button" class="solid-menu-item" data-note-delete="n2">delete</button></li>
@@ -217,7 +219,7 @@
                 <header class="documents-note-head">
                   <a class="documents-note-anchor" href="#page-4" data-note-go="n3">page 4</a>
                   <div class="solid-menu-scope">
-                    <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="note-menu-n3" aria-label="More for this note"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
+                    <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="note-menu-n3" aria-label="More for this note"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
                     <div class="solid-menu" id="note-menu-n3" popover><ul role="list">
                       
                       
@@ -228,7 +230,7 @@
                 <p class="documents-note-meta"><span class="solid-collection-text solid-accent-amber">Project review</span> · Julia Hendriks · 3 Nov</p>
                 <ol class="documents-replies" role="list">
                   <li><p class="documents-note-body">Can we say how long the waiting list is now? The council will ask.</p><p class="documents-note-meta">Ada de Vries · yesterday</p></li>
-                  <li><p class="documents-note-body">About forty, down from sixty. I'll add it.</p><p class="documents-note-meta">you · today 10:12 · <span class="solid-sync solid-sync-pending"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#upload-cloud"></use></svg><span class="solid-sync-text">waiting to sync</span></span></p></li>
+                  <li><p class="documents-note-body">About forty, down from sixty. I'll add it.</p><p class="documents-note-meta">you · today 10:12 · <span class="solid-sync solid-sync-pending"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#upload-cloud"></use></svg><span class="solid-sync-text">waiting to sync</span></span></p></li>
                 </ol>
                 <button type="button" class="solid-button documents-reply" data-note-reply="n3">Reply</button>
               </article></li>
@@ -240,20 +242,20 @@
 
   <div class="solid-search-bar documents-find" id="documents-find" hidden>
     <div class="solid-search">
-      <svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>
+      <svg class="ds-icon ds-icon-feather solid-search-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#search"></use></svg>
       <input class="solid-control solid-search-input" type="search" autocomplete="off" aria-label="Find in Annual report" data-find-input>
     </div>
     <p class="solid-status" role="status" data-find-status></p>
-    <button type="button" class="solid-row-action" data-find-step="-1" aria-label="Previous match" disabled><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#chevron-up"></use></svg></button>
-    <button type="button" class="solid-row-action" data-find-step="1" aria-label="Next match" disabled><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#chevron-down"></use></svg></button>
+    <button type="button" class="solid-row-action" data-find-step="-1" aria-label="Previous match" disabled><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#chevron-up"></use></svg></button>
+    <button type="button" class="solid-row-action" data-find-step="1" aria-label="Next match" disabled><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#chevron-down"></use></svg></button>
   </div>
   <nav class="solid-command-bar solid-app-bar" aria-label="Annual report">
     <p class="documents-page-status" data-page-status>page 1 of 6</p>
-    <button type="button" class="solid-command" data-solid-side-toggle aria-controls="documents-contents" aria-expanded="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#list"></use></svg>contents</button>
-    <button type="button" class="solid-command" data-find-toggle aria-controls="documents-find" aria-expanded="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>find</button>
-    <button type="button" class="solid-command" data-solid-side-toggle aria-controls="documents-notes" aria-expanded="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#message-square"></use></svg>notes</button>
+    <button type="button" class="solid-command" data-solid-side-toggle aria-controls="documents-contents" aria-expanded="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#list"></use></svg>contents</button>
+    <button type="button" class="solid-command" data-find-toggle aria-controls="documents-find" aria-expanded="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#search"></use></svg>find</button>
+    <button type="button" class="solid-command" data-solid-side-toggle aria-controls="documents-notes" aria-expanded="true"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#message-square"></use></svg>notes</button>
     <div class="solid-menu-scope">
-      <button type="button" class="solid-command solid-menu-trigger" popovertarget="documents-view"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#book-open"></use></svg>view</button>
+      <button type="button" class="solid-command solid-menu-trigger" popovertarget="documents-view"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#book-open"></use></svg>view</button>
       <div class="solid-menu" id="documents-view" popover>
         <p class="solid-menu-heading" id="mode-heading">pages</p>
         <ul role="list" aria-labelledby="mode-heading">
@@ -269,7 +271,7 @@
       </div>
     </div>
     <div class="solid-menu-scope">
-      <button type="button" class="solid-command solid-menu-trigger" popovertarget="documents-more"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-horizontal"></use></svg>more</button>
+      <button type="button" class="solid-command solid-menu-trigger" popovertarget="documents-more"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#more-horizontal"></use></svg>more</button>
       <div class="solid-menu" id="documents-more" popover>
         <ul role="list">
           <li><button type="button" class="solid-menu-item" data-bookmark>bookmark this page</button></li>
@@ -294,7 +296,7 @@
       <div class="solid-app-corner">
         <form method="dialog">
           <button class="solid-corner-button" aria-label="Close account">
-            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#x"></use></svg>
           </button>
         </form>
       </div>
@@ -307,7 +309,7 @@
           <p class="solid-status">loading account…</p>
         </div>
         <div class="solid-alert solid-alert-error solid-view-failed">
-          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#alert-circle"></use></svg>
           <div class="solid-alert-body">
             <p class="solid-alert-title">Account did not load</p>
             <p class="solid-alert-text">Open it on a page of its own instead.</p>
@@ -323,7 +325,7 @@
       <div class="solid-app-corner">
         <form method="dialog">
           <button class="solid-corner-button" aria-label="Close profile">
-            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#x"></use></svg>
           </button>
         </form>
       </div>
@@ -340,7 +342,7 @@
           <p class="solid-status">loading your profile…</p>
         </div>
         <div class="solid-alert solid-alert-error solid-view-failed">
-          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#alert-circle"></use></svg>
           <div class="solid-alert-body">
             <p class="solid-alert-title">Your profile did not load</p>
             <p class="solid-alert-text">Open Profile on a page of its own instead.</p>
@@ -355,7 +357,7 @@
       <div class="solid-app-corner">
         <form method="dialog">
           <button class="solid-corner-button" aria-label="Close preferences">
-            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#x"></use></svg>
           </button>
         </form>
       </div>
@@ -372,7 +374,7 @@
           <p class="solid-status">loading preferences…</p>
         </div>
         <div class="solid-alert solid-alert-error solid-view-failed">
-          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#alert-circle"></use></svg>
           <div class="solid-alert-body">
             <p class="solid-alert-title">Preferences did not load</p>
             <p class="solid-alert-text">Open preferences in its own page instead.</p>
@@ -386,7 +388,7 @@
   <dialog id="copy-note" class="solid-form-dialog solid-frame-dialog" aria-labelledby="copy-note-title">
     <div class="solid-app solid-app-fit">
       <div class="solid-app-corner">
-        <form method="dialog"><button class="solid-corner-button" aria-label="Close"><svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg></button></form>
+        <form method="dialog"><button class="solid-corner-button" aria-label="Close"><svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#x"></use></svg></button></form>
       </div>
       <div class="solid-app-scroll">
         <header class="solid-app-header">

@@ -9,7 +9,7 @@
   const status = document.querySelector('[data-page-status]');
   const notes = document.querySelector('[data-notes]');
   const esc = text => String(text).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-  const icon = name => `<svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
+  const icon = name => `<svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${name}"></use></svg>`;
   const LAYERS = { private: 'My notes', shared: 'Project review' };
   const LAYER_CLASS = { private: 'solid-accent-teal', shared: 'solid-accent-amber' };
   const narrow = () => !matchMedia('(min-width: 40rem)').matches;
@@ -168,7 +168,7 @@
       <header class="documents-note-head">
         ${page ? `<a class="documents-note-anchor" href="#page-${page}" data-note-go="${id}">page ${page}</a>` : '<span class="documents-note-anchor">the document</span>'}
         <div class="solid-menu-scope">
-          <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="note-menu-${id}" aria-label="More for this note"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
+          <button type="button" class="solid-row-action solid-menu-trigger" popovertarget="note-menu-${id}" aria-label="More for this note"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#more-vertical"></use></svg></button>
           <div class="solid-menu" id="note-menu-${id}" popover><ul role="list">
             ${layer === 'private' ? `<li><button type="button" class="solid-menu-item" data-note-copy="${id}">copy to Project review…</button></li>` : ''}
             <li><button type="button" class="solid-menu-item" data-note-delete="${id}">delete</button></li>
@@ -195,7 +195,7 @@
     setTimeout(() => {
       const mark = article.querySelector('[data-note-sync]');
       mark.className = 'solid-sync solid-sync-synced';
-      mark.querySelector('use').setAttribute('href', '/assets/feather-icons.svg#check');
+      mark.querySelector('use').setAttribute('data-solid-href', '/assets/feather-icons.svg#check');
       mark.querySelector('.solid-sync-text').textContent = note.layer === 'private' ? 'saved to your pod' : 'saved to Project review';
     }, 1200);
     return article;
@@ -350,7 +350,7 @@
     for (const mark of pagesBox.querySelectorAll('.documents-layer-shared')) mark.replaceWith(...mark.childNodes);
     document.querySelector('[data-layer-toggle="shared"] ~ .solid-row-note').textContent = "shared with 4 people · didn't load";
     panel.querySelector('.documents-layers').insertAdjacentHTML('afterend', `<div class="solid-alert solid-alert-warning" role="status">
-      <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud-off"></use></svg>
+      <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#cloud-off"></use></svg>
       <div class="solid-alert-body"><p class="solid-alert-title">Project review didn't load</p><p class="solid-alert-text">studio.example doesn't answer. Your own notes are here; new notes to Project review wait on this device.</p></div>
       <div class="solid-alert-actions"><a class="solid-button" href="documents.html">Try again</a></div></div>`);
   } else if (state === 'unsupported') {

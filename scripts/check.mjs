@@ -2,10 +2,11 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {unzipSync} from 'fflate';
-import {css} from '../dist/workbench.mjs';
+import {css} from '../dist/metro.mjs';
 
 const read = path => readFileSync(path,'utf8');
 const baseline=JSON.parse(read('scripts/baseline.json'));
+assert.equal('css' in await import('../dist/workbench.mjs'), false);
 const styles=read('dist/workbench.css');
 assert.equal(styles,Object.values(css).join('\n'));
 const present=new Set([...styles.matchAll(/\.(solid-[\w-]+)/g)].map(m=>m[1]));
@@ -47,6 +48,11 @@ for (const name of readdirSync('examples').filter(x=>/\.(js|html)$/.test(x))) {
   if(name.endsWith('.html')) {
     for (const language of names) assert.ok(source.includes('data-solid-sheet="'+language+'"'),name);
     assert.ok(source.includes('/dist/example-design.js'),name);
+    for (const [link] of source.matchAll(/<link [^>]*data-solid-sheet=[^>]+>/g)) {
+      assert.match(link, / data-solid-href="/, name);
+      assert.doesNotMatch(link, / href="/, name);
+    }
+    assert.doesNotMatch(source, /<use href="\/assets\/feather-icons/, name);
   }
   for(const [,id] of source.matchAll(/feather-icons\.svg#([\w-]+)["'`]/g)) used.add(id);
 }
@@ -54,7 +60,7 @@ assert.deepEqual([...used].filter(id=>!distinct.has(id)),[]);
 
 const decoder=new TextDecoder();
 for(const [id,sprite] of Object.entries(designLanguages)) {
-  const bundle=id==='metro'?'workbench':id;
+  const bundle=id;
   const filename='workbench'+(id==='metro'?'':'.'+id)+'.css';
   const module=await import('../dist/'+bundle+'.mjs');
   const source=read('dist/'+filename);
@@ -141,7 +147,8 @@ delete globalThis.MutationObserver;
 console.log('Verified all five designs,',alternate.size,'shared symbol IDs and',used.size,'static icon references per design.');
 
 const demo = read('examples/parts/semantic-zoom.demo.html').trim();
-assert.ok(page.includes(demo));
+const livePage = page.replaceAll('<use data-solid-href=', '<use href=');
+assert.ok(livePage.includes(demo));
 assert.ok(css['solid-semantic-zoom'] && tokamak['solid-semantic-zoom']);
 for (const sample of [demo,read('examples/parts/semantic-zoom.html')]) {
   const structures = [];
@@ -187,7 +194,7 @@ console.log('Verified migration of People, Bookmarks, the contact picker and col
 
 for (const name of ['context-tools', 'workspace', 'comparison', 'trail']) {
   const part = read('examples/parts/' + name + '.html').trim();
-  assert.ok(page.includes(part), name + ' missing from the guide');
+  assert.ok(livePage.includes(part), name + ' missing from the guide');
   assert.ok(css['solid-' + name] && tokamak['solid-' + name]);
   for (const [, target] of part.matchAll(/(?:aria-controls|data-solid-selection-bar)="([^"]+)"/g)) {
     assert.equal(part.split('id="' + target + '"').length, 2, 'Expected one target for ' + target);

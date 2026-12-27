@@ -18,7 +18,7 @@
   const C = window.SolidContacts;
   const Z = window.SolidZett;
   const esc = text => String(text ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-  const menuIcon = name => `<svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
+  const menuIcon = name => `<svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${name}"></use></svg>`;
   // A value, with the address book it comes from where it differs from the
   // record's first: [value, book].
   const valueOf = field => Array.isArray(field) ? field[0] : field;

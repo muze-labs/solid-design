@@ -15,6 +15,8 @@ The embed's own page (the app's side) is not part of this component. The [embed 
 </div>
 ```
 
+The example host passes the design ID in the initial `grant` and later `changed` messages. The widget loads that design independently of its own origin’s saved preferences.
+
 The frame fills the box it is given. Its background is the fill colour, `--solid-embed-fill` (the accent unless the host sets another), with text in `--solid-embed-on-fill`. The host tells the embed the same colour in its address, as `fill`, so the two match. The frame is a size container, so the states adapt to the box as the embed does.
 
 `data-state` is `waiting` or `loading` until the embed says it is ready, then `ready`; the frame hides the iframe until then, and fades it in. It can also be `failed` or `blocked`.
