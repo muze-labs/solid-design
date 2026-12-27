@@ -50,7 +50,7 @@
     main.innerHTML = !alert && actions ? actions : '';
     main.innerHTML += alert
       ? `<div class="solid-alert solid-alert-${alert.kind}" role="${alert.kind === 'error' ? 'alert' : 'status'}">
-          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${alert.icon}"></use></svg>
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${alert.icon}"></use></svg>
           <div class="solid-alert-body"><p class="solid-alert-title">${esc(title)}</p><p class="solid-alert-text">${text}</p></div>
           ${actions ? `<div class="solid-alert-actions">${actions}</div>` : ''}
         </div>`

@@ -115,7 +115,7 @@ document.querySelectorAll('.launcher').forEach(enhanceLauncher);
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
   const save = (key, value) => localStorage.setItem(key, JSON.stringify(value));
   const esc = text => String(text).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-  const commandIcon = name => `<svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
+  const commandIcon = name => `<svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${name}"></use></svg>`;
 
   for (const pin of read('launcher-pins', [])) {
     const grid = [...home.querySelectorAll(`.launcher-screen[data-workspace="${CSS.escape(pin.workspace)}"] .launcher-grid`)].at(-1);

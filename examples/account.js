@@ -47,7 +47,7 @@
     if (status) {
       status.hidden = !signedIn();
       status.classList.toggle('solid-sync-signin', away === 'expired');
-      status.querySelector('use').setAttribute('href', icon({ connected: 'cloud', expired: 'log-in' }[away] || 'cloud-off'));
+      status.querySelector('use').setAttribute('data-solid-href', icon({ connected: 'cloud', expired: 'log-in' }[away] || 'cloud-off'));
       if (words) {
         status.title = words;
         status.setAttribute('aria-label', `${words}. Open account`);

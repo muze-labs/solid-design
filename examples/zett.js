@@ -17,7 +17,7 @@
   const items = document.querySelector('[data-zett-items]');
   const master = document.getElementById('subjects');
   const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } };
-  const commandIcon = name => `<svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
+  const commandIcon = name => `<svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${name}"></use></svg>`;
 
   // The collection: its resources (kept per collection), and which show.
   let collectionId = Z.COLLECTIONS[localStorage.getItem('zett-collection')] ? localStorage.getItem('zett-collection') : 'opening';

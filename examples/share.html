@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sharing · Solid Workbench</title>
   <link rel="stylesheet" href="theds.css">
-  <link rel="stylesheet" href="../dist/workbench.css" data-solid-sheet="metro">
-  <link rel="stylesheet" href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak" media="not all">
-  <link rel="stylesheet" href="../dist/workbench.material.css" data-solid-sheet="material" media="not all">
-  <link rel="stylesheet" href="../dist/workbench.pearl.css" data-solid-sheet="pearl" media="not all">
-  <link rel="stylesheet" href="../dist/workbench.fluent.css" data-solid-sheet="fluent" media="not all">
+  <noscript><link rel="stylesheet" href="../dist/workbench.css"></noscript>
+  <link rel="stylesheet" data-solid-href="../dist/workbench.css" data-solid-sheet="metro">
+  <link rel="stylesheet" data-solid-href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak">
+  <link rel="stylesheet" data-solid-href="../dist/workbench.material.css" data-solid-sheet="material">
+  <link rel="stylesheet" data-solid-href="../dist/workbench.pearl.css" data-solid-sheet="pearl">
+  <link rel="stylesheet" data-solid-href="../dist/workbench.fluent.css" data-solid-sheet="fluent">
   <link rel="stylesheet" href="share.css">
   <script src="../dist/example-design.js"></script>
   <script>
@@ -97,7 +98,7 @@
     <div class="solid-app-corner">
       <button type="button" class="solid-corner-name" data-account-name commandfor="account-dialog" command="show-modal" title="Your account">Sam Jansen</button>
       <button type="button" class="solid-corner-button" data-connection-status commandfor="account-dialog" command="show-modal" aria-label="Connected. Open account" title="Connected">
-        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#cloud"></use></svg>
+        <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#cloud"></use></svg>
       </button>
     </div>
     <div class="solid-app-scroll">
@@ -128,8 +129,8 @@
       </div>
     </div>
     <nav class="solid-command-bar solid-app-bar" aria-label="Sharing">
-      <a class="solid-command" href="files.html"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#folder"></use></svg>files</a>
-      <a class="solid-command" href="contacts.html"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#users"></use></svg>people</a>
+      <a class="solid-command" href="files.html"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#folder"></use></svg>files</a>
+      <a class="solid-command" href="contacts.html"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#users"></use></svg>people</a>
     </nav>
   </div>
 
@@ -153,7 +154,7 @@
       <div class="solid-app-corner">
         <form method="dialog">
           <button class="solid-corner-button" aria-label="Close account">
-            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+            <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#x"></use></svg>
           </button>
         </form>
       </div>
@@ -166,7 +167,7 @@
           <p class="solid-status">loading account…</p>
         </div>
         <div class="solid-alert solid-alert-error solid-view-failed">
-          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#alert-circle"></use></svg>
+          <svg class="ds-icon ds-icon-feather solid-alert-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#alert-circle"></use></svg>
           <div class="solid-alert-body">
             <p class="solid-alert-title">Account did not load</p>
             <p class="solid-alert-text">Open it on a page of its own instead.</p>

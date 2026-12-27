@@ -350,7 +350,7 @@
     const annotated = typeOf(node) === 'application/pdf' && address && annotationsOf(address);
     return [kind.label, kind.counts?.join(', ') || size(node.size), annotated && annotationText(annotated), when(node.modified)].filter(Boolean).join(' · ');
   }
-  const icon = (kind, extra = '') => `<svg class="ds-icon ds-icon-feather${extra}" aria-hidden="true"><use href="/assets/feather-icons.svg#${KINDS[kind]?.icon || kind}"></use></svg>`;
+  const icon = (kind, extra = '') => `<svg class="ds-icon ds-icon-feather${extra}" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${KINDS[kind]?.icon || kind}"></use></svg>`;
   const nodeIcon = (node, address, extra = '') => icon(node.blocked ? 'lock' : kindOf(node, address).icon, extra);
 
   // Linked data as text: what the file holds, written out as Turtle.
@@ -442,10 +442,10 @@
     }
   }
 
-  const commandHTML = (name, label, attributes) => `<button class="solid-command" ${attributes}><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg><span>${label}</span></button>`;
+  const commandHTML = (name, label, attributes) => `<button class="solid-command" ${attributes}><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${name}"></use></svg><span>${label}</span></button>`;
   // In a dialog with text fields the close button has a form of its own, so
   // Enter in a field runs the dialog's own command.
-  const closeHTML = label => `<div class="solid-app-corner"><form method="dialog"><button class="solid-corner-button" value="" aria-label="${label}"><svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg></button></form></div>`;
+  const closeHTML = label => `<div class="solid-app-corner"><form method="dialog"><button class="solid-corner-button" value="" aria-label="${label}"><svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#x"></use></svg></button></form></div>`;
   function dialogFrom(id, html) {
     let dialog = document.getElementById(id);
     if (!dialog) {
@@ -505,7 +505,7 @@
     <form class="solid-app solid-app-fit" method="dialog">
       <div class="solid-app-corner">
         <button class="solid-corner-button" value="" aria-label="Skip this file">
-          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#x"></use></svg>
         </button>
       </div>
       <div class="solid-app-scroll">
@@ -590,7 +590,7 @@
   // The row's note while a file is on its way, or refused.
   function uploadNote(node) {
     const { state, sent = 0, reason } = node.upload;
-    const mark = (kind, iconName, text) => `<span class="solid-sync solid-sync-${kind}"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${iconName}"></use></svg><span class="solid-sync-text">${text}</span></span>`;
+    const mark = (kind, iconName, text) => `<span class="solid-sync solid-sync-${kind}"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${iconName}"></use></svg><span class="solid-sync-text">${text}</span></span>`;
     if (state === 'failed') return `${mark('failed', 'alert-circle', 'not saved to your pod')} · ${escape(reason)}`;
     if (state === 'offline') return `${mark('offline', 'cloud-off', 'offline · waiting to sync')} · kept on this device`;
     if (state === 'busy') return `${mark('pending solid-sync-busy', 'upload-cloud', 'syncing…')} ${size(sent)} of ${size(node.size)}`;
@@ -660,7 +660,7 @@
     <div class="solid-app">
       <div class="solid-app-corner">
         <button class="solid-corner-button" form="file-picker-list" value="" formnovalidate aria-label="Close file picker">
-          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>
+          <svg class="ds-icon ds-icon-feather solid-close-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#x"></use></svg>
         </button>
       </div>
       <!-- Choosing a file submits this form and closes the picker with its

@@ -8,7 +8,7 @@
   const params = new URLSearchParams(location.search);
   const state = params.get('state');
   const esc = text => String(text ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-  const icon = (name, cls = '') => `<svg class="ds-icon ds-icon-feather ${cls}" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
+  const icon = (name, cls = '') => `<svg class="ds-icon ds-icon-feather ${cls}" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${name}"></use></svg>`;
   const view = (embed, source) => ({ embed, source });
   const OPENING = 'https://studio.example/Projects/Werkplaats%20West/Opening.ttl';
 

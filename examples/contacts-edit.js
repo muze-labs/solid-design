@@ -23,7 +23,7 @@
   const P = window.SolidPeople;
   const F = window.SolidFiles;
   const esc = text => String(text ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-  const icon = name => `<svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
+  const icon = name => `<svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${name}"></use></svg>`;
   const valueOf = field => Array.isArray(field) ? field[0] : field;
   const bookOf = field => Array.isArray(field) ? field[1] : null;
 

@@ -68,7 +68,7 @@
     if (modeSwitch) modeSwitch.checked = dark;
     if (!toggle) return;
     toggle.setAttribute('aria-pressed', String(dark));
-    toggle.querySelector('use')?.setAttribute('href', `/assets/feather-icons.svg#${dark ? 'sun' : 'moon'}`);
+    toggle.querySelector('use')?.setAttribute('data-solid-href', `/assets/feather-icons.svg#${dark ? 'sun' : 'moon'}`);
   }
 
   function normalizeAccent(value) {

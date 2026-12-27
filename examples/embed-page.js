@@ -8,13 +8,13 @@
 //
 //   host  → embed  connect  (window message, with the port)
 //   embed → host   hello    { embed, wants: ['show', 'read', 'open'] }
-//   host  → embed  grant    { show: { source, item }, read: [addresses], open }
+//   host  → embed  grant    { design, show: { source, item }, read: [addresses], open }
 //   embed → host   read     { id, address }
 //   host  → embed  result   { id, status, data }   200, or 403 / 404
 //   embed → host   ready    { label }
 //   embed → host   failed   { reason }
 //   embed → host   open     {}                     the host decides where
-//   host  → embed  changed  { address }            read it again
+//   host  → embed  changed  { address } or { design }
 //
 // The host never runs the embed's code and the embed never sees the host's
 // session: it reads only what it was granted, through the host.
@@ -25,7 +25,7 @@
   if (fill && CSS.supports('color', fill)) document.body.style.setProperty('--solid-accent', fill);
 
   const esc = text => String(text ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-  const icon = id => `<svg class="ds-icon ds-icon-feather" aria-hidden="true"><use href="/assets/feather-icons.svg#${id}"></use></svg>`;
+  const icon = id => `<svg class="ds-icon ds-icon-feather" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${id}"></use></svg>`;
   const initials = text => String(text).split(/\s+/).filter(word => /^[A-Z0-9]/.test(word)).slice(0, 2).map(word => word[0]).join('') || String(text)[0];
   const shell = (kind, { small = '', main = '', label = '', image = '', cover = false }) => `<a class="solid-embed" href="#" data-open>
       <span class="solid-embed-body solid-embed-${kind}${cover ? ' solid-embed-cover' : ''}">
@@ -179,7 +179,17 @@
   window.addEventListener('message', event => {
     if (event.source !== window.parent || event.data?.protocol !== 'solid-embed' || event.data.type !== 'connect' || port) return;
     port = event.ports[0];
-    port.onmessage = ({ data }) => {
+    port.onmessage = async ({ data }) => {
+      // The widget has a separate origin and cannot read host preferences.
+      if (data.type === 'grant' || (data.type === 'changed' && data.design)) {
+        try {
+          await SolidExampleDesign.set(data.design);
+        } catch {
+          send({ type: 'failed', reason: 'The design could not load.' });
+          return;
+        }
+        if (data.type === 'changed') return;
+      }
       if (data.type === 'grant') {
         show = data.show || {};
         draw();

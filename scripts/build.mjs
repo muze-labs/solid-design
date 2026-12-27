@@ -73,17 +73,17 @@ async function buildDesign(language, base) {
   sheets[language] = css;
   const suffix = language === 'metro' ? '' : '.'+language;
   await writeFile('dist/workbench'+suffix+'.css', Object.values(css).join('\n'));
-  if (suffix) await writeFile('dist/'+language+'.mjs', 'export const css = '+JSON.stringify(css)+';\n');
+  await writeFile('dist/'+language+'.mjs', 'export const css = '+JSON.stringify(css)+';\n');
 }
 await buildDesign('metro');
 await buildDesign('tokamak',sheets.metro);
 const editions = Object.keys(designLanguages).filter(id=>id!=='metro');
 for (const id of editions) if (id!=='tokamak') await buildDesign(id,sheets.tokamak);
-const css=sheets.metro;
+
 await build({entryPoints:['js/example-design.mjs'],bundle:true,format:'iife',outfile:'dist/example-design.js'});
 
-// Both script formats expose the same named sheets and vanilla enhancements.
-const entry = `export { init, createDataGrid, designLanguages, getDesignLanguage, setDesignLanguage, getIconSet, setIconSet, notify, closeDialog, placeFloatingBar, removeWithUndo } from './js/index.mjs';\nexport const css = ${JSON.stringify(css)};\n`;
+// Both script formats expose the same vanilla enhancements.
+const entry = `export { init, createDataGrid, designLanguages, getDesignLanguage, setDesignLanguage, getIconSet, setIconSet, notify, closeDialog, placeFloatingBar, removeWithUndo } from './js/index.mjs';\n`;
 for (const [format, filename] of [['esm', 'workbench.mjs'], ['iife', 'workbench.js']]) {
   await build({
     stdin: { contents: entry, resolveDir: root },
@@ -168,12 +168,13 @@ const page=(await readFile('examples/guide.template.html','utf8'))
  .replace('<!-- starter -->',`<div class="guide-code"><button class="solid-button" data-copy>${icon('copy')} Copy HTML</button><pre><code>${escapeHTML(starter)}</code></pre></div>`)
  .replace('<!-- sections -->',()=>sections.join('\n'));
 for(const [,glyph] of page.matchAll(/<use href="\/assets\/feather-icons.svg#([a-z0-9-]+)"/g)) if(!sprite.includes('id="'+glyph+'"')) console.warn('Missing icon',glyph);
-await writeFile('examples/index.html',page);
+await writeFile('examples/index.html',page.replaceAll('<use href="/assets/feather-icons.svg#',
+  '<use data-solid-href="/assets/feather-icons.svg#'));
 
 // Make the starter available to both the local development server and static sites.
 const {zipSync}=await import('fflate');
 const kit={'index.html':new TextEncoder().encode(starter)};
-for(const path of ['LICENSE',...editions.flatMap(id=>['dist/workbench.'+id+'.css','dist/'+id+'.mjs']),'dist/workbench.css','dist/workbench.js','dist/workbench.mjs','examples/theds.css',
+for(const path of ['LICENSE','dist/metro.mjs',...editions.flatMap(id=>['dist/workbench.'+id+'.css','dist/'+id+'.mjs']),'dist/workbench.css','dist/workbench.js','dist/workbench.mjs','examples/theds.css',
   'assets/noto-sans.woff2','assets/noto-sans.LICENSE.txt',...Object.values(designLanguages).map(name=>'assets/'+name+'-icons.svg'),
   ...(await readdir('assets')).filter(n=>n.endsWith('-icons.LICENSE.txt')).map(n=>'assets/'+n),'assets/theds.LICENSE.txt']){
   kit[path.replace(/^(dist|examples)\//,'')]=new Uint8Array(await readFile(path));

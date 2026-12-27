@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Film programme · Northlight</title>
   <link rel="stylesheet" href="theds.css">
-  <link rel="stylesheet" href="../dist/workbench.css" data-solid-sheet="metro">
-  <link rel="stylesheet" href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak" media="not all">
-  <link rel="stylesheet" href="../dist/workbench.material.css" data-solid-sheet="material" media="not all">
-  <link rel="stylesheet" href="../dist/workbench.pearl.css" data-solid-sheet="pearl" media="not all">
-  <link rel="stylesheet" href="../dist/workbench.fluent.css" data-solid-sheet="fluent" media="not all">
+  <noscript><link rel="stylesheet" href="../dist/workbench.css"></noscript>
+  <link rel="stylesheet" data-solid-href="../dist/workbench.css" data-solid-sheet="metro">
+  <link rel="stylesheet" data-solid-href="../dist/workbench.tokamak.css" data-solid-sheet="tokamak">
+  <link rel="stylesheet" data-solid-href="../dist/workbench.material.css" data-solid-sheet="material">
+  <link rel="stylesheet" data-solid-href="../dist/workbench.pearl.css" data-solid-sheet="pearl">
+  <link rel="stylesheet" data-solid-href="../dist/workbench.fluent.css" data-solid-sheet="fluent">
   <link rel="stylesheet" href="film.css">
   <script src="../dist/example-design.js"></script>
 </head>
@@ -18,7 +19,7 @@
   <nav aria-label="Design and appearance" class="festival-nav">
     <a href="index.html#data-grid">‹ &nbsp;Solid Design</a>
     <select aria-label="Design" data-design-picker><option value="metro">Metro</option><option value="tokamak">Tokamak</option><option value="material">Material</option><option value="pearl">Pearl</option><option value="fluent">Fluent</option></select>
-    <button data-mode-toggle aria-label="Dark mode" title="Dark mode"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#moon"></use></svg></button>
+    <button data-mode-toggle aria-label="Dark mode" title="Dark mode"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use data-solid-href="/assets/feather-icons.svg#moon"></use></svg></button>
   </nav>
   <header class="festival-art">
     <p>Northlight Film Festival</p>
@@ -27,14 +28,14 @@
   </header>
   <div class="film-desk" data-film-desk>
     <div class="film-bar">
-      <label class="film-search"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#search"></use></svg><input type="search" aria-label="Search programme" placeholder="Search films or times"></label>
+      <label class="film-search"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use data-solid-href="/assets/feather-icons.svg#search"></use></svg><input type="search" aria-label="Search programme" placeholder="Search films or times"></label>
       <select aria-label="Filter by screen" data-screen><option value="">All screens</option></select>
-      <button data-fold><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#chevrons-up"></use></svg><span>Collapse all</span></button>
-      <button popovertarget="film-columns" title="Columns" aria-label="Columns"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#sliders"></use></svg><span>Columns</span></button>
+      <button data-fold><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use data-solid-href="/assets/feather-icons.svg#chevrons-up"></use></svg><span>Collapse all</span></button>
+      <button popovertarget="film-columns" title="Columns" aria-label="Columns"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use data-solid-href="/assets/feather-icons.svg#sliders"></use></svg><span>Columns</span></button>
       <div popover id="film-columns"><strong>Show columns</strong></div>
       <div class="film-history">
-        <button data-undo title="Undo" aria-label="Undo" disabled><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#rotate-ccw"></use></svg></button>
-        <button data-redo title="Redo" aria-label="Redo" disabled><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#rotate-cw"></use></svg></button>
+        <button data-undo title="Undo" aria-label="Undo" disabled><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use data-solid-href="/assets/feather-icons.svg#rotate-ccw"></use></svg></button>
+        <button data-redo title="Redo" aria-label="Redo" disabled><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use data-solid-href="/assets/feather-icons.svg#rotate-cw"></use></svg></button>
       </div>
     </div>
     <div data-mount aria-label="Film screenings"><table class="solid-data-grid" aria-label="Friday screenings">
@@ -48,8 +49,8 @@
     <p data-empty hidden>No screenings match. <button data-clear>Clear filters</button></p>
     <div class="film-info">
       <div class="film-status"><strong data-summary></strong><span data-hint role="status"></span></div>
-      <button data-poster aria-haspopup="dialog"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#image"></use></svg>Change poster</button>
-      <button data-edit><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use href="/assets/feather-icons.svg#edit-3"></use></svg><span>Edit cell</span></button>
+      <button data-poster aria-haspopup="dialog"><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use data-solid-href="/assets/feather-icons.svg#image"></use></svg>Change poster</button>
+      <button data-edit><svg aria-hidden="true" class="ds-icon ds-icon-feather"><use data-solid-href="/assets/feather-icons.svg#edit-3"></use></svg><span>Edit cell</span></button>
       <button data-cancel hidden>Cancel</button>
       <button data-save hidden>Apply</button>
     </div>

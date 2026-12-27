@@ -17,7 +17,7 @@
   const C = window.SolidContacts;
   const main = document.querySelector('[data-profile]');
   const esc = text => String(text ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-  const icon = name => `<svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg>`;
+  const icon = name => `<svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${name}"></use></svg>`;
   const bare = address => address.replace(/^https?:\/\//, '').replace(/\/$/, '');
   const TERMS = { 'schema:knowsAbout': 'knows about' };
   const termLabel = term => TERMS[term] || term.split(/[:#/]/).pop().replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
@@ -44,7 +44,7 @@
   };
   function syncHTML() {
     const [kind, name, text] = MARKS[sync];
-    return `<p class="solid-record-aside profile-sync" data-profile-sync><span class="solid-sync solid-sync-${kind}" role="status"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#${name}"></use></svg><span class="solid-sync-text">${text}</span></span>${sync === 'offline' ? ' <button type="button" class="solid-button solid-button-quiet profile-discard" data-profile-discard>discard changes</button>' : ''}</p>`;
+    return `<p class="solid-record-aside profile-sync" data-profile-sync><span class="solid-sync solid-sync-${kind}" role="status"><svg class="ds-icon ds-icon-feather solid-sync-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#${name}"></use></svg><span class="solid-sync-text">${text}</span></span>${sync === 'offline' ? ' <button type="button" class="solid-button solid-button-quiet profile-discard" data-profile-discard>discard changes</button>' : ''}</p>`;
   }
 
   function head() {

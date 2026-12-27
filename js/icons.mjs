@@ -15,29 +15,32 @@ export function setIconSet(value, doc = document) {
   const root = doc.documentElement;
   const previous = getIconSet(doc);
   root.dataset.solidIcons = name;
+  const deferred = doc.querySelector?.('link[data-solid-sheet][data-solid-href]');
+  const selector = deferred ? 'use[href], use[data-solid-href]' : 'use[href]';
   const update = use => {
-    const href = use.getAttribute('href');
+    const href = use.dataset?.solidHref || use.getAttribute('href');
     if (!href) return;
     const next = href.replace(pattern, '$1'+name+'-icons.svg$2');
-    if (href !== next) use.setAttribute('href',next);
+    if (use.dataset?.solidHref) delete use.dataset.solidHref;
+    if (use.getAttribute('href') !== next) use.setAttribute('href',next);
   };
   doc[watching]?.disconnect();
   delete doc[watching];
-  if (name!=='feather' || previous!==name) doc.querySelectorAll('use[href]').forEach(update);
+  if (deferred || name!=='feather' || previous!==name) doc.querySelectorAll(selector).forEach(update);
   // App renderers continue to emit the standard Feather references.
-  // Observe only while overriding them. Switching back stops observation.
-  if (name!=='feather') {
+  // Deferred references also need resolving on Metro.
+  if (deferred || name!=='feather') {
     const observer = new MutationObserver(records=>{
       for (const change of records) {
         if (change.type==='attributes' && change.target.localName==='use') update(change.target);
         for (const node of change.addedNodes) {
           if (node.nodeType!==1) continue;
           if (node.localName==='use') update(node);
-          else node.querySelectorAll('use[href]').forEach(update);
+          else node.querySelectorAll(selector).forEach(update);
         }
       }
     });
-    observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['href']});
+    observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['href','data-solid-href']});
     doc[watching] = observer;
   }
   return name;
