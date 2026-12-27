@@ -61,8 +61,11 @@ function dragBy(slot, distance, expected) {
 
 async function confirmMove() {
   const dialog = find('dialog[open]');
+  // The move is committed by the close event, after the open flag changes.
+  let closed = false;
+  dialog.addEventListener('close', () => { closed = true; }, { once: true });
   dialog.querySelector('[value=move]').click();
-  await until(() => !dialog.open, 'Move dialog did not close');
+  await until(() => closed && !dialog.open, 'Move dialog did not close');
   check(frame.contentDocument.activeElement.hasAttribute('data-more'), 'Lost focus after move');
 }
 

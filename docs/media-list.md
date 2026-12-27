@@ -2,6 +2,8 @@
 
 [Try the shortlist](../examples/index.html#media-list) · [Markup](../examples/parts/media-list.html) · [Styles](../src/media-list.css) · [Example behaviour](../examples/planning-lists.mjs)
 
+For a [compact build](css-bundles.md), load `core.css` followed by `media.css`.
+
 Choose a list when people compare titles, creators, durations and order.
 For browsing by artwork, use [media cards](media-cards.md). A
 [thumbnail strip](strip.md) works well beside a larger preview.

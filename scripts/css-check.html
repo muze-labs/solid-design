@@ -1,0 +1,140 @@
+<!doctype html>
+<meta charset="utf-8"><title>Comparing Solid Design CSS bundles</title>
+<style>body{font:16px/1.5 system-ui;margin:1.5rem;color:#173044}button{padding:.5rem 1rem;font:inherit}pre{white-space:pre-wrap}iframe{height:670px;border:1px solid #eee}</style>
+<h1>Comparing Solid Design CSS bundles</h1>
+<button>Run style checks</button>
+<output></output>
+<pre></pre>
+<iframe title="Test application"></iframe>
+<script type="module">
+const frame=document.querySelector('iframe'),run=document.querySelector('button'),output=document.querySelector('output'),log=document.querySelector('pre');
+const apps='film launcher contacts files notebook embed bookmarks documents account preferences presenter profile share viewer zett'.split(' ');
+const specimens = {
+  calendar: 'calendar', 'calendar-week': 'calendar', 'calendar-day': 'calendar',
+  'media-cards': 'media', 'media-list': 'media', kanban: 'kanban'
+};
+const themes='metro tokamak pearl material fluent'.split(' ');
+const props='display visibility position width height min-width max-width min-height max-height margin-top margin-right margin-bottom margin-left padding-top padding-right padding-bottom padding-left color background-color border-top-width border-left-width border-radius font-size font-weight line-height white-space text-align flex-direction gap grid-template-columns align-items justify-content overflow-x overflow-y opacity box-shadow transform touch-action cursor'.split(' ');
+function read(doc,nodes){
+  return nodes.map(el=>{const style=doc.defaultView.getComputedStyle(el);return props.map(p=>style.getPropertyValue(p))});
+}
+// Load authored examples outside the guide so its full.css cannot hide omissions.
+async function specimen(id, bundle) {
+  const part = id.startsWith('calendar') ? 'calendar' : id;
+  const response = await fetch('../examples/parts/' + part + '.html');
+  if (!response.ok) throw Error('Missing specimen ' + part);
+  const links = themes.flatMap(theme => ['core', bundle].map(name =>
+    `<link rel="stylesheet" data-solid-href="../dist/css/${theme}/${name}.css" data-solid-sheet="${theme}">`));
+  const setup = part === 'calendar' ? "import {calendar as start} from './calendar.mjs'"
+    : part === 'media-cards' ? 'const start = () => {}'
+    : "import {planningList as start} from './planning-lists.mjs'";
+  return `<!doctype html><base href="/examples/"><link rel="stylesheet" href="theds.css">
+    ${links.join('')}
+    <script src="../dist/example-design.js"><\/script>
+    <body class="solid-theme"><main>${await response.text()}</main>
+    <script src="../dist/workbench.js"><\/script>
+    <script type="module">
+      ${setup}
+      SolidWorkbenchDesign.init();
+      start(document.querySelector('main').firstElementChild);
+      document.body.dataset.ready = 'true';
+    <\/script>`;
+}
+let count, total;
+async function check(app, sheets) {
+  frame.width = 1100;
+  const bundle = specimens[app];
+  const html = bundle && await specimen(app, bundle);
+  await new Promise(resolve => {
+    frame.onload = resolve;
+    if (html) frame.srcdoc = html;
+    else {
+      frame.removeAttribute('srcdoc');
+      frame.src = '../examples/' + app + '.html';
+    }
+  });
+  const doc = frame.contentDocument;
+  if (bundle && !doc.body.dataset.ready) throw Error('Specimen did not start');
+  if (app.startsWith('calendar')) {
+    const view = app.split('-')[1] || 'month';
+    doc.querySelector('[data-view="' + view + '"]').click();
+    const tracks = doc.querySelectorAll('.solid-calendar-track').length;
+    if (tracks !== ({month: 0, week: 7, day: 1})[view]) throw Error('Wrong calendar view');
+  }
+  if (app === 'media-list') doc.querySelector('details').open = true;
+  const { SolidWorkbenchDesign: design, SolidExampleDesign: fallback } = frame.contentWindow;
+  const links = [...doc.querySelectorAll('link[data-solid-href*="/dist/css/"]')];
+  const initial = doc.documentElement.dataset.solidDesign;
+  if (!links.length || links.some(link => link.hasAttribute('href') !== (link.dataset.solidSheet === initial))) {
+    throw Error('Unexpected initial sheets');
+  }
+  const off = doc.createElement('style');
+  off.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}';
+  doc.head.append(off);
+  const failures = {};
+  for (const [i, theme] of themes.entries()) {
+    if (design) await design.setDesignLanguage(theme, doc);
+    else await fallback.set(theme);
+    await doc.fonts.ready;
+    const active = links.filter(link => link.sheet && !link.sheet.disabled && link.sheet.media.mediaText === 'all');
+    if (bundle && active.length !== 2) throw Error('Expected core and one feature sheet');
+    if (!active.length || links.some(link => active.includes(link) !== (link.dataset.solidSheet === theme))) {
+      throw Error('Incorrect active sheets for ' + theme);
+    }
+    const full = doc.createElement('style');
+    active.at(-1).after(full);
+    for (const width of [1100, 375]) {
+      frame.width = width;
+      frame.getBoundingClientRect();
+      void doc.body.offsetWidth;
+      if (doc.defaultView.innerWidth !== width) throw Error('Incorrect viewport');
+      const nodes = [doc.body, ...doc.body.querySelectorAll('*:not(script,style,svg,use,path,option)')];
+      const before = read(doc, nodes);
+      for (const link of active) link.sheet.disabled = true;
+      full.textContent = sheets[i];
+      const after = read(doc, nodes);
+      full.textContent = '';
+      for (const link of active) link.sheet.disabled = false;
+      nodes.forEach((node, n) => {
+        const p = after[n].findIndex((value, j) => value !== before[n][j]);
+        if (p < 0) return;
+        const key = theme + '/' + width + ' ' + node.tagName + '.' + node.className + ' ' + props[p];
+        failures[key] = before[n][p] + ' → ' + after[n][p];
+      });
+      count++;
+      total += nodes.length;
+    }
+    full.remove();
+  }
+  if (Object.keys(failures).length) throw Error(JSON.stringify(failures).slice(0,600));
+}
+run.onclick = async () => {
+  count = total = 0;
+  run.disabled = true;
+  log.textContent = '';
+  let failed = 0;
+  try {
+    const sheets = await Promise.all(themes.map(async theme => {
+      const suffix = theme === 'metro' ? '' : '.' + theme;
+      const response = await fetch('../dist/workbench' + suffix + '.css');
+      if (!response.ok) throw Error('Missing reference for ' + theme);
+      return response.text();
+    }));
+    for (const app of [...Object.keys(specimens), ...apps]) {
+      output.textContent = 'Checking ' + app;
+      try {
+        await check(app, sheets);
+        log.textContent += app + ' OK\n';
+      } catch (error) {
+        log.textContent += app + ' ' + error.message + '\n';
+        failed++;
+      }
+    }
+    output.textContent = 'Finished · ' + failed + ' failed · ' + count + ' combinations · ' + total + ' elements × ' + props.length + ' properties';
+  } catch (error) {
+    output.textContent = error.message;
+  } finally {
+    run.disabled = false;
+  }
+};
+</script>

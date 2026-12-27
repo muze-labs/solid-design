@@ -69,6 +69,6 @@ function rebuild() {
       });
   }, 100);
 }
-for (const input of ['src', 'themes', 'js', 'scripts/starter.html', 'scripts/icons.mjs', 'assets/feather-icons.svg', 'examples/parts', 'examples/guide.template.html', 'scripts/build.mjs', 'scripts/grid-guide.mjs', 'examples/film.html', 'examples/film.mjs', 'examples/film-data.mjs', 'examples/film-flow.mjs', 'examples/film.css']) {
+for (const input of ['src', 'themes', 'js', 'scripts/starter.html', 'scripts/icons.mjs', 'assets/feather-icons.svg', 'examples/parts', 'examples/guide.template.html', 'scripts/build.mjs', 'scripts/css-bundles.mjs', 'scripts/grid-guide.mjs', 'examples/film.html', 'examples/film.mjs', 'examples/film-data.mjs', 'examples/film-flow.mjs', 'examples/film.css']) {
   watch(path.join(root, input), { recursive: true }, rebuild);
 }

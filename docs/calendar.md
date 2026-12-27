@@ -2,6 +2,8 @@
 
 [Try the calendar](../examples/index.html#calendar) · [Markup](../examples/parts/calendar.html) · [Styles](../src/calendar.css) · [Example behaviour](../examples/calendar.mjs)
 
+For a [compact build](css-bundles.md), load `core.css` followed by `calendar.css`.
+
 Use a month to answer “Which Thursday?” and an agenda to answer “What's
 next?”. The month stays visible beside the agenda when both fit. In a
 narrow pane, collapse it with the month heading. For choosing one date

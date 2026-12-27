@@ -60,11 +60,11 @@ Agents building apps with this design system should also read [AGENTS.md](AGENTS
 
 ## Using the extension
 
-Load The DS stylesheet first and `dist/workbench.css` second, then put `solid-theme` on your app root (or on a single component boundary):
+Load The DS first, then the shared core for your design. Put `solid-theme` on the app root or a single component boundary.
 
 ```html
 <link rel="stylesheet" href="./theds.css">
-<link rel="stylesheet" href="./dist/workbench.css">
+<link rel="stylesheet" href="./dist/css/metro/core.css">
 
 <main class="solid-theme">
   <header>
@@ -74,6 +74,8 @@ Load The DS stylesheet first and `dist/workbench.css` second, then put `solid-th
   <a class="solid-button" href="./contacts.html">Open contacts</a>
 </main>
 ```
+
+For extra components, [choose a CSS bundle](docs/css-bundles.md). Add one feature sheet after core, or use `full.css` alone for all components. Existing `dist/workbench.css` links still work. Run `npm run css:report` to compare compressed sizes.
 
 - **Layers and overrides.** Preserves The DS layer order (`reset`, `setup`, `theme`, `base`, `component`, `page`, `utility`). Put app styles in `@layer page` and token overrides on the element carrying `solid-theme`.
 - **Light and dark mode.** Follows the system setting by default; add `ds-lightmode` or `ds-darkmode` alongside `solid-theme` to force a mode.
@@ -217,6 +219,7 @@ The dev server serves the repository root and redirects `/` to the component gui
 | `assets/feather-icons.svg` | Feather icon sprite (MIT), copied from Solid Workbench |
 | `scripts/serve.mjs` | Development server with rebuild on change |
 | `scripts/build.mjs` | Ordered component inventory, guide generation and bundle build |
+| `dist/css/` | Minified core, features, standalone sheets and [module manifest](dist/css/manifest.json) |
 | `dist/workbench.css` | Complete extension stylesheet |
 | `dist/workbench.js`, `dist/workbench.mjs` | Classic script and ES module with the same public API |
 

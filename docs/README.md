@@ -11,6 +11,7 @@ How to use each component: its markup, when to use it, why it works the way it d
 
 ## Theme and foundations
 
+- [Choose CSS bundles](css-bundles.md) for a page or application
 - [Theme](theme.md): `src/theme.css`
 - [Colors](accents.md): `src/accents.css`
 - [Headings](heading.md): `src/heading.css`

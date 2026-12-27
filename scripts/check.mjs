@@ -1,3 +1,4 @@
+import { checkBundles } from './css-check.mjs';
 import {readFileSync, statSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {createHash} from 'node:crypto';
@@ -49,6 +50,7 @@ for (const id of components) {
 console.log('Verified the skill links and task guide for', components.length, 'component examples.');
 
 const kit=unzipSync(readFileSync('solid-design-kit.zip'));
+await checkBundles(kit);
 assert.equal(new TextDecoder().decode(kit['workbench.css']),styles);
 assert.equal(new TextDecoder().decode(kit['index.html']),read('scripts/starter.html'));
 console.log('Verified',baseline.classes.length,'class names,',Object.keys(baseline.examples).length,'specimen files,',ids.length,'sections, ES module and starter kit.');

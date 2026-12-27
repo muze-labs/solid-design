@@ -31,12 +31,14 @@
     justify-content: space-between;
   }
   .solid-calendar-views { gap: .125rem; }
-  .solid-calendar-views > .solid-button { padding-inline: .85rem; }
+  /* Override ordinary button padding but leave Pearl's pressed state in charge
+     regardless of whether the calendar ships before or after core. */
+  .solid-calendar-views > button { padding-inline: .85rem; }
   .solid-calendar-period .solid-calendar-date { margin: 0; }
   @container (max-width: 32rem) {
     .solid-calendar-views,
     .solid-calendar-navigation { inline-size: 100%; }
-    .solid-calendar-views > .solid-button { flex: 1; padding-inline: .25rem; }
+    .solid-calendar-views > button { flex: 1; padding-inline: .25rem; }
   }
   .solid-calendar-heading {
     cursor: pointer;
