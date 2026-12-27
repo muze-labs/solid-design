@@ -59,17 +59,25 @@ navigates a dated list. Scheduling an appointment requires more behaviour.
 | Scan items by letter, date or category | [Grouped list](grouped-list.md) | [Groups](../examples/parts/grouped-list.html) |
 | Combine multiple sources and identify where a value came from | [Collections](collections.md) | [Collection filters](../examples/parts/collections.html) |
 | Act on an item without opening its detail | [Row actions](row-actions.md) | [Row menu](../examples/parts/row-actions.html) |
-| Recognise photos or documents by their previews | [Cards](cards.md) | [Preview gallery](../examples/parts/cards.html) |
+| Browse previews with separate labels below each item | [Cards](cards.md) | [Preview gallery](../examples/parts/cards.html) |
 | Locate the current slide or page in a sequence | [Thumbnail strip](strip.md) | [Numbered previews](../examples/parts/strip.html) |
 | Reorder a list, queue or strip by dragging or using move buttons | [Reordering](reorder.md) | [Reorder mode](../examples/parts/reorder.html) |
 | Identify a person or other record | [Record head](record-head.md) | [Identity and subtitle](../examples/parts/record-head.html) |
 | Call, email or open a link from an individual record | [Action rows](action-rows.md) | [Actions with values](../examples/parts/action-rows.html) |
 
-For a media queue, combine a grouped list or strip with reordering.
-[Presenter](../examples/presenter.html) shows a slide sequence. For a board
-with several drop targets, see the [SimplyFlow Kanban example](https://github.com/muze-labs/simplyflow/tree/main/examples/kanban).
-Use one drag controller and keep move buttons available. Reordering alone
-does not define what a drop into another column means.
+## Plan work and organise media
+
+| What the person wants to do | Design notes | Example |
+| --- | --- | --- |
+| Find events, compare hourly schedules, check overlaps or move and resize events | [Calendar](calendar.md) | [Month, week and day](../examples/parts/calendar.html) |
+| Browse photos, videos and album covers by their artwork with captions over the images | [Media cards](media-cards.md) | [Justified gallery](../examples/parts/media-cards.html) |
+| Compare films by title, poster and duration, then order a shortlist | [Media list](media-list.md) | [Viewing order](../examples/parts/media-list.html) |
+| Prioritise tasks and move them between stages | [Kanban board](kanban.md) | [Festival preparations](../examples/parts/kanban.html) |
+
+Use a date input to fill one field. For the reasoning behind the hour scale, see the
+[calendar view research](calendar-research.md). For a [slide sequence](../examples/presenter.html),
+a strip keeps the main slide in view. Give every drag a tap and keyboard
+alternative. Use one controller for the drop and the matching Move action.
 
 ## Read and edit structured data
 

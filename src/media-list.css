@@ -1,0 +1,40 @@
+@layer component {
+  .solid-media-list { container-type: inline-size; }
+  .solid-media-item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    border-block-end: 1px solid var(--solid-divider);
+    padding-block: .5rem;
+    gap: .5rem;
+    overflow-wrap: anywhere;
+  }
+  .solid-media-summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    cursor: pointer;
+    list-style: none;
+    border-radius: var(--solid-radius);
+  }
+  .solid-media-summary:hover { background: var(--solid-selected); }
+  .solid-media-summary::-webkit-details-marker { display: none; }
+  .solid-media-summary strong { display: block; font-size: 1.15rem; }
+  .solid-media-summary time {
+    font-size: .9rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--solid-muted);
+  }
+  .solid-media-art {
+    border-radius: var(--solid-radius);
+    object-fit: cover;
+  }
+  @container (max-width: 28rem) {
+    .solid-media-summary {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: .1rem .5rem;
+    }
+    .solid-media-art { grid-row: span 2; }
+  }
+}

@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Planning and media checks</title>
+<h1>Planning and media checks</h1>
+<p role="status">Running…</p>
+<iframe title="Component guide" width="375" height="800" src="/examples/#calendar"></iframe>
+<script type="module">
+const frame = document.querySelector('iframe');
+const status = document.querySelector('[role=status]');
+const win = frame.contentWindow;
+const find = query => frame.contentDocument.querySelector(query);
+
+function check(value, message) {
+  if (!value) throw new Error(message);
+}
+
+async function until(test, message) {
+  for (let n = 0; n < 100; n++) {
+    if (test()) return;
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  throw new Error(message);
+}
+
+async function open(id) {
+  win.location.hash = id;
+  await until(() => find('#' + id + '[data-current] [data-ready]'), id + ' did not load');
+  const box = find('#' + id + ' .guide-specimen');
+  check(box.scrollWidth <= box.clientWidth + 1, id + ' overflows');
+}
+
+function chooseMove(trigger) {
+  trigger.click();
+  const menu = find('.solid-menu:popover-open');
+  check(menu, 'Missing More menu');
+  menu.querySelector('[data-move]').click();
+}
+
+function dragBy(slot, distance, expected) {
+  const track = slot.closest('.solid-calendar-track');
+  const box = slot.getBoundingClientRect();
+  const dataTransfer = new win.DataTransfer();
+  // A constructed transfer has no native drag session to set this field.
+  Object.defineProperty(dataTransfer, 'effectAllowed', {value: 'move', writable: true});
+  function send(node, type, offset) {
+    return node.dispatchEvent(new win.DragEvent(type, {
+      bubbles: true, cancelable: true, dataTransfer,
+      clientX: box.left + 10, clientY: box.top + box.height / 2 + offset
+    }));
+  }
+  send(slot, 'dragstart', 0);
+  check(!send(track, 'dragover', distance), 'Time track rejected a local event');
+  check(find('.solid-calendar-preview')?.dataset.time === expected, 'Wrong time preview');
+  send(track, 'drop', distance);
+  send(slot, 'dragend', distance);
+  check(!find('.solid-calendar-preview'), 'Preview left behind after drop');
+  check(find('.solid-calendar-track [data-more]').getAttribute('aria-label').includes(expected),
+    'Dropped time disagrees with preview');
+}
+
+async function confirmMove() {
+  const dialog = find('dialog[open]');
+  dialog.querySelector('[value=move]').click();
+  await until(() => !dialog.open, 'Move dialog did not close');
+  check(frame.contentDocument.activeElement.hasAttribute('data-more'), 'Lost focus after move');
+}
+
+try {
+  await until(() => find('#calendar'), 'Guide did not load');
+  await open('calendar');
+  const selected = () => find('.solid-calendar [aria-selected=true] button');
+  const today = selected().dataset.simplyValue;
+  selected().focus();
+  selected().dispatchEvent(new win.KeyboardEvent('keydown', {key:'ArrowRight', bubbles:true}));
+  check(selected().dataset.simplyValue === today, 'Arrow changed the agenda');
+  check(frame.contentDocument.activeElement.dataset.simplyValue !== today, 'Arrow did not move focus');
+  chooseMove(find('.solid-calendar [data-more]'));
+  find('.solid-calendar dialog input').value = '2028-02-29';
+  await confirmMove();
+  check(selected().dataset.simplyValue === '2028-02-29', 'Lost leap day');
+  find('[data-today]').click();
+  check(selected().dataset.simplyValue === today, 'Today failed');
+
+  const view = name => find('.solid-calendar [data-view="' + name + '"]').click();
+  view('week');
+  const calendar = find('.solid-calendar');
+  const tracks = () => calendar.querySelectorAll('.solid-calendar-track');
+  check(tracks().length === 7, 'Missing weekdays');
+  const period = find('[data-period]').textContent;
+  find('[aria-label="Next week"]').click();
+  check(period !== find('[data-period]').textContent, 'Week did not advance');
+  find('[aria-label="Previous week"]').click();
+  check(period === find('[data-period]').textContent, 'Lost week');
+  find('.solid-calendar-weekday[data-selected]').click();
+  check(tracks().length === 1, 'Date heading did not open Day');
+  const blocks = tracks()[0].querySelectorAll('[data-more]');
+  const a = blocks[0].getBoundingClientRect();
+  const b = blocks[1].getBoundingClientRect();
+  check(a.bottom > b.top && a.right <= b.left, 'Concurrent events obscure each other');
+  const hour = find('.solid-calendar-ruler span').getBoundingClientRect().height;
+  check(Math.abs(b.top - a.top - hour) < 1, 'Event time is not aligned with the hour');
+  check(Math.abs(a.height + 2 - 1.5 * hour) < 1, 'Wrong duration');
+  dragBy(blocks[0], hour / 2, '10:30 – 12:00');
+  find('[data-hours]').click();
+  check(find('.solid-calendar-schedule').hidden && find('[data-agenda] li'), 'Missing day list');
+  find('[data-hours]').click();
+  chooseMove(find('.solid-calendar-track [data-more]'));
+  const {date, start, end} = find('.solid-calendar dialog form').elements;
+  check(start.value === '10:30' && end.value === '12:00', 'Move lost the dropped time');
+  date.value = '2028-02-29';
+  start.value = '12:30';
+  start.dispatchEvent(new win.Event('input'));
+  check(!end.validity.valid, 'Accepted an end before the start');
+  end.value = '13:37';
+  end.dispatchEvent(new win.Event('input'));
+  await confirmMove();
+  check(find('.solid-calendar-track [data-more]').getAttribute('aria-label').includes('12:30 – 13:37'),
+    'Lost exact times on move');
+  view('month');
+  check(selected().dataset.simplyValue === '2028-02-29', 'Lost selection on changing views');
+
+  win.location.hash = 'media-cards';
+  await until(() => find('#media-cards[data-current]'), 'Gallery did not load');
+  const gallery = find('.solid-media-cards');
+  const near = (a, b) => Math.abs(a - b) < 1;
+  function checkRows() {
+    const bounds = gallery.getBoundingClientRect();
+    let previous;
+    for (const card of gallery.querySelectorAll('.solid-media-card')) {
+      const image = card.querySelector('img').getBoundingClientRect();
+      const overlay = card.querySelector('.solid-card-overlay').getBoundingClientRect();
+      if (!previous || !near(previous.top, image.top)) {
+        if (previous) check(near(previous.right, bounds.right), 'Incomplete row');
+        check(near(image.left, bounds.left), 'Unaligned left edge');
+      } else {
+        check(near(image.height, previous.height), 'Uneven image heights');
+      }
+      check(near(image.bottom, overlay.bottom), 'Caption moved off the bottom');
+      previous = image;
+    }
+    check(near(previous.right, bounds.right), 'Incomplete final row');
+  }
+  checkRows();
+  const portrait = gallery.children[1].cloneNode(true);
+  gallery.replaceChildren(portrait);
+  checkRows();
+
+  await open('media-list');
+  const film = find('.solid-media-item');
+  film.querySelector('summary').click();
+  chooseMove(film.querySelector('[data-more]'));
+  find('#media-list select').value = '';
+  await confirmMove();
+  check(film.matches(':last-child') && film.querySelector('details').open, 'Lost expanded film');
+
+  await open('kanban');
+  const task = find('.solid-kanban-card');
+  chooseMove(task.querySelector('[data-more]'));
+  const column = find('#kanban select');
+  column.value = 'done';
+  column.dispatchEvent(new win.Event('change'));
+  await confirmMove();
+  check(task.parentElement.dataset.simplyValue === 'done', 'Could not move to empty column');
+  for (const lane of find('.solid-kanban').querySelectorAll('.solid-kanban-lane')) {
+    const list = lane.querySelector('ul');
+    const before = list.children.length;
+    const add = lane.querySelector('.solid-kanban-add');
+    check(add.previousElementSibling === list, 'Add task is not below the list');
+    const text = '<strong>Keep as plain text</strong>';
+    add.querySelector('input').value = text;
+    add.requestSubmit();
+    const title = list.lastElementChild.querySelector('[data-title]');
+    check(title.textContent === text && !title.children.length, 'Task title interpreted as markup');
+    check(list.children.length === before + 1, 'Added to wrong stage');
+    check(Number(lane.querySelector('.solid-group-count').textContent) === before + 1, 'Stale count');
+  }
+  status.textContent = 'Passed';
+} catch (error) {
+  status.textContent = 'Failed · ' + error.message;
+  throw error;
+}
+</script>

@@ -130,6 +130,10 @@
 <a class="guide-index-link solid-glaze" href="#workspace"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#sidebar"></use></svg>Adaptive Panes</a>
 <a class="guide-index-link solid-glaze" href="#comparison"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#copy"></use></svg>Compare Changes</a>
 <a class="guide-index-link solid-glaze" href="#trail"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#git-branch"></use></svg>Connected Lists</a></div>
+<div class="guide-group"><h2 class="guide-group-title">Planning and media</h2><a class="guide-index-link solid-glaze" href="#calendar"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#calendar"></use></svg>Calendar</a>
+<a class="guide-index-link solid-glaze" href="#media-cards"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#image"></use></svg>Media Cards</a>
+<a class="guide-index-link solid-glaze" href="#media-list"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#film"></use></svg>Media List</a>
+<a class="guide-index-link solid-glaze" href="#kanban"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#layout"></use></svg>Kanban Board</a></div>
 <div class="guide-group"><h2 class="guide-group-title">Data grids</h2><a class="guide-index-link solid-glaze" href="#data-grid"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#film"></use></svg>Film Programme</a>
 <a class="guide-index-link solid-glaze" href="#grid-table"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#grid"></use></svg>Plain Table</a>
 <a class="guide-index-link solid-glaze" href="#grid-sort"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#filter"></use></svg>Sort and Filter</a>
@@ -4199,6 +4203,692 @@
     &lt;/ol&gt;
   &lt;/section&gt;
 &lt;/div&gt;</code></pre></details>
+  </section>
+<section class="guide-pattern" id="calendar">
+    <p class="solid-context">Planning and media</p>
+    <h2 class="solid-section-title">Calendar</h2>
+    <p class="guide-description">In Week or Day, drag an event to move it or pull its top or bottom edge to resize it. On touch screens use the dotted grip to move. For exact times, select the event and choose Move.</p>
+    <div class="guide-specimen"><section class="solid-calendar" aria-label="Studio calendar">
+  <div class="solid-calendar-bar">
+    <div class="solid-calendar-views" role="group" aria-label="Calendar view">
+      <button type="button" class="solid-button solid-button-quiet" data-view="month" aria-pressed="true">Month</button>
+      <button type="button" class="solid-button solid-button-quiet" data-view="week" aria-pressed="false">Week</button>
+      <button type="button" class="solid-button solid-button-quiet" data-view="day" aria-pressed="false">Day</button>
+    </div>
+    <div class="solid-calendar-navigation">
+      <button class="solid-row-action" type="button" data-step="-1" aria-label="Previous month">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#chevron-left"></use></svg>
+      </button>
+      <button class="solid-button solid-button-quiet" type="button" data-today>Today</button>
+      <button class="solid-row-action" type="button" data-step="1" aria-label="Next month">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#chevron-right"></use></svg>
+      </button>
+    </div>
+  </div>
+  <div class="solid-calendar-period" hidden>
+    <h3 class="solid-calendar-date" data-period></h3>
+    <label class="solid-switch-field" hidden>
+      <span>Show hours</span>
+      <input class="solid-switch" type="checkbox" role="switch" checked data-hours>
+    </label>
+  </div>
+  <div class="solid-calendar-layout">
+    <div data-month-panel>
+      <details open>
+        <summary class="solid-calendar-heading"><span aria-live="polite" data-month-label></span></summary>
+        <table class="solid-calendar-month" role="grid" aria-label="Choose a day">
+          <thead><tr>
+            <th abbr="Monday">Mo</th><th abbr="Tuesday">Tu</th><th abbr="Wednesday">We</th>
+            <th abbr="Thursday">Th</th><th abbr="Friday">Fr</th>
+            <th abbr="Saturday">Sa</th><th abbr="Sunday">Su</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </details>
+    </div>
+    <section aria-label="Agenda" data-agenda></section>
+  </div>
+  <section class="solid-calendar-schedule" tabindex="0" aria-label="Hourly schedule" hidden>
+    <div class="solid-calendar-timetable"></div>
+  </section>
+  <template data-slot>
+    <button class="solid-calendar-slot solid-menu-trigger" data-more type="button">
+      <span class="solid-calendar-range"></span>
+      <strong></strong>
+      <span class="solid-calendar-place"></span>
+      <span class="solid-calendar-grip" data-simply-drag-handle aria-hidden="true">⠿</span>
+      <span class="solid-calendar-edge" data-resize="start" aria-hidden="true"></span>
+      <span class="solid-calendar-edge" data-resize="end" aria-hidden="true"></span>
+    </button>
+  </template>
+  <p class="solid-sr-only" role="status"></p>
+  <template data-event>
+    <li class="solid-calendar-event" draggable="true" data-simply-drag="event">
+      <span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true">⠿</span>
+      <div>
+        <span class="solid-calendar-time"></span>
+        <strong class="solid-calendar-title"></strong>
+        <span class="solid-row-note"></span>
+      </div>
+      <button type="button" class="solid-row-action solid-menu-trigger" data-more>
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#more-vertical"></use></svg>
+      </button>
+    </li>
+  </template>
+  <template data-event-menu>
+    <div class="solid-menu" popover>
+      <div class="solid-calendar-info"><strong></strong><div></div></div>
+      <button class="solid-menu-item" type="button" data-open-day>Show day</button>
+      <button class="solid-menu-item" type="button" data-move>Move…</button>
+    </div>
+  </template>
+  <dialog class="solid-form-dialog" aria-label="Move event">
+    <form method="dialog">
+      <header class="solid-panel-header"><h3 class="solid-panel-title"></h3></header>
+      <div class="solid-panel-content">
+        <div data-event-details></div>
+        <label class="solid-field">New date
+          <input required class="solid-control" type="date" name="date" min="0002-01-01" max="9998-12-31">
+        </label>
+        <div class="solid-calendar-times" data-times>
+          <label class="solid-field">Start
+            <input required class="solid-control" type="time" name="start">
+          </label>
+          <label class="solid-field">End
+            <input required class="solid-control" type="time" name="end">
+          </label>
+          <small>Use 00:00 as the end for midnight.</small>
+        </div>
+      </div>
+      <footer class="solid-panel-footer solid-actions">
+        <button class="solid-button solid-button-primary" value="move">Move</button>
+        <button class="solid-button" value="cancel" formnovalidate>Cancel</button>
+      </footer>
+    </form>
+  </dialog>
+</section></div>
+    <details class="guide-code"><summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#code"></use></svg> View HTML</summary><button class="solid-button" data-copy><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button><pre><code>&lt;section class="solid-calendar" aria-label="Studio calendar"&gt;
+  &lt;div class="solid-calendar-bar"&gt;
+    &lt;div class="solid-calendar-views" role="group" aria-label="Calendar view"&gt;
+      &lt;button type="button" class="solid-button solid-button-quiet" data-view="month" aria-pressed="true"&gt;Month&lt;/button&gt;
+      &lt;button type="button" class="solid-button solid-button-quiet" data-view="week" aria-pressed="false"&gt;Week&lt;/button&gt;
+      &lt;button type="button" class="solid-button solid-button-quiet" data-view="day" aria-pressed="false"&gt;Day&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;div class="solid-calendar-navigation"&gt;
+      &lt;button class="solid-row-action" type="button" data-step="-1" aria-label="Previous month"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#chevron-left"&gt;&lt;/use&gt;&lt;/svg&gt;
+      &lt;/button&gt;
+      &lt;button class="solid-button solid-button-quiet" type="button" data-today&gt;Today&lt;/button&gt;
+      &lt;button class="solid-row-action" type="button" data-step="1" aria-label="Next month"&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#chevron-right"&gt;&lt;/use&gt;&lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="solid-calendar-period" hidden&gt;
+    &lt;h3 class="solid-calendar-date" data-period&gt;&lt;/h3&gt;
+    &lt;label class="solid-switch-field" hidden&gt;
+      &lt;span&gt;Show hours&lt;/span&gt;
+      &lt;input class="solid-switch" type="checkbox" role="switch" checked data-hours&gt;
+    &lt;/label&gt;
+  &lt;/div&gt;
+  &lt;div class="solid-calendar-layout"&gt;
+    &lt;div data-month-panel&gt;
+      &lt;details open&gt;
+        &lt;summary class="solid-calendar-heading"&gt;&lt;span aria-live="polite" data-month-label&gt;&lt;/span&gt;&lt;/summary&gt;
+        &lt;table class="solid-calendar-month" role="grid" aria-label="Choose a day"&gt;
+          &lt;thead&gt;&lt;tr&gt;
+            &lt;th abbr="Monday"&gt;Mo&lt;/th&gt;&lt;th abbr="Tuesday"&gt;Tu&lt;/th&gt;&lt;th abbr="Wednesday"&gt;We&lt;/th&gt;
+            &lt;th abbr="Thursday"&gt;Th&lt;/th&gt;&lt;th abbr="Friday"&gt;Fr&lt;/th&gt;
+            &lt;th abbr="Saturday"&gt;Sa&lt;/th&gt;&lt;th abbr="Sunday"&gt;Su&lt;/th&gt;
+          &lt;/tr&gt;&lt;/thead&gt;
+          &lt;tbody&gt;&lt;/tbody&gt;
+        &lt;/table&gt;
+      &lt;/details&gt;
+    &lt;/div&gt;
+    &lt;section aria-label="Agenda" data-agenda&gt;&lt;/section&gt;
+  &lt;/div&gt;
+  &lt;section class="solid-calendar-schedule" tabindex="0" aria-label="Hourly schedule" hidden&gt;
+    &lt;div class="solid-calendar-timetable"&gt;&lt;/div&gt;
+  &lt;/section&gt;
+  &lt;template data-slot&gt;
+    &lt;button class="solid-calendar-slot solid-menu-trigger" data-more type="button"&gt;
+      &lt;span class="solid-calendar-range"&gt;&lt;/span&gt;
+      &lt;strong&gt;&lt;/strong&gt;
+      &lt;span class="solid-calendar-place"&gt;&lt;/span&gt;
+      &lt;span class="solid-calendar-grip" data-simply-drag-handle aria-hidden="true"&gt;⠿&lt;/span&gt;
+      &lt;span class="solid-calendar-edge" data-resize="start" aria-hidden="true"&gt;&lt;/span&gt;
+      &lt;span class="solid-calendar-edge" data-resize="end" aria-hidden="true"&gt;&lt;/span&gt;
+    &lt;/button&gt;
+  &lt;/template&gt;
+  &lt;p class="solid-sr-only" role="status"&gt;&lt;/p&gt;
+  &lt;template data-event&gt;
+    &lt;li class="solid-calendar-event" draggable="true" data-simply-drag="event"&gt;
+      &lt;span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true"&gt;⠿&lt;/span&gt;
+      &lt;div&gt;
+        &lt;span class="solid-calendar-time"&gt;&lt;/span&gt;
+        &lt;strong class="solid-calendar-title"&gt;&lt;/strong&gt;
+        &lt;span class="solid-row-note"&gt;&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;button type="button" class="solid-row-action solid-menu-trigger" data-more&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/li&gt;
+  &lt;/template&gt;
+  &lt;template data-event-menu&gt;
+    &lt;div class="solid-menu" popover&gt;
+      &lt;div class="solid-calendar-info"&gt;&lt;strong&gt;&lt;/strong&gt;&lt;div&gt;&lt;/div&gt;&lt;/div&gt;
+      &lt;button class="solid-menu-item" type="button" data-open-day&gt;Show day&lt;/button&gt;
+      &lt;button class="solid-menu-item" type="button" data-move&gt;Move…&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/template&gt;
+  &lt;dialog class="solid-form-dialog" aria-label="Move event"&gt;
+    &lt;form method="dialog"&gt;
+      &lt;header class="solid-panel-header"&gt;&lt;h3 class="solid-panel-title"&gt;&lt;/h3&gt;&lt;/header&gt;
+      &lt;div class="solid-panel-content"&gt;
+        &lt;div data-event-details&gt;&lt;/div&gt;
+        &lt;label class="solid-field"&gt;New date
+          &lt;input required class="solid-control" type="date" name="date" min="0002-01-01" max="9998-12-31"&gt;
+        &lt;/label&gt;
+        &lt;div class="solid-calendar-times" data-times&gt;
+          &lt;label class="solid-field"&gt;Start
+            &lt;input required class="solid-control" type="time" name="start"&gt;
+          &lt;/label&gt;
+          &lt;label class="solid-field"&gt;End
+            &lt;input required class="solid-control" type="time" name="end"&gt;
+          &lt;/label&gt;
+          &lt;small&gt;Use 00:00 as the end for midnight.&lt;/small&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;footer class="solid-panel-footer solid-actions"&gt;
+        &lt;button class="solid-button solid-button-primary" value="move"&gt;Move&lt;/button&gt;
+        &lt;button class="solid-button" value="cancel" formnovalidate&gt;Cancel&lt;/button&gt;
+      &lt;/footer&gt;
+    &lt;/form&gt;
+  &lt;/dialog&gt;
+&lt;/section&gt;</code></pre></details><p class="grid-note">The HTML uses <a href="calendar.mjs">example JavaScript</a> and SimplyFlow for interaction. Reload to reset the sample data.</p>
+  </section>
+<section class="guide-pattern" id="media-cards">
+    <p class="solid-context">Planning and media</p>
+    <h2 class="solid-section-title">Media Cards</h2>
+    <p class="guide-description">Browse photos, videos and albums by their artwork. Choose a card to open the full image.</p>
+    <div class="guide-specimen"><ul class="solid-cards solid-media-cards" aria-label="Media library">
+  <li style="--solid-card-ratio: 1.566">
+    <a class="solid-card solid-media-card" href="images/gallery/spring.jpg">
+      <img class="solid-card-preview" loading="lazy" src="images/gallery/spring.jpg" alt="">
+      <span class="solid-card-overlay">
+        <span class="solid-card-title">Grand Prismatic Spring</span>
+        <span class="solid-card-note">Photo · Jim Peaco</span>
+      </span>
+    </a>
+  </li>
+  <li style="--solid-card-ratio: .6667">
+    <a class="solid-card solid-media-card" href="images/northlight/5.svg">
+      <img class="solid-card-preview" loading="lazy" src="images/northlight/5.svg" alt="">
+      <span class="solid-card-overlay">
+        <span class="solid-card-title">Night Tram</span>
+        <span class="solid-card-note">Film · 104 min</span>
+      </span>
+    </a>
+  </li>
+  <li class="solid-card-square">
+    <a class="solid-card solid-media-card" href="images/backgrounds/bg6.jpg">
+      <img class="solid-card-preview" loading="lazy" src="images/backgrounds/bg6.jpg" alt="">
+      <span class="solid-card-overlay">
+        <span class="solid-card-title">Colour Fields</span>
+        <span class="solid-card-note">Album · 12 tracks</span>
+      </span>
+    </a>
+  </li>
+  <li class="solid-card-landscape">
+    <a class="solid-card solid-media-card" href="images/northlight/coast.svg">
+      <img class="solid-card-preview" loading="lazy" src="images/northlight/coast.svg" alt="" style="object-position: 85% center">
+      <span class="solid-card-overlay">
+        <span class="solid-card-title">The last ferry</span>
+        <span class="solid-card-note">Video · 4 min</span>
+      </span>
+    </a>
+  </li>
+  <li style="--solid-card-ratio: .6667">
+    <a class="solid-card solid-media-card" href="images/northlight/2.svg">
+      <img class="solid-card-preview" loading="lazy" src="images/northlight/2.svg" alt="">
+      <span class="solid-card-overlay">
+        <span class="solid-card-title">Paper Moons</span>
+        <span class="solid-card-note">Film · 88 min</span>
+      </span>
+    </a>
+  </li>
+  <li class="solid-card-square">
+    <a class="solid-card solid-media-card" href="images/gallery/earthrise.jpg">
+      <img class="solid-card-preview" loading="lazy" src="images/gallery/earthrise.jpg" alt="">
+      <span class="solid-card-overlay">
+        <span class="solid-card-title">Earthrise</span>
+        <span class="solid-card-note">Photo · Bill Anders</span>
+      </span>
+    </a>
+  </li>
+</ul></div>
+    <details class="guide-code"><summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#code"></use></svg> View HTML</summary><button class="solid-button" data-copy><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button><pre><code>&lt;ul class="solid-cards solid-media-cards" aria-label="Media library"&gt;
+  &lt;li style="--solid-card-ratio: 1.566"&gt;
+    &lt;a class="solid-card solid-media-card" href="images/gallery/spring.jpg"&gt;
+      &lt;img class="solid-card-preview" loading="lazy" src="images/gallery/spring.jpg" alt=""&gt;
+      &lt;span class="solid-card-overlay"&gt;
+        &lt;span class="solid-card-title"&gt;Grand Prismatic Spring&lt;/span&gt;
+        &lt;span class="solid-card-note"&gt;Photo · Jim Peaco&lt;/span&gt;
+      &lt;/span&gt;
+    &lt;/a&gt;
+  &lt;/li&gt;
+  &lt;li style="--solid-card-ratio: .6667"&gt;
+    &lt;a class="solid-card solid-media-card" href="images/northlight/5.svg"&gt;
+      &lt;img class="solid-card-preview" loading="lazy" src="images/northlight/5.svg" alt=""&gt;
+      &lt;span class="solid-card-overlay"&gt;
+        &lt;span class="solid-card-title"&gt;Night Tram&lt;/span&gt;
+        &lt;span class="solid-card-note"&gt;Film · 104 min&lt;/span&gt;
+      &lt;/span&gt;
+    &lt;/a&gt;
+  &lt;/li&gt;
+  &lt;li class="solid-card-square"&gt;
+    &lt;a class="solid-card solid-media-card" href="images/backgrounds/bg6.jpg"&gt;
+      &lt;img class="solid-card-preview" loading="lazy" src="images/backgrounds/bg6.jpg" alt=""&gt;
+      &lt;span class="solid-card-overlay"&gt;
+        &lt;span class="solid-card-title"&gt;Colour Fields&lt;/span&gt;
+        &lt;span class="solid-card-note"&gt;Album · 12 tracks&lt;/span&gt;
+      &lt;/span&gt;
+    &lt;/a&gt;
+  &lt;/li&gt;
+  &lt;li class="solid-card-landscape"&gt;
+    &lt;a class="solid-card solid-media-card" href="images/northlight/coast.svg"&gt;
+      &lt;img class="solid-card-preview" loading="lazy" src="images/northlight/coast.svg" alt="" style="object-position: 85% center"&gt;
+      &lt;span class="solid-card-overlay"&gt;
+        &lt;span class="solid-card-title"&gt;The last ferry&lt;/span&gt;
+        &lt;span class="solid-card-note"&gt;Video · 4 min&lt;/span&gt;
+      &lt;/span&gt;
+    &lt;/a&gt;
+  &lt;/li&gt;
+  &lt;li style="--solid-card-ratio: .6667"&gt;
+    &lt;a class="solid-card solid-media-card" href="images/northlight/2.svg"&gt;
+      &lt;img class="solid-card-preview" loading="lazy" src="images/northlight/2.svg" alt=""&gt;
+      &lt;span class="solid-card-overlay"&gt;
+        &lt;span class="solid-card-title"&gt;Paper Moons&lt;/span&gt;
+        &lt;span class="solid-card-note"&gt;Film · 88 min&lt;/span&gt;
+      &lt;/span&gt;
+    &lt;/a&gt;
+  &lt;/li&gt;
+  &lt;li class="solid-card-square"&gt;
+    &lt;a class="solid-card solid-media-card" href="images/gallery/earthrise.jpg"&gt;
+      &lt;img class="solid-card-preview" loading="lazy" src="images/gallery/earthrise.jpg" alt=""&gt;
+      &lt;span class="solid-card-overlay"&gt;
+        &lt;span class="solid-card-title"&gt;Earthrise&lt;/span&gt;
+        &lt;span class="solid-card-note"&gt;Photo · Bill Anders&lt;/span&gt;
+      &lt;/span&gt;
+    &lt;/a&gt;
+  &lt;/li&gt;
+&lt;/ul&gt;</code></pre></details>
+  </section>
+<section class="guide-pattern" id="media-list">
+    <p class="solid-context">Planning and media</p>
+    <h2 class="solid-section-title">Media List</h2>
+    <p class="guide-description">Open a film to read its synopsis. Drag the films into viewing order or choose Move from the More menu.</p>
+    <div class="guide-specimen"><section class="solid-media-list" aria-label="Screening shortlist">
+  <h3 class="solid-section-title">Shortlist</h3>
+  <ol class="solid-list" aria-label="Viewing order" data-simply-drop="list" data-simply-sort="vertical" data-simply-value="shortlist">
+    <li class="solid-media-item" draggable="true" data-simply-drag="item" data-simply-value="film-3">
+      <span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true">⠿</span>
+      <details>
+        <summary class="solid-media-summary">
+          <img class="solid-media-art" src="images/northlight/3.svg" alt="" width="48" height="72" loading="lazy" draggable="false">
+          <span><strong data-title>A Map of Winter</strong><span class="solid-row-note">Mara Bell</span></span>
+          <time datetime="PT96M">96 min</time>
+        </summary>
+        <p>A pair of surveyors return to the lake where their village once stood.</p>
+      </details>
+      <button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for A Map of Winter" data-more>
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#more-vertical"></use></svg>
+      </button>
+    </li>
+    <li class="solid-media-item" draggable="true" data-simply-drag="item" data-simply-value="film-0">
+      <span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true">⠿</span>
+      <details>
+        <summary class="solid-media-summary">
+          <img class="solid-media-art" src="images/northlight/0.svg" alt="" width="48" height="72" loading="lazy" draggable="false">
+          <span><strong data-title>The Quiet Tide</strong><span class="solid-row-note">Ada Vos</span></span>
+          <time datetime="PT82M">82 min</time>
+        </summary>
+        <p>On the last ferry of the season, a deckhand recognises a voice from a childhood recording.</p>
+      </details>
+      <button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for The Quiet Tide" data-more>
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#more-vertical"></use></svg>
+      </button>
+    </li>
+    <li class="solid-media-item" draggable="true" data-simply-drag="item" data-simply-value="film-5">
+      <span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true">⠿</span>
+      <details>
+        <summary class="solid-media-summary">
+          <img class="solid-media-art" src="images/northlight/5.svg" alt="" width="48" height="72" loading="lazy" draggable="false">
+          <span><strong data-title>Night Tram</strong><span class="solid-row-note">Emil Strand</span></span>
+          <time datetime="PT104M">104 min</time>
+        </summary>
+        <p>A sleepless driver takes a detour through the city of his youth.</p>
+      </details>
+      <button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Night Tram" data-more>
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#more-vertical"></use></svg>
+      </button>
+    </li>
+    <li class="solid-media-item" draggable="true" data-simply-drag="item" data-simply-value="film-1">
+      <span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true">⠿</span>
+      <details>
+        <summary class="solid-media-summary">
+          <img class="solid-media-art" src="images/northlight/1.svg" alt="" width="48" height="72" loading="lazy" draggable="false">
+          <span><strong data-title>After the Signal</strong><span class="solid-row-note">Jun Park</span></span>
+          <time datetime="PT78M">78 min</time>
+        </summary>
+        <p>Two radio operators keep a conversation going long after the station closes.</p>
+      </details>
+      <button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for After the Signal" data-more>
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#more-vertical"></use></svg>
+      </button>
+    </li>
+    <li class="solid-media-item" draggable="true" data-simply-drag="item" data-simply-value="film-7">
+      <span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true">⠿</span>
+      <details>
+        <summary class="solid-media-summary">
+          <img class="solid-media-art" src="images/northlight/7.svg" alt="" width="48" height="72" loading="lazy" draggable="false">
+          <span><strong data-title>Sunday at the Lido</strong><span class="solid-row-note">Anna Meijer</span></span>
+          <time datetime="PT91M">91 min</time>
+        </summary>
+        <p>The regulars at an open-air pool prepare for one last swim.</p>
+      </details>
+      <button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Sunday at the Lido" data-more>
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#more-vertical"></use></svg>
+      </button>
+    </li>
+  </ol>
+  <p role="status" class="solid-sr-only"></p>
+  <template data-item-menu>
+    <div class="solid-menu" popover>
+      <button type="button" class="solid-menu-item" data-move>Move…</button>
+    </div>
+  </template>
+  <dialog class="solid-form-dialog" aria-label="Move item">
+    <form method="dialog">
+      <header class="solid-panel-header"><h3 class="solid-panel-title"></h3></header>
+      <div class="solid-panel-content">
+        <label class="solid-field">Position<select class="solid-control" name="position"></select></label>
+      </div>
+      <footer class="solid-panel-footer solid-actions">
+        <button class="solid-button solid-button-primary" value="move">Move</button>
+        <button class="solid-button" value="cancel">Cancel</button>
+      </footer>
+    </form>
+  </dialog>
+</section></div>
+    <details class="guide-code"><summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#code"></use></svg> View HTML</summary><button class="solid-button" data-copy><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button><pre><code>&lt;section class="solid-media-list" aria-label="Screening shortlist"&gt;
+  &lt;h3 class="solid-section-title"&gt;Shortlist&lt;/h3&gt;
+  &lt;ol class="solid-list" aria-label="Viewing order" data-simply-drop="list" data-simply-sort="vertical" data-simply-value="shortlist"&gt;
+    &lt;li class="solid-media-item" draggable="true" data-simply-drag="item" data-simply-value="film-3"&gt;
+      &lt;span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true"&gt;⠿&lt;/span&gt;
+      &lt;details&gt;
+        &lt;summary class="solid-media-summary"&gt;
+          &lt;img class="solid-media-art" src="images/northlight/3.svg" alt="" width="48" height="72" loading="lazy" draggable="false"&gt;
+          &lt;span&gt;&lt;strong data-title&gt;A Map of Winter&lt;/strong&gt;&lt;span class="solid-row-note"&gt;Mara Bell&lt;/span&gt;&lt;/span&gt;
+          &lt;time datetime="PT96M"&gt;96 min&lt;/time&gt;
+        &lt;/summary&gt;
+        &lt;p&gt;A pair of surveyors return to the lake where their village once stood.&lt;/p&gt;
+      &lt;/details&gt;
+      &lt;button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for A Map of Winter" data-more&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/li&gt;
+    &lt;li class="solid-media-item" draggable="true" data-simply-drag="item" data-simply-value="film-0"&gt;
+      &lt;span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true"&gt;⠿&lt;/span&gt;
+      &lt;details&gt;
+        &lt;summary class="solid-media-summary"&gt;
+          &lt;img class="solid-media-art" src="images/northlight/0.svg" alt="" width="48" height="72" loading="lazy" draggable="false"&gt;
+          &lt;span&gt;&lt;strong data-title&gt;The Quiet Tide&lt;/strong&gt;&lt;span class="solid-row-note"&gt;Ada Vos&lt;/span&gt;&lt;/span&gt;
+          &lt;time datetime="PT82M"&gt;82 min&lt;/time&gt;
+        &lt;/summary&gt;
+        &lt;p&gt;On the last ferry of the season, a deckhand recognises a voice from a childhood recording.&lt;/p&gt;
+      &lt;/details&gt;
+      &lt;button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for The Quiet Tide" data-more&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/li&gt;
+    &lt;li class="solid-media-item" draggable="true" data-simply-drag="item" data-simply-value="film-5"&gt;
+      &lt;span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true"&gt;⠿&lt;/span&gt;
+      &lt;details&gt;
+        &lt;summary class="solid-media-summary"&gt;
+          &lt;img class="solid-media-art" src="images/northlight/5.svg" alt="" width="48" height="72" loading="lazy" draggable="false"&gt;
+          &lt;span&gt;&lt;strong data-title&gt;Night Tram&lt;/strong&gt;&lt;span class="solid-row-note"&gt;Emil Strand&lt;/span&gt;&lt;/span&gt;
+          &lt;time datetime="PT104M"&gt;104 min&lt;/time&gt;
+        &lt;/summary&gt;
+        &lt;p&gt;A sleepless driver takes a detour through the city of his youth.&lt;/p&gt;
+      &lt;/details&gt;
+      &lt;button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Night Tram" data-more&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/li&gt;
+    &lt;li class="solid-media-item" draggable="true" data-simply-drag="item" data-simply-value="film-1"&gt;
+      &lt;span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true"&gt;⠿&lt;/span&gt;
+      &lt;details&gt;
+        &lt;summary class="solid-media-summary"&gt;
+          &lt;img class="solid-media-art" src="images/northlight/1.svg" alt="" width="48" height="72" loading="lazy" draggable="false"&gt;
+          &lt;span&gt;&lt;strong data-title&gt;After the Signal&lt;/strong&gt;&lt;span class="solid-row-note"&gt;Jun Park&lt;/span&gt;&lt;/span&gt;
+          &lt;time datetime="PT78M"&gt;78 min&lt;/time&gt;
+        &lt;/summary&gt;
+        &lt;p&gt;Two radio operators keep a conversation going long after the station closes.&lt;/p&gt;
+      &lt;/details&gt;
+      &lt;button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for After the Signal" data-more&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/li&gt;
+    &lt;li class="solid-media-item" draggable="true" data-simply-drag="item" data-simply-value="film-7"&gt;
+      &lt;span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true"&gt;⠿&lt;/span&gt;
+      &lt;details&gt;
+        &lt;summary class="solid-media-summary"&gt;
+          &lt;img class="solid-media-art" src="images/northlight/7.svg" alt="" width="48" height="72" loading="lazy" draggable="false"&gt;
+          &lt;span&gt;&lt;strong data-title&gt;Sunday at the Lido&lt;/strong&gt;&lt;span class="solid-row-note"&gt;Anna Meijer&lt;/span&gt;&lt;/span&gt;
+          &lt;time datetime="PT91M"&gt;91 min&lt;/time&gt;
+        &lt;/summary&gt;
+        &lt;p&gt;The regulars at an open-air pool prepare for one last swim.&lt;/p&gt;
+      &lt;/details&gt;
+      &lt;button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Sunday at the Lido" data-more&gt;
+        &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;
+      &lt;/button&gt;
+    &lt;/li&gt;
+  &lt;/ol&gt;
+  &lt;p role="status" class="solid-sr-only"&gt;&lt;/p&gt;
+  &lt;template data-item-menu&gt;
+    &lt;div class="solid-menu" popover&gt;
+      &lt;button type="button" class="solid-menu-item" data-move&gt;Move…&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/template&gt;
+  &lt;dialog class="solid-form-dialog" aria-label="Move item"&gt;
+    &lt;form method="dialog"&gt;
+      &lt;header class="solid-panel-header"&gt;&lt;h3 class="solid-panel-title"&gt;&lt;/h3&gt;&lt;/header&gt;
+      &lt;div class="solid-panel-content"&gt;
+        &lt;label class="solid-field"&gt;Position&lt;select class="solid-control" name="position"&gt;&lt;/select&gt;&lt;/label&gt;
+      &lt;/div&gt;
+      &lt;footer class="solid-panel-footer solid-actions"&gt;
+        &lt;button class="solid-button solid-button-primary" value="move"&gt;Move&lt;/button&gt;
+        &lt;button class="solid-button" value="cancel"&gt;Cancel&lt;/button&gt;
+      &lt;/footer&gt;
+    &lt;/form&gt;
+  &lt;/dialog&gt;
+&lt;/section&gt;</code></pre></details><p class="grid-note">The HTML uses <a href="planning-lists.mjs">example JavaScript</a> and SimplyFlow for interaction. Reload to reset the sample data.</p>
+  </section>
+<section class="guide-pattern" id="kanban">
+    <p class="solid-context">Planning and media</p>
+    <h2 class="solid-section-title">Kanban Board</h2>
+    <p class="guide-description">Move a task between stages or reorder it in its column. Drag a title here from another window to make a copy. Choose Move from the More menu or add a task at the foot of any column.</p>
+    <div class="guide-specimen"><section class="solid-kanban" aria-label="Festival preparations">
+  <div class="solid-kanban-lanes">
+    <section class="solid-kanban-lane">
+      <h3 class="solid-kanban-heading">To do <span class="solid-group-count">3</span></h3>
+      <ul class="solid-list solid-kanban-tasks" data-solid-empty-label="No tasks" aria-label="To do" data-simply-drop="list" data-simply-sort="vertical" data-simply-value="todo">
+        <li class="solid-kanban-card" draggable="true" data-simply-drag="item" data-simply-value="todo0">
+          <span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true">⠿</span>
+          <span data-title>Book the rooftop screen</span>
+          <button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Book the rooftop screen" data-more>
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#more-vertical"></use></svg>
+          </button>
+        </li>
+        <li class="solid-kanban-card" draggable="true" data-simply-drag="item" data-simply-value="todo1">
+          <span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true">⠿</span>
+          <span data-title>Pick up the festival passes</span>
+          <button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Pick up the festival passes" data-more>
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#more-vertical"></use></svg>
+          </button>
+        </li>
+        <li class="solid-kanban-card" draggable="true" data-simply-drag="item" data-simply-value="todo2">
+          <span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true">⠿</span>
+          <span data-title>Check subtitles</span>
+          <button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Check subtitles" data-more>
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#more-vertical"></use></svg>
+          </button>
+        </li>
+      </ul>
+      <form class="solid-kanban-add">
+        <input required maxlength="160" class="solid-control" aria-label="New task in To do" placeholder="New task">
+        <button class="solid-button" aria-label="Add task to To do">Add task</button>
+      </form>
+    </section>
+    <section class="solid-kanban-lane">
+      <h3 class="solid-kanban-heading">In progress <span class="solid-group-count">2</span></h3>
+      <ul class="solid-list solid-kanban-tasks" data-solid-empty-label="No tasks" aria-label="In progress" data-simply-drop="list" data-simply-sort="vertical" data-simply-value="doing">
+        <li class="solid-kanban-card" draggable="true" data-simply-drag="item" data-simply-value="doing0">
+          <span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true">⠿</span>
+          <span data-title>Print the programme</span>
+          <button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Print the programme" data-more>
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#more-vertical"></use></svg>
+          </button>
+        </li>
+        <li class="solid-kanban-card" draggable="true" data-simply-drag="item" data-simply-value="doing1">
+          <span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true">⠿</span>
+          <span data-title>Confirm the running order</span>
+          <button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Confirm the running order" data-more>
+            <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#more-vertical"></use></svg>
+          </button>
+        </li>
+      </ul>
+      <form class="solid-kanban-add">
+        <input required maxlength="160" class="solid-control" aria-label="New task in In progress" placeholder="New task">
+        <button class="solid-button" aria-label="Add task to In progress">Add task</button>
+      </form>
+    </section>
+    <section class="solid-kanban-lane">
+      <h3 class="solid-kanban-heading">Done <span class="solid-group-count">0</span></h3>
+      <ul class="solid-list solid-kanban-tasks" data-solid-empty-label="No tasks" aria-label="Done" data-simply-drop="list" data-simply-sort="vertical" data-simply-value="done">
+      </ul>
+      <form class="solid-kanban-add">
+        <input required maxlength="160" class="solid-control" aria-label="New task in Done" placeholder="New task">
+        <button class="solid-button" aria-label="Add task to Done">Add task</button>
+      </form>
+    </section>
+  </div>
+  <p role="status" class="solid-sr-only"></p>
+  <template data-item-menu>
+    <div class="solid-menu" popover>
+      <button type="button" class="solid-menu-item" data-move>Move…</button>
+    </div>
+  </template>
+  <dialog class="solid-form-dialog" aria-label="Move item">
+    <form method="dialog">
+      <header class="solid-panel-header"><h3 class="solid-panel-title"></h3></header>
+      <div class="solid-panel-content">
+        <label class="solid-field">Column<select class="solid-control" name="column"></select></label>
+        <label class="solid-field">Position<select class="solid-control" name="position"></select></label>
+      </div>
+      <footer class="solid-panel-footer solid-actions">
+        <button class="solid-button solid-button-primary" value="move">Move</button>
+        <button class="solid-button" value="cancel">Cancel</button>
+      </footer>
+    </form>
+  </dialog>
+</section></div>
+    <details class="guide-code"><summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#code"></use></svg> View HTML</summary><button class="solid-button" data-copy><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use data-solid-href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button><pre><code>&lt;section class="solid-kanban" aria-label="Festival preparations"&gt;
+  &lt;div class="solid-kanban-lanes"&gt;
+    &lt;section class="solid-kanban-lane"&gt;
+      &lt;h3 class="solid-kanban-heading"&gt;To do &lt;span class="solid-group-count"&gt;3&lt;/span&gt;&lt;/h3&gt;
+      &lt;ul class="solid-list solid-kanban-tasks" data-solid-empty-label="No tasks" aria-label="To do" data-simply-drop="list" data-simply-sort="vertical" data-simply-value="todo"&gt;
+        &lt;li class="solid-kanban-card" draggable="true" data-simply-drag="item" data-simply-value="todo0"&gt;
+          &lt;span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true"&gt;⠿&lt;/span&gt;
+          &lt;span data-title&gt;Book the rooftop screen&lt;/span&gt;
+          &lt;button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Book the rooftop screen" data-more&gt;
+            &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;
+          &lt;/button&gt;
+        &lt;/li&gt;
+        &lt;li class="solid-kanban-card" draggable="true" data-simply-drag="item" data-simply-value="todo1"&gt;
+          &lt;span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true"&gt;⠿&lt;/span&gt;
+          &lt;span data-title&gt;Pick up the festival passes&lt;/span&gt;
+          &lt;button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Pick up the festival passes" data-more&gt;
+            &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;
+          &lt;/button&gt;
+        &lt;/li&gt;
+        &lt;li class="solid-kanban-card" draggable="true" data-simply-drag="item" data-simply-value="todo2"&gt;
+          &lt;span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true"&gt;⠿&lt;/span&gt;
+          &lt;span data-title&gt;Check subtitles&lt;/span&gt;
+          &lt;button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Check subtitles" data-more&gt;
+            &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;
+          &lt;/button&gt;
+        &lt;/li&gt;
+      &lt;/ul&gt;
+      &lt;form class="solid-kanban-add"&gt;
+        &lt;input required maxlength="160" class="solid-control" aria-label="New task in To do" placeholder="New task"&gt;
+        &lt;button class="solid-button" aria-label="Add task to To do"&gt;Add task&lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/section&gt;
+    &lt;section class="solid-kanban-lane"&gt;
+      &lt;h3 class="solid-kanban-heading"&gt;In progress &lt;span class="solid-group-count"&gt;2&lt;/span&gt;&lt;/h3&gt;
+      &lt;ul class="solid-list solid-kanban-tasks" data-solid-empty-label="No tasks" aria-label="In progress" data-simply-drop="list" data-simply-sort="vertical" data-simply-value="doing"&gt;
+        &lt;li class="solid-kanban-card" draggable="true" data-simply-drag="item" data-simply-value="doing0"&gt;
+          &lt;span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true"&gt;⠿&lt;/span&gt;
+          &lt;span data-title&gt;Print the programme&lt;/span&gt;
+          &lt;button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Print the programme" data-more&gt;
+            &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;
+          &lt;/button&gt;
+        &lt;/li&gt;
+        &lt;li class="solid-kanban-card" draggable="true" data-simply-drag="item" data-simply-value="doing1"&gt;
+          &lt;span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true"&gt;⠿&lt;/span&gt;
+          &lt;span data-title&gt;Confirm the running order&lt;/span&gt;
+          &lt;button type="button" class="solid-row-action solid-menu-trigger" aria-label="More for Confirm the running order" data-more&gt;
+            &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-vertical"&gt;&lt;/use&gt;&lt;/svg&gt;
+          &lt;/button&gt;
+        &lt;/li&gt;
+      &lt;/ul&gt;
+      &lt;form class="solid-kanban-add"&gt;
+        &lt;input required maxlength="160" class="solid-control" aria-label="New task in In progress" placeholder="New task"&gt;
+        &lt;button class="solid-button" aria-label="Add task to In progress"&gt;Add task&lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/section&gt;
+    &lt;section class="solid-kanban-lane"&gt;
+      &lt;h3 class="solid-kanban-heading"&gt;Done &lt;span class="solid-group-count"&gt;0&lt;/span&gt;&lt;/h3&gt;
+      &lt;ul class="solid-list solid-kanban-tasks" data-solid-empty-label="No tasks" aria-label="Done" data-simply-drop="list" data-simply-sort="vertical" data-simply-value="done"&gt;
+      &lt;/ul&gt;
+      &lt;form class="solid-kanban-add"&gt;
+        &lt;input required maxlength="160" class="solid-control" aria-label="New task in Done" placeholder="New task"&gt;
+        &lt;button class="solid-button" aria-label="Add task to Done"&gt;Add task&lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/section&gt;
+  &lt;/div&gt;
+  &lt;p role="status" class="solid-sr-only"&gt;&lt;/p&gt;
+  &lt;template data-item-menu&gt;
+    &lt;div class="solid-menu" popover&gt;
+      &lt;button type="button" class="solid-menu-item" data-move&gt;Move…&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/template&gt;
+  &lt;dialog class="solid-form-dialog" aria-label="Move item"&gt;
+    &lt;form method="dialog"&gt;
+      &lt;header class="solid-panel-header"&gt;&lt;h3 class="solid-panel-title"&gt;&lt;/h3&gt;&lt;/header&gt;
+      &lt;div class="solid-panel-content"&gt;
+        &lt;label class="solid-field"&gt;Column&lt;select class="solid-control" name="column"&gt;&lt;/select&gt;&lt;/label&gt;
+        &lt;label class="solid-field"&gt;Position&lt;select class="solid-control" name="position"&gt;&lt;/select&gt;&lt;/label&gt;
+      &lt;/div&gt;
+      &lt;footer class="solid-panel-footer solid-actions"&gt;
+        &lt;button class="solid-button solid-button-primary" value="move"&gt;Move&lt;/button&gt;
+        &lt;button class="solid-button" value="cancel"&gt;Cancel&lt;/button&gt;
+      &lt;/footer&gt;
+    &lt;/form&gt;
+  &lt;/dialog&gt;
+&lt;/section&gt;</code></pre></details><p class="grid-note">The HTML uses <a href="planning-lists.mjs">example JavaScript</a> and SimplyFlow for interaction. Reload to reset the sample data.</p>
   </section>
 <section class="guide-pattern" id="data-grid">
     <p class="solid-context">Data grids</p>

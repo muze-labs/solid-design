@@ -1,0 +1,99 @@
+<section class="solid-calendar" aria-label="Studio calendar">
+  <div class="solid-calendar-bar">
+    <div class="solid-calendar-views" role="group" aria-label="Calendar view">
+      <button type="button" class="solid-button solid-button-quiet" data-view="month" aria-pressed="true">Month</button>
+      <button type="button" class="solid-button solid-button-quiet" data-view="week" aria-pressed="false">Week</button>
+      <button type="button" class="solid-button solid-button-quiet" data-view="day" aria-pressed="false">Day</button>
+    </div>
+    <div class="solid-calendar-navigation">
+      <button class="solid-row-action" type="button" data-step="-1" aria-label="Previous month">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#chevron-left"></use></svg>
+      </button>
+      <button class="solid-button solid-button-quiet" type="button" data-today>Today</button>
+      <button class="solid-row-action" type="button" data-step="1" aria-label="Next month">
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#chevron-right"></use></svg>
+      </button>
+    </div>
+  </div>
+  <div class="solid-calendar-period" hidden>
+    <h3 class="solid-calendar-date" data-period></h3>
+    <label class="solid-switch-field" hidden>
+      <span>Show hours</span>
+      <input class="solid-switch" type="checkbox" role="switch" checked data-hours>
+    </label>
+  </div>
+  <div class="solid-calendar-layout">
+    <div data-month-panel>
+      <details open>
+        <summary class="solid-calendar-heading"><span aria-live="polite" data-month-label></span></summary>
+        <table class="solid-calendar-month" role="grid" aria-label="Choose a day">
+          <thead><tr>
+            <th abbr="Monday">Mo</th><th abbr="Tuesday">Tu</th><th abbr="Wednesday">We</th>
+            <th abbr="Thursday">Th</th><th abbr="Friday">Fr</th>
+            <th abbr="Saturday">Sa</th><th abbr="Sunday">Su</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </details>
+    </div>
+    <section aria-label="Agenda" data-agenda></section>
+  </div>
+  <section class="solid-calendar-schedule" tabindex="0" aria-label="Hourly schedule" hidden>
+    <div class="solid-calendar-timetable"></div>
+  </section>
+  <template data-slot>
+    <button class="solid-calendar-slot solid-menu-trigger" data-more type="button">
+      <span class="solid-calendar-range"></span>
+      <strong></strong>
+      <span class="solid-calendar-place"></span>
+      <span class="solid-calendar-grip" data-simply-drag-handle aria-hidden="true">⠿</span>
+      <span class="solid-calendar-edge" data-resize="start" aria-hidden="true"></span>
+      <span class="solid-calendar-edge" data-resize="end" aria-hidden="true"></span>
+    </button>
+  </template>
+  <p class="solid-sr-only" role="status"></p>
+  <template data-event>
+    <li class="solid-calendar-event" draggable="true" data-simply-drag="event">
+      <span class="solid-drag-handle" data-simply-drag-handle aria-hidden="true">⠿</span>
+      <div>
+        <span class="solid-calendar-time"></span>
+        <strong class="solid-calendar-title"></strong>
+        <span class="solid-row-note"></span>
+      </div>
+      <button type="button" class="solid-row-action solid-menu-trigger" data-more>
+        <svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#more-vertical"></use></svg>
+      </button>
+    </li>
+  </template>
+  <template data-event-menu>
+    <div class="solid-menu" popover>
+      <div class="solid-calendar-info"><strong></strong><div></div></div>
+      <button class="solid-menu-item" type="button" data-open-day>Show day</button>
+      <button class="solid-menu-item" type="button" data-move>Move…</button>
+    </div>
+  </template>
+  <dialog class="solid-form-dialog" aria-label="Move event">
+    <form method="dialog">
+      <header class="solid-panel-header"><h3 class="solid-panel-title"></h3></header>
+      <div class="solid-panel-content">
+        <div data-event-details></div>
+        <label class="solid-field">New date
+          <input required class="solid-control" type="date" name="date" min="0002-01-01" max="9998-12-31">
+        </label>
+        <div class="solid-calendar-times" data-times>
+          <label class="solid-field">Start
+            <input required class="solid-control" type="time" name="start">
+          </label>
+          <label class="solid-field">End
+            <input required class="solid-control" type="time" name="end">
+          </label>
+          <small>Use 00:00 as the end for midnight.</small>
+        </div>
+      </div>
+      <footer class="solid-panel-footer solid-actions">
+        <button class="solid-button solid-button-primary" value="move">Move</button>
+        <button class="solid-button" value="cancel" formnovalidate>Cancel</button>
+      </footer>
+    </form>
+  </dialog>
+</section>

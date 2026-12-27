@@ -119,6 +119,13 @@ Each component has its own documentation file in [docs/](docs/README.md) coverin
 - [Thumbnail strip](docs/strip.md) (`src/strip.css`) — numbered vertical or horizontal preview strips
 - [Reordering](docs/reorder.md) (`src/reorder.css`) — reorder mode, move buttons, drag handles and SimplyFlow drop markers
 
+### Planning and media
+
+- [Calendar](docs/calendar.md) — month, agenda, week and hourly day views, with [research on calendar views](docs/calendar-research.md)
+- [Media cards](docs/media-cards.md) — a justified gallery of photos, videos and album covers with overlaid captions
+- [Media list](docs/media-list.md) — compare and reorder films in a shortlist
+- [Kanban board](docs/kanban.md) — move tasks between stages and copy titles across windows
+
 ### Records
 
 - [Record head](docs/record-head.md) (`src/record-head.css`) — square photo/initials beside record title and metadata

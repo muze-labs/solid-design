@@ -36,6 +36,7 @@
   },
   "devDependencies": {
     "@fontsource-variable/noto-sans": "^6.0.1",
+    "@muze-labs/simplyflow-app": "0.10.7",
     "@muze-labs/simplyflow-model": "0.10.5",
     "@muze-labs/simplyflow-state": "0.10.4",
     "@muze-nl/theds": "0.2.9",
