@@ -5,21 +5,25 @@
     <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" data-solid-collection="atelier" data-solid-accent="violet" aria-controls="merged-people" checked><span class="solid-check-text">Atelier Zuid team<span class="solid-row-note solid-collection-text solid-accent-violet">from Julia Hendriks · read only · 2 people</span></span></label></li>
   </ul>
 </fieldset>
-<section class="solid-letter-list" id="merged-people" data-solid-filter aria-label="People in the shown address books">
-  <section data-solid-group aria-labelledby="merged-a">
-    <h3 class="solid-group-letter" id="merged-a">A</h3>
-    <ul class="solid-list">
-      <!-- Both address books refer to the same contact URI: one row, in the colour of the first. -->
-      <li data-solid-in="studio atelier"><a class="solid-row" href="#collections">Ada de Vries<span class="solid-row-note">Studio Noord</span></a></li>
-      <li data-solid-in="atelier"><a class="solid-row" href="#collections">Anouk Smit<span class="solid-row-note">Atelier Zuid</span></a></li>
-    </ul>
-  </section>
-  <section data-solid-group aria-labelledby="merged-b">
-    <h3 class="solid-group-letter" id="merged-b">B</h3>
-    <ul class="solid-list">
-      <li data-solid-in="studio"><a class="solid-row" href="#collections">Bea van Dijk<span class="solid-row-note">Studio Noord</span></a></li>
-    </ul>
-  </section>
+<section id="merged-people" data-solid-filter aria-label="People in the shown address books">
+  <div class="solid-semantic-zoom" data-zoom-label="Choose a letter" data-zoom-keys="A B C D E F G H I J K L M N O P Q R S T U V W X Y Z #">
+    <div class="solid-zoom-list" role="region" aria-label="Combined contacts" tabindex="0">
+      <section data-solid-group data-zoom-key="A" aria-labelledby="merged-a">
+        <h3 id="merged-a">A</h3>
+        <ul class="solid-list">
+          <!-- Both address books refer to the same contact URI: one row, in the colour of the first. -->
+          <li data-solid-in="studio atelier"><a class="solid-row" href="#collections">Ada de Vries<span class="solid-row-note">Studio Noord</span></a></li>
+          <li data-solid-in="atelier"><a class="solid-row" href="#collections">Anouk Smit<span class="solid-row-note">Atelier Zuid</span></a></li>
+        </ul>
+      </section>
+      <section data-solid-group data-zoom-key="B" aria-labelledby="merged-b">
+        <h3 id="merged-b">B</h3>
+        <ul class="solid-list">
+          <li data-solid-in="studio"><a class="solid-row" href="#collections">Bea van Dijk<span class="solid-row-note">Studio Noord</span></a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
   <div class="solid-empty" data-solid-none-shown hidden>
     <p class="solid-empty-title">no address books shown</p>
     <p class="solid-empty-text">Choose one or more address books to see the people in them.</p>

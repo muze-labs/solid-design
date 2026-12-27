@@ -164,7 +164,7 @@
     --solid-icon-warning:var(--solid-warning);
     --solid-icon-error:var(--solid-error);
   }
-  .solid-theme :is(.solid-button-primary,[aria-current=page],.solid-embed-frame,.solid-jump) {
+  .solid-theme :is(.solid-button-primary,[aria-current=page],.solid-embed-frame) {
     --solid-icon-accent:currentColor;
     --solid-icon-success:currentColor;
     --solid-icon-warning:currentColor;

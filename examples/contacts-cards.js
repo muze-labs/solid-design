@@ -188,12 +188,12 @@
     </article>`;
   }
 
-  // The list: the jump index, then a group per initial; # first.
+  // One group per initial.
   const letterOf = name => /^[a-z]/i.test(name) ? name[0].toUpperCase() : '#';
   const groupId = letter => letter === '#' ? 'group-other' : `group-${letter.toLowerCase()}`;
   function groupHTML(letter, rows) {
-    return `<section data-solid-group aria-labelledby="${groupId(letter)}">
-      <h2 class="solid-group-letter" id="${groupId(letter)}" tabindex="-1"><a class="solid-jump" href="#letters" aria-describedby="letters-hint">${letter}</a></h2>
+    return `<section data-solid-group data-zoom-key="${letter}" aria-labelledby="${groupId(letter)}">
+      <h2 id="${groupId(letter)}">${letter}</h2>
       <ul class="solid-list">${rows}</ul>
     </section>`;
   }
@@ -202,13 +202,10 @@
     const sorted = [...C.CONTACTS].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
     const letters = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
     const groups = letters.map(letter => [letter, sorted.filter(contact => letterOf(contact.name) === letter)]).filter(([, contacts]) => contacts.length);
-    master.querySelector('#letters').innerHTML = letters.map(letter => groups.some(([each]) => each === letter)
-      ? `<a class="solid-jump" href="#${groupId(letter)}">${letter}</a>`
-      : `<a class="solid-jump" role="link" aria-disabled="true">${letter}</a>`).join('');
     // You, first: your own card, kept out of the search.
     const me = C.CONTACTS.find(contact => contact.me);
-    if (me) master.querySelector('#letters').insertAdjacentHTML('beforebegin', `<ul class="solid-list contact-me" data-contact-me><li><a id="row-me" class="solid-row" href="#${esc(me.id)}">${picture(me, 'solid-row-picture')}${esc(me.name)}<span class="solid-row-note">you</span></a></li></ul>`);
-    master.querySelector('[data-solid-empty]').insertAdjacentHTML('beforebegin', groups.map(([letter, contacts]) => groupHTML(letter, contacts.map(row).join(''))).join(''));
+    if (me) master.querySelector('.solid-semantic-zoom').insertAdjacentHTML('beforebegin', `<ul class="solid-list contact-me" data-contact-me><li><a id="row-me" class="solid-row" href="#${esc(me.id)}">${picture(me, 'solid-row-picture')}${esc(me.name)}<span class="solid-row-note">you</span></a></li></ul>`);
+    master.querySelector('.solid-zoom-list').insertAdjacentHTML('beforeend', groups.map(([letter, contacts]) => groupHTML(letter, contacts.map(row).join(''))).join(''));
     master.parentElement.insertAdjacentHTML('beforeend', sorted.map(card).join(''));
     E?.watch(master.parentElement);
   }

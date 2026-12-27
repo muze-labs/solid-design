@@ -89,8 +89,7 @@
 <a class="guide-index-link solid-glaze" href="#breadcrumbs"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#git-branch"></use></svg>Breadcrumbs</a>
 <a class="guide-index-link solid-glaze" href="#list-detail"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#layout"></use></svg>List and Detail</a>
 <a class="guide-index-link solid-glaze" href="#side-panel"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#sidebar"></use></svg>Side Panels</a>
-<a class="guide-index-link solid-glaze" href="#semantic-zoom"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#maximize"></use></svg>Semantic Zoom</a>
-<a class="guide-index-link solid-glaze" href="#jump-index"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#hash"></use></svg>Alphabet Index</a></div>
+<a class="guide-index-link solid-glaze" href="#semantic-zoom"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#maximize"></use></svg>Semantic Zoom</a></div>
 <div class="guide-group"><h2 class="guide-group-title">Lists and records</h2><a class="guide-index-link solid-glaze" href="#grouped-list"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#list"></use></svg>Grouped List</a>
 <a class="guide-index-link solid-glaze" href="#cards"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg>Cards</a>
 <a class="guide-index-link solid-glaze" href="#strip"><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#film"></use></svg>Thumbnail Strip</a>
@@ -1011,9 +1010,9 @@
     <p class="solid-context">Navigation</p>
     <h2 class="solid-section-title">Command Bar</h2>
     <p class="guide-description"><span class="metro-only">Keep frequent actions visible. The application bar stacks icons above short labels. Use More for occasional commands.</span><span class="tokamak-only">Group frequent actions on a toolbar. Use icons with short labels, keep unavailable commands in place and move occasional actions to More. On compact screens the app bar sits within thumb reach.</span></p>
-    <div class="guide-specimen"><nav class="solid-command-bar" aria-label="Contact views">
+    <div class="guide-specimen"><nav class="solid-command-bar" aria-label="Apps">
   <a class="solid-command" href="contacts.html">People</a>
-  <a class="solid-command" href="contacts.html#letters">Index</a>
+  <a class="solid-command" href="bookmarks.html">Bookmarks</a>
   <div class="solid-menu-scope">
     <button type="button" class="solid-command solid-menu-trigger" popovertarget="views-more">More</button>
     <nav class="solid-menu" id="views-more" popover aria-label="More">
@@ -1031,9 +1030,9 @@
   <button type="button" class="solid-command" aria-expanded="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>search</button>
 </nav>
 <p class="solid-caption">Metro stacks icons above their labels. Tokamak places them beside their labels on wide screens and stacks them on narrow screens. In this example, Up is unavailable and Outline is selected.</p></div>
-    <details class="guide-code"><summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg> View HTML</summary><button class="solid-button" data-copy><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button><pre><code>&lt;nav class="solid-command-bar" aria-label="Contact views"&gt;
+    <details class="guide-code"><summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg> View HTML</summary><button class="solid-button" data-copy><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button><pre><code>&lt;nav class="solid-command-bar" aria-label="Apps"&gt;
   &lt;a class="solid-command" href="contacts.html"&gt;People&lt;/a&gt;
-  &lt;a class="solid-command" href="contacts.html#letters"&gt;Index&lt;/a&gt;
+  &lt;a class="solid-command" href="bookmarks.html"&gt;Bookmarks&lt;/a&gt;
   &lt;div class="solid-menu-scope"&gt;
     &lt;button type="button" class="solid-command solid-menu-trigger" popovertarget="views-more"&gt;More&lt;/button&gt;
     &lt;nav class="solid-menu" id="views-more" popover aria-label="More"&gt;
@@ -1361,101 +1360,6 @@
   &lt;/div&gt;
 &lt;/div&gt;</code></pre></details>
   </section>
-<section class="guide-pattern" id="jump-index">
-    <p class="solid-context">Navigation</p>
-    <h2 class="solid-section-title">Alphabet Index</h2>
-    <p class="guide-description"><span class="metro-only">Select a letter tile to open the full alphabet. Choose an available initial to return to its group. Dimmed letters have no entries.</span><span class="tokamak-only">Use a short row of initials to navigate a long list. Only initials with entries appear. Choose a letter to jump to its group, or select a group heading to return to the index. The list stays visible.</span></p>
-    <div class="guide-specimen"><div class="solid-letter-list">
-  <p id="index-hint" hidden>Go to the alphabet index</p>
-  <nav class="solid-jump-index" id="index-letters" aria-label="Contacts by initial">
-    <a class="solid-jump" role="link" aria-disabled="true">#</a>
-    <a class="solid-jump" href="#index-a">A</a>
-    <a class="solid-jump" href="#index-b">B</a>
-    <a class="solid-jump" role="link" aria-disabled="true">C</a>
-    <a class="solid-jump" role="link" aria-disabled="true">D</a>
-    <a class="solid-jump" role="link" aria-disabled="true">E</a>
-    <a class="solid-jump" role="link" aria-disabled="true">F</a>
-    <a class="solid-jump" role="link" aria-disabled="true">G</a>
-    <a class="solid-jump" role="link" aria-disabled="true">H</a>
-    <a class="solid-jump" role="link" aria-disabled="true">I</a>
-    <a class="solid-jump" role="link" aria-disabled="true">J</a>
-    <a class="solid-jump" role="link" aria-disabled="true">K</a>
-    <a class="solid-jump" role="link" aria-disabled="true">L</a>
-    <a class="solid-jump" role="link" aria-disabled="true">M</a>
-    <a class="solid-jump" role="link" aria-disabled="true">N</a>
-    <a class="solid-jump" role="link" aria-disabled="true">O</a>
-    <a class="solid-jump" role="link" aria-disabled="true">P</a>
-    <a class="solid-jump" role="link" aria-disabled="true">Q</a>
-    <a class="solid-jump" role="link" aria-disabled="true">R</a>
-    <a class="solid-jump" role="link" aria-disabled="true">S</a>
-    <a class="solid-jump" role="link" aria-disabled="true">T</a>
-    <a class="solid-jump" role="link" aria-disabled="true">U</a>
-    <a class="solid-jump" role="link" aria-disabled="true">V</a>
-    <a class="solid-jump" role="link" aria-disabled="true">W</a>
-    <a class="solid-jump" role="link" aria-disabled="true">X</a>
-    <a class="solid-jump" role="link" aria-disabled="true">Y</a>
-    <a class="solid-jump" role="link" aria-disabled="true">Z</a>
-  </nav>
-  <section aria-labelledby="index-a">
-    <h3 class="solid-group-letter" id="index-a"><a class="solid-jump" href="#index-letters" aria-describedby="index-hint">A</a></h3>
-    <ul class="solid-list">
-      <li><a class="solid-row" href="contacts.html#ada">Ada de Vries</a></li>
-      <li><a class="solid-row" href="contacts.html#amir">Amir Bakker</a></li>
-    </ul>
-  </section>
-  <section aria-labelledby="index-b">
-    <h3 class="solid-group-letter" id="index-b"><a class="solid-jump" href="#index-letters" aria-describedby="index-hint">B</a></h3>
-    <ul class="solid-list">
-      <li><a class="solid-row" href="contacts.html#bea">Bea van Dijk</a></li>
-    </ul>
-  </section>
-</div></div>
-    <details class="guide-code"><summary><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#code"></use></svg> View HTML</summary><button class="solid-button" data-copy><svg class="ds-icon ds-icon-feather glyph" aria-hidden="true"><use href="/assets/feather-icons.svg#copy"></use></svg> Copy HTML</button><pre><code>&lt;div class="solid-letter-list"&gt;
-  &lt;p id="index-hint" hidden&gt;Go to the alphabet index&lt;/p&gt;
-  &lt;nav class="solid-jump-index" id="index-letters" aria-label="Contacts by initial"&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;#&lt;/a&gt;
-    &lt;a class="solid-jump" href="#index-a"&gt;A&lt;/a&gt;
-    &lt;a class="solid-jump" href="#index-b"&gt;B&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;C&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;D&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;E&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;F&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;G&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;H&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;I&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;J&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;K&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;L&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;M&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;N&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;O&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;P&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;Q&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;R&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;S&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;T&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;U&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;V&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;W&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;X&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;Y&lt;/a&gt;
-    &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;Z&lt;/a&gt;
-  &lt;/nav&gt;
-  &lt;section aria-labelledby="index-a"&gt;
-    &lt;h3 class="solid-group-letter" id="index-a"&gt;&lt;a class="solid-jump" href="#index-letters" aria-describedby="index-hint"&gt;A&lt;/a&gt;&lt;/h3&gt;
-    &lt;ul class="solid-list"&gt;
-      &lt;li&gt;&lt;a class="solid-row" href="contacts.html#ada"&gt;Ada de Vries&lt;/a&gt;&lt;/li&gt;
-      &lt;li&gt;&lt;a class="solid-row" href="contacts.html#amir"&gt;Amir Bakker&lt;/a&gt;&lt;/li&gt;
-    &lt;/ul&gt;
-  &lt;/section&gt;
-  &lt;section aria-labelledby="index-b"&gt;
-    &lt;h3 class="solid-group-letter" id="index-b"&gt;&lt;a class="solid-jump" href="#index-letters" aria-describedby="index-hint"&gt;B&lt;/a&gt;&lt;/h3&gt;
-    &lt;ul class="solid-list"&gt;
-      &lt;li&gt;&lt;a class="solid-row" href="contacts.html#bea"&gt;Bea van Dijk&lt;/a&gt;&lt;/li&gt;
-    &lt;/ul&gt;
-  &lt;/section&gt;
-&lt;/div&gt;</code></pre></details>
-  </section>
 <section class="guide-pattern" id="grouped-list">
     <p class="solid-context">Lists and records</p>
     <h2 class="solid-section-title">Grouped List</h2>
@@ -1741,21 +1645,25 @@
     <li><label class="solid-check-row"><input class="solid-choice-input" type="checkbox" data-solid-collection="atelier" data-solid-accent="violet" aria-controls="merged-people" checked><span class="solid-check-text">Atelier Zuid team<span class="solid-row-note solid-collection-text solid-accent-violet">from Julia Hendriks · read only · 2 people</span></span></label></li>
   </ul>
 </fieldset>
-<section class="solid-letter-list" id="merged-people" data-solid-filter aria-label="People in the shown address books">
-  <section data-solid-group aria-labelledby="merged-a">
-    <h3 class="solid-group-letter" id="merged-a">A</h3>
-    <ul class="solid-list">
-      <!-- Both address books refer to the same contact URI: one row, in the colour of the first. -->
-      <li data-solid-in="studio atelier"><a class="solid-row" href="#collections">Ada de Vries<span class="solid-row-note">Studio Noord</span></a></li>
-      <li data-solid-in="atelier"><a class="solid-row" href="#collections">Anouk Smit<span class="solid-row-note">Atelier Zuid</span></a></li>
-    </ul>
-  </section>
-  <section data-solid-group aria-labelledby="merged-b">
-    <h3 class="solid-group-letter" id="merged-b">B</h3>
-    <ul class="solid-list">
-      <li data-solid-in="studio"><a class="solid-row" href="#collections">Bea van Dijk<span class="solid-row-note">Studio Noord</span></a></li>
-    </ul>
-  </section>
+<section id="merged-people" data-solid-filter aria-label="People in the shown address books">
+  <div class="solid-semantic-zoom" data-zoom-label="Choose a letter" data-zoom-keys="A B C D E F G H I J K L M N O P Q R S T U V W X Y Z #">
+    <div class="solid-zoom-list" role="region" aria-label="Combined contacts" tabindex="0">
+      <section data-solid-group data-zoom-key="A" aria-labelledby="merged-a">
+        <h3 id="merged-a">A</h3>
+        <ul class="solid-list">
+          <!-- Both address books refer to the same contact URI: one row, in the colour of the first. -->
+          <li data-solid-in="studio atelier"><a class="solid-row" href="#collections">Ada de Vries<span class="solid-row-note">Studio Noord</span></a></li>
+          <li data-solid-in="atelier"><a class="solid-row" href="#collections">Anouk Smit<span class="solid-row-note">Atelier Zuid</span></a></li>
+        </ul>
+      </section>
+      <section data-solid-group data-zoom-key="B" aria-labelledby="merged-b">
+        <h3 id="merged-b">B</h3>
+        <ul class="solid-list">
+          <li data-solid-in="studio"><a class="solid-row" href="#collections">Bea van Dijk<span class="solid-row-note">Studio Noord</span></a></li>
+        </ul>
+      </section>
+    </div>
+  </div>
   <div class="solid-empty" data-solid-none-shown hidden>
     <p class="solid-empty-title">no address books shown</p>
     <p class="solid-empty-text">Choose one or more address books to see the people in them.</p>
@@ -1779,21 +1687,25 @@
     &lt;li&gt;&lt;label class="solid-check-row"&gt;&lt;input class="solid-choice-input" type="checkbox" data-solid-collection="atelier" data-solid-accent="violet" aria-controls="merged-people" checked&gt;&lt;span class="solid-check-text"&gt;Atelier Zuid team&lt;span class="solid-row-note solid-collection-text solid-accent-violet"&gt;from Julia Hendriks · read only · 2 people&lt;/span&gt;&lt;/span&gt;&lt;/label&gt;&lt;/li&gt;
   &lt;/ul&gt;
 &lt;/fieldset&gt;
-&lt;section class="solid-letter-list" id="merged-people" data-solid-filter aria-label="People in the shown address books"&gt;
-  &lt;section data-solid-group aria-labelledby="merged-a"&gt;
-    &lt;h3 class="solid-group-letter" id="merged-a"&gt;A&lt;/h3&gt;
-    &lt;ul class="solid-list"&gt;
-      &lt;!-- Both address books refer to the same contact URI: one row, in the colour of the first. --&gt;
-      &lt;li data-solid-in="studio atelier"&gt;&lt;a class="solid-row" href="#collections"&gt;Ada de Vries&lt;span class="solid-row-note"&gt;Studio Noord&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
-      &lt;li data-solid-in="atelier"&gt;&lt;a class="solid-row" href="#collections"&gt;Anouk Smit&lt;span class="solid-row-note"&gt;Atelier Zuid&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
-    &lt;/ul&gt;
-  &lt;/section&gt;
-  &lt;section data-solid-group aria-labelledby="merged-b"&gt;
-    &lt;h3 class="solid-group-letter" id="merged-b"&gt;B&lt;/h3&gt;
-    &lt;ul class="solid-list"&gt;
-      &lt;li data-solid-in="studio"&gt;&lt;a class="solid-row" href="#collections"&gt;Bea van Dijk&lt;span class="solid-row-note"&gt;Studio Noord&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
-    &lt;/ul&gt;
-  &lt;/section&gt;
+&lt;section id="merged-people" data-solid-filter aria-label="People in the shown address books"&gt;
+  &lt;div class="solid-semantic-zoom" data-zoom-label="Choose a letter" data-zoom-keys="A B C D E F G H I J K L M N O P Q R S T U V W X Y Z #"&gt;
+    &lt;div class="solid-zoom-list" role="region" aria-label="Combined contacts" tabindex="0"&gt;
+      &lt;section data-solid-group data-zoom-key="A" aria-labelledby="merged-a"&gt;
+        &lt;h3 id="merged-a"&gt;A&lt;/h3&gt;
+        &lt;ul class="solid-list"&gt;
+          &lt;!-- Both address books refer to the same contact URI: one row, in the colour of the first. --&gt;
+          &lt;li data-solid-in="studio atelier"&gt;&lt;a class="solid-row" href="#collections"&gt;Ada de Vries&lt;span class="solid-row-note"&gt;Studio Noord&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+          &lt;li data-solid-in="atelier"&gt;&lt;a class="solid-row" href="#collections"&gt;Anouk Smit&lt;span class="solid-row-note"&gt;Atelier Zuid&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/section&gt;
+      &lt;section data-solid-group data-zoom-key="B" aria-labelledby="merged-b"&gt;
+        &lt;h3 id="merged-b"&gt;B&lt;/h3&gt;
+        &lt;ul class="solid-list"&gt;
+          &lt;li data-solid-in="studio"&gt;&lt;a class="solid-row" href="#collections"&gt;Bea van Dijk&lt;span class="solid-row-note"&gt;Studio Noord&lt;/span&gt;&lt;/a&gt;&lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/section&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
   &lt;div class="solid-empty" data-solid-none-shown hidden&gt;
     &lt;p class="solid-empty-title"&gt;no address books shown&lt;/p&gt;
     &lt;p class="solid-empty-text"&gt;Choose one or more address books to see the people in them.&lt;/p&gt;
@@ -3129,63 +3041,41 @@
         <p class="solid-context">Studio · 2 address books</p>
         <h3 class="solid-title" id="picker-title">choose a contact</h3>
       </header>
-      <section class="solid-letter-list solid-app-content" id="picker-list" data-solid-filter aria-label="Contacts">
-        <p id="picker-hint" hidden>Go to the alphabet index</p>
-        <nav class="solid-jump-index" id="picker-letters" aria-label="Contacts by initial">
-          <a class="solid-jump" role="link" aria-disabled="true">#</a>
-          <a class="solid-jump" href="#picker-a">A</a>
-          <a class="solid-jump" href="#picker-b">B</a>
-          <a class="solid-jump" role="link" aria-disabled="true">C</a>
-          <a class="solid-jump" href="#picker-d">D</a>
-          <a class="solid-jump" role="link" aria-disabled="true">E</a>
-          <a class="solid-jump" role="link" aria-disabled="true">F</a>
-          <a class="solid-jump" role="link" aria-disabled="true">G</a>
-          <a class="solid-jump" role="link" aria-disabled="true">H</a>
-          <a class="solid-jump" role="link" aria-disabled="true">I</a>
-          <a class="solid-jump" role="link" aria-disabled="true">J</a>
-          <a class="solid-jump" role="link" aria-disabled="true">K</a>
-          <a class="solid-jump" role="link" aria-disabled="true">L</a>
-          <a class="solid-jump" role="link" aria-disabled="true">M</a>
-          <a class="solid-jump" role="link" aria-disabled="true">N</a>
-          <a class="solid-jump" role="link" aria-disabled="true">O</a>
-          <a class="solid-jump" role="link" aria-disabled="true">P</a>
-          <a class="solid-jump" role="link" aria-disabled="true">Q</a>
-          <a class="solid-jump" role="link" aria-disabled="true">R</a>
-          <a class="solid-jump" href="#picker-s">S</a>
-          <a class="solid-jump" role="link" aria-disabled="true">T</a>
-          <a class="solid-jump" role="link" aria-disabled="true">U</a>
-          <a class="solid-jump" role="link" aria-disabled="true">V</a>
-          <a class="solid-jump" role="link" aria-disabled="true">W</a>
-          <a class="solid-jump" role="link" aria-disabled="true">X</a>
-          <a class="solid-jump" role="link" aria-disabled="true">Y</a>
-          <a class="solid-jump" role="link" aria-disabled="true">Z</a>
-        </nav>
-        <section data-solid-group aria-labelledby="picker-a">
-          <h4 class="solid-group-letter" id="picker-a"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">A</a></h4>
-          <ul class="solid-list">
-            <li data-solid-in="studio atelier"><button class="solid-row" value="Ada de Vries">Ada de Vries<span class="solid-row-note">Studio Noord</span></button></li>
-            <li data-solid-in="studio"><button class="solid-row" value="Amir Bakker">Amir Bakker<span class="solid-row-note">Werkplaats West</span></button></li>
-          </ul>
-        </section>
-        <section data-solid-group aria-labelledby="picker-b">
-          <h4 class="solid-group-letter" id="picker-b"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">B</a></h4>
-          <ul class="solid-list">
-            <li data-solid-in="studio"><button class="solid-row" value="Bea van Dijk">Bea van Dijk<span class="solid-row-note">Studio Noord</span></button></li>
-            <li data-solid-in="atelier"><button class="solid-row" value="Bram Visser">Bram Visser<span class="solid-row-note">Werkplaats West</span></button></li>
-          </ul>
-        </section>
-        <section data-solid-group aria-labelledby="picker-d">
-          <h4 class="solid-group-letter" id="picker-d"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">D</a></h4>
-          <ul class="solid-list">
-            <li data-solid-in="atelier"><button class="solid-row" value="Daan Mulder">Daan Mulder<span class="solid-row-note">Atelier Zuid</span></button></li>
-          </ul>
-        </section>
-        <section data-solid-group aria-labelledby="picker-s">
-          <h4 class="solid-group-letter" id="picker-s"><a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint">S</a></h4>
-          <ul class="solid-list">
-            <li data-solid-in="atelier"><button class="solid-row" value="Sam Jansen">Sam Jansen<span class="solid-row-note">Atelier Zuid</span></button></li>
-          </ul>
-        </section>
+      <section class="solid-app-content" id="picker-list" data-solid-filter aria-label="Contacts">
+        <div class="solid-semantic-zoom solid-zoom-page" data-zoom-label="Choose a letter" data-zoom-keys="A B C D E F G H I J K L M N O P Q R S T U V W X Y Z #">
+          <div class="solid-zoom-list">
+            <section data-solid-group data-zoom-key="A" aria-labelledby="picker-a">
+              <h4 id="picker-a">A</h4>
+              <ul class="solid-list">
+                <li data-solid-in="studio atelier"><button class="solid-row" value="Ada de Vries">Ada de Vries<span class="solid-row-note">Studio Noord</span></button></li>
+                <li data-solid-in="studio"><button class="solid-row" value="Amir Bakker">Amir Bakker<span class="solid-row-note">Werkplaats West</span></button></li>
+              </ul>
+            </section>
+            <section data-solid-group data-zoom-key="B" aria-labelledby="picker-b">
+              <h4 id="picker-b">B</h4>
+              <ul class="solid-list">
+                <li data-solid-in="studio"><button class="solid-row" value="Bea van Dijk">Bea van Dijk<span class="solid-row-note">Studio Noord</span></button></li>
+                <li data-solid-in="atelier"><button class="solid-row" value="Bram Visser">Bram Visser<span class="solid-row-note">Werkplaats West</span></button></li>
+              </ul>
+            </section>
+            <section data-solid-group data-zoom-key="D" aria-labelledby="picker-d">
+              <h4 id="picker-d">D</h4>
+              <ul class="solid-list">
+                <li data-solid-in="atelier"><button class="solid-row" value="Daan Mulder">Daan Mulder<span class="solid-row-note">Atelier Zuid</span></button></li>
+              </ul>
+            </section>
+            <section data-solid-group data-zoom-key="S" aria-labelledby="picker-s">
+              <h4 id="picker-s">S</h4>
+              <ul class="solid-list">
+                <li data-solid-in="atelier"><button class="solid-row" value="Sam Jansen">Sam Jansen<span class="solid-row-note">Atelier Zuid</span></button></li>
+              </ul>
+            </section>
+          </div>
+        </div>
+        <div class="solid-empty" data-solid-empty hidden>
+          <p class="solid-empty-title">no one found</p>
+          <p class="solid-empty-text">Try another name or address book.</p>
+        </div>
         <div class="solid-empty" data-solid-none hidden>
           <p class="solid-empty-title">no address books shown</p>
           <p class="solid-empty-text">Choose the address books to pick from under filter.</p>
@@ -3200,7 +3090,6 @@
       <p class="solid-status" data-solid-results role="status"></p>
     </div>
     <nav class="solid-command-bar solid-app-bar" aria-label="Picker">
-      <a class="solid-command" href="#picker-letters"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#grid"></use></svg>index</a>
       <button type="button" class="solid-command" data-solid-search-toggle aria-controls="picker-search-bar" aria-expanded="false"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#search"></use></svg>search</button>
       <button type="button" class="solid-command" commandfor="picker-books" command="show-modal"><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#filter"></use></svg>filter</button>
       <button class="solid-command" form="picker-choices" value=""><svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"><use href="/assets/feather-icons.svg#x"></use></svg>cancel</button>
@@ -3283,63 +3172,41 @@
         &lt;p class="solid-context"&gt;Studio · 2 address books&lt;/p&gt;
         &lt;h3 class="solid-title" id="picker-title"&gt;choose a contact&lt;/h3&gt;
       &lt;/header&gt;
-      &lt;section class="solid-letter-list solid-app-content" id="picker-list" data-solid-filter aria-label="Contacts"&gt;
-        &lt;p id="picker-hint" hidden&gt;Go to the alphabet index&lt;/p&gt;
-        &lt;nav class="solid-jump-index" id="picker-letters" aria-label="Contacts by initial"&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;#&lt;/a&gt;
-          &lt;a class="solid-jump" href="#picker-a"&gt;A&lt;/a&gt;
-          &lt;a class="solid-jump" href="#picker-b"&gt;B&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;C&lt;/a&gt;
-          &lt;a class="solid-jump" href="#picker-d"&gt;D&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;E&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;F&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;G&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;H&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;I&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;J&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;K&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;L&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;M&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;N&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;O&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;P&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;Q&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;R&lt;/a&gt;
-          &lt;a class="solid-jump" href="#picker-s"&gt;S&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;T&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;U&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;V&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;W&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;X&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;Y&lt;/a&gt;
-          &lt;a class="solid-jump" role="link" aria-disabled="true"&gt;Z&lt;/a&gt;
-        &lt;/nav&gt;
-        &lt;section data-solid-group aria-labelledby="picker-a"&gt;
-          &lt;h4 class="solid-group-letter" id="picker-a"&gt;&lt;a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint"&gt;A&lt;/a&gt;&lt;/h4&gt;
-          &lt;ul class="solid-list"&gt;
-            &lt;li data-solid-in="studio atelier"&gt;&lt;button class="solid-row" value="Ada de Vries"&gt;Ada de Vries&lt;span class="solid-row-note"&gt;Studio Noord&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
-            &lt;li data-solid-in="studio"&gt;&lt;button class="solid-row" value="Amir Bakker"&gt;Amir Bakker&lt;span class="solid-row-note"&gt;Werkplaats West&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
-          &lt;/ul&gt;
-        &lt;/section&gt;
-        &lt;section data-solid-group aria-labelledby="picker-b"&gt;
-          &lt;h4 class="solid-group-letter" id="picker-b"&gt;&lt;a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint"&gt;B&lt;/a&gt;&lt;/h4&gt;
-          &lt;ul class="solid-list"&gt;
-            &lt;li data-solid-in="studio"&gt;&lt;button class="solid-row" value="Bea van Dijk"&gt;Bea van Dijk&lt;span class="solid-row-note"&gt;Studio Noord&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
-            &lt;li data-solid-in="atelier"&gt;&lt;button class="solid-row" value="Bram Visser"&gt;Bram Visser&lt;span class="solid-row-note"&gt;Werkplaats West&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
-          &lt;/ul&gt;
-        &lt;/section&gt;
-        &lt;section data-solid-group aria-labelledby="picker-d"&gt;
-          &lt;h4 class="solid-group-letter" id="picker-d"&gt;&lt;a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint"&gt;D&lt;/a&gt;&lt;/h4&gt;
-          &lt;ul class="solid-list"&gt;
-            &lt;li data-solid-in="atelier"&gt;&lt;button class="solid-row" value="Daan Mulder"&gt;Daan Mulder&lt;span class="solid-row-note"&gt;Atelier Zuid&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
-          &lt;/ul&gt;
-        &lt;/section&gt;
-        &lt;section data-solid-group aria-labelledby="picker-s"&gt;
-          &lt;h4 class="solid-group-letter" id="picker-s"&gt;&lt;a class="solid-jump" href="#picker-letters" aria-describedby="picker-hint"&gt;S&lt;/a&gt;&lt;/h4&gt;
-          &lt;ul class="solid-list"&gt;
-            &lt;li data-solid-in="atelier"&gt;&lt;button class="solid-row" value="Sam Jansen"&gt;Sam Jansen&lt;span class="solid-row-note"&gt;Atelier Zuid&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
-          &lt;/ul&gt;
-        &lt;/section&gt;
+      &lt;section class="solid-app-content" id="picker-list" data-solid-filter aria-label="Contacts"&gt;
+        &lt;div class="solid-semantic-zoom solid-zoom-page" data-zoom-label="Choose a letter" data-zoom-keys="A B C D E F G H I J K L M N O P Q R S T U V W X Y Z #"&gt;
+          &lt;div class="solid-zoom-list"&gt;
+            &lt;section data-solid-group data-zoom-key="A" aria-labelledby="picker-a"&gt;
+              &lt;h4 id="picker-a"&gt;A&lt;/h4&gt;
+              &lt;ul class="solid-list"&gt;
+                &lt;li data-solid-in="studio atelier"&gt;&lt;button class="solid-row" value="Ada de Vries"&gt;Ada de Vries&lt;span class="solid-row-note"&gt;Studio Noord&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+                &lt;li data-solid-in="studio"&gt;&lt;button class="solid-row" value="Amir Bakker"&gt;Amir Bakker&lt;span class="solid-row-note"&gt;Werkplaats West&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/section&gt;
+            &lt;section data-solid-group data-zoom-key="B" aria-labelledby="picker-b"&gt;
+              &lt;h4 id="picker-b"&gt;B&lt;/h4&gt;
+              &lt;ul class="solid-list"&gt;
+                &lt;li data-solid-in="studio"&gt;&lt;button class="solid-row" value="Bea van Dijk"&gt;Bea van Dijk&lt;span class="solid-row-note"&gt;Studio Noord&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+                &lt;li data-solid-in="atelier"&gt;&lt;button class="solid-row" value="Bram Visser"&gt;Bram Visser&lt;span class="solid-row-note"&gt;Werkplaats West&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/section&gt;
+            &lt;section data-solid-group data-zoom-key="D" aria-labelledby="picker-d"&gt;
+              &lt;h4 id="picker-d"&gt;D&lt;/h4&gt;
+              &lt;ul class="solid-list"&gt;
+                &lt;li data-solid-in="atelier"&gt;&lt;button class="solid-row" value="Daan Mulder"&gt;Daan Mulder&lt;span class="solid-row-note"&gt;Atelier Zuid&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/section&gt;
+            &lt;section data-solid-group data-zoom-key="S" aria-labelledby="picker-s"&gt;
+              &lt;h4 id="picker-s"&gt;S&lt;/h4&gt;
+              &lt;ul class="solid-list"&gt;
+                &lt;li data-solid-in="atelier"&gt;&lt;button class="solid-row" value="Sam Jansen"&gt;Sam Jansen&lt;span class="solid-row-note"&gt;Atelier Zuid&lt;/span&gt;&lt;/button&gt;&lt;/li&gt;
+              &lt;/ul&gt;
+            &lt;/section&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="solid-empty" data-solid-empty hidden&gt;
+          &lt;p class="solid-empty-title"&gt;no one found&lt;/p&gt;
+          &lt;p class="solid-empty-text"&gt;Try another name or address book.&lt;/p&gt;
+        &lt;/div&gt;
         &lt;div class="solid-empty" data-solid-none hidden&gt;
           &lt;p class="solid-empty-title"&gt;no address books shown&lt;/p&gt;
           &lt;p class="solid-empty-text"&gt;Choose the address books to pick from under filter.&lt;/p&gt;
@@ -3354,7 +3221,6 @@
       &lt;p class="solid-status" data-solid-results role="status"&gt;&lt;/p&gt;
     &lt;/div&gt;
     &lt;nav class="solid-command-bar solid-app-bar" aria-label="Picker"&gt;
-      &lt;a class="solid-command" href="#picker-letters"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#grid"&gt;&lt;/use&gt;&lt;/svg&gt;index&lt;/a&gt;
       &lt;button type="button" class="solid-command" data-solid-search-toggle aria-controls="picker-search-bar" aria-expanded="false"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#search"&gt;&lt;/use&gt;&lt;/svg&gt;search&lt;/button&gt;
       &lt;button type="button" class="solid-command" commandfor="picker-books" command="show-modal"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#filter"&gt;&lt;/use&gt;&lt;/svg&gt;filter&lt;/button&gt;
       &lt;button class="solid-command" form="picker-choices" value=""&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#x"&gt;&lt;/use&gt;&lt;/svg&gt;cancel&lt;/button&gt;
@@ -3411,9 +3277,9 @@
     &lt;!-- The view, for example &lt;div class="solid-list-detail solid-list-detail-page"&gt; --&gt;
   &lt;/div&gt;
   &lt;nav class="solid-command-bar solid-app-bar" aria-label="People"&gt;
-    &lt;a class="solid-command" href="#letters"&gt;
-      &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#grid"&gt;&lt;/use&gt;&lt;/svg&gt;
-      index
+    &lt;a class="solid-command" href="contacts.html"&gt;
+      &lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#users"&gt;&lt;/use&gt;&lt;/svg&gt;
+      people
     &lt;/a&gt;
     &lt;div class="solid-menu-scope"&gt;
       &lt;button type="button" class="solid-command solid-menu-trigger" popovertarget="app-more"&gt;&lt;svg class="ds-icon ds-icon-feather solid-command-icon" aria-hidden="true"&gt;&lt;use href="/assets/feather-icons.svg#more-horizontal"&gt;&lt;/use&gt;&lt;/svg&gt;more&lt;/button&gt;

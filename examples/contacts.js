@@ -332,12 +332,8 @@
       // # comes first, then the initials in order.
       const after = groupId === 'group-other' ? groups[0]
         : groups.find(each => each.getAttribute('aria-labelledby') !== 'group-other' && each.getAttribute('aria-labelledby') > groupId);
-      (after || list.querySelector('[data-solid-empty]')).insertAdjacentHTML('beforebegin', Cards.groupHTML(letter, ''));
+      (after || list.querySelector('.solid-zoom-list')).insertAdjacentHTML(after ? 'beforebegin' : 'beforeend', Cards.groupHTML(letter, ''));
       group = list.querySelector(`[aria-labelledby="${groupId}"]`);
-      const jump = list.querySelector(`#letters .solid-jump:nth-child(${letter === '#' ? 1 : letter.charCodeAt(0) - 63})`);
-      jump?.removeAttribute('role');
-      jump?.removeAttribute('aria-disabled');
-      jump?.setAttribute('href', `#${groupId}`);
     }
     const rows = group.querySelector('.solid-list');
     const before = [...rows.children].find(each => each.querySelector('.solid-row').dataset.name.localeCompare(contact.name) > 0);

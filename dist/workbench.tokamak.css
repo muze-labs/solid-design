@@ -164,7 +164,7 @@
     --solid-icon-warning:var(--solid-warning);
     --solid-icon-error:var(--solid-error);
   }
-  .solid-theme :is(.solid-button-primary,[aria-current=page],.solid-embed-frame,.solid-jump) {
+  .solid-theme :is(.solid-button-primary,[aria-current=page],.solid-embed-frame) {
     --solid-icon-accent:currentColor;
     --solid-icon-success:currentColor;
     --solid-icon-warning:currentColor;
@@ -1919,7 +1919,7 @@ select.solid-control:not([multiple], [size]):dir(rtl){background-position:.8rem 
 
 @layer component {
 .solid-group-title,.solid-menu-heading {font:600 .8125rem/1.5 var(--solid-font);letter-spacing:.055em;text-transform:uppercase;color:var(--solid-muted)}
-.solid-group-letter,.solid-row,.solid-row-item,.solid-check-row {border-radius:var(--solid-radius)}
+.solid-row,.solid-row-item,.solid-check-row {border-radius:var(--solid-radius)}
 .solid-row {font-size:1rem}
 .solid-row[aria-current=true] {background:var(--solid-selected);color:var(--solid-text);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--solid-accent) 46%,transparent)}
 .solid-row:hover {background:var(--solid-glaze),var(--solid-selected)}
@@ -2569,14 +2569,12 @@ select.solid-control:not([multiple], [size]):dir(rtl){background-position:.8rem 
     overflow-anchor:none;
   }
   .solid-zoom-list > section {position:relative;display:flow-root;margin:0;padding:0}
-  .solid-zoom-list > section:last-child {min-block-size:100%}
   .solid-zoom-list > section > :first-child {
     margin:0;
     font:600 1rem/1.3 var(--solid-font);
     padding-block:.7rem;
     color:var(--solid-accent-text);
   }
-  .solid-zoom-ready .solid-zoom-list > section + section {margin-block-start:2.9rem}
   .solid-zoom-ready .solid-zoom-list > section > :first-child {
     position:absolute;bottom:100%;inset-inline:0;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
@@ -2585,7 +2583,7 @@ select.solid-control:not([multiple], [size]):dir(rtl){background-position:.8rem 
     display:flex;align-items:center;justify-content:space-between;gap:.45rem;
   }
   .solid-zoom-bar {padding:.56rem;background:var(--zoom-paper);border-block-end:1px solid var(--zoom-edge)}
-  .solid-semantic-zoom button {
+  .solid-semantic-zoom :where(.solid-zoom-bar,.solid-zoom-panel) button {
     display:flex;align-items:center;justify-content:center;gap:.55rem;
     min-block-size:2.65rem;min-inline-size:0;cursor:pointer;
     padding:.3rem .66rem;
@@ -2594,7 +2592,7 @@ select.solid-control:not([multiple], [size]):dir(rtl){background-position:.8rem 
     border-radius:var(--solid-radius);
     background:transparent;color:var(--solid-text);text-transform:none;
   }
-  .solid-semantic-zoom button:disabled {color:var(--solid-muted);opacity:.6;cursor:default}
+  .solid-semantic-zoom :where(.solid-zoom-bar,.solid-zoom-panel) button:disabled {color:var(--solid-muted);opacity:.6;cursor:default}
   .solid-semantic-zoom :is(.solid-zoom-open,.solid-zoom-year)::after,.solid-zoom-arrow::before {
     content:"";flex:none;inline-size:.42rem;block-size:.42rem;
     border:solid currentColor;border-width:0 1.5px 1.5px 0;
@@ -2652,16 +2650,46 @@ select.solid-control:not([multiple], [size]):dir(rtl){background-position:.8rem 
     margin:.5rem .3rem .2rem;color:var(--solid-muted);
     font:600 .78rem/1.5 var(--solid-font);letter-spacing:.04em;text-transform:uppercase;
   }
-  .solid-semantic-zoom button[aria-current] {background:var(--solid-accent);color:var(--solid-on-accent)}
-  .solid-semantic-zoom button:enabled:hover {box-shadow:inset 0 0 0 1px currentColor}
+  .solid-semantic-zoom :where(.solid-zoom-bar,.solid-zoom-panel) button[aria-current] {background:var(--solid-accent);color:var(--solid-on-accent)}
+  .solid-semantic-zoom :where(.solid-zoom-bar,.solid-zoom-panel) button:enabled:hover {box-shadow:inset 0 0 0 1px currentColor}
   .solid-semantic-zoom :is(button,.solid-zoom-list):focus-visible {
     outline:2px solid var(--solid-accent-text);outline-offset:1px;
   }
   .solid-semantic-zoom .solid-zoom-list:focus-visible {outline-offset:-2px}
   @media (forced-colors:active) {
-    .solid-semantic-zoom button[aria-current] {border:3px double Highlight}
-    .solid-semantic-zoom button:disabled {color:GrayText;opacity:1}
+    .solid-semantic-zoom :where(.solid-zoom-bar,.solid-zoom-panel) button[aria-current] {border:3px double Highlight}
+    .solid-semantic-zoom :where(.solid-zoom-bar,.solid-zoom-panel) button:disabled {color:GrayText;opacity:1}
   }
+}
+
+@layer component {
+  .solid-zoom-choice.solid-zoom-extra {grid-column:1/-1}
+  .solid-zoom-list > section[hidden],.solid-semantic-zoom[hidden] {display:none}
+  .solid-zoom-ready .solid-zoom-list > section:not([hidden]):not(:has(~ section:not([hidden]))) {min-block-size:100%}
+  .solid-zoom-ready .solid-zoom-list > section:not([hidden]) ~ section:not([hidden]) {margin-block-start:2.9rem}
+  /* Use the existing app scroller. The overview travels with its sticky heading. */
+  .solid-semantic-zoom.solid-zoom-page {
+    overflow:visible;isolation:auto;box-shadow:none;background:none;border:0;
+    --zoom-paper:var(--solid-surface);
+  }
+  .solid-zoom-page .solid-zoom-list {
+    overflow:clip;block-size:auto;padding-inline:0;
+  }
+  .solid-zoom-page .solid-zoom-bar {
+    position:sticky;inset-block-start:var(--solid-sticky-top);z-index:2;
+    padding:.3rem 0;background:var(--solid-surface);
+  }
+  .solid-zoom-page .solid-zoom-open {flex:0 1 auto;min-inline-size:4rem;gap:1.15rem}
+  .solid-zoom-page .solid-zoom-panel {
+    inset:100% auto auto 0;
+    inline-size:min(100%,22rem);
+    max-block-size:min(23rem,calc(100cqb - var(--solid-sticky-top) - 4rem));
+  }
+  .solid-zoom-page .solid-zoom-list > section:not([hidden]):not(:has(~ section:not([hidden]))) {
+    min-block-size:calc(100cqb - var(--solid-sticky-top) - var(--solid-zoom-bar-height,3rem) + 1px);
+  }
+  .solid-zoom-page .solid-zoom-panel:dir(rtl) {inset-inline:0 auto}
+  .solid-zoom-page .solid-row {scroll-margin-block-start:calc(var(--solid-sticky-top) + 3.5rem)}
 }
 
 @layer component {
@@ -2679,96 +2707,7 @@ select.solid-control:not([multiple], [size]):dir(rtl){background-position:.8rem 
     color:var(--solid-accent-text);background:var(--zoom-paper);border-color:var(--solid-divider);
   }
   .solid-zoom-grid .solid-zoom-choice:disabled {background:transparent;border-color:transparent}
-  .solid-semantic-zoom button[aria-current] {background:var(--solid-accent);color:var(--solid-on-accent)}
-}
-
-@layer component {
-  /* An in-place index of available groups. Empty letters remain in the DOM
-     so collection filters can enable them without rebuilding the list. */
-  .solid-jump-index {
-    display:flex;
-    flex-wrap:wrap;
-    align-items:center;
-    gap:.125rem;
-    margin-block:.75rem;
-    padding:.3rem;
-    border-radius:.7rem;
-    background:var(--solid-control-surface);
-    box-shadow:var(--solid-well);
-    scroll-margin-block-start:calc(var(--solid-sticky-top) + .5rem);
-  }
-  .solid-jump-index[aria-label]::before {
-    content:attr(aria-label);
-    margin-inline:.5rem .65rem;
-    color:var(--solid-muted);
-    font-size:.8125rem;
-    font-weight:500;
-  }
-  .solid-jump-index:not(:has(.solid-jump[href], button.solid-jump:enabled)),
-  .solid-letter-list > .solid-jump-index > .solid-jump[aria-disabled=true] {display:none}
-  .solid-jump,.solid-jump:is(:link,:visited) {
-    display:inline-flex;
-    box-sizing:border-box;
-    align-items:center;
-    justify-content:center;
-    min-inline-size:var(--solid-target);
-    min-block-size:var(--solid-target);
-    padding:.25rem .5rem;
-    font:600 .9rem/1.3 var(--solid-font);
-    color:var(--solid-accent-text);
-    text-decoration:none;
-    text-transform:uppercase;
-    background:transparent;
-    border:1px solid transparent;
-    border-radius:var(--solid-radius);
-    transition:background-color var(--solid-fade),color var(--solid-fade);
-  }
-  .solid-jump-index:target {box-shadow:var(--solid-well),inset 0 0 0 1px var(--solid-border)}
-  .solid-jump[aria-disabled=true] {color:var(--solid-muted);opacity:.55;cursor:default}
-  .solid-group-letter {
-    position:sticky;
-    inset-block-start:var(--solid-sticky-top);
-    z-index:1;
-    display:flex;
-    align-items:center;
-    margin:.4rem 0 .16rem;
-    gap:.65rem;
-    min-block-size:var(--solid-target);
-    background:var(--solid-frost);
-    backdrop-filter:var(--solid-blur);
-    color:var(--solid-muted);
-    font:600 .875rem/1.4 var(--solid-font);
-    text-transform:uppercase;
-    scroll-margin-block-start:var(--solid-sticky-top);
-  }
-  .solid-group-letter::after {content:"";flex:1;height:1px;background:var(--solid-divider);margin-inline-end:.65rem}
-  .solid-group-letter:focus {outline:none}
-  .solid-group-letter > .solid-jump:any-link {font:inherit;color:inherit;gap:.45rem}
-  .solid-group-letter > .solid-jump::after {
-    content:"";
-    width:.35rem;
-    height:.35rem;
-    border-block-start:1.5px solid;
-    border-inline-start:1.5px solid;
-    transform:translateY(.1rem) rotate(45deg);
-  }
-  .solid-group-letter > .solid-jump:dir(rtl)::after {transform:translateY(.1rem) rotate(-45deg)}
-  .solid-group-letter:target {color:var(--solid-accent-text);background:var(--solid-pane)}
-  .solid-jump:not([aria-disabled=true]):is(:hover,:focus-visible),
-  .solid-group-letter > .solid-jump:any-link:hover {
-    color:var(--solid-accent-text);
-    background:var(--solid-selected);
-    border-color:var(--solid-divider);
-  }
-  .solid-jump:active {scale:var(--solid-press)}
-  .solid-letter-list:has(> .solid-jump-index[hidden]) .solid-group-letter .solid-jump::after {display:none}
-  @media (pointer:coarse) {
-    .solid-jump {min-inline-size:2.75rem;min-block-size:2.75rem}
-  }
-  @media (forced-colors:active) {
-    .solid-jump {border-color:LinkText}
-    .solid-group-letter::after {background:CanvasText}
-  }
+  .solid-semantic-zoom .solid-zoom-choice[aria-current] {background:var(--solid-accent);color:var(--solid-on-accent)}
 }
 
 @layer component {
@@ -3592,6 +3531,12 @@ select.solid-control:not([multiple], [size]):dir(rtl){background-position:.8rem 
   .solid-app-header>.solid-context {font-size:.8125rem;line-height:1.3125rem}
   @media(max-width:40rem) {
     .solid-app-scroll:has(>.solid-list-detail-page) {scrollbar-width:none}
+  }
+}
+
+@layer component {
+  @media (max-width:26rem) {
+    .solid-app:has(.solid-zoom-page) > .solid-app-corner:has(.solid-menu [commandfor="profile-dialog"]) > .solid-corner-name {display:none}
   }
 }
 

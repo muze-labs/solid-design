@@ -46,6 +46,7 @@ export function enhanceFilter(list) {
     if (accent) note.classList.add(`solid-accent-${accent}`);
   }
 
+  let previousQuery = '';
   function filter() {
     const query = input ? input.value.trim().toLocaleLowerCase() : '';
     const shown = shownCollections();
@@ -79,10 +80,9 @@ export function enhanceFilter(list) {
     }
     list.toggleAttribute('data-solid-single', Boolean(shown) && shown.size <= 1);
 
-    const index = list.querySelector('.solid-jump-index');
-    if (index) {
-      index.hidden = Boolean(query);
-      if (shown) updateIndex(index);
+    if (query !== previousQuery) {
+      previousQuery = query;
+      list.querySelector('.solid-semantic-zoom')?.dispatchEvent(new Event('solid-zoom-reset'));
     }
     // An empty state in the list shows when a search finds nothing; another
     // (data-solid-none) when the shown collections hold nothing. Where the
@@ -97,27 +97,6 @@ export function enhanceFilter(list) {
     if (none) none.hidden = inCollections > 0 || nothingShown;
     const feedback = field?.querySelector('[data-solid-results]') || list.querySelector('[data-solid-results]');
     if (feedback) feedback.textContent = query ? `${count} ${count === 1 ? 'match' : 'matches'}` : '';
-  }
-
-  // Initials link to their group while it shows and are dimmed otherwise.
-  function updateIndex(index) {
-    const targets = new Map();
-    for (const group of list.querySelectorAll('[data-solid-group]')) {
-      const heading = doc.getElementById(group.getAttribute('aria-labelledby'));
-      if (heading && !group.hidden) targets.set(heading.textContent.trim(), heading.id);
-    }
-    for (const jump of index.querySelectorAll('.solid-jump')) {
-      const id = targets.get(jump.textContent.trim());
-      if (id) {
-        jump.href = `#${id}`;
-        jump.removeAttribute('role');
-        jump.removeAttribute('aria-disabled');
-      } else {
-        jump.removeAttribute('href');
-        jump.setAttribute('role', 'link');
-        jump.setAttribute('aria-disabled', 'true');
-      }
-    }
   }
 
   input?.addEventListener('input', () => {
@@ -154,7 +133,10 @@ export function enhanceFilter(list) {
     });
   }
   doc.addEventListener('change', event => {
-    if (event.target.matches?.(`input[data-solid-collection]${controls}`)) filter();
+    if (event.target.matches?.(`input[data-solid-collection]${controls}`)) {
+      filter();
+      list.querySelector('.solid-semantic-zoom')?.dispatchEvent(new Event('solid-zoom-reset'));
+    }
   });
   list.addEventListener('solid-filter', filter);
   if (field && !toggles.length) field.hidden = false;

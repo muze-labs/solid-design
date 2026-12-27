@@ -40,7 +40,7 @@ The example apps' data, pods, files index, capability bus and saving are pretend
   - Collections (such as address books) are coloured like lines on a metro map, and never in the accent colour; a collection whose colour is close to the accent moves to another.
   - Initials where a photo is missing sit on grey, because they aren't buttons.
   - Show a collection's colour only where it tells something: in the list notes, and on lines of a combined record.
-- **Exact alignment.** In a letter list, row pictures stand in one column with the letter tiles: same left edge, same size, and one gap throughout (0.625rem). The header's bottom padding grows with the title size, so the title's descenders keep about 2px clear of content scrolling underneath.
+- **Exact alignment.** In a grouped list, line up row pictures with the Semantic Zoom heading and keep a consistent gap between each picture and its label. The header's bottom padding grows with the title size, so the title's descenders keep about 2px clear of content scrolling underneath.
 
 ### App shell and navigation
 
@@ -149,7 +149,7 @@ The example apps' data, pods, files index, capability bus and saving are pretend
 - **Who can read a bookmark is who can read its collection** (decided 29 November). A collection is one file with one audience, set with the Share dialog; saving chooses the collection, and says who will read it. Saving to a public collection first shows exactly what anyone will read.
 - **A save keeps its date.** Editing never changes it; bookmarks that never had one show "date unknown", last.
 - **Each save is its own record.** Tags and "also saved by" show saves of the same page together, each with its owner's words. Someone else's bookmark is saved as your own, with a link to where you found it.
-- **Large collections:** the app opens on recent (opened lately, kept on the device, and popular among those you follow). saved is a jump list of months and tags one of initials. A month is a resource per collection, loaded as it comes into view. Search stays a command in the app bar.
+- **Large collections:** the app opens on recent (opened lately, kept on the device, and popular among those you follow). Saved and Tags use [Semantic Zoom](docs/semantic-zoom.md) by month and initial respectively. A month is a resource per collection, loaded as it comes into view. Search stays a command in the app bar.
 - **Who you follow lives in feeds,** above what's new from them: people and saved feeds in one collapsible group, with no view of their own.
 - **Following is reading:** their saves in feeds is a switch, and each of their collections a checkbox for tags and search. They aren't told.
 - **Feeds and tags read as a reader, a month at a time:** a saved feed, a person, your own feed and a tag open in the detail as entries with icon, title, summary and, for saves, the note (a tag groups each month's saves by page). The month is an accent tile that opens every month as tiles, so any month is two taps away. Search looks in every month, as in the list: a search command in the detail's own bar at the bottom, the field opening directly above it. Your own feed can be read as anyone or as each person it is shared with.

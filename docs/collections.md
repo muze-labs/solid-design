@@ -28,7 +28,7 @@ In a list showing more than one collection, an item's note takes the colour of t
 
 With the optional filter script (`js/filter.mjs`):
 
-- Checking or unchecking collections filters the list, colours notes with `solid-collection-text` and `solid-accent-<name>`, dims unused alphabet initials, and updates empty states.
+- Checking or unchecking collections filters the list, colours notes with `solid-collection-text` and `solid-accent-<name>`, updates the available letters in [Semantic Zoom](semantic-zoom.md), and updates empty states.
 - While only one collection is shown, the list receives `data-solid-single` so notes stay muted grey (colour would tell nothing) and the header can name the collection; otherwise the header says how many collections show.
 - Offer a filter checklist from the application bar ordered as: collections of the current workspace first, then other known collections, then files opened just now. Remember the selection per workspace.
 - New items default to a writable collection via a "save to" choice.

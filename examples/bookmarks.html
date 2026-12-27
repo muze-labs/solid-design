@@ -80,12 +80,12 @@
             <div data-bm-recent></div>
           </section>
 
-          <!-- All your saves: a jump list of months, newest first; undated
+          <!-- All your saves: months, newest first; undated
                ones last. Months load as they come into view. -->
-          <section class="solid-pivot-panel solid-letter-list" id="bm-saved" aria-label="Your bookmarks" data-solid-filter>
-            <p id="bm-months-hint" hidden>Shows all months</p>
-            <nav class="solid-jump-index bm-months" id="bm-months" aria-label="Jump to month"></nav>
-            <div data-bm-saved></div>
+          <section class="solid-pivot-panel" id="bm-saved" aria-label="Your bookmarks" data-solid-filter>
+            <div class="solid-semantic-zoom solid-zoom-page" data-zoom-label="Choose a month" data-zoom-keys="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec">
+              <div class="solid-zoom-list" data-bm-saved></div>
+            </div>
             <div class="solid-empty" data-solid-empty hidden>
               <p class="solid-empty-title">no bookmarks found</p>
               <p class="solid-empty-text">Search looks in titles, sites, tags, notes and summaries of your own bookmarks. Try one word, or part of a site’s name.</p>
@@ -103,11 +103,11 @@
           </section>
 
           <!-- Tags: yours and those of the collections you follow, as one. -->
-          <section class="solid-pivot-panel solid-letter-list" id="bm-tags" aria-label="Tags">
-            <p id="bm-letters-hint" hidden>Go to the alphabet index</p>
-            <nav class="solid-jump-index" id="bm-letters" aria-label="Jump to initial"></nav>
+          <section class="solid-pivot-panel" id="bm-tags" aria-label="Tags">
             <p class="bm-lead">Your tags and those of the people you follow. The same word in any case is one tag.</p>
-            <div data-bm-tags></div>
+            <div class="solid-semantic-zoom solid-zoom-page" data-zoom-label="Choose a letter" data-zoom-keys="A B C D E F G H I J K L M N O P Q R S T U V W X Y Z #">
+              <div class="solid-zoom-list" data-bm-tags></div>
+            </div>
           </section>
 
           <!-- Who and what you follow (people and feeds you saved), then what’s new from them. -->
